@@ -15,12 +15,15 @@ const ids = Object.keys(J).filter((k) => !k.startsWith("_"));
 let n = 0; const ok = (label) => { n++; console.log("ok", n, label); };
 
 // ---- the list and the generated file agree ----
-assert.ok(ids.length >= 15, "at least the fifteen first shapes are listed");
+assert.ok(ids.length >= 73, "at least the 73 drawn shapes are listed");
 for (const id of ids) {
   assert.ok(species.has(id), id + " is a species on the checklist");
-  assert.ok(Array.isArray(J[id]) && J[id].length && J[id].every((u) => typeof u === "string" && u), id + " lists at least one unit");
+  const v = J[id];
+  if (Array.isArray(v)) assert.ok(v.length && v.every((u) => typeof u === "string" && u), id + " lists at least one unit");
+  else assert.ok(v && Array.isArray(v.trace) && v.trace.length && v.trace.every((r) => r.length >= 3 && r.every((p) => p.length === 2 && p.every(Number.isFinite) && Math.abs(p[0]) <= 180 && Math.abs(p[1]) <= 90)), id + " traces at least one ring of [lon, lat] points");
 }
 assert.deepEqual(Object.keys(L.ranges).sort(), [...ids].sort(), "the generated file has a shape for every listed species and no other");
+assert.deepEqual([...L.traced].sort(), ids.filter((id) => !Array.isArray(J[id])).sort(), "the generated file marks exactly the traced shapes as traced");
 ok("every listed species is on the checklist and has exactly one generated shape");
 
 // ---- each shape parses, is closed, and is not a sliver ----
@@ -64,7 +67,7 @@ ok("each shaped species' marker sits inside its own shape");
 const html = read("../public/index.html");
 for (const frag of ["hasShape", "inShape", "L.ranges[x.id]", 'fill-rule="evenodd"', "new Path2D(hasShape(x)"]) assert.ok(html.includes(frag), "built page contains " + frag);
 assert.ok(html.includes("Shaded ranges follow state, province and country lines"), "the legend says what the shading is");
-assert.ok(html.includes("Shaded along state, province and country lines") && html.includes("A rough circle."), "the species sheet says whether its range is a shape or a circle");
+assert.ok(html.includes("Shaded along state, province and country lines") && html.includes("Traced around the river basins") && html.includes("A rough circle."), "the species sheet says whether its range is lines, traced or a circle");
 assert.ok(html.includes("Boundaries: Natural Earth"), "the saved image credits the boundary data");
 assert.ok(!/iucn/i.test(read("../scripts/trout_ranges.json").replace(/"_about"[^\n]*\n/, "")), "no IUCN range data is listed as a source");
 assert.ok(read("../src/trout-land.js").length < 450000, "the land file stays under 450 KB");

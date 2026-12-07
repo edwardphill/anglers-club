@@ -40,7 +40,7 @@ window.TROUT_BOARDS = {
   amur: "Korea, China & the Amur",
 };
 window.TROUT_SPECIES = [
-  ["coastal-cutthroat", "Coastal cutthroat", "O. c. clarkii", "Pacific coast, Alaska to N. California", 1, "cutthroat", 49.5, -124.8, "", "pnw", 5],
+  ["coastal-cutthroat", "Coastal cutthroat", "O. c. clarkii", "Pacific coast, Alaska to N. California", 1, "cutthroat", 49.7, -125.3, "", "pnw", 5],
   ["westslope-cutthroat", "Westslope cutthroat", "O. c. lewisi", "Montana, Idaho, BC, Alberta, Washington", 1, "cutthroat", 47.6, -114.6, "", "rockies", 3.5],
   ["yellowstone-cutthroat", "Yellowstone cutthroat", "O. c. bouvieri", "Yellowstone and upper Snake", 1, "cutthroat", 44.6, -110.4, "", "rockies", 2],
   ["snake-river-finespotted", "Snake River finespotted", "O. c. behnkei", "Upper Snake, Wyoming", 1, "cutthroat", 43.5, -110.8, "", "rockies", 1.5],
@@ -58,7 +58,7 @@ window.TROUT_SPECIES = [
   ["yellowfin-cutthroat", "Yellowfin cutthroat", "O. c. macdonaldi", "Twin Lakes, Colorado", 1, "cutthroat", 39.08, -106.35, "x", "southwest", 0.5],
 
   ["coastal-rainbow", "Coastal rainbow", "O. m. irideus", "Pacific slope", 1, "rainbow", 44.0, -122.8, "", "pnw", 5],
-  ["steelhead", "Steelhead", "anadromous rainbow", "Pacific coast", 1, "rainbow", 46.3, -124.1, "f", "pnw", 4],
+  ["steelhead", "Steelhead", "anadromous rainbow", "Pacific coast", 1, "rainbow", 46.3, -123.6, "f", "pnw", 4],
   ["kamchatka-steelhead", "Kamchatka steelhead (mikizha)", "O. m. mykiss", "Kamchatka, Russia", 1, "rainbow", 55.5, 158.5, "", "siberia", 3],
   ["columbia-redband", "Columbia River redband", "O. m. gairdneri", "Columbia basin", 1, "rainbow", 46.5, -118.6, "", "pnw", 3.5],
   ["great-basin-redband", "Great Basin redband", "O. m. newberrii", "Oregon desert basins", 1, "rainbow", 43.1, -119.6, "", "greatbasin", 2.5],
@@ -99,9 +99,9 @@ window.TROUT_SPECIES = [
   ["zrmanja-trout", "Zrmanja trout", "S. zrmanjaensis", "Zrmanja, Croatia", 2, "brown", 44.2, 15.9, "", "balkans", 0.6],
   ["dinaric-trout", "Dinaric trout", "S. farioides", "Western Balkans", 2, "brown", 44.0, 18.5, "", "balkans", 2.5],
   ["pelagonian-trout", "Pelagonian trout", "S. pelagonicus", "North Macedonia", 2, "brown", 41.4, 21.5, "", "balkans", 1],
-  ["aral-trout", "Aral trout", "S. oxianus", "Amu Darya", 2, "brown", 40.5, 63.0, "", "caspian", 4],
+  ["aral-trout", "Aral trout", "S. oxianus", "Amu Darya", 2, "brown", 38.6, 69.5, "", "caspian", 4],
   ["caspian-trout", "Caspian trout", "S. caspius", "Caspian basin", 2, "brown", 41.5, 48.5, "", "caspian", 4],
-  ["black-sea-trout", "Black Sea trout", "S. labrax", "Black Sea basin", 2, "brown", 41.6, 41.5, "", "caspian", 4],
+  ["black-sea-trout", "Black Sea trout", "S. labrax", "Black Sea basin", 2, "brown", 41.3, 41.9, "", "caspian", 4],
   ["sevan-trout", "Sevan trout", "S. ischchan", "Lake Sevan, Armenia", 2, "brown", 40.4, 45.2, "", "caspian", 0.6],
   ["flathead-trout", "Flathead trout", "S. platycephalus", "Zamantı River, Turkey", 2, "brown", 38.4, 36.0, "", "caspian", 0.6],
   ["anatolian-trouts", "Anatolian trouts", "S. abanticus, coruhensis, rizeensis, euphrataeus", "Turkey, grouped", 2, "brown", 40.0, 39.0, "", "caspian", 4],
