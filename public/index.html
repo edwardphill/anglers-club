@@ -3326,7 +3326,28 @@ function commonsFile(src) {
   const m = /\/wikipedia\/(commons|en)\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?#]+)/.exec(String(src || ""));
   return m ? { repo: m[1], name: decodeURIComponent(m[2]) } : null;
 }
+// Hand-picked Wikimedia Commons files for species whose Wikipedia article has no free photo of the fish itself.
+// Each was checked by eye to show the right fish.
+const COMMONS_PICK = {
+  "macrostigma-trout": "Salmo macrostigma.jpg",
+  "pelagonian-trout": "Salmo pelagonicus.jpg",
+  "flathead-trout": "Salmo platycephalus Salmonidae (10.3897-zse.96.55837) Figure 6 (cropped).jpg",
+  "siberian-taimen": "Hucho taimen.jpg",
+  "nikko-iwana": "Nikkou char ニッコウイワナ Salvelinus leucomaenis pluvius.jpg",
+  "gogi": "Salvelinus leucomaenis imbrius.jpg",
+  "ezo-iwana": "Salvelinus leucomaenis leucomaenis Chitose 3.jpg",
+};
+async function commonsInfo(file) {
+  const q = new URL("https://commons.wikimedia.org/w/api.php");
+  for (const [k, v] of Object.entries({ action: "query", format: "json", origin: "*", prop: "imageinfo", iiprop: "url|extmetadata", iiurlwidth: "900", titles: "File:" + file })) q.searchParams.set(k, v);
+  const j = await (await fetch(q)).json();
+  const ii = Object.values((j.query && j.query.pages) || {})[0]?.imageinfo?.[0];
+  const m = (ii && ii.extmetadata) || {}, license = plainText(m.LicenseShortName && m.LicenseShortName.value);
+  if (!ii || !license || !httpsOnly(ii.thumburl || ii.url)) return null;
+  return { src: httpsOnly(ii.thumburl || ii.url), file: httpsOnly(ii.descriptionurl), author: plainText(m.Artist && m.Artist.value).slice(0, 90), license };
+}
 async function wpLookup(x) {
+  if (COMMONS_PICK[x.id]) { const c = await commonsInfo(COMMONS_PICK[x.id]); if (c) return { ...c, title: x.name, article: "" }; }
   for (const title of wpTitles(x)) {
     const r = await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(title.replace(/ /g, "_")), { headers: { accept: "application/json" } });
     if (!r.ok) continue;
@@ -3334,14 +3355,9 @@ async function wpLookup(x) {
     if (s.type !== "standard" || !(s.originalimage || s.thumbnail)) continue;
     const f = commonsFile((s.originalimage || s.thumbnail).source);
     if (!f || f.repo !== "commons") continue;
-    const q = new URL("https://commons.wikimedia.org/w/api.php");
-    for (const [k, v] of Object.entries({ action: "query", format: "json", origin: "*", prop: "imageinfo", iiprop: "url|extmetadata", iiurlwidth: "900", titles: "File:" + f.name })) q.searchParams.set(k, v);
-    const j = await (await fetch(q)).json();
-    const ii = Object.values((j.query && j.query.pages) || {})[0]?.imageinfo?.[0];
-    const m = (ii && ii.extmetadata) || {}, license = plainText(m.LicenseShortName && m.LicenseShortName.value);
-    if (!ii || !license || !httpsOnly(ii.thumburl || ii.url)) continue;
-    const author = plainText(m.Artist && m.Artist.value).slice(0, 90);
-    return { src: httpsOnly(ii.thumburl || ii.url), file: httpsOnly(ii.descriptionurl), author, license, title: s.title, article: httpsOnly(s.content_urls && s.content_urls.desktop && s.content_urls.desktop.page) };
+    const c = await commonsInfo(f.name);
+    if (!c) continue;
+    return { ...c, title: s.title, article: httpsOnly(s.content_urls && s.content_urls.desktop && s.content_urls.desktop.page) };
   }
   return null;
 }
