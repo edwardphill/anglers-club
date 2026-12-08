@@ -81,9 +81,9 @@ console.log("all " + n + " trout range checks passed");
   const m = /const SCI_FULL = (\{[\s\S]*?\n\});/.exec(src);
   assert.ok(m, "src/club.html defines SCI_FULL");
   const F = Function("return " + m[1])();
-  const all = win.TROUT_SPECIES.map((s) => s[0]);
-  assert.deepEqual(all.filter((id) => !(id in F)), [], "every species has an entry in SCI_FULL");
-  assert.deepEqual(Object.keys(F).filter((id) => !all.includes(id)), [], "SCI_FULL lists no unknown species");
+  const all = [...win.TROUT_SPECIES].map((s) => String(s[0]));
+  assert.equal(all.filter((id) => !(id in F)).join(", "), "", "every species has an entry in SCI_FULL");
+  assert.equal(Object.keys(F).filter((id) => !all.includes(id)).join(", "), "", "SCI_FULL lists no unknown species");
   assert.ok(Object.values(F).every((v) => v === "" || /^[A-Z][a-z]+ [a-z]+( [a-z]+)?$/.test(v)), "SCI_FULL names are full binomials or trinomials");
   console.log("ok scientific names for photos and GBIF");
 }
