@@ -354,6 +354,11 @@ details.adv[open]>div{display:grid;gap:12px;margin-top:12px}
 .tm-when{font-size:.95rem;color:var(--green);white-space:nowrap;padding-top:3px}
 .tm-fish{display:block;width:100%;max-width:400px;height:auto;margin:-4px 0 2px}
 .tm-art{max-height:220px;object-fit:contain;object-position:left center}
+.tm-photo{margin:-4px 0 2px;display:grid;gap:5px}
+.tm-photo img{display:block;width:100%;max-height:260px;object-fit:cover;background:var(--ground);border:1px solid var(--hair)}
+.tm-photo figcaption{font-size:.72rem;line-height:1.35;color:var(--muted)}
+.tm-photo figcaption a{color:inherit}
+.tm-share{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .tm-catches{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .tm-catches li{border:1px solid var(--hair);background:var(--ground);padding:10px 14px;display:grid;gap:3px}
 .tm-catches .cm-h b{font-size:1.05rem}
@@ -746,7 +751,11 @@ header.club .kicker{color:var(--green)}
                 <span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.8" fill="#FFFFFF" stroke="#8DA096" stroke-width="1.3"/></svg>Form</span>
                 <span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4.5" fill="#FFFFFF" stroke="#55655C" stroke-width="1.2" stroke-dasharray="2 1.6"/></svg>Extinct</span>
               </div>
-              <button class="btn ghost small" type="button" data-act="tm-save">Save map as image</button>
+              <div class="tm-share">
+                <button class="btn ghost small" type="button" data-act="tm-share" data-size="post">Share post</button>
+                <button class="btn ghost small" type="button" data-act="tm-share" data-size="story">Share story</button>
+                <button class="btn ghost small" type="button" data-act="tm-save">Save wide map</button>
+              </div>
             </div>
             <p class="tm-note">Pinch, scroll with Ctrl, or use + to zoom. Tap a range to open it. Shaded ranges follow state, province and country lines, or an outline traced around a species' river basins or coast, so they show where a species is native, not its exact waters. Small circles mark species found in a single lake or stream, or ranges not drawn as shapes yet.</p>
           </div>
@@ -1723,6 +1732,7 @@ function buildMap() {
         <path d="${L.land}" fill="#F4F5F1" stroke="#9AA39D" stroke-width="0.7" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
         <path d="${L.borders}" fill="none" stroke="#C9CFCA" stroke-width="0.5" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/>
         <g id="tm-terr">${terr}</g>
+        <g id="tm-gbif" fill="#B3382C" fill-opacity="0.7"></g>
         <g id="tm-dots">${dots}</g>
         <g id="tm-labels" font-family="Inter, system-ui, sans-serif" fill="#0C1A14" stroke="#F4F5F1" paint-order="stroke" stroke-linejoin="round">${labels}</g>
         <circle id="tm-ring" r="8" fill="none" stroke="#B3382C" stroke-width="2" vector-effect="non-scaling-stroke" visibility="hidden"/>
@@ -1777,6 +1787,7 @@ function troutZoomed(pz) {
     if (!hidden) { const [cx, cy] = TM.pts.get(sp.id); el.setAttribute("x", (cx + 8 * u).toFixed(2)); el.setAttribute("y", (cy + 4.5 * u).toFixed(2)); }
   });
   $("#tm-ring").setAttribute("r", (10 * u).toFixed(3));
+  $("#tm-gbif").querySelectorAll("circle").forEach((el) => el.setAttribute("r", (1.7 * u).toFixed(3)));
 }
 function fitIds(ids, maxK = 9) {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -1979,7 +1990,10 @@ function updateSpeciesSheet() {
       <div><dt>Your list</dt><dd>${esc(status)}</dd></div>
       <div><dt>Counts</dt><dd>${esc(counts_)}</dd></div>
     </dl>
-    <div class="host-tools"><button class="btn ghost small" type="button" data-act="tm-show" data-sp="${x.id}">Show on the chart</button></div>`;
+    <div class="host-tools"><button class="btn ghost small" type="button" data-act="tm-show" data-sp="${x.id}">Show on the chart</button></div>
+    <div id="sp-gbif"></div>`;
+  showPhoto(x);
+  drawGbif(x);
   $("#sp-catches").innerHTML = got
     ? `<ul class="tm-catches">${list.map((c) => `<li><div class="cm-h"><b>${c.caughtOn ? esc(fmtD(c.caughtOn, { month: "long", day: "numeric", year: "numeric" })) : "Undated"}</b>${c.water ? `<span class="muted">${esc(c.water)}</span>` : ""}<button type="button" data-act="tm-del" data-k="${esc(c.id)}">Delete</button></div>${c.note ? `<p class="cm-t">${esc(c.note)}</p>` : ""}</li>`).join("")}</ul>`
     : `<p class="muted">${isExtinct(x) ? "Gone before anyone could log one." : "Not logged yet."}</p>`;
@@ -1995,6 +2009,343 @@ async function submitCatch() {
   const ok = await act("catch.add", { speciesId: id, caughtOn, water: $("#k-water").value.trim(), note: $("#k-note").value.trim() },
     had ? "Catch logged" : counts(x) ? `${x.name} is on your life list` : "Logged");
   if (ok) { const w = $("#k-water"), n = $("#k-note"); if (w) w.value = ""; if (n) n.value = ""; }
+}
+
+// Full scientific names for the photo and GBIF lookups (the checklist abbreviates them). Forms and lineages
+// without a name of their own look up their parent taxon; "" means there's no published name to look up.
+const SCI_FULL = {
+  "coastal-cutthroat": "Oncorhynchus clarkii clarkii", "westslope-cutthroat": "Oncorhynchus clarkii lewisi",
+  "yellowstone-cutthroat": "Oncorhynchus clarkii bouvieri", "snake-river-finespotted": "Oncorhynchus clarkii behnkei",
+  "bonneville-cutthroat": "Oncorhynchus clarkii utah", "bear-lake-cutthroat": "Oncorhynchus clarkii utah",
+  "lahontan-cutthroat": "Oncorhynchus clarkii henshawi", "pilot-peak-lahontan": "Oncorhynchus clarkii henshawi",
+  "humboldt-cutthroat": "Oncorhynchus clarkii henshawi", "willow-whitehorse-cutthroat": "Oncorhynchus clarkii henshawi",
+  "paiute-cutthroat": "Oncorhynchus clarkii seleniris", "colorado-river-cutthroat": "Oncorhynchus clarkii pleuriticus",
+  "greenback-cutthroat": "Oncorhynchus clarkii stomias", "rio-grande-cutthroat": "Oncorhynchus clarkii virginalis",
+  "alvord-cutthroat": "Oncorhynchus clarkii alvordensis", "yellowfin-cutthroat": "Oncorhynchus clarkii macdonaldi",
+  "coastal-rainbow": "Oncorhynchus mykiss irideus", "steelhead": "Oncorhynchus mykiss", "kamchatka-steelhead": "Oncorhynchus mykiss mykiss",
+  "columbia-redband": "Oncorhynchus mykiss gairdneri", "great-basin-redband": "Oncorhynchus mykiss newberrii",
+  "mccloud-redband": "Oncorhynchus mykiss stonei", "sheepheaven-redband": "Oncorhynchus mykiss stonei",
+  "warner-lakes-redband": "Oncorhynchus mykiss newberrii", "goose-lake-redband": "Oncorhynchus mykiss newberrii",
+  "eagle-lake-rainbow": "Oncorhynchus mykiss aquilarum", "kern-river-rainbow": "Oncorhynchus mykiss gilberti",
+  "little-kern-golden": "Oncorhynchus mykiss whitei", "california-golden": "Oncorhynchus mykiss aguabonita",
+  "kamloops-rainbow": "Oncorhynchus mykiss", "gerrard-rainbow": "Oncorhynchus mykiss",
+  "apache-trout": "Oncorhynchus apache", "gila-trout": "Oncorhynchus gilae", "mexican-golden": "Oncorhynchus chrysogaster",
+  "rio-yaqui-trout": "", "rio-mayo-trout": "", "rio-conchos-trout": "", "sierra-madre-trouts": "",
+  "san-pedro-martir-trout": "Oncorhynchus mykiss nelsoni",
+  "brown-trout": "Salmo trutta", "sea-trout": "Salmo trutta", "ferox-trout": "Salmo trutta", "gillaroo": "Salmo trutta",
+  "sonaghen": "Salmo trutta", "danube-brown": "Salmo trutta", "iranian-trouts": "Salmo trutta", "atlas-trout": "Salmo trutta",
+  "algerian-trout": "Salmo trutta", "marble-trout": "Salmo marmoratus", "softmouth-trout": "Salmo obtusirostris",
+  "ohrid-trout": "Salmo letnica", "belvica": "Salmo ohridanus", "prespa-trout": "Salmo peristericus", "carpione": "Salmo carpio",
+  "mediterranean-trout": "Salmo cettii", "macrostigma-trout": "Salmo macrostigma", "zrmanja-trout": "Salmo zrmanjaensis",
+  "dinaric-trout": "Salmo farioides", "pelagonian-trout": "Salmo pelagonicus", "aral-trout": "Salmo oxianus",
+  "caspian-trout": "Salmo caspius", "black-sea-trout": "Salmo labrax", "sevan-trout": "Salmo ischchan",
+  "flathead-trout": "Salmo platycephalus", "anatolian-trouts": "Salmo abanticus", "tigris-trout": "Salmo tigridis",
+  "lake-ifni-trout": "Salmo akairos", "sidi-ali-trout": "Salmo pallaryi", "atlantic-salmon": "Salmo salar",
+  "yamame": "Oncorhynchus masou masou", "sakuramasu": "Oncorhynchus masou masou", "amago": "Oncorhynchus masou ishikawae",
+  "satsukimasu": "Oncorhynchus masou ishikawae", "biwamasu": "Oncorhynchus masou", "formosan-landlocked-salmon": "Oncorhynchus masou formosanus",
+  "korean-masu": "Oncorhynchus masou",
+  "nikko-iwana": "Salvelinus leucomaenis pluvius", "yamato-iwana": "Salvelinus leucomaenis japonicus", "gogi": "Salvelinus leucomaenis imbrius",
+  "ezo-iwana": "Salvelinus leucomaenis leucomaenis", "kirikuchi-char": "Salvelinus leucomaenis japonicus",
+  "miyabe-char": "Salvelinus malma miyabei", "oshorokoma": "Salvelinus malma krascheninnikovi", "kundzha": "Salvelinus leucomaenis",
+  "brook-trout": "Salvelinus fontinalis", "coaster-brook-trout": "Salvelinus fontinalis", "salter-brook-trout": "Salvelinus fontinalis",
+  "aurora-trout": "Salvelinus fontinalis timagamiensis", "silver-trout": "Salvelinus agassizii", "lake-trout": "Salvelinus namaycush",
+  "siscowet-humper": "Salvelinus namaycush", "bull-trout": "Salvelinus confluentus", "dolly-varden": "Salvelinus malma",
+  "arctic-char": "Salvelinus alpinus", "sunapee-trout": "Salvelinus alpinus oquassa", "blueback-trout": "Salvelinus alpinus oquassa",
+  "quebec-red-trout": "Salvelinus marstoni", "alpine-char": "Salvelinus umbla", "torgoch": "Salvelinus alpinus",
+  "irish-scottish-char": "Salvelinus alpinus", "lake-constance-char": "Salvelinus profundus", "siberian-char": "Salvelinus alpinus",
+  "boganida-char": "Salvelinus boganidae", "long-finned-char": "Salvelinus svetovidovi", "white-char": "Salvelinus albus",
+  "kronotsky-chars": "", "levanidovs-char": "Salvelinus levanidovi",
+  "siberian-taimen": "Hucho taimen", "danube-huchen": "Hucho hucho", "sichuan-taimen": "Hucho bleekeri", "korean-taimen": "Hucho ishikawae",
+  "sakhalin-taimen": "Parahucho perryi", "sharp-snouted-lenok": "Brachymystax lenok", "blunt-snouted-lenok": "Brachymystax tumensis",
+  "qinling-lenok": "Brachymystax tsinlingensis",
+};
+const sciFull = (x) => (x.id in SCI_FULL ? SCI_FULL[x.id] : String(x.sci || ""));
+
+/* Encyclopedia photos */
+// A species' photo comes from its Wikipedia article (scientific name first, then the common name, then the
+// species without its subspecies), and only when the file is on Wikimedia Commons, so it carries a free licence
+// and an author to credit. Files kept on Wikipedia alone are usually non-free and are skipped. Looked up in the
+// visitor's browser and kept for two weeks.
+const WP = new Map(), WP_TTL = 14 * 864e5;
+const plainText = (h) => new DOMParser().parseFromString(String(h || ""), "text/html").body.textContent.replace(/\s+/g, " ").trim();
+const httpsOnly = (u) => (/^https:\/\//.test(String(u || "")) ? String(u) : "");
+function wpTitles(x) {
+  const sci = sciFull(x), bi = sci.split(" ").slice(0, 2).join(" ");
+  const common = /trout|char|salmon|taimen|lenok|huchen|steelhead|iwana|masu|yamame|amago|gogi|kundzha|oshorokoma|belvica|carpione|gillaroo|sonaghen|torgoch/i.test(x.name) ? x.name : x.name + " trout";
+  return [...new Set([sci, common, sci ? bi : ""].filter(Boolean))];
+}
+function commonsFile(src) {
+  const m = /\/wikipedia\/(commons|en)\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?#]+)/.exec(String(src || ""));
+  return m ? { repo: m[1], name: decodeURIComponent(m[2]) } : null;
+}
+// Hand-picked Wikimedia Commons files for species whose Wikipedia article has no free photo of the fish itself.
+// Each was checked by eye to show the right fish.
+const COMMONS_PICK = {
+  "macrostigma-trout": "Salmo macrostigma.jpg",
+  "pelagonian-trout": "Salmo pelagonicus.jpg",
+  "flathead-trout": "Salmo platycephalus Salmonidae (10.3897-zse.96.55837) Figure 6 (cropped).jpg",
+  "siberian-taimen": "Hucho taimen.jpg",
+  "nikko-iwana": "Nikkou char ニッコウイワナ Salvelinus leucomaenis pluvius.jpg",
+  "gogi": "Salvelinus leucomaenis imbrius.jpg",
+  "ezo-iwana": "Salvelinus leucomaenis leucomaenis Chitose 3.jpg",
+};
+async function commonsInfo(file) {
+  const q = new URL("https://commons.wikimedia.org/w/api.php");
+  for (const [k, v] of Object.entries({ action: "query", format: "json", origin: "*", prop: "imageinfo", iiprop: "url|extmetadata", iiurlwidth: "900", titles: "File:" + file })) q.searchParams.set(k, v);
+  const j = await (await fetch(q)).json();
+  const ii = Object.values((j.query && j.query.pages) || {})[0]?.imageinfo?.[0];
+  const m = (ii && ii.extmetadata) || {}, license = plainText(m.LicenseShortName && m.LicenseShortName.value);
+  if (!ii || !license || !httpsOnly(ii.thumburl || ii.url)) return null;
+  return { src: httpsOnly(ii.thumburl || ii.url), file: httpsOnly(ii.descriptionurl), author: plainText(m.Artist && m.Artist.value).slice(0, 90), license };
+}
+async function wpLookup(x) {
+  if (COMMONS_PICK[x.id]) { const c = await commonsInfo(COMMONS_PICK[x.id]); if (c) return { ...c, title: x.name, article: "" }; }
+  for (const title of wpTitles(x)) {
+    const r = await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(title.replace(/ /g, "_")), { headers: { accept: "application/json" } });
+    if (!r.ok) continue;
+    const s = await r.json();
+    if (s.type !== "standard" || !(s.originalimage || s.thumbnail)) continue;
+    const f = commonsFile((s.originalimage || s.thumbnail).source);
+    if (!f || f.repo !== "commons") continue;
+    const c = await commonsInfo(f.name);
+    if (!c) continue;
+    return { ...c, title: s.title, article: httpsOnly(s.content_urls && s.content_urls.desktop && s.content_urls.desktop.page) };
+  }
+  return null;
+}
+async function wpPhoto(x) {
+  if (WP.has(x.id)) return WP.get(x.id);
+  const key = "tm-wp:" + x.id;
+  try { const c = JSON.parse(localStorage.getItem(key) || "null"); if (c && Date.now() - c.at < WP_TTL) { WP.set(x.id, c.p); return c.p; } } catch (e) {}
+  const job = wpLookup(x).then((p) => { WP.set(x.id, p); try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), p })); } catch (e) {} return p; },
+    () => { WP.delete(x.id); return null; });   // offline or blocked: try again next time
+  WP.set(x.id, job);
+  return job;
+}
+const photoCredit = (p) => `${p.author ? p.author + ", " : ""}${p.license}`;
+function photoFigure(x, p) {
+  const t = String(p.title || "").toLowerCase(), n = x.name.toLowerCase();
+  const other = t && ![n, n + " trout", sciFull(x).toLowerCase()].includes(t);
+  return `<figure class="tm-photo"><img src="${esc(p.src)}" alt="${esc("Photo of " + (p.title || x.name))}" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <figcaption>${other ? `Shown: ${p.article ? `<a href="${esc(p.article)}" target="_blank" rel="noopener">${esc(p.title)}</a>` : esc(p.title)}. ` : ""}Photo: ${esc(photoCredit(p))}${p.file ? `, <a href="${esc(p.file)}" target="_blank" rel="noopener">Wikimedia Commons</a>` : ", Wikimedia Commons"}</figcaption></figure>`;
+}
+function showPhoto(x) {
+  if (ART[x.id]) return;
+  wpPhoto(x).then((p) => {
+    const head = $("#sp-head");
+    if (!p || !head || !S.sheet || S.sheet.sp !== x.id) return;
+    const old = head.querySelector(".tm-fish:not(.tm-art)");
+    if (old) old.outerHTML = photoFigure(x, p);
+  });
+}
+
+/* GBIF records */
+// Where the species has actually been recorded: museum specimens, surveys and observations shared through GBIF,
+// drawn as dots over the shaded native range. Records include stocked and introduced fish, so dots far outside
+// the shading are expected. Up to 900 records per species, fetched in the visitor's browser.
+const GB = new Map();
+const gbifName = (x) => sciFull(x);
+async function gbifRecords(x) {
+  if (GB.has(x.id)) return GB.get(x.id);
+  const job = (async () => {
+    const name = gbifName(x);
+    if (!name) return null;
+    const m = await (await fetch("https://api.gbif.org/v1/species/match?name=" + encodeURIComponent(name))).json();
+    if (!m.usageKey || !["EXACT", "FUZZY"].includes(m.matchType)) return null;
+    // GBIF files most trout subspecies as synonyms of the whole species, so its accepted name for a subspecies
+    // would draw every record of the species. A subspecies keeps only the records filed under its own name.
+    const sub = name.split(" ").length > 2;
+    const key = sub ? m.usageKey : m.acceptedUsageKey || m.usageKey;
+    const pts = [];
+    let total = 0;
+    for (let off = 0; off < 900; off += 300) {
+      const u = `https://api.gbif.org/v1/occurrence/search?taxon_key=${key}&has_coordinate=true&has_geospatial_issue=false&occurrence_status=present&limit=300&offset=${off}`;
+      const j = await (await fetch(u)).json();
+      total = j.count || 0;
+      for (const r of j.results || []) {
+        const lat = +r.decimalLatitude, lon = +r.decimalLongitude;
+        if (Number.isFinite(lat) && Number.isFinite(lon) && lat > -20 && lat < 84) pts.push([lon, lat]);
+      }
+      if (j.endOfRecords) break;
+    }
+    return { key, sub, name: sub ? name : m.species || m.canonicalName || name, pts, total };
+  })().then((r) => { GB.set(x.id, r); return r; }, () => { GB.delete(x.id); return null; });
+  GB.set(x.id, job);
+  return job;
+}
+function drawGbif(x) {
+  const layer = $("#tm-gbif"), fresh = TM.gbFor !== x.id;
+  if (layer && fresh) layer.innerHTML = "";
+  TM.gbFor = x.id;
+  const box = $("#sp-gbif");
+  if (box && !GB.has(x.id)) box.innerHTML = `<p class="muted">Looking up records…</p>`;
+  gbifRecords(x).then((r) => {
+    if (!S.sheet || S.sheet.sp !== x.id) return;
+    const g = $("#tm-gbif"), b = $("#sp-gbif");
+    if (g && r && r.pts.length && !g.firstChild) {
+      const seen = new Set();
+      g.innerHTML = r.pts.map(([lon, lat]) => {
+        const [cx, cy] = proj(lon, lat), k = cx.toFixed(1) + "," + cy.toFixed(1);
+        if (seen.has(k)) return "";
+        seen.add(k);
+        return `<circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="1"/>`;
+      }).join("");
+      applyZoom();
+    }
+    if (!b) return;
+    if (!r) { b.innerHTML = `<p class="muted">No GBIF records under this name.</p>`; return; }
+    const shown = r.pts.length, link = `https://www.gbif.org/species/${encodeURIComponent(r.key)}`;
+    b.innerHTML = `<p class="hint">${shown ? `Red dots on the chart: ${shown.toLocaleString()} of ${r.total.toLocaleString()} records` : "No mapped records"} for <a href="${esc(link)}" target="_blank" rel="noopener">${esc(r.name)}</a> on GBIF${r.sub ? " (only records filed under this subspecies' own name)" : sciFull(x) && x.sci && !/^[A-Z]/.test(x.sci) ? " (the whole species)" : ""}. Records include stocked and introduced fish, so dots outside the shaded native range are expected.</p>`;
+  });
+}
+
+/* Share cards */
+// A life-list card sized for social posts: "post" is 1080×1350 (4:5), "story" 1080×1920 (9:16). On a phone the
+// share sheet opens with the picture attached; elsewhere it downloads.
+function loadImg(src) {
+  return new Promise((res) => {
+    if (!src) return res(null);
+    const im = new Image();
+    im.crossOrigin = "anonymous"; im.referrerPolicy = "no-referrer";
+    im.onload = () => res(im); im.onerror = () => res(null);
+    im.src = src;
+  });
+}
+function fitText(g, text, max) {
+  let t = String(text);
+  if (g.measureText(t).width <= max) return t;
+  while (t.length > 1 && g.measureText(t + "…").width > max) t = t.slice(0, -1);
+  return t + "…";
+}
+// view: the part of the chart to draw, in chart units ({x, y, w, h}); the whole chart when left out.
+function drawChart(g, ox, oy, sc, idx, view) {
+  const L = window.TROUT_LAND, v = view || { x: 0, y: 0, w: L.w, h: L.h };
+  g.save(); g.translate(ox, oy);
+  g.beginPath(); g.rect(0, 0, v.w * sc, v.h * sc); g.clip();
+  g.scale(sc, sc); g.translate(-v.x, -v.y);
+  const outline = new Path2D(outlineD());
+  g.save(); g.clip(outline);
+  g.fillStyle = "#E6EDF0"; g.fill(outline);
+  g.strokeStyle = "#D3DCE0"; g.lineWidth = 0.5; g.stroke(new Path2D(gratD()));
+  const land = new Path2D(L.land);
+  g.fillStyle = "#F4F5F1"; g.fill(land); g.strokeStyle = "#9AA39D"; g.lineWidth = 0.6; g.stroke(land);
+  g.setLineDash([2, 2]); g.strokeStyle = "#C9CFCA"; g.lineWidth = 0.4; g.stroke(new Path2D(L.borders)); g.setLineDash([]);
+  const order = [...SP].sort((a, b) => b.rad - a.rad);
+  order.forEach((x) => {
+    const st = TM_STYLE[spState(x, idx)], p = new Path2D(hasShape(x) ? L.ranges[x.id] : circleD(x.lat, x.lon, x.rad));
+    g.globalAlpha = washOf(x, st); g.fillStyle = st.tf; g.fill(p, "evenodd");
+    g.globalAlpha = st.tso; g.strokeStyle = st.ts; g.lineWidth = 0.6; g.lineJoin = "round"; g.setLineDash(st.dash ? [2, 1.5] : []); g.stroke(p);
+  });
+  g.globalAlpha = 1; g.setLineDash([]);
+  order.forEach((x) => {
+    const st = TM_STYLE[spState(x, idx)], [cx, cy] = TM.pts.get(x.id);
+    g.beginPath(); g.arc(cx, cy, isForm(x) ? 1.5 : 2.4, 0, Math.PI * 2);
+    g.fillStyle = st.df; g.fill(); g.strokeStyle = st.ds; g.lineWidth = 0.8; g.stroke();
+  });
+  g.restore();
+  g.strokeStyle = "#8DA096"; g.lineWidth = 0.8; g.stroke(outline);
+  g.restore();
+}
+// The part of the chart a card shows: the ranges of what's been caught, padded, widened or heightened to the
+// card's box and kept inside the chart. Nothing caught yet: the whole chart.
+function cardView(idx, boxW, boxH) {
+  const L = window.TROUT_LAND, svg = TM.svg;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  idx.forEach((_, id) => {
+    const el = svg && svg.querySelector(`#tm-terr path[data-sp="${CSS.escape(id)}"]`);
+    let b = null; try { b = el && el.getBBox(); } catch (e) {}
+    if (!b || !b.width) return;
+    x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.width); y1 = Math.max(y1, b.y + b.height);
+  });
+  if (!(x1 > x0)) return { x: 0, y: 0, w: L.w, h: L.h };
+  const pad = Math.max(x1 - x0, y1 - y0) * 0.18 + 12;
+  x0 -= pad; y0 -= pad; x1 += pad; y1 += pad;
+  let w = x1 - x0, h = y1 - y0;
+  const want = boxW / boxH;
+  if (w / h < want) { const nw = h * want; x0 -= (nw - w) / 2; w = nw; } else { const nh = w / want; y0 -= (nh - h) / 2; h = nh; }
+  w = Math.min(w, L.w); h = Math.min(h, L.h);   // a wide spread of catches shows the whole width, letterboxed
+  x0 = Math.max(0, Math.min(L.w - w, x0)); y0 = Math.max(0, Math.min(L.h - h, y0));
+  return { x: x0, y: y0, w, h };
+}
+async function shareCard(kind) {
+  if (!TM.built) { toast("The chart is still loading."); return; }
+  const W = 1080, H = kind === "story" ? 1920 : 1350, L = window.TROUT_LAND;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const g = cv.getContext("2d");
+  if (!g || !window.Path2D) { toast("This browser can't make the image."); return; }
+  toast("Making your card…");
+  try { await document.fonts.ready; } catch (e) {}
+  const idx = catchIdx(), full = SP.filter(counts), got = full.filter((x) => idx.has(x.id)).length;
+  const name = S.members.get(S.me.id)?.handle;
+  const ink = "#0C1A14", muted = "#55655C", green = "#0F6B4F";
+  g.fillStyle = "#F6F4EF"; g.fillRect(0, 0, W, H);
+  g.strokeStyle = "#8DA096"; g.lineWidth = 2; g.strokeRect(28, 28, W - 56, H - 56); g.lineWidth = 1; g.strokeRect(38, 38, W - 76, H - 76);
+  const story = kind === "story";
+  let y = story ? 170 : 120;
+  g.textAlign = "center";
+  g.fillStyle = muted; g.font = "600 26px ui-monospace, Menlo, monospace";
+  g.fillText("TROUT LIFE LIST", W / 2, y);
+  g.fillStyle = ink; g.font = `700 ${story ? 76 : 64}px Georgia, "Times New Roman", serif`;
+  g.fillText(fitText(g, name || "My life list", W - 160), W / 2, y += story ? 96 : 82);
+  g.fillStyle = green; g.font = `700 ${story ? 120 : 100}px Inter, system-ui, sans-serif`;
+  g.fillText(`${got} / ${full.length}`, W / 2, y += story ? 150 : 124);
+  g.fillStyle = muted; g.font = "30px Inter, system-ui, sans-serif";
+  g.fillText(`species caught · ${fmtD(todayStr(), { month: "long", day: "numeric", year: "numeric" })}`, W / 2, y += 50);
+  // the chart, zoomed to where the catches are
+  const mapW = W - 100, boxH = story ? (idx.size > 3 ? 500 : 820) : (idx.size ? 440 : 640);
+  const view = cardView(idx, mapW, boxH), sc = Math.min(mapW / view.w, boxH / view.h), mapH = view.h * sc, mx = (W - view.w * sc) / 2;
+  y += story ? 60 : 40;
+  drawChart(g, mx, y, sc, idx, view);
+  g.strokeStyle = "#C9CFCA"; g.lineWidth = 1; g.strokeRect(mx + 0.5, y + 0.5, view.w * sc - 1, mapH - 1);
+  y += mapH + (story ? 70 : 44);
+  // most recent catches, with photos
+  const recent = [...idx.entries()].map(([id, list]) => ({ x: SPM.get(id), when: firstCaught(list) || "" })).filter((r) => r.x)
+    .sort((a, b) => (b.when > a.when ? 1 : b.when < a.when ? -1 : 0)).slice(0, story ? 6 : 3);
+  const credits = [];
+  if (recent.length) {
+    {   // centre the catches between the chart and the footer
+      const cols0 = 3, cw0 = (W - 120 - 48) / cols0, block = 22 + Math.ceil(recent.length / cols0) * (cw0 * 0.66 + 96);
+      const room = H - 150 - (y - (story ? 70 : 44)) - block;
+      y = (y - (story ? 70 : 44)) + Math.max(story ? 70 : 44, room / 2);
+    }
+    g.textAlign = "left"; g.fillStyle = muted; g.font = "600 24px ui-monospace, Menlo, monospace";
+    g.fillText("LATEST ON THE LIST", 60, y); y += 22;
+    const cols = 3, gap = 24, cw = (W - 120 - gap * (cols - 1)) / cols, ch = cw * 0.66;
+    const photos = await Promise.all(recent.map(async (r) => { const p = ART[r.x.id] ? null : await wpPhoto(r.x); return { p, im: await loadImg(ART[r.x.id] || (p && p.src)) }; }));
+    recent.forEach((r, i) => {
+      const cx = 60 + (i % cols) * (cw + gap), cy = y + Math.floor(i / cols) * (ch + 96);
+      const { p, im } = photos[i];
+      g.save(); g.beginPath(); g.rect(cx, cy, cw, ch); g.clip();
+      g.fillStyle = "#E6EDF0"; g.fillRect(cx, cy, cw, ch);
+      if (im) { const s = Math.max(cw / im.width, ch / im.height), iw = im.width * s, ih = im.height * s; g.drawImage(im, cx + (cw - iw) / 2, cy + (ch - ih) / 2, iw, ih); if (p) credits.push(photoCredit(p)); }
+      g.restore();
+      g.strokeStyle = "#C9CFCA"; g.lineWidth = 1; g.strokeRect(cx + 0.5, cy + 0.5, cw - 1, ch - 1);
+      g.fillStyle = ink; g.font = "600 26px Inter, system-ui, sans-serif";
+      g.fillText(fitText(g, r.x.name, cw), cx, cy + ch + 36);
+      g.fillStyle = muted; g.font = "22px Inter, system-ui, sans-serif";
+      g.fillText(r.when ? fmtD(r.when, { month: "short", day: "numeric", year: "numeric" }) : "Undated", cx, cy + ch + 66);
+    });
+  }
+  // footer: where it's from, and photo credits the licences require
+  g.textAlign = "center";
+  g.fillStyle = ink; g.font = "600 30px Inter, system-ui, sans-serif";
+  g.fillText("flyfisher.ai/trout", W / 2, H - (credits.length ? 120 : 84));
+  g.fillStyle = muted; g.font = "17px Inter, system-ui, sans-serif";
+  g.fillText("Ranges: Natural Earth and traced basins.", W / 2, H - (credits.length ? 88 : 56));
+  if (credits.length) g.fillText(fitText(g, "Photos via Wikimedia Commons: " + [...new Set(credits)].join(" · "), W - 120), W / 2, H - 62);
+  let blob;
+  try { blob = await new Promise((res) => cv.toBlob(res, "image/png")); } catch (e) { blob = null; }   // a photo without CORS taints the canvas
+  if (!blob) { toast("Couldn't make the image."); return; }
+  const file = new File([blob], story ? "trout-life-list-story.png" : "trout-life-list.png", { type: "image/png" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: "My trout life list", text: `${got} of ${full.length} trout species · flyfisher.ai/trout` }); } catch (e) { /* closed the share sheet */ }
+    return;
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(file); a.download = file.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast("Saved " + file.name);
 }
 
 /* Saved image of the chart */
@@ -3170,10 +3521,11 @@ document.addEventListener("click", async (e) => {
     case "ga-evretry": GA.ev = null; GA.evErr = false; renderGA(); break;
     case "tm-zin": if (TM.pz) TM.pz.zoomStep(2); break;
     case "tm-zout": if (TM.pz) TM.pz.zoomStep(0.5); break;
-    case "tm-world": if (!TM.pz) break; TM.sel = null; if (TM.focus) { TM.focus = null; renderTroutTab(); } else paintMap(); TM.pz.animateTo({ k: 1, x: 0, y: 0 }); break;
+    case "tm-world": if (!TM.pz) break; TM.sel = null; TM.gbFor = null; $("#tm-gbif").innerHTML = ""; if (TM.focus) { TM.focus = null; renderTroutTab(); } else paintMap(); TM.pz.animateTo({ k: 1, x: 0, y: 0 }); break;
     case "tm-unfocus": focusBoard(TM.focus); break;
     case "tm-retry": ensureTroutMap(); break;
     case "tm-save": await saveMapImage(); break;
+    case "tm-share": await shareCard(a.dataset.size === "story" ? "story" : "post"); break;
     case "tm-show": await showOnMap(a.dataset.sp); break;
     case "tm-del": await act("catch.delete", { id: a.dataset.k }, "Catch removed"); break;
     case "copy-announce": copyText($("#announce-text").value, $("#announce"), "Copied. Paste it into your group text."); break;

@@ -74,3 +74,16 @@ assert.ok(read("../src/trout-land.js").length < 450000, "the land file stays und
 ok("the built page draws, hit-tests and labels the shapes, and the land file stays small");
 
 console.log("all " + n + " trout range checks passed");
+
+// Every checklist entry has a full scientific name (or "") for the photo and GBIF lookups.
+{
+  const src = readFileSync(new URL("../src/club.html", import.meta.url), "utf8");
+  const m = /const SCI_FULL = (\{[\s\S]*?\n\});/.exec(src);
+  assert.ok(m, "src/club.html defines SCI_FULL");
+  const F = Function("return " + m[1])();
+  const all = [...win.TROUT_SPECIES].map((s) => String(s[0]));
+  assert.equal(all.filter((id) => !(id in F)).join(", "), "", "every species has an entry in SCI_FULL");
+  assert.equal(Object.keys(F).filter((id) => !all.includes(id)).join(", "), "", "SCI_FULL lists no unknown species");
+  assert.ok(Object.values(F).every((v) => v === "" || /^[A-Z][a-z]+ [a-z]+( [a-z]+)?$/.test(v)), "SCI_FULL names are full binomials or trinomials");
+  console.log("ok scientific names for photos and GBIF");
+}
