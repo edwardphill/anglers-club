@@ -3356,7 +3356,8 @@ async function wpPhoto(x) {
 }
 const photoCredit = (p) => `${p.author ? p.author + ", " : ""}${p.license}`;
 function photoFigure(x, p) {
-  const other = p.title && p.title.toLowerCase() !== x.name.toLowerCase() && p.title.toLowerCase() !== String(x.sci || "").toLowerCase();
+  const t = String(p.title || "").toLowerCase(), n = x.name.toLowerCase();
+  const other = t && ![n, n + " trout", sciFull(x).toLowerCase()].includes(t);
   return `<figure class="tm-photo"><img src="${esc(p.src)}" alt="${esc("Photo of " + (p.title || x.name))}" crossorigin="anonymous" referrerpolicy="no-referrer">
     <figcaption>${other ? `Shown: ${p.article ? `<a href="${esc(p.article)}" target="_blank" rel="noopener">${esc(p.title)}</a>` : esc(p.title)}. ` : ""}Photo: ${esc(photoCredit(p))}${p.file ? `, <a href="${esc(p.file)}" target="_blank" rel="noopener">Wikimedia Commons</a>` : ", Wikimedia Commons"}</figcaption></figure>`;
 }
@@ -3384,10 +3385,11 @@ async function gbifRecords(x) {
     const m = await (await fetch("https://api.gbif.org/v1/species/match?name=" + encodeURIComponent(name))).json();
     // A subspecies GBIF doesn't list matches its species ("HIGHERRANK"); keep that, and say so on the sheet.
     if (!m.usageKey || !(["EXACT", "FUZZY"].includes(m.matchType) || (m.matchType === "HIGHERRANK" && m.rank === "SPECIES"))) return null;
+    const key = m.acceptedUsageKey || m.usageKey;   // an older spelling matches a synonym; the records sit on the accepted name
     const pts = [];
     let total = 0;
     for (let off = 0; off < 900; off += 300) {
-      const u = `https://api.gbif.org/v1/occurrence/search?taxon_key=${m.usageKey}&has_coordinate=true&has_geospatial_issue=false&occurrence_status=present&limit=300&offset=${off}`;
+      const u = `https://api.gbif.org/v1/occurrence/search?taxon_key=${key}&has_coordinate=true&has_geospatial_issue=false&occurrence_status=present&limit=300&offset=${off}`;
       const j = await (await fetch(u)).json();
       total = j.count || 0;
       for (const r of j.results || []) {
@@ -3396,7 +3398,7 @@ async function gbifRecords(x) {
       }
       if (j.endOfRecords) break;
     }
-    return { key: m.usageKey, rank: m.rank, name: m.scientificName, pts, total };
+    return { key, rank: m.rank, name: m.acceptedUsageKey ? (m.species && m.rank === "SPECIES" ? m.species : m.canonicalName || m.scientificName) : m.scientificName, pts, total };
   })().then((r) => { GB.set(x.id, r); return r; }, () => { GB.delete(x.id); return null; });
   GB.set(x.id, job);
   return job;
