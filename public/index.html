@@ -3383,9 +3383,11 @@ async function gbifRecords(x) {
     const name = gbifName(x);
     if (!name) return null;
     const m = await (await fetch("https://api.gbif.org/v1/species/match?name=" + encodeURIComponent(name))).json();
-    // A subspecies GBIF doesn't list matches its species ("HIGHERRANK"); keep that, and say so on the sheet.
-    if (!m.usageKey || !(["EXACT", "FUZZY"].includes(m.matchType) || (m.matchType === "HIGHERRANK" && m.rank === "SPECIES"))) return null;
-    const key = m.acceptedUsageKey || m.usageKey;   // an older spelling matches a synonym; the records sit on the accepted name
+    if (!m.usageKey || !["EXACT", "FUZZY"].includes(m.matchType)) return null;
+    // GBIF files most trout subspecies as synonyms of the whole species, so its accepted name for a subspecies
+    // would draw every record of the species. A subspecies keeps only the records filed under its own name.
+    const sub = name.split(" ").length > 2;
+    const key = sub ? m.usageKey : m.acceptedUsageKey || m.usageKey;
     const pts = [];
     let total = 0;
     for (let off = 0; off < 900; off += 300) {
@@ -3398,7 +3400,7 @@ async function gbifRecords(x) {
       }
       if (j.endOfRecords) break;
     }
-    return { key, rank: m.rank, name: m.acceptedUsageKey ? (m.species && m.rank === "SPECIES" ? m.species : m.canonicalName || m.scientificName) : m.scientificName, pts, total };
+    return { key, sub, name: sub ? name : m.species || m.canonicalName || name, pts, total };
   })().then((r) => { GB.set(x.id, r); return r; }, () => { GB.delete(x.id); return null; });
   GB.set(x.id, job);
   return job;
@@ -3425,7 +3427,7 @@ function drawGbif(x) {
     if (!b) return;
     if (!r) { b.innerHTML = `<p class="muted">No GBIF records under this name.</p>`; return; }
     const shown = r.pts.length, link = `https://www.gbif.org/species/${encodeURIComponent(r.key)}`;
-    b.innerHTML = `<p class="hint">${shown ? `Red dots on the chart: ${shown.toLocaleString()} of ${r.total.toLocaleString()} records` : "No mapped records"} for <a href="${esc(link)}" target="_blank" rel="noopener">${esc(r.name)}</a> on GBIF${r.rank && r.rank !== "SUBSPECIES" && /\s\S+\s\S+/.test(gbifName(x)) ? ` (GBIF files these under the ${esc(String(r.rank).toLowerCase())})` : ""}. Records include stocked and introduced fish, so dots outside the shaded native range are expected.</p>`;
+    b.innerHTML = `<p class="hint">${shown ? `Red dots on the chart: ${shown.toLocaleString()} of ${r.total.toLocaleString()} records` : "No mapped records"} for <a href="${esc(link)}" target="_blank" rel="noopener">${esc(r.name)}</a> on GBIF${r.sub ? " (only records filed under this subspecies' own name)" : sciFull(x) && x.sci && !/^[A-Z]/.test(x.sci) ? " (the whole species)" : ""}. Records include stocked and introduced fish, so dots outside the shaded native range are expected.</p>`;
   });
 }
 
