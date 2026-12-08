@@ -3259,6 +3259,56 @@ async function submitCatch() {
   if (ok) { const w = $("#k-water"), n = $("#k-note"); if (w) w.value = ""; if (n) n.value = ""; }
 }
 
+// Full scientific names for the photo and GBIF lookups (the checklist abbreviates them). Forms and lineages
+// without a name of their own look up their parent taxon; "" means there's no published name to look up.
+const SCI_FULL = {
+  "coastal-cutthroat": "Oncorhynchus clarkii clarkii", "westslope-cutthroat": "Oncorhynchus clarkii lewisi",
+  "yellowstone-cutthroat": "Oncorhynchus clarkii bouvieri", "snake-river-finespotted": "Oncorhynchus clarkii behnkei",
+  "bonneville-cutthroat": "Oncorhynchus clarkii utah", "bear-lake-cutthroat": "Oncorhynchus clarkii utah",
+  "lahontan-cutthroat": "Oncorhynchus clarkii henshawi", "pilot-peak-lahontan": "Oncorhynchus clarkii henshawi",
+  "humboldt-cutthroat": "Oncorhynchus clarkii henshawi", "willow-whitehorse-cutthroat": "Oncorhynchus clarkii henshawi",
+  "paiute-cutthroat": "Oncorhynchus clarkii seleniris", "colorado-river-cutthroat": "Oncorhynchus clarkii pleuriticus",
+  "greenback-cutthroat": "Oncorhynchus clarkii stomias", "rio-grande-cutthroat": "Oncorhynchus clarkii virginalis",
+  "alvord-cutthroat": "Oncorhynchus clarkii alvordensis", "yellowfin-cutthroat": "Oncorhynchus clarkii macdonaldi",
+  "coastal-rainbow": "Oncorhynchus mykiss irideus", "steelhead": "Oncorhynchus mykiss", "kamchatka-steelhead": "Oncorhynchus mykiss mykiss",
+  "columbia-redband": "Oncorhynchus mykiss gairdneri", "great-basin-redband": "Oncorhynchus mykiss newberrii",
+  "mccloud-redband": "Oncorhynchus mykiss stonei", "sheepheaven-redband": "Oncorhynchus mykiss stonei",
+  "warner-lakes-redband": "Oncorhynchus mykiss newberrii", "goose-lake-redband": "Oncorhynchus mykiss newberrii",
+  "eagle-lake-rainbow": "Oncorhynchus mykiss aquilarum", "kern-river-rainbow": "Oncorhynchus mykiss gilberti",
+  "little-kern-golden": "Oncorhynchus mykiss whitei", "california-golden": "Oncorhynchus mykiss aguabonita",
+  "kamloops-rainbow": "Oncorhynchus mykiss", "gerrard-rainbow": "Oncorhynchus mykiss",
+  "apache-trout": "Oncorhynchus apache", "gila-trout": "Oncorhynchus gilae", "mexican-golden": "Oncorhynchus chrysogaster",
+  "rio-yaqui-trout": "", "rio-mayo-trout": "", "rio-conchos-trout": "", "sierra-madre-trouts": "",
+  "san-pedro-martir-trout": "Oncorhynchus mykiss nelsoni",
+  "brown-trout": "Salmo trutta", "sea-trout": "Salmo trutta", "ferox-trout": "Salmo trutta", "gillaroo": "Salmo trutta",
+  "sonaghen": "Salmo trutta", "danube-brown": "Salmo trutta", "iranian-trouts": "Salmo trutta", "atlas-trout": "Salmo trutta",
+  "algerian-trout": "Salmo trutta", "marble-trout": "Salmo marmoratus", "softmouth-trout": "Salmo obtusirostris",
+  "ohrid-trout": "Salmo letnica", "belvica": "Salmo ohridanus", "prespa-trout": "Salmo peristericus", "carpione": "Salmo carpio",
+  "mediterranean-trout": "Salmo cettii", "macrostigma-trout": "Salmo macrostigma", "zrmanja-trout": "Salmo zrmanjaensis",
+  "dinaric-trout": "Salmo farioides", "pelagonian-trout": "Salmo pelagonicus", "aral-trout": "Salmo oxianus",
+  "caspian-trout": "Salmo caspius", "black-sea-trout": "Salmo labrax", "sevan-trout": "Salmo ischchan",
+  "flathead-trout": "Salmo platycephalus", "anatolian-trouts": "Salmo abanticus", "tigris-trout": "Salmo tigridis",
+  "lake-ifni-trout": "Salmo akairos", "sidi-ali-trout": "Salmo pallaryi", "atlantic-salmon": "Salmo salar",
+  "yamame": "Oncorhynchus masou masou", "sakuramasu": "Oncorhynchus masou masou", "amago": "Oncorhynchus masou ishikawae",
+  "satsukimasu": "Oncorhynchus masou ishikawae", "biwamasu": "Oncorhynchus masou", "formosan-landlocked-salmon": "Oncorhynchus masou formosanus",
+  "korean-masu": "Oncorhynchus masou",
+  "nikko-iwana": "Salvelinus leucomaenis pluvius", "yamato-iwana": "Salvelinus leucomaenis japonicus", "gogi": "Salvelinus leucomaenis imbrius",
+  "ezo-iwana": "Salvelinus leucomaenis leucomaenis", "kirikuchi-char": "Salvelinus leucomaenis japonicus",
+  "miyabe-char": "Salvelinus malma miyabei", "oshorokoma": "Salvelinus malma krascheninnikovi", "kundzha": "Salvelinus leucomaenis",
+  "brook-trout": "Salvelinus fontinalis", "coaster-brook-trout": "Salvelinus fontinalis", "salter-brook-trout": "Salvelinus fontinalis",
+  "aurora-trout": "Salvelinus fontinalis timagamiensis", "silver-trout": "Salvelinus agassizii", "lake-trout": "Salvelinus namaycush",
+  "siscowet-humper": "Salvelinus namaycush", "bull-trout": "Salvelinus confluentus", "dolly-varden": "Salvelinus malma",
+  "arctic-char": "Salvelinus alpinus", "sunapee-trout": "Salvelinus alpinus oquassa", "blueback-trout": "Salvelinus alpinus oquassa",
+  "quebec-red-trout": "Salvelinus marstoni", "alpine-char": "Salvelinus umbla", "torgoch": "Salvelinus alpinus",
+  "irish-scottish-char": "Salvelinus alpinus", "lake-constance-char": "Salvelinus profundus", "siberian-char": "Salvelinus alpinus",
+  "boganida-char": "Salvelinus boganidae", "long-finned-char": "Salvelinus svetovidovi", "white-char": "Salvelinus albus",
+  "kronotsky-chars": "", "levanidovs-char": "Salvelinus levanidovi",
+  "siberian-taimen": "Hucho taimen", "danube-huchen": "Hucho hucho", "sichuan-taimen": "Hucho bleekeri", "korean-taimen": "Hucho ishikawae",
+  "sakhalin-taimen": "Parahucho perryi", "sharp-snouted-lenok": "Brachymystax lenok", "blunt-snouted-lenok": "Brachymystax tumensis",
+  "qinling-lenok": "Brachymystax tsinlingensis",
+};
+const sciFull = (x) => (x.id in SCI_FULL ? SCI_FULL[x.id] : String(x.sci || ""));
+
 /* Encyclopedia photos */
 // A species' photo comes from its Wikipedia article (scientific name first, then the common name, then the
 // species without its subspecies), and only when the file is on Wikimedia Commons, so it carries a free licence
@@ -3268,10 +3318,9 @@ const WP = new Map(), WP_TTL = 14 * 864e5;
 const plainText = (h) => new DOMParser().parseFromString(String(h || ""), "text/html").body.textContent.replace(/\s+/g, " ").trim();
 const httpsOnly = (u) => (/^https:\/\//.test(String(u || "")) ? String(u) : "");
 function wpTitles(x) {
-  const sci = String(x.sci || "").replace(/\(.*?\)/g, " ").replace(/\s+/g, " ").trim();
-  const ok = sci && !/\b(spp?|sp)\.?(\s|$)|complex|\bcf\.|\//i.test(sci);
-  const bi = ok ? sci.split(" ").slice(0, 2).join(" ") : "";
-  return [...new Set([ok ? sci : "", x.name, bi].filter(Boolean))];
+  const sci = sciFull(x), bi = sci.split(" ").slice(0, 2).join(" ");
+  const common = /trout|char|salmon|taimen|lenok|huchen|steelhead|iwana|masu|yamame|amago|gogi|kundzha|oshorokoma|belvica|carpione|gillaroo|sonaghen|torgoch/i.test(x.name) ? x.name : x.name + " trout";
+  return [...new Set([sci, common, sci ? bi : ""].filter(Boolean))];
 }
 function commonsFile(src) {
   const m = /\/wikipedia\/(commons|en)\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?#]+)/.exec(String(src || ""));
@@ -3326,17 +3375,15 @@ function showPhoto(x) {
 // drawn as dots over the shaded native range. Records include stocked and introduced fish, so dots far outside
 // the shading are expected. Up to 900 records per species, fetched in the visitor's browser.
 const GB = new Map();
-function gbifName(x) {
-  const n = String(x.sci || "").replace(/\(.*?\)/g, " ").replace(/\s+/g, " ").trim();
-  return n && !/\b(spp?|sp)\.?(\s|$)|complex|\//i.test(n) ? n : "";
-}
+const gbifName = (x) => sciFull(x);
 async function gbifRecords(x) {
   if (GB.has(x.id)) return GB.get(x.id);
   const job = (async () => {
     const name = gbifName(x);
     if (!name) return null;
     const m = await (await fetch("https://api.gbif.org/v1/species/match?name=" + encodeURIComponent(name))).json();
-    if (!m.usageKey || !["EXACT", "FUZZY"].includes(m.matchType)) return null;
+    // A subspecies GBIF doesn't list matches its species ("HIGHERRANK"); keep that, and say so on the sheet.
+    if (!m.usageKey || !(["EXACT", "FUZZY"].includes(m.matchType) || (m.matchType === "HIGHERRANK" && m.rank === "SPECIES"))) return null;
     const pts = [];
     let total = 0;
     for (let off = 0; off < 900; off += 300) {
