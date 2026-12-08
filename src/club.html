@@ -2199,10 +2199,12 @@ function fitText(g, text, max) {
   while (t.length > 1 && g.measureText(t + "…").width > max) t = t.slice(0, -1);
   return t + "…";
 }
-function drawChart(g, ox, oy, sc, idx) {
-  const L = window.TROUT_LAND;
-  g.save(); g.translate(ox, oy); g.scale(sc, sc);
-  g.beginPath(); g.rect(0, 0, L.w, L.h); g.clip();
+// view: the part of the chart to draw, in chart units ({x, y, w, h}); the whole chart when left out.
+function drawChart(g, ox, oy, sc, idx, view) {
+  const L = window.TROUT_LAND, v = view || { x: 0, y: 0, w: L.w, h: L.h };
+  g.save(); g.translate(ox, oy);
+  g.beginPath(); g.rect(0, 0, v.w * sc, v.h * sc); g.clip();
+  g.scale(sc, sc); g.translate(-v.x, -v.y);
   const outline = new Path2D(outlineD());
   g.save(); g.clip(outline);
   g.fillStyle = "#E6EDF0"; g.fill(outline);
@@ -2225,6 +2227,27 @@ function drawChart(g, ox, oy, sc, idx) {
   g.restore();
   g.strokeStyle = "#8DA096"; g.lineWidth = 0.8; g.stroke(outline);
   g.restore();
+}
+// The part of the chart a card shows: the ranges of what's been caught, padded, widened or heightened to the
+// card's box and kept inside the chart. Nothing caught yet: the whole chart.
+function cardView(idx, boxW, boxH) {
+  const L = window.TROUT_LAND, svg = TM.svg;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  idx.forEach((_, id) => {
+    const el = svg && svg.querySelector(`#tm-terr path[data-sp="${CSS.escape(id)}"]`);
+    let b = null; try { b = el && el.getBBox(); } catch (e) {}
+    if (!b || !b.width) return;
+    x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.width); y1 = Math.max(y1, b.y + b.height);
+  });
+  if (!(x1 > x0)) return { x: 0, y: 0, w: L.w, h: L.h };
+  const pad = Math.max(x1 - x0, y1 - y0) * 0.18 + 12;
+  x0 -= pad; y0 -= pad; x1 += pad; y1 += pad;
+  let w = x1 - x0, h = y1 - y0;
+  const want = boxW / boxH;
+  if (w / h < want) { const nw = h * want; x0 -= (nw - w) / 2; w = nw; } else { const nh = w / want; y0 -= (nh - h) / 2; h = nh; }
+  w = Math.min(w, L.w); h = Math.min(h, L.h);   // a wide spread of catches shows the whole width, letterboxed
+  x0 = Math.max(0, Math.min(L.w - w, x0)); y0 = Math.max(0, Math.min(L.h - h, y0));
+  return { x: x0, y: y0, w, h };
 }
 async function shareCard(kind) {
   if (!TM.built) { toast("The chart is still loading."); return; }
@@ -2250,16 +2273,23 @@ async function shareCard(kind) {
   g.fillText(`${got} / ${full.length}`, W / 2, y += story ? 150 : 124);
   g.fillStyle = muted; g.font = "30px Inter, system-ui, sans-serif";
   g.fillText(`species caught · ${fmtD(todayStr(), { month: "long", day: "numeric", year: "numeric" })}`, W / 2, y += 50);
-  // the chart, full width
-  const mapW = W - 100, sc = mapW / L.w, mapH = L.h * sc;
+  // the chart, zoomed to where the catches are
+  const mapW = W - 100, boxH = story ? (idx.size > 3 ? 500 : 820) : (idx.size ? 440 : 640);
+  const view = cardView(idx, mapW, boxH), sc = Math.min(mapW / view.w, boxH / view.h), mapH = view.h * sc, mx = (W - view.w * sc) / 2;
   y += story ? 60 : 40;
-  drawChart(g, 50, y, sc, idx);
+  drawChart(g, mx, y, sc, idx, view);
+  g.strokeStyle = "#C9CFCA"; g.lineWidth = 1; g.strokeRect(mx + 0.5, y + 0.5, view.w * sc - 1, mapH - 1);
   y += mapH + (story ? 70 : 44);
   // most recent catches, with photos
   const recent = [...idx.entries()].map(([id, list]) => ({ x: SPM.get(id), when: firstCaught(list) || "" })).filter((r) => r.x)
     .sort((a, b) => (b.when > a.when ? 1 : b.when < a.when ? -1 : 0)).slice(0, story ? 6 : 3);
   const credits = [];
   if (recent.length) {
+    {   // centre the catches between the chart and the footer
+      const cols0 = 3, cw0 = (W - 120 - 48) / cols0, block = 22 + Math.ceil(recent.length / cols0) * (cw0 * 0.66 + 96);
+      const room = H - 150 - (y - (story ? 70 : 44)) - block;
+      y = (y - (story ? 70 : 44)) + Math.max(story ? 70 : 44, room / 2);
+    }
     g.textAlign = "left"; g.fillStyle = muted; g.font = "600 24px ui-monospace, Menlo, monospace";
     g.fillText("LATEST ON THE LIST", 60, y); y += 22;
     const cols = 3, gap = 24, cw = (W - 120 - gap * (cols - 1)) / cols, ch = cw * 0.66;
