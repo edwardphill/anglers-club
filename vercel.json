@@ -27,6 +27,7 @@
       "source": "/my-shop",
       "destination": "/index.html"
     },
+    { "source": "/privacy", "destination": "/privacy.html" },
     { "source": "/fly-picker", "destination": "/api/page?kind=flypicker" },
     { "source": "/trip-planner", "destination": "/api/page?kind=tripplanner" },
     { "source": "/river-report-tool", "destination": "/api/page?kind=rivertool" },
