@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tennessee River Catch Map · Fly AI</title>
+<meta name="description" content="Log a catch from a fish photo: the map reads the photo's location and date, finds the river from the USGS National Hydrography Dataset, and lights up that river. Trout go on your Trout Map life list.">
+<link rel="canonical" href="https://www.flyfisher.ai/catch-map">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eef1,#0b1820);--land:light-dark(#f7f8f5,#14242d);--tn:light-dark(#dfe8dc,#1b3138);--ink:light-dark(#0d1e27,#e8f0f2);--mute:light-dark(#5a6b73,#93a7b0);--line:light-dark(#d3dce0,#243943);--panel:light-dark(#ffffff,#102029);--navy:#0b2a3c;--water:light-dark(#3d8fc4,#4fa3d6);--lake:light-dark(#a9d1ea,#1f4f6b);--hot:#ff5a1f;--hot2:#ffb21f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+h1,h2,h3{font-family:"Barlow Condensed",Inter,sans-serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hot2);outline-offset:2px}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:600}
+.btn.hot{background:var(--hot);border-color:var(--hot);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--navy);color:#fff;display:flex;align-items:center;gap:16px;padding:10px 16px;flex-wrap:wrap}
+header .home{color:#9fc3d6;text-decoration:none;font-size:13px;font-weight:600;display:block;margin-bottom:2px}
+header h1{font-size:30px;letter-spacing:.2px}
+header h1 small{display:block;font:500 13px Inter,sans-serif;color:#9fc3d6;letter-spacing:0}
+.stats{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
+.stats div{font-size:13px;color:#9fc3d6}
+.stats b{display:block;font:700 26px "Barlow Condensed",sans-serif;color:#fff;line-height:1}
+.stats b.h{color:var(--hot2)}
+</style>
+<header>
+  <div><a class="home" href="/">← Fly AI</a><h1>Tennessee River Catch Map<small>Drop a fish photo. It finds the river. The river lights up.</small></h1></div>
+  <div class="stats">
+    <div><b id="sC">0</b>catches</div>
+    <div><b id="sR">0</b>rivers fished</div>
+    <div><b id="sT" class="h">0</b>trout species</div>
+  </div>
+</header>
+
+<style>
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
+.mapwrap{position:relative;min-height:0;display:flex;flex-direction:column}
+#map{flex:1;background:var(--bg);min-height:0}
+.leaflet-container{background:var(--bg);font-family:Inter,sans-serif}
+.leaflet-tooltip{font-size:13px;font-weight:600}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel);color:var(--ink)}
+.leaflet-popup-content{margin:10px;font-size:14px;width:220px}
+.pop img{width:100%;border-radius:8px;display:block;margin-bottom:6px}
+.pop b{font:700 18px "Barlow Condensed",sans-serif;display:block}
+.fab{position:absolute;z-index:500;left:16px;bottom:22px;height:56px;padding:0 24px;border-radius:28px;border:0;background:var(--hot);color:#fff;font:700 20px "Barlow Condensed",sans-serif;letter-spacing:.4px;box-shadow:0 6px 20px #0005}
+.zoomnote{position:absolute;z-index:500;right:12px;bottom:22px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;color:var(--mute);max-width:240px}
+.zoomnote b{color:var(--hot)}
+.credit{position:absolute;z-index:500;right:12px;top:10px;font-size:11px;color:var(--mute);background:var(--panel);border-radius:6px;padding:2px 6px;opacity:.9;max-width:60%}
+.banner{position:absolute;z-index:600;left:50%;top:14px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;display:none;gap:12px;align-items:center;box-shadow:0 6px 20px #0005;width:max-content;max-width:92%}
+.banner.on{display:flex}
+.banner button{background:none;border:1px solid #ffffff66;color:#fff;border-radius:8px;min-height:36px;padding:0 12px}
+@media(max-width:820px){main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 42%}.fab{bottom:14px}.zoomnote{bottom:14px;max-width:170px}}
+</style>
+<main>
+<div class="mapwrap">
+  <div id="map" role="application" aria-label="Map of Tennessee rivers"></div>
+  <button class="fab" id="fab" type="button">+ Log a catch</button>
+  <div class="zoomnote" id="zn">Loading rivers…</div>
+  <div class="credit">Rivers: USGS National Hydrography Dataset</div>
+  <div class="banner" id="placeB"><span>Tap the river where you caught it</span><button id="placeX" type="button">Cancel</button></div>
+</div>
+
+<style>
+aside{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;min-height:46px;background:none;border:0;border-bottom:3px solid transparent;font-weight:600;color:var(--mute)}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--hot)}
+.pane{overflow:auto;flex:1;padding:14px}
+.pane[hidden]{display:none}
+.who{font-size:14px;color:var(--mute);margin:0 4px 10px}
+.card{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px;border-radius:10px;cursor:pointer}
+.card:hover{background:light-dark(#f1f5f7,#16303b)}
+.card img,.card .ph{width:64px;height:64px;border-radius:8px;object-fit:cover;background:var(--tn);display:grid;place-items:center;font-size:12px;color:var(--mute)}
+.card b{display:block;font-weight:600}
+.card span{font-size:13px;color:var(--mute)}
+.card .x{background:none;border:0;color:var(--mute);min-width:44px;min-height:44px;border-radius:8px;font-size:13px}
+.empty{color:var(--mute);font-size:15px;padding:8px 4px}
+.rv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:8px 4px;border-bottom:1px solid var(--line);font-size:15px}
+.rv i{grid-column:1/-1;height:6px;border-radius:3px;background:var(--tn);overflow:hidden}
+.rv i s{display:block;height:100%;background:var(--hot)}
+.tr h3{font-size:22px;margin:4px 0 2px}
+.tr p{font-size:14px;color:var(--mute);margin:0 0 10px}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tc{border:1px solid var(--line);border-radius:12px;padding:10px;position:relative}
+.tc b{display:block;font:700 19px "Barlow Condensed",sans-serif;padding-right:26px}
+.tc em{font-size:12px;color:var(--mute)}
+.tc .ck{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;color:#fff}
+.tc.on{border-color:var(--hot)}
+.tc.on .ck{background:var(--hot);border-color:var(--hot)}
+.tc.on .ck::after{content:"✓"}
+.tr a{color:var(--water);font-weight:600}
+@media(max-width:820px){aside{border-left:0;border-top:1px solid var(--line)}}
+</style>
+<aside>
+  <div class="tabs" role="tablist">
+    <button role="tab" type="button" aria-selected="true" data-t="log">Catch log</button>
+    <button role="tab" type="button" aria-selected="false" data-t="riv">Rivers</button>
+    <button role="tab" type="button" aria-selected="false" data-t="tro">Trout list</button>
+  </div>
+  <div class="pane" id="p-log"><p class="who" id="who"></p><div id="logL"><p class="empty">Loading your catches…</p></div></div>
+  <div class="pane" id="p-riv" hidden><div id="rivL"></div></div>
+  <div class="pane tr" id="p-tro" hidden>
+    <h3>Trout Map</h3>
+    <p id="trSub">Log a trout here and it's checked off on your Trout Map life list.</p>
+    <div class="tgrid" id="trG"></div>
+    <p style="margin-top:14px"><a href="/trout">Open the full Trout Map</a></p>
+  </div>
+</aside>
+</main>
+
+<style>
+.dlg{position:fixed;inset:0;z-index:2000;background:#0009;display:none;align-items:center;justify-content:center;padding:12px}
+.dlg.on{display:flex}
+.box{background:var(--panel);border-radius:16px;width:min(560px,100%);max-height:94vh;overflow:auto;padding:18px}
+.box h2{font-size:30px;margin-bottom:10px}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:26px 14px;text-align:center;color:var(--mute);display:block;cursor:pointer}
+.drop.over{border-color:var(--hot);color:var(--ink)}
+.drop strong{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+.prev{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;align-items:start;margin:4px 0 12px}
+.prev img,.prev .ph{width:130px;height:130px;object-fit:cover;border-radius:10px;background:var(--tn);display:grid;place-items:center;color:var(--mute);font-size:13px;text-align:center;padding:6px}
+.where b{display:block;font:700 24px "Barlow Condensed",sans-serif}
+.where span{font-size:14px;color:var(--mute);display:block}
+.where .warn{color:var(--hot)}
+.where .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.where .row button{min-height:38px;font-size:14px;padding:0 12px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fg label{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+.fg .w{grid-column:1/-1}
+.fg input,.fg select,.fg textarea{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink)}
+.ai{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mute);grid-column:1/-1}
+.ai button{min-height:38px;font-size:14px;white-space:nowrap}
+.err{color:var(--hot);font-size:14px;min-height:1.2em;margin-top:8px}
+.act{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+.toast{position:fixed;z-index:3000;left:50%;bottom:28px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;box-shadow:0 8px 24px #0006;display:none;max-width:92%;font-weight:500}
+.toast.on{display:block}
+.toast b{color:var(--hot2)}
+.toast a{color:#9fd3f0}
+</style>
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dT">
+  <div class="box">
+    <h2 id="dT">Log a catch</h2>
+    <div id="step1">
+      <label class="drop" id="drop"><strong>Choose or drop a fish photo</strong>HEIC or JPEG straight off your phone. Location and date are read from the photo.<input type="file" id="file" accept="image/*,.heic,.heif" hidden></label>
+    </div>
+    <div id="step2" hidden>
+      <div class="prev"><div id="pv"></div><div class="where" id="wh"></div></div>
+      <div class="fg">
+        <label>Species<select id="fSp"></select></label>
+        <label>Date<input type="date" id="fD"></label>
+        <div class="ai" id="aiRow" hidden><button class="btn" id="aiB" type="button">Ask Claude to ID the fish</button><span id="aiT"></span></div>
+        <label id="oWrap" class="w" hidden>Which trout on the Trout Map?<select id="fO"></select></label>
+        <label>Length (in)<input type="number" id="fL" min="1" max="79" step="0.5" inputmode="decimal"></label>
+        <label>Fly or lure<input id="fF" maxlength="60" placeholder="#16 zebra midge"></label>
+        <label class="w">Note<textarea id="fN" rows="2" maxlength="300"></textarea></label>
+        <label class="w" id="nameWrap" hidden>Your name (saved on this device, same as the rest of Fly AI)<input id="fName" maxlength="30" autocomplete="nickname"></label>
+      </div>
+    </div>
+    <div class="err" id="err" role="alert"></div>
+    <div class="act"><button class="btn" id="cancel" type="button">Cancel</button><button class="btn hot" id="save" type="button" disabled>Save catch</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script>
+<script src="/trout-species.js"></script>
+<script>
+{
+const TNTROUT = [["rainbow", "Rainbow trout", "coastal-rainbow"], ["brown", "Brown trout", "brown-trout"], ["brook", "Brook trout", "brook-trout"], ["lake", "Lake trout", "lake-trout"]];
+const OTHER = ["Smallmouth bass", "Largemouth bass", "Spotted bass", "Striped bass", "White bass", "Musky", "Walleye", "Sauger", "Crappie", "Bluegill", "Redear sunfish", "Rock bass", "Channel catfish", "Blue catfish", "Flathead catfish", "Carp", "Gar", "Other"];
+const SPECIES = (window.TROUT_SPECIES || []).filter((t) => !/x/.test(t[8] || ""));
+const AUTH_KEY = "nac-auth";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const troutName = (id) => { const t = SPECIES.find((x) => x[0] === id) || TNTROUT.find((x) => x[2] === id); return t ? (t.length > 3 ? t[1] : t[1]) : id; };
+const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const riverLabel = (n) => !n ? "Off the mapped rivers" : /(River|Creek|Fork|Branch|Run|Lake)\b/.test(n) ? n : n;
+const KX = 111.32 * Math.cos(36 * Math.PI / 180), KY = 110.57;
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* ---------- the saved name and the API ---------- */
+function auth() { try { const a = JSON.parse(localStorage.getItem(AUTH_KEY) || "null"); return a && a.token ? a : null; } catch (e) { return null; } }
+function keep(a) { try { localStorage.setItem(AUTH_KEY, JSON.stringify(a)); } catch (e) {} }
+function drop() { try { localStorage.removeItem(AUTH_KEY); } catch (e) {} }
+async function api(path, method, body) {
+  const a = auth(), headers = {};
+  if (body) headers["Content-Type"] = "application/json";
+  if (a) headers.Authorization = "Bearer " + a.token;
+  let res;
+  try { res = await fetch("/api/" + path, { method: method || "GET", headers, body: body ? JSON.stringify(body) : undefined }); }
+  catch (e) { throw new Error("Can't reach Fly AI. Check your connection and try again."); }
+  const j = await res.json().catch(() => ({}));
+  if (res.status === 401) drop();
+  if (!res.ok) { const e = new Error(j.error || "Something went wrong. Try again."); e.status = res.status; throw e; }
+  return j;
+}
+async function ensureName() {
+  if (auth()) return true;
+  const n = $("fName").value.trim();
+  if (!n) { $("nameWrap").hidden = false; $("fName").focus(); $("err").textContent = "Add your name so the catch is saved to you."; return false; }
+  const j = await api("auth", "POST", { type: "guest", name: n });
+  keep({ token: j.token, user: j.user });
+  return true;
+}
+
+/* ---------- map ---------- */
+const map = L.map("map", { zoomControl: true, attributionControl: false, minZoom: 6, maxZoom: 16, preferCanvas: true, zoomSnap: 0.5 });
+map.fitBounds([[34.98, -90.31], [36.68, -81.65]]);
+const baseL = L.layerGroup().addTo(map), riverL = L.layerGroup().addTo(map), pathL = L.layerGroup().addTo(map), barsL = L.layerGroup().addTo(map), ptsL = L.layerGroup().addTo(map);
+let BASE = null;
+function drawBase() {
+  baseL.clearLayers();
+  if (!BASE) return;
+  for (const [n, polys] of Object.entries(BASE.states)) if (n !== "Tennessee") for (const p of polys) L.polygon(p.map((c) => [c[1], c[0]]), { color: css("--line"), weight: 1, fillColor: css("--land"), fillOpacity: 1, interactive: false }).addTo(baseL);
+  L.polygon(BASE.tn.map((c) => [c[1], c[0]]), { color: css("--mute"), weight: 1.5, fillColor: css("--tn"), fillOpacity: 1, interactive: false }).addTo(baseL);
+  for (const [, ring] of BASE.lakes) L.polygon(ring.map((c) => [c[1], c[0]]), { stroke: false, fillColor: css("--lake"), fillOpacity: 1, interactive: false }).addTo(baseL);
+}
+
+/* ---------- rivers from the USGS NHD, by zoom band and cell ---------- */
+const BAND_CELL = [0, 0.5, 0.125];
+const TNB = { w: -90.45, s: 34.9, e: -81.55, n: 36.75 };
+const cells = new Map();   // key -> features, or a promise while loading
+const bandOf = (z) => (z < 8.5 ? 0 : z < 11 ? 1 : 2);
+function neededCells() {
+  const band = bandOf(map.getZoom());
+  if (!band) return [[0, 0, 0]];
+  const s = BAND_CELL[band], b = map.getBounds();
+  const w = Math.max(b.getWest(), TNB.w), e = Math.min(b.getEast(), TNB.e), so = Math.max(b.getSouth(), TNB.s), n = Math.min(b.getNorth(), TNB.n);
+  if (w >= e || so >= n) return [];
+  const out = [];
+  for (let x = Math.floor(w / s) * s; x < e; x += s) for (let y = Math.floor(so / s) * s; y < n; y += s) out.push([band, +x.toFixed(3), +y.toFixed(3)]);
+  return out.slice(0, 20);
+}
+const weight = (o) => (o >= 7 ? 3.2 : o >= 5 ? 2.2 : o >= 3 ? 1.4 : 0.9);
+let riverSeq = 0;
+async function loadRivers() {
+  const seq = ++riverSeq, need = neededCells();
+  await Promise.all(need.map(async ([band, cx, cy]) => {
+    const k = band + ":" + cx + ":" + cy;
+    if (cells.has(k)) return cells.get(k);
+    const p = api(`nhd?band=${band}&cx=${cx}&cy=${cy}`).then((j) => { cells.set(k, j.f || []); return j.f; }).catch(() => { cells.delete(k); return null; });
+    cells.set(k, p);
+    return p;
+  }));
+  if (seq !== riverSeq) return;
+  riverL.clearLayers();
+  const seen = new Set(), water = css("--water");
+  let failed = false;
+  for (const [band, cx, cy] of need) {
+    const f = cells.get(band + ":" + cx + ":" + cy);
+    if (!Array.isArray(f)) { failed = true; continue; }
+    for (const [comid, name, , order, , coords] of f) {
+      if (seen.has(comid)) continue;
+      seen.add(comid);
+      const pl = L.polyline(coords.map((c) => [c[1], c[0]]), { color: water, weight: weight(order), opacity: order >= 3 ? 1 : 0.75 });
+      if (name) pl.bindTooltip(name, { sticky: true, direction: "top" });
+      pl.addTo(riverL);
+    }
+  }
+  if (failed) note("The USGS river service is slow right now. Some rivers may be missing; move the map to try again.");
+}
+
+/* ---------- whole rivers for the catches, and the bars ---------- */
+const paths = new Map();   // lp -> {name, pts, ll, cum, len} or a promise
+async function loadPath(lp) {
+  if (paths.has(lp)) return paths.get(lp);
+  const p = api("nhd?path=" + lp).then((j) => {
+    const pts = j.line || [];
+    const cum = [0];
+    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot((pts[i][0] - pts[i - 1][0]) * KX, (pts[i][1] - pts[i - 1][1]) * KY));
+    const r = { name: j.name, pts, ll: pts.map((c) => [c[1], c[0]]), cum, len: cum[cum.length - 1] || 0 };
+    paths.set(lp, r); return r;
+  }).catch(() => { paths.delete(lp); return null; });
+  paths.set(lp, p);
+  return p;
+}
+function along(r, lat, lon) {
+  const px = lon * KX, py = lat * KY;
+  let best = null;
+  for (let i = 1; i < r.pts.length; i++) {
+    const ax = r.pts[i - 1][0] * KX, ay = r.pts[i - 1][1] * KY, bx = r.pts[i][0] * KX, by = r.pts[i][1] * KY, dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1e-9;
+    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / L2)), d = Math.hypot(px - ax - t * dx, py - ay - t * dy);
+    if (!best || d < best.d) best = { s: r.cum[i - 1] + t * (r.cum[i] - r.cum[i - 1]), d };
+  }
+  return best;
+}
+function at(r, s) {
+  let i = 1; while (i < r.cum.length - 1 && r.cum[i] < s) i++;
+  const a = r.cum[i - 1], b = r.cum[i], t = b > a ? (s - a) / (b - a) : 0, p = r.pts[i - 1], q = r.pts[i];
+  return [p[1] + t * (q[1] - p[1]), p[0] + t * (q[0] - p[0])];
+}
+function sub(r, a, b) {
+  const out = [at(r, a)];
+  for (let i = 0; i < r.cum.length; i++) if (r.cum[i] > a && r.cum[i] < b) out.push(r.ll[i]);
+  out.push(at(r, b)); return out;
+}
+// Each catch lights its river for this many km either side; doubling with every step out. ~0.4 km at street level, ~50 km at the state view.
+const half = (z) => 0.4 * Math.pow(2, 14 - z);
+const fmtMi = (km) => { const mi = km * 0.621; return mi < 10 ? mi.toFixed(1) + " mi" : Math.round(mi) + " mi"; };
+
+function drawCatches() {
+  barsL.clearLayers(); ptsL.clearLayers(); pathL.clearLayers();
+  const z = map.getZoom(), h = half(z), hot = css("--hot"), byPath = new Map();
+  for (const c of S.catches) {
+    const r = c.lp ? paths.get(c.lp) : null;
+    c.pos = null;
+    if (r && !(r instanceof Promise) && r.len) {
+      const a = along(r, c.lat, c.lon);
+      if (a && a.d < 3) { c.pos = a.s; if (!byPath.has(c.lp)) byPath.set(c.lp, []); byPath.get(c.lp).push([a.s - h, a.s + h]); }
+    }
+  }
+  for (const [lp, iv] of byPath) {
+    const r = paths.get(lp);
+    L.polyline(r.ll, { color: css("--water"), weight: 2.4, opacity: 0.9, interactive: false }).addTo(pathL);
+    iv.sort((a, b) => a[0] - b[0]);
+    const m = [];
+    for (const [a, b] of iv) { const A = Math.max(0, a), B = Math.min(r.len, b); if (m.length && A <= m[m.length - 1][1]) m[m.length - 1][1] = Math.max(m[m.length - 1][1], B); else m.push([A, B]); }
+    for (const [a, b] of m) {
+      const ll = sub(r, a, b);
+      L.polyline(ll, { color: css("--hot2"), weight: 14, opacity: 0.35, interactive: false, lineCap: "round" }).addTo(barsL);
+      L.polyline(ll, { color: hot, weight: 6, opacity: 1, interactive: false, lineCap: "round" }).addTo(barsL);
+    }
+  }
+  for (const c of S.catches) {
+    const p = c.pos !== null ? at(paths.get(c.lp), c.pos) : [c.lat, c.lon];
+    const m = L.circleMarker(p, { radius: z >= 10 ? 8 : 5, color: "#fff", weight: 2, fillColor: c.pos !== null ? hot : css("--mute"), fillOpacity: 1 }).addTo(ptsL);
+    m.bindPopup(() => popup(c));
+    c.marker = m;
+  }
+  note(S.catches.length ? `Each catch lights <b>${fmtMi(h * 2)}</b> of its river at this zoom. Zoom out to fill the river.` : "No catches yet. Log one and watch the river light up.");
+}
+function note(h) { $("zn").innerHTML = h; }
+function popup(c) {
+  const d = document.createElement("div"); d.className = "pop";
+  if (c.photo) { const img = document.createElement("img"); img.alt = ""; photoUrl(c.photo).then((u) => { if (u) img.src = u; else img.remove(); }); d.appendChild(img); }
+  const b = document.createElement("b"); b.textContent = spName(c) + (c.length ? " · " + c.length + " in" : ""); d.appendChild(b);
+  const m = document.createElement("div"); m.textContent = [riverLabel(c.river), c.caughtOn, c.fly].filter(Boolean).join(" · "); d.appendChild(m);
+  return d;
+}
+const spName = (c) => (c.troutId ? troutName(c.troutId) : c.species);
+const photos = new Map();
+function photoUrl(id) {
+  if (!photos.has(id)) photos.set(id, (async () => {
+    const a = auth(); if (!a) return "";
+    try { const r = await fetch("/api/catchmap?photo=" + encodeURIComponent(id), { headers: { Authorization: "Bearer " + a.token } }); if (!r.ok) return ""; return URL.createObjectURL(await r.blob()); } catch (e) { return ""; }
+  })());
+  return photos.get(id);
+}
+map.on("moveend", () => { loadRivers(); drawCatches(); });
+
+/* ---------- state and the side panel ---------- */
+const S = { catches: [], trout: [], me: null, identify: false };
+async function loadCatches() {
+  try {
+    const j = await api("catchmap");
+    S.catches = j.catches || []; S.trout = j.trout || []; S.me = j.me; S.identify = !!j.identify;
+  } catch (e) { S.catches = []; $("logL").innerHTML = `<p class="empty">${esc(e.message)}</p>`; }
+  render();
+  await Promise.all([...new Set(S.catches.filter((c) => c.lp).map((c) => c.lp))].map(loadPath));
+  drawCatches();
+}
+function render() {
+  const cs = S.catches;
+  $("sC").textContent = cs.length;
+  $("sR").textContent = new Set(cs.filter((c) => c.river).map((c) => c.river)).size;
+  $("sT").textContent = S.trout.length;
+  $("who").textContent = S.me ? `Your catches, ${S.me.name}. Only you see them.` : "Your catches are private to you. Log one to start.";
+  $("aiRow").hidden = !S.identify;
+  if (!cs.length) $("logL").innerHTML = `<p class="empty">Nothing logged yet. Hit <b>Log a catch</b> and pick a fish photo from your phone.</p>`;
+  else {
+    $("logL").innerHTML = cs.slice().sort((a, b) => (b.caughtOn || "").localeCompare(a.caughtOn || "") || b.at - a.at).map((c) =>
+      `<div class="card" data-id="${esc(c.id)}">${c.photo ? `<img alt="" data-p="${esc(c.photo)}">` : `<div class="ph">no photo</div>`}<div><b>${esc(spName(c))}${c.length ? " · " + esc(c.length) + " in" : ""}</b><span>${esc(riverLabel(c.river))} · ${esc(c.caughtOn)}</span></div><button class="x" type="button" data-del="${esc(c.id)}" aria-label="Delete catch">✕</button></div>`).join("");
+    for (const img of $("logL").querySelectorAll("img[data-p]")) photoUrl(img.dataset.p).then((u) => { if (u) img.src = u; });
+  }
+  const cnt = {}; for (const c of cs) if (c.river) cnt[c.river] = (cnt[c.river] || 0) + 1;
+  const names = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b)), mx = Math.max(1, ...Object.values(cnt));
+  $("rivL").innerHTML = names.length ? `<p class="who">${names.length} river${names.length === 1 ? "" : "s"} fished</p>` + names.map((n) => `<div class="rv"><span>${esc(n)}</span><span>${cnt[n]}</span><i><s style="width:${cnt[n] / mx * 100}%"></s></i></div>`).join("") : `<p class="empty">Rivers you've caught fish on show up here.</p>`;
+  const got = new Set(S.trout);
+  $("trSub").textContent = S.me ? `${got.size} species on your Trout Map life list. Log a trout here and it's checked off there too.` : "Log a trout here and it's checked off on your Trout Map life list.";
+  $("trG").innerHTML = TNTROUT.map(([, n, id]) => `<div class="tc${got.has(id) ? " on" : ""}"><span class="ck"></span><b>${esc(n)}</b><em>${esc((SPECIES.find((t) => t[0] === id) || [])[2] || "")}</em></div>`).join("");
+}
+$("logL").addEventListener("click", async (e) => {
+  const del = e.target.closest("[data-del]");
+  if (del) {
+    e.stopPropagation();
+    if (!del.dataset.armed) { del.dataset.armed = "1"; del.textContent = "Delete?"; return; }
+    try { await api("catchmap", "POST", { type: "delete", id: del.dataset.del }); S.catches = S.catches.filter((c) => c.id !== del.dataset.del); render(); drawCatches(); toast("Catch removed. Your Trout Map keeps the species."); } catch (err) { toast(esc(err.message)); }
+    return;
+  }
+  const card = e.target.closest(".card"); if (!card) return;
+  const c = S.catches.find((x) => x.id === card.dataset.id); if (!c) return;
+  const p = c.pos !== null && c.pos !== undefined ? at(paths.get(c.lp), c.pos) : [c.lat, c.lon];
+  map.flyTo(p, 12); map.once("moveend", () => c.marker && c.marker.openPopup());
+});
+for (const b of document.querySelectorAll(".tabs button")) b.onclick = () => {
+  for (const x of document.querySelectorAll(".tabs button")) x.setAttribute("aria-selected", String(x === b));
+  for (const p of ["log", "riv", "tro"]) $("p-" + p).hidden = p !== b.dataset.t;
+};
+
+/* ---------- logging a catch ---------- */
+let draft = null;
+const spSel = $("fSp");
+spSel.innerHTML = `<option value="">Pick species…</option><optgroup label="Trout (checked off on your Trout Map)">${TNTROUT.map(([k, n]) => `<option value="t:${k}">${n}</option>`).join("")}${SPECIES.length ? `<option value="t:other">Other trout or char…</option>` : ""}</optgroup><optgroup label="Everything else">${OTHER.map((n) => `<option value="o:${esc(n)}">${esc(n)}</option>`).join("")}</optgroup>`;
+$("fO").innerHTML = SPECIES.map((t) => `<option value="${esc(t[0])}">${esc(t[1])} (${esc(t[2])})</option>`).join("");
+spSel.onchange = () => { $("oWrap").hidden = spSel.value !== "t:other"; valid(); };
+const valid = () => { $("save").disabled = !(draft && draft.lat !== null && spSel.value && !draft.looking); };
+
+function openDlg() {
+  draft = null; $("step1").hidden = false; $("step2").hidden = true; $("file").value = ""; $("save").disabled = true; $("aiT").textContent = ""; $("err").textContent = "";
+  spSel.value = ""; $("oWrap").hidden = true; ["fL", "fF", "fN"].forEach((i) => ($(i).value = ""));
+  $("nameWrap").hidden = !!auth();
+  $("dlg").classList.add("on");
+}
+const closeDlg = () => $("dlg").classList.remove("on");
+$("fab").onclick = openDlg;
+$("cancel").onclick = () => { closeDlg(); draft = null; };
+$("dlg").addEventListener("keydown", (e) => { if (e.key === "Escape") { closeDlg(); draft = null; } });
+$("file").onchange = () => $("file").files[0] && take($("file").files[0]);
+const dropZ = $("drop");
+dropZ.addEventListener("dragover", (e) => { e.preventDefault(); dropZ.classList.add("over"); });
+dropZ.addEventListener("dragleave", () => dropZ.classList.remove("over"));
+dropZ.addEventListener("drop", (e) => { e.preventDefault(); dropZ.classList.remove("over"); if (e.dataTransfer.files[0]) take(e.dataTransfer.files[0]); });
+
+async function take(file) {
+  $("step1").hidden = true; $("step2").hidden = false;
+  $("pv").innerHTML = `<div class="ph">Reading photo…</div>`; $("wh").innerHTML = "";
+  draft = { lat: null, lon: null, placed: "photo", river: null, offRiver: false, b64: "", looking: false };
+  let meta = null;
+  try { meta = await exifr.parse(file, { gps: true, exif: true, tiff: true, xmp: false, icc: false, iptc: false }); } catch (e) {}
+  const dt = meta && (meta.DateTimeOriginal || meta.CreateDate);
+  $("fD").value = dt instanceof Date && !isNaN(dt) ? dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0") : today();
+  $("fD").max = today();
+  if (meta && typeof meta.latitude === "number" && typeof meta.longitude === "number" && isFinite(meta.latitude)) { draft.lat = meta.latitude; draft.lon = meta.longitude; }
+  const mine = draft;
+  encode(file).then((b64) => { if (draft !== mine) return; draft.b64 = b64; $("pv").innerHTML = `<img alt="Your catch">`; $("pv").firstChild.src = "data:image/jpeg;base64," + b64; })
+    .catch(() => { $("pv").innerHTML = `<div class="ph">This browser can't show the photo; its location still counts</div>`; });
+  locate();
+}
+async function locate() {
+  draft.river = null; draft.offRiver = false;
+  if (draft.lat === null) { where(); valid(); return; }
+  draft.looking = true; where(); valid();
+  const mine = draft;
+  try { const j = await api(`nhd?near=${draft.lat.toFixed(5)},${draft.lon.toFixed(5)}`); if (draft !== mine) return; draft.river = j.river; draft.offRiver = !j.river; }
+  catch (e) { if (draft !== mine) return; draft.river = null; draft.lookupFailed = true; }
+  draft.looking = false; where(); valid();
+}
+function where() {
+  const w = $("wh");
+  if (draft.lat === null) {
+    w.innerHTML = `<b>No location in this photo</b><span>Phones often strip GPS when sharing a photo. Place it by hand.</span><div class="row"><button class="btn" type="button" data-w="place">Tap it on the map</button></div>`;
+    return;
+  }
+  const r = draft.river;
+  const title = draft.looking ? "Finding the river…" : r && !draft.offRiver ? (r.name || "Unnamed stream") : draft.lookupFailed ? "River lookup is down" : "Off the mapped rivers";
+  const sub2 = draft.looking ? "Asking the USGS river map" : r && !draft.offRiver ? (r.dist < 30 ? "Right on the river" : `${r.dist < 1609 ? Math.round(r.dist * 3.28) + " ft" : (r.dist / 1609).toFixed(1) + " mi"} from the channel`) : draft.lookupFailed ? "Saved as a point; it's matched to a river when you save if the service is back." : "No stream within a mile. It's saved as a point.";
+  w.innerHTML = `<b></b><span></span><span id="w3"></span><div class="row"><button class="btn" type="button" data-w="place">Move it</button>${r && !draft.offRiver ? `<button class="btn" type="button" data-w="off">Not this river</button>` : r ? `<button class="btn" type="button" data-w="on">Use ${esc(r.name || "the stream")}</button>` : ""}</div>`;
+  w.querySelector("b").textContent = title;
+  w.querySelector("span").textContent = `${draft.lat.toFixed(4)}, ${draft.lon.toFixed(4)} · ${draft.placed === "map" ? "placed on the map" : "from the photo's GPS"}`;
+  $("w3").textContent = sub2;
+  $("w3").className = r && !draft.offRiver ? "" : "warn";
+}
+$("wh").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-w]"); if (!b || !draft) return;
+  if (b.dataset.w === "place") startPlace();
+  if (b.dataset.w === "off") { draft.offRiver = true; where(); }
+  if (b.dataset.w === "on") { draft.offRiver = false; where(); }
+});
+let placing = false;
+function startPlace() { placing = true; closeDlg(); $("placeB").classList.add("on"); map.getContainer().style.cursor = "crosshair"; }
+function endPlace() { placing = false; $("placeB").classList.remove("on"); map.getContainer().style.cursor = ""; $("dlg").classList.add("on"); }
+$("placeX").onclick = endPlace;
+map.on("click", (e) => { if (!placing || !draft) return; draft.lat = e.latlng.lat; draft.lon = e.latlng.lng; draft.placed = "map"; draft.lookupFailed = false; endPlace(); locate(); });
+
+async function decodable(file) {
+  try { return await createImageBitmap(file); } catch (e) {}
+  if (!window.heic2any) await new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  const jpg = await window.heic2any({ blob: file, toType: "image/jpeg", quality: 0.85 });
+  return await createImageBitmap(Array.isArray(jpg) ? jpg[0] : jpg);
+}
+// The photo is re-encoded (1200 px, JPEG): nothing from the original file, GPS included, travels with it.
+async function encode(file) {
+  const bmp = await decodable(file), k = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
+  const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+  cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
+  return cv.toDataURL("image/jpeg", 0.8).split(",")[1];
+}
+
+$("aiB").onclick = async () => {
+  if (!draft || !draft.b64) { $("aiT").textContent = "Waiting for the photo…"; return; }
+  $("err").textContent = "";
+  try { if (!(await ensureName())) return; } catch (e) { $("err").textContent = e.message; return; }
+  $("aiB").disabled = true; $("aiT").textContent = "Looking…";
+  try {
+    const r = await api("catchmap", "POST", { type: "identify", photo: draft.b64 });
+    const t = TNTROUT.find((x) => x[2] === r.troutId);
+    spSel.value = t ? "t:" + t[0] : "o:" + r.species;
+    $("oWrap").hidden = true;
+    $("aiT").textContent = `${r.species} (${r.confidence} confidence). ${r.why || ""}`;
+    valid();
+  } catch (e) { $("aiT").textContent = e.message; }
+  $("aiB").disabled = false;
+};
+
+$("save").onclick = async () => {
+  if (!draft || draft.lat === null || !spSel.value) return;
+  $("err").textContent = ""; $("save").disabled = true;
+  try {
+    if (!(await ensureName())) { $("save").disabled = false; return; }
+    const v = spSel.value, trout = v.startsWith("t:");
+    const troutId = trout ? (v === "t:other" ? $("fO").value : TNTROUT.find((t) => "t:" + t[0] === v)[2]) : "";
+    const data = {
+      lat: draft.lat, lon: draft.lon, placed: draft.placed, offRiver: draft.offRiver,
+      river: draft.river && !draft.offRiver ? draft.river : undefined,
+      troutId, species: trout ? "" : v.slice(2), caughtOn: $("fD").value || today(),
+      length: $("fL").value, fly: $("fF").value.trim(), note: $("fN").value.trim(), photo: draft.b64 || undefined,
+    };
+    const out = await api("catchmap", "POST", { type: "add", data });
+    closeDlg(); draft = null;
+    S.catches.push(out.catch);
+    if (out.trout && !S.trout.includes(out.trout.id) && !out.trout.noClub) S.trout.push(out.trout.id);
+    if (!S.me) { const a = auth(); S.me = a && a.user ? { name: a.user.name } : S.me; }
+    render();
+    if (out.catch.lp) await loadPath(out.catch.lp);
+    drawCatches();
+    const t = out.trout;
+    if (t && t.noClub) toast(`Logged. Join or start a club to keep a Trout Map life list. <a href="/">Fly AI clubs</a>`);
+    else if (t && t.already) toast(`${esc(troutName(t.id))} is already checked off on your Trout Map.`);
+    else if (t) toast(`<b>✓ ${esc(troutName(t.id))}</b> checked off on your Trout Map (${esc(t.added.join(", "))}).`);
+    else toast(`Logged on the ${esc(riverLabel(out.catch.river))}.`);
+  } catch (e) { $("err").textContent = e.message; $("save").disabled = false; }
+};
+let tt; function toast(h) { const t = $("toast"); t.innerHTML = h; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 5000); }
+
+/* ---------- boot ---------- */
+fetch("/catch-map/base.json").then((r) => r.json()).then((b) => { BASE = b; drawBase(); }).catch(() => {});
+loadRivers();
+loadCatches();
+const redraw = () => { drawBase(); loadRivers(); drawCatches(); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
+}
+</script>
+</body>
+</html>
