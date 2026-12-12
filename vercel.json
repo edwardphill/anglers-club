@@ -43,6 +43,7 @@
     { "source": "/guides", "destination": "/api/page?kind=guides" },
     { "source": "/guides/:slug", "destination": "/api/page?kind=guide&slug=:slug" },
     { "source": "/grouse", "destination": "/grouse/index.html" },
+    { "source": "/catch-map", "destination": "/catch-map/index.html" },
     { "source": "/dove-fields", "destination": "/api/page?kind=dove" },
     { "source": "/dove-fields/:slug", "destination": "/api/page?kind=dovefield&slug=:slug" },
     { "source": "/sitemap.xml", "destination": "/api/page?kind=sitemap" },
@@ -66,6 +67,12 @@
     },
     "api/rivers.js": {
       "includeFiles": "data/flypicker.json"
+    },
+    "api/nhd.js": {
+      "maxDuration": 60
+    },
+    "api/catchmap.js": {
+      "maxDuration": 60
     },
     "api/stocking.js": {
       "includeFiles": "data/*.json"

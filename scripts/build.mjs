@@ -94,6 +94,8 @@ mkdirSync(join(root, "public"), { recursive: true });
 writeFileSync(join(root, "public/index.html"), html);
 // The Trout Map's coastlines load with that tab, not with the page.
 copyFileSync(join(root, "src/trout-land.js"), join(root, "public/trout-land.js"));
+// The Catch Map (public/catch-map/) names trout from the same checklist.
+copyFileSync(join(root, "src/trout-species.js"), join(root, "public/trout-species.js"));
 // The Stocking tab's schedule loads with that tab too. data/stocking-tn.json is the source; the
 // trip planner reads the same file on the server.
 writeFileSync(join(root, "public/stocking-tn.js"),
