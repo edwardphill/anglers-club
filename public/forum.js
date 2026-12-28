@@ -1,13 +1,11 @@
 // The forum's posting, reporting and admin buttons. The pages read fine without this; it only adds the forms.
-// A name is saved on this device the same way as in the Fly AI app (localStorage "nac-auth", a session from /api/auth).
+// Signing in, with Google or a name, is public/signin.js.
 (function () {
   "use strict";
-  var KEY = "nac-auth";
+  var A = window.FlyAuth;
   var me = { admin: false, own: { threads: [], posts: [] } };
 
-  function auth() { try { var a = JSON.parse(localStorage.getItem(KEY) || "null"); return a && a.token ? a : null; } catch (e) { return null; } }
-  function keep(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} }
-  function drop() { try { localStorage.removeItem(KEY); } catch (e) {} }
+  function auth() { return A.get(); }
   function el(tag, attrs, kids) {
     var n = document.createElement(tag);
     Object.keys(attrs || {}).forEach(function (k) { if (k === "text") n.textContent = attrs[k]; else n.setAttribute(k, attrs[k]); });
@@ -19,14 +17,14 @@
     if (a) headers.Authorization = "Bearer " + a.token;
     return fetch(url, { method: method, headers: headers, body: body ? JSON.stringify(body) : undefined }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
-        if (r.status === 401) { drop(); renderWho(); }
+        if (r.status === 401) A.set(null);
         if (!r.ok) throw new Error(j.error || "Something went wrong. Try again.");
         return j;
       });
     });
   }
   function enter(name) {
-    return call("/api/auth", "POST", { type: "guest", name: name }).then(function (j) { keep({ token: j.token, user: j.user }); renderWho(); return j; });
+    return A.enter({ type: "guest", name: name });
   }
 
   /* ---------- who is posting ---------- */
@@ -37,17 +35,15 @@
     who.textContent = "";
     if (a && a.user && a.user.name) {
       var change = el("button", { type: "button", text: "Change name" });
-      change.onclick = function () {
-        var v = window.prompt("Your name", a.user.name);
-        if (!v || !v.trim()) return;
-        call("/api/auth", "POST", { type: "rename", name: v }).then(function (j) { a.user = j.user; keep(a); renderWho(); }).catch(function (e) { window.alert(e.message); });
-      };
+      change.onclick = function () { document.getElementById("fly-me").click(); };
       who.appendChild(document.createTextNode("Posting as "));
       who.appendChild(el("b", { text: a.user.name }));
       who.appendChild(document.createTextNode(" · "));
       who.appendChild(change);
     } else {
-      who.appendChild(document.createTextNode("Add a name to post, reply or report. "));
+      var b = el("button", { type: "button", text: "Sign in" });
+      b.onclick = function () { A.ask("Sign in to post, reply or report."); };
+      who.appendChild(b); who.appendChild(document.createTextNode(" with Google, or add a name, to post, reply or report."));
     }
   }
 
@@ -71,7 +67,7 @@
     }
     parts.push(field(kind === "thread" ? "Your post" : "Your reply", body));
     var nameRow = field("Your name", name);
-    if (!auth()) parts.push(nameRow);
+    parts.push(nameRow); nameRow.hidden = !!auth(); A.on(function (a) { nameRow.hidden = !!a; });
     parts.push(el("div", { "class": "hp", "aria-hidden": "true" }, [field("Leave this empty", trap)]), msg, btn);
     var f = el("form", { "class": "fx-form" }, parts);
     f.onsubmit = function (ev) {
@@ -104,7 +100,7 @@
       if (b.hasAttribute("data-act")) { var box = b.closest("[data-mod]"); id = box.getAttribute("data-id"); kind = box.getAttribute("data-mod"); }
       else { id = b.getAttribute("data-id"); kind = b.getAttribute("data-report") || b.getAttribute("data-own"); }
       if (b.hasAttribute("data-report")) {
-        if (!auth()) { window.scrollTo(0, 0); window.alert("Add a name first (at the top of the page), then report it."); return; }
+        if (!auth()) { A.ask("Sign in to report a post.").then(function (ok) { if (ok) b.click(); }); return; }
         if (!window.confirm("Report this post to the moderators?")) return;
         post({ op: "report", kind: kind, id: id, reason: "" }).then(function (j) { done(b, j.hidden ? "Reported and hidden" : "Reported"); }).catch(function (e) { window.alert(e.message); });
       } else if (b.hasAttribute("data-own")) {
@@ -126,7 +122,8 @@
     if (me.admin) {
       [].forEach.call(document.querySelectorAll("[data-mod]"), function (s) { s.hidden = false; });
       var panel = document.getElementById("fx-mod");
-      if (panel) {
+      if (panel && !panel.getAttribute("data-on")) {
+        panel.setAttribute("data-on", "1");
         call("/api/forum?op=reported", "GET").then(function (j) {
           var list = document.getElementById("fx-mod-list");
           var rows = [].concat(j.threads.map(function (t) { return { kind: "thread", id: t.id, text: t.title + " — " + t.body, by: t.by, hidden: t.hidden, reports: t.reports, author: t.author }; }),
@@ -155,7 +152,8 @@
     renderWho();
     [].forEach.call(document.querySelectorAll("[data-fx]"), function (m) { m.textContent = ""; form(m.getAttribute("data-fx"), m); });
     actions();
-    if (auth()) call("/api/forum?op=me", "GET").then(function (j) { me = j; reveal(); }).catch(function () {});
+    function mine() { renderWho(); if (auth()) call("/api/forum?op=me", "GET").then(function (j) { me = j; reveal(); }).catch(function () {}); }
+    A.on(mine); A.ready.then(mine);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

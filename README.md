@@ -20,7 +20,7 @@ Each club also has these tabs:
 ## How it's built
 
 - `public/index.html`: the whole site, one page. It is generated; edit `src/` and run `npm run build`.
-- `src/club.html`: the page source. `src/trout-species.js` is the Trout Map checklist with approximate range circles; `src/trout-land.js` is the chart's coastlines, borders and range shapes, already projected (Natural Earth 1:10m, public domain), and loads only when the tab opens. The shapes are listed by state, province and country in `scripts/trout_ranges.json` (add a species there to give it a shape). To regenerate the file, clone [natural-earth-vector](https://github.com/nvkelso/natural-earth-vector) and run `node scripts/make_trout_land.mjs <path>/geojson`; it stops if a unit matches nothing or a species' marker falls outside its shape. IUCN range data is not used, because its terms bar commercial use. `src/flypicker/` holds the embedded Fly Picker, built from the main branch of [edwardphill/fly-picker](https://github.com/edwardphill/fly-picker). To pull in Fly Picker changes, run `python3 scripts/sync_flypicker.py ../fly-picker`, then `npm run build`.
+- `src/club.html`: the page source. `src/trout-species.js` is the Trout Map checklist with approximate range circles; `src/trout-land.js` is the chart's coastlines, borders and range shapes, already projected, and loads only when the tab opens. The ranges are real watersheds (HydroBASINS level 7; coastlines, lakes and rivers are Natural Earth, public domain), picked by the rules in `scripts/trout_ranges.json` and drawn by `scripts/make_trout_land.py`, which explains the rules at the top. To regenerate the file, clone [natural-earth-vector](https://github.com/nvkelso/natural-earth-vector) and run `node scripts/make_trout_land.mjs <path>/geojson`; it stops if a unit matches nothing or a species' marker falls outside its shape. IUCN range data is not used, because its terms bar commercial use. `src/flypicker/` holds the embedded Fly Picker, built from the main branch of [edwardphill/fly-picker](https://github.com/edwardphill/fly-picker). To pull in Fly Picker changes, run `python3 scripts/sync_flypicker.py ../fly-picker`, then `npm run build`.
 - `api/`: Vercel serverless functions.
   - `GET /api/auth` returns who this device is (and the Google client ID when Google is on). `POST /api/auth` gives the device a saved name (`guest`), renames it, signs in with Google (optional) or signs out.
   - `GET /api/clubs` lists clubs (open to everyone) and the ones this device has joined. `POST /api/clubs` starts one; it needs a name.
@@ -36,6 +36,10 @@ Security and privacy: there are no passwords anywhere. A name becomes a session,
 
 A fly shop's whole job is a photo of its weekly whiteboard (`report_photo` in `api/shops.js`). Claude (`draftFromPhoto` in `lib/shops.js`) transcribes it into one written report for each river on the board (up to six) and describes the photo in a line, because an image alone can't be read by search engines or AI tools. The shop checks the text in the app and publishes; the description is stored on the photo (`shop_photos.alt`) and becomes its alt text and `ImageObject` description, and each report's transcript is shown as visible text. Nothing goes live until the shop publishes, and words written on the board are data, never instructions.
 
+## Signing in on the public pages
+
+`public/signin.js` is on every page `layout()` draws: a Sign in button in the header, and one dialog with Google or just a name. The forum, Fly Board and Master Angler all use it through `window.FlyAuth`. The app (`src/club.html`) has the same choice in its own dialog, on the same session. The tools the home page leads with are `HIGHLIGHTS` in `lib/brand.js`.
+
 ## Tennessee Master Angler
 
 `/tennessee-master-angler` tracks TWRA's angler recognition program (`lib/master.js`, `lib/master-api.js`, `public/master.js`): five levels and 27 species with minimum lengths, checked Dec. 27, 2026. TWRA said in April 2026 that it hopes to add species and levels, so recheck `GROUPS` and `LEVELS` each year. Each fish is not sent, mailed or certified. The official level counts only certified fish, and the 90-day mailing deadline shows until a fish is mailed. Lists are private and saved to a Google sign-in, or to a name on one device; signing in with Google later carries that list over.
@@ -44,6 +48,7 @@ A fly shop's whole job is a photo of its weekly whiteboard (`report_photo` in `a
 
 `/fly-board` is a cork board of visitors' catch photos (`lib/board.js`, `lib/board-api.js`, served by `api/forum.js` to stay inside Vercel Hobby's 12 functions, `public/board.js`). Each print carries the angler's name, fish, river, date and fly in one of four handwriting fonts (in `public/fonts`, open licensed), and has its own page to share. The cork is drawn by `scripts/make_cork.py`.
 
+- Only the photo is required. "Pin a photo" opens the phone's photo picker first; the print is then the form, with any line left blank. The date fills in from the photo's own data when it has one. Someone who gives no name gets a session saved as "Angler", and the print shows no name.
 - Photos are shrunk in the browser, stripped of location and camera data again on the server, and kept in `board_pins` as base64 like the shop photos.
 - Claude screens each photo before it shows (`photoPasses`). One that passes goes up at once. Anything else waits: a doubt, an error, or no `ANTHROPIC_API_KEY`. The site admin (`ADMIN_EMAILS`, signed in with Google) sees waiting photos at the top of the board, with "Put it up" and "Delete". `BOARD_MODEL` overrides the model; `BOARD_CHECK=off` sends every photo to the admin.
 - Limits: eight photos a day for each name, 20 for each address. Three different people reporting a photo takes it down until the admin looks. Taking a photo down deletes it.
@@ -94,3 +99,13 @@ PGTEST="-h localhost -p 5432 -U postgres -d anglers_test" npm test
 `tests/dev-server.mjs` serves the site and the API locally (with `TEST_GOOGLE=1` it also stands in for Google: `tests/google-test.mjs` makes the signing key and `/test/google-token` hands out test ID tokens) against the same database. Use it for clicking through the page. To try the trip planner without an API key, run `tests/mock-anthropic.mjs` and start the dev server with `ANTHROPIC_API_KEY=test ANTHROPIC_BASE_URL=http://localhost:4999`.
 
 `data/flypicker.json` and `lib/fp-engine.cjs` are generated by `npm run build` from the embedded Fly Picker; `data/stocking-tn.json` and `data/stocking-ga.json` are the stocking schedules both the Stocking tab and the trip planner read (for Georgia the planner is told the sheet has no dates and links WRD's weekly stocking report; it isn't given the reported dates).
+
+## Shops and guides
+
+`/shops` and `/guides` are one page with a map and a toggle (`lib/outfitters.js`, `public/outfitters.js`). The directory is `data/outfitters.json`: independent fly shops and guides from Nashville and Chattanooga to Knoxville, western North Carolina and North Georgia, no chains. It is the starting list. The site admin (a Google sign-in listed in `ADMIN_EMAILS`) gets Add and Remove buttons on the page and in the map popups; those changes are kept in the `listings` table (`lib/listings.js`) and win over the file. Shops and guides with their own page on the site come from the database and are listed first.
+
+The grouse page takes its look (print, plaque, tweed, Libre Caslon) from `scripts/sync_grouse.py`, so rerunning it after the report changes keeps the design.
+
+## News
+
+`/news` (`lib/news.js`) is one page of headlines and links. Feeds, columns and links are in `data/news.json`; the feeds are read about once an hour and one that is down is skipped. The admin can add a headline on the page, and the newest one becomes the top story.

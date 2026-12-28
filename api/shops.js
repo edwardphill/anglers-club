@@ -25,6 +25,7 @@ import {
   RIVERS, LIVE_DAYS, DAY, ymd, ageDays, isLive, slugify, isAdmin, clean, oneLine,
   reportFields, checkReport, draftFromPhoto, drafting, DRAFT_MODEL, photoDescription, shopOut, reportOut, REPORT_COLS,
 } from "../lib/shops.js";
+import { KINDS, changes, addListing, removeListing, restoreListing } from "../lib/listings.js";
 import { guideFields, guideSlug, guideOut, resolveShops } from "../lib/guides.js";
 
 const MAX_B64 = 2400000;
@@ -230,6 +231,10 @@ async function read(req, op) {
       : [];
     return { admin, shops, invites, drafting: drafting() };
   }
+  if (op === "listings") {   // the admin's tools on /shops, /guides and /news
+    if (!isAdmin(user)) return { admin: false };
+    return { admin: true, removed: (await changes()).filter((r) => r.hidden).map((r) => ({ kind: r.kind, name: r.name })) };
+  }
   if (op === "unread") return { unread: await unreadCount(user) };
   if (op === "threads") return { threads: (await threadRows(user)).map(threadOut) };
   if (op === "thread") {
@@ -249,6 +254,15 @@ async function write(req, op) {
   const now = Date.now();
   const ip = clientIp(req);
 
+  if (op === "listing_add" || op === "listing_remove" || op === "listing_restore") {
+    if (!isAdmin(user)) throw new HttpError(403, "Only the site admin can change this list.");
+    const kind = str(b.kind, 10);
+    if (!Object.hasOwn(KINDS, kind)) throw new HttpError(400, "That isn't a list on this site.");
+    if (op === "listing_add") await addListing(user, kind, b);
+    else if (op === "listing_remove") await removeListing(user, kind, oneLine(b.name, 160));
+    else await restoreListing(kind, oneLine(b.name, 160));
+    return { ok: true };
+  }
   if (op === "shop_create") {
     if (!isAdmin(user)) throw new HttpError(403, "Only the site admin can list a shop.");
     const f = shopFields(b);

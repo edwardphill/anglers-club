@@ -11,8 +11,11 @@ import { q, ensureSchema } from "../lib/db.js";
 import { str, siteBase } from "../lib/http.js";
 import { LIVE_DAYS, DAY, ymd, shopOut, reportOut, REPORT_COLS } from "../lib/shops.js";
 import { flyPickerPage, tripPlannerPage, riverReportToolPage, forShopsPage, clubsPage } from "../lib/landing.js";
-import { riverPage, shopPage, riversIndex, shopsIndex, guidePage, guidesIndex, sitemap, robots, llms, riverKey } from "../lib/pages.js";
+import { riverPage, shopPage, riversIndex, ownShops, guidePage, ownGuides, sitemap, robots, llms, riverKey } from "../lib/pages.js";
 import { guideOut, resolveShops } from "../lib/guides.js";
+import { outfittersPage } from "../lib/outfitters.js";
+import { changes } from "../lib/listings.js";
+import { newsPage, headlines } from "../lib/news.js";
 import { doveIndex, doveFieldPage } from "../lib/dove.js";
 import { doveField } from "../lib/dovedata.js";
 import { boardPage, pinPage, listPins, getPin, recentPins } from "../lib/board.js";
@@ -94,8 +97,15 @@ async function build(req) {
     return html(shopPage({ base, shop: shopOut(s), reports: rows.map(reportOut), guides }));
   }
   if (kind === "rivers") return html(riversIndex({ base, latest: await latestByRiver(now) }));
-  if (kind === "shops") return html(shopsIndex({ base, shops: await activeShops() }));
-  if (kind === "guides") return html(guidesIndex({ base, guides: await guidesWhere() }));
+  if (kind === "shops" || kind === "guides") {
+    const shops = await activeShops(), guides = await guidesWhere();
+    const ld = (kind === "shops" ? shops : guides).map((x) => ({ url: `${base}/${kind}/${x.slug}`, name: x.name }));
+    return forumHtml(outfittersPage({ base, rows: await changes(), tab: kind, ownShops: ownShops(shops), ownGuides: ownGuides(guides), ld }));
+  }
+  if (kind === "news") {
+    const added = (await changes()).filter((r) => r.kind === "news" && !r.hidden).slice(0, 12).map((r) => ({ name: r.name, ...r.data }));
+    return forumHtml(newsPage({ base, added, feed: await headlines(now) }));
+  }
   if (kind === "guide") {
     const [g] = await guidesWhere("and slug = $1", [str(req.query.slug, 60).toLowerCase()]);
     return g ? html(guidePage({ base, guide: g })) : notFound("That guide");

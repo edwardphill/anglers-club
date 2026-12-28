@@ -95,7 +95,7 @@ assert.ok(/rules engine, not a chatbot/.test(lt) && /Nothing on this site is a g
 assert.ok(lt.includes("## Fishing tools") && lt.includes("## Hunting") && /transcribes it into a written report for each river/.test(lt));
 ok("llms.txt leads with the one-line description, lists the products with links under fishing and hunting, and says what is and isn't a language model");
 
-assert.deepEqual(NAV.slice(0, 3).map((x) => x[0]), ["/picker", "/plan", "/river-report-tool"]);   // the header opens the tools themselves
+assert.deepEqual(NAV.slice(0, 3).map((x) => x[0]), ["/stocking", "/picker", "/fly-board"]);   // the header opens the tools themselves
 ok("the site header leads with the three tools");
 
 // ---- the home page ----
@@ -114,15 +114,22 @@ ok("the home page has the title, one description, a canonical, Open Graph image,
 const TOOLS_SRC = /const TOOLS = \[(.*?)\n\];/s.exec(home)[1];
 const toolGroup = (name) => (new RegExp(`\\{ group: "(\\w+)", name: "${name}"`).exec(TOOLS_SRC) || [])[1];
 assert.equal(toolGroup("Public TN dove fields"), "hunting"); assert.equal(toolGroup("TN grouse map"), "hunting");
-for (const n of ["Fly Picker", "Trip planner", "River report tool", "Trout map", "Fly shops", "Guides", "Logbook"]) assert.equal(toolGroup(n), "fishing", n);
+for (const n of ["Fly Picker", "Trout map", "Fly shops and guides"]) assert.equal(toolGroup(n), "fishing", n);
+for (const n of ["Trip planner", "River report tool", "River reports", "Logbook"]) assert.equal(toolGroup(n), "soon", n);
+assert.ok(home.includes('["soon", "Coming soon"') && home.indexOf("html += sections(true)") > home.indexOf("Find your club"), "what isn't ready goes last on the home page");
 const order = [...TOOLS_SRC.matchAll(/name: "([^"]+)"/g)].map((m) => m[1]);
-assert.ok(order.indexOf("Logbook") > order.indexOf("Guides") && order.indexOf("Logbook") === order.indexOf("Guides") + 1, "the Logbook sits at the end of the fishing tools");
+
 assert.ok(order.indexOf("Stocking calendar") < order.indexOf("River report tool") && order.indexOf("River report tool") < order.indexOf("Trout map"), "the stocking calendar comes before the river report tool, which no shop uses yet");
-assert.ok(home.includes('"Fishing"') && home.includes('"Hunting"') && /\.tool:hover\{background:var\(--tc\)/.test(home), "two sections, and a selected card fills with its own color");
+assert.ok(home.includes('"More for fishing"') && home.includes('"Hunting"') && /\.tool:hover\{background:var\(--tc\)/.test(home), "two sections, and a selected card fills with its own color");
 assert.equal(toolGroup("Forum"), "community"); assert.equal(toolGroup("Club calendar"), "community");
-assert.ok(home.includes('"Forums and clubs"') && !/group: "clubs"/.test(TOOLS_SRC) && home.indexOf('["hunting", "Hunting"') < home.indexOf('["community", "Forums and clubs"'), "Forum and Club calendar share the third section");
+assert.ok(home.includes('"Clubs"') && !/group: "clubs"/.test(TOOLS_SRC) && home.indexOf('["hunting", "Hunting"') < home.indexOf('["community", "Clubs"'), "Forum and Club calendar share the third section");
 assert.ok(JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8")).redirects.some((r) => r.source === "/ai-fly-guide" && r.destination === "/trip-planner" && r.permanent), "the old trip planner address redirects for good");
 ok("the home page splits the tools into fishing and hunting (dove and grouse under hunting), lists the stocking calendar ahead of the river report tool and the Logbook last among the fishing tools, and fills a selected card with its own color");
+
+const { HIGHLIGHTS } = await import("../lib/brand.js");
+assert.deepEqual(HIGHLIGHTS.map((x) => x.name), ["Trout stocking", "Fly Picker", "Fly Board", "Shops & guides", "Forum", "Master Angler"]);
+assert.ok(HIGHLIGHTS.every((x) => home.includes(`href="${x.path}"><span class="top-t">${x.name.replace("&", "&amp;")}<`)) && home.includes("const TOP = [{"), "the static copy and the app both lead with the most useful tools: run npm run build");
+ok("the home page leads with the six most useful tools");
 
 const png = readFileSync(new URL("../public/og.png", import.meta.url));
 assert.equal(png.readUInt32BE(16), 1200); assert.equal(png.readUInt32BE(20), 630);

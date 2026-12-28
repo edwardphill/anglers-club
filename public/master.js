@@ -1,18 +1,15 @@
-// The Tennessee Master Angler tracker. The levels and lengths read fine without this. Sign-in is the site's own: a session
-// from /api/auth kept in localStorage "nac-auth", from Google or a saved name.
+// The Tennessee Master Angler tracker. The levels and lengths read fine without this. Signing in is public/signin.js.
 (function () {
   "use strict";
-  var KEY = "nac-auth", ROMAN = ["", "I", "II", "III", "IV", "V"], STATUS = { caught: "Not sent yet", mailed: "Mailed to TWRA", certified: "Certified by TWRA" };
+  var A = window.FlyAuth, ROMAN = ["", "I", "II", "III", "IV", "V"], STATUS = { caught: "Not sent yet", mailed: "Mailed to TWRA", certified: "Certified by TWRA" };
   var $ = function (s, r) { return (r || document).querySelector(s); }, all = function (s) { return [].slice.call(document.querySelectorAll(s)); };
-  var mem = null, state = null, gcid = "", pending = null, dlg;
-  try { var a = JSON.parse(localStorage.getItem(KEY) || "null"); if (a && a.token) mem = a; } catch (e) {}
-  function keep(a) { mem = a; try { a ? localStorage.setItem(KEY, JSON.stringify(a)) : localStorage.removeItem(KEY); } catch (e) {} }
+  var mem = A.get(), state = null, pending = null, dlg;
   function el(tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
   function call(url, method, body) {
     var h = { "Content-Type": "application/json" }; if (mem) h.Authorization = "Bearer " + mem.token;
     return fetch(url, { method: method, headers: h, body: body ? JSON.stringify(body) : undefined }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
-        if (r.status === 401 && mem) { keep(null); state = null; signedOut(); }
+        if (r.status === 401 && mem) A.set(null);
         if (!r.ok) throw new Error(j.error || "Something went wrong. Try again.");
         return j;
       });
@@ -26,26 +23,12 @@
   function signedOut() {
     document.body.classList.remove("has-me"); $("#ma-mine").hidden = true;
     var box = $("#ma-me"); box.textContent = "";
-    box.appendChild(el("h2", "Keep your list")); box.appendChild(el("p", gcid ? "Sign in with Google and your fish are saved on every device you use." : "Add your name and your fish are saved on this device."));
-    var s = el("div", null, "ma-sign"), g = el("div"), b = el("button", gcid ? "Use just a name on this device" : "Add your name", "ma-link"); b.type = "button"; b.onclick = guest;
-    if (gcid) { s.appendChild(g); google(g); } s.appendChild(b); box.appendChild(s);
+    box.appendChild(el("h2", "Keep your list")); box.appendChild(el("p", A.hasGoogle() ? "Sign in with Google and your fish are saved on every device you use." : "Add your name and your fish are saved on this device."));
+    var s = el("div", null, "ma-sign"), g = el("div"), b = el("button", A.hasGoogle() ? "Use just a name on this device" : "Add your name", "ma-link"); b.type = "button"; b.onclick = guest;
+    if (A.hasGoogle()) { s.appendChild(g); A.google(g); } s.appendChild(b); box.appendChild(s);
     paint();
   }
-  var gsi;
-  function google(box) {
-    gsi = gsi || new Promise(function (ok, no) { var s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.async = true; s.onload = ok; s.onerror = function () { gsi = null; no(); }; document.head.appendChild(s); });
-    gsi.then(function () {
-      window.google.accounts.id.initialize({ client_id: gcid, callback: onGoogle, use_fedcm_for_prompt: true });
-      window.google.accounts.id.renderButton(box, { type: "standard", theme: "outline", size: "large", text: "signin_with", width: 260 });
-    }, function () { box.textContent = "Google sign-in didn't load."; });
-  }
-  function onGoogle(r) { signIn({ type: "google", credential: r && r.credential }); }
-  function guest() { var n = window.prompt("Your name"); if (n && n.trim()) signIn({ type: "guest", name: n }); }
-  function signIn(body) {
-    return call("/api/auth", "POST", body).then(function (j) { keep({ token: j.token, user: j.user }); return load(); })
-      .then(function () { if (pending) { var p = pending; pending = null; open(p); } }).catch(function (e) { window.alert(e.message); });
-  }
-  function signOut() { call("/api/auth", "POST", { type: "signout" }).catch(function () {}).then(function () { keep(null); state = null; signedOut(); }); }
+  function guest() { A.ask(); }
   function load() { return call("/api/master", "GET").then(show); }
 
   /* what the list adds up to */
@@ -59,10 +42,9 @@
     else box.appendChild(el("p", "You have the fish for all five levels."));
     var b = el("button", "Log a fish", "cta"); b.type = "button"; b.onclick = function () { open(""); }; box.appendChild(b);
     var w = el("p", (j.user.google ? "Signed in as " + j.user.name + ". " : "Saved as " + j.user.name + ", on this device only. "), "hint"); w.style.marginTop = "12px";
-    var x = el("button", "Sign out", "ma-link"); x.type = "button"; x.style.padding = "0";
-    x.onclick = function () { if (j.user.google || window.confirm("This list is only on this device, so signing out loses it. Sign out?")) signOut(); };
+    var x = el("button", j.user.google ? "Account" : "Change", "ma-link"); x.type = "button"; x.style.padding = "0"; x.onclick = function () { document.getElementById("fly-me").click(); };
     w.appendChild(x); box.appendChild(w);
-    if (!j.user.google && gcid) { box.appendChild(el("p", "Sign in with Google to keep it on every device.", "hint")); var g = el("div"); g.style.marginTop = "8px"; box.appendChild(g); google(g); }
+    if (!j.user.google && A.hasGoogle()) { box.appendChild(el("p", "Sign in with Google to keep it on every device.", "hint")); var g = el("div"); g.style.marginTop = "8px"; box.appendChild(g); A.google(g); }
     paint();
   }
   function paint() {
@@ -96,7 +78,7 @@
   /* logging one */
   function min(k) { var li = $('[data-sp="' + k + '"] .in'); return li ? parseFloat(li.textContent) : 0; }
   function open(sp) {
-    if (!mem) { pending = sp || "any"; $("#ma-me").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    if (!mem) { pending = sp || "any"; A.ask("Sign in to save your fish.").then(function (ok) { if (!ok) pending = null; }); return; }
     if (sp === "any") sp = "";
     if (!dlg) {
       dlg = el("dialog", null, "ma"); dlg.setAttribute("aria-labelledby", "ma-t");
@@ -121,8 +103,11 @@
   function tell() { var k = $("form", dlg).species.value; $("#ma-min").textContent = k ? "Has to be " + min(k) + " inches or longer." : ""; }
   document.addEventListener("click", function (ev) { var t = ev.target.closest && ev.target.closest("[data-log]"); if (t) open(t.getAttribute("data-log")); });
 
-  fetch("/api/auth").then(function (r) { return r.json(); }).then(function (j) { gcid = j.googleClientId || ""; }).catch(function () {}).then(function () {
+  function start() {
+    mem = A.get(); state = null;
     if (!mem) return signedOut();
-    return load().catch(function (e) { if (mem) { var box = $("#ma-me"); box.textContent = ""; box.appendChild(el("p", e.message)); } });
-  });
+    return load().then(function () { if (pending) { var p = pending; pending = null; open(p); } })
+      .catch(function (e) { if (mem) { var box = $("#ma-me"); box.textContent = ""; box.appendChild(el("p", e.message)); } });
+  }
+  A.on(start); A.ready.then(start);
 })();

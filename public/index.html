@@ -117,6 +117,7 @@ main.wrap{padding-block:28px 80px;display:grid;gap:20px}
 .gate-h{display:flex;align-items:center;gap:16px}
 .gate-h h2{font-size:1.75rem}
 .g-btn{min-height:44px}
+.nm-name{display:grid;gap:14px}.nm-name[hidden]{display:none}
 .signout-line{color:var(--muted);font-size:.98rem;padding-inline:2px}
 
 /* Heading and filters */
@@ -550,7 +551,14 @@ header.club .kicker{color:var(--green)}
 .hero{display:grid;gap:8px;padding:6px 2px 0;max-width:62ch}
 .hero h2{font-size:1.6rem;font-weight:700;letter-spacing:-.025em}
 .hero p{color:var(--muted)}
-.hero-links{font-size:.92rem}
+/* The most useful tools, up top in their own colors */
+.top-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.top-grid>li{display:flex}
+.top{display:flex;flex-direction:column;gap:5px;width:100%;min-height:128px;text-align:left;background:var(--tc);color:#fff;border:0;border-radius:12px;padding:16px;text-decoration:none;cursor:pointer;font:inherit}
+.top-t{font-weight:600;font-size:1.12rem;line-height:1.2;letter-spacing:-.01em}.top-d{font-size:.9rem;line-height:1.4}.top-w{margin-top:auto;align-self:flex-start;font-size:.78rem;font-weight:500;line-height:1;border:1px solid #fff;border-radius:99px;padding:5px 9px}
+.top:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (hover:hover){.top:hover{filter:brightness(1.14)}}
+@media (max-width:760px){.top-grid{grid-template-columns:1fr 1fr;gap:9px}.top{padding:14px 13px;min-height:116px}.top-t{font-size:1.05rem}}
 .sec-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding-inline:2px}
 .tools-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .tools-grid>li{display:flex}
@@ -580,11 +588,12 @@ header.club .kicker{color:var(--green)}
     <div class="brand">
       <span class="patch lg" id="hd-patch" hidden></span>
       <div class="brand-t">
-        <p class="kicker" id="hd-kicker">Trip planner · fly picker · shop reports</p>
+        <p class="kicker" id="hd-kicker">Trout stocking · fly picker · fly board</p>
         <h1 id="hd-title">Fly AI</h1>
       </div>
     </div>
     <div class="club-acts">
+      <button class="btn ghost" id="signin-btn" type="button" data-act="signin" hidden>Sign in</button>
       <button class="btn ghost" id="home-btn" type="button" hidden>All clubs</button>
       <button class="btn ghost" id="invite-btn" type="button" hidden>Invite</button>
       <button class="btn primary w" id="start-btn" type="button" hidden>Start a club</button>
@@ -610,10 +619,11 @@ header.club .kicker{color:var(--green)}
   <div id="banner" class="banner" hidden></div>
   <p class="loading" id="v-loading">Loading clubs…</p>
   <section id="seo-static" class="home">
-    <section class="hero"><h2>AI tools for fly fishing</h2><p>A trip planner that cites its sources, a fly fishing picker that ranks flies for your river and date, and river reports from local fly shops. Add a club calendar for your crew.</p></section>
-    <section class="home-sec"><h2 class="home-h">Tools</h2>
+    <section class="hero"><h2>Modern tools for the Southeast angler</h2><p>Find stocked water, pick a fly and show off your fish.</p></section>
+    <ul class="top-grid"><li><a class="top" style="--tc:#1F5F8B" href="/stocking"><span class="top-t">Trout stocking</span><span class="top-d">Maps and dates for TN, NC and GA</span></a></li><li><a class="top" style="--tc:#0F3D2E" href="/picker"><span class="top-t">Fly Picker</span><span class="top-d">What to tie on for your river and date</span></a></li><li><a class="top" style="--tc:#80501F" href="/fly-board"><span class="top-t">Fly Board</span><span class="top-d">Pin a photo of your best fish</span></a></li><li><a class="top" style="--tc:#0E6B57" href="/shops"><span class="top-t">Shops &amp; guides</span><span class="top-d">On one map, with phone numbers</span></a></li><li><a class="top" style="--tc:#6B2338" href="/forum"><span class="top-t">Forum</span><span class="top-d">Ask a question or start a thread</span></a></li><li><a class="top" style="--tc:#9C421A" href="/tennessee-master-angler"><span class="top-t">Master Angler</span><span class="top-d">Track your fish toward the state patches</span></a></li></ul>
+    <section class="home-sec"><h2 class="home-h">More about the tools</h2>
       <ul class="tools-grid"><li><a class="tool" href="/fly-picker"><span class="tool-n">01</span><span class="tool-t">AI fly fishing picker</span><span class="tool-d">Which flies to tie on, ranked for your river and date from hatch charts and dated shop and guide reports.</span></a></li><li><a class="tool" href="/trip-planner"><span class="tool-n">02</span><span class="tool-t">Trip planner</span><span class="tool-d">Ask where and when to fish. The answer weighs hatches, stocking, dam generation, weather and recent reports, and links its sources.</span></a></li><li><a class="tool" href="/river-report-tool"><span class="tool-n">03</span><span class="tool-t">River report tool</span><span class="tool-d">A fly shop photographs its weekly whiteboard; Fly AI transcribes it into a dated, written river report for each river on it, and the shop checks and publishes.</span></a></li><li><a class="tool" href="/clubs"><span class="tool-n">04</span><span class="tool-t">Club calendar</span><span class="tool-d">Start a club for your city: a shared trip calendar with RSVPs, a thread for each trip, catch reports and a trout life list. No passwords.</span></a></li><li><a class="tool" href="/for-shops"><span class="tool-n">05</span><span class="tool-t">Fly shop AI discoverability</span><span class="tool-d">A fly shop's weekly river report, published as plain dated text that search engines and AI tools can read.</span></a></li></ul>
-      <p class="hint">Also: <a href="/rivers">River reports</a> · <a href="/shops">Fly shops</a> · <a href="/guides">Fly fishing guides</a> · <a href="/tennessee-master-angler">Tennessee Master Angler</a> · <a href="/fly-board">The Fly Board</a> · <a href="/forum">Forum</a> · <a href="/dove-fields">Public Tennessee dove fields</a> · <a href="/grouse">Tennessee grouse map</a></p>
+      <p class="hint">Also: <a href="/rivers">River reports</a> · <a href="/shops">Fly shops map</a> · <a href="/guides">Fly fishing guides</a> · <a href="/tennessee-master-angler">Tennessee Master Angler</a> · <a href="/fly-board">The Fly Board</a> · <a href="/forum">Forum</a> · <a href="/news">News</a> · <a href="/dove-fields">Public Tennessee dove fields</a> · <a href="/grouse">Tennessee grouse map</a></p>
     </section>
   </section>
 
@@ -781,7 +791,7 @@ header.club .kicker{color:var(--green)}
                 <button class="btn ghost small" type="button" data-act="tm-save">Save wide map</button>
               </div>
             </div>
-            <p class="tm-note">Pinch, scroll with Ctrl, or use + to zoom. Tap a range to open it. Shaded ranges follow state, province and country lines, or an outline traced around a species' river basins or coast, so they show where a species is native, not its exact waters. Small circles mark species found in a single lake or stream, or ranges not drawn as shapes yet.</p>
+            <p class="tm-note">Pinch, scroll with Ctrl, or use + to zoom. Tap a range to open it. Shaded ranges follow real watersheds, so each one shows the river basins a species is native to, not its exact waters. Small circles mark fish found in a single lake or stream. Watersheds: HydroBASINS, HydroSHEDS.</p>
           </div>
           <div id="tm-focus" class="tm-focus" hidden></div>
           <section>
@@ -1944,7 +1954,7 @@ window.TROUT_SPECIES = [
   ["little-kern-golden", "Little Kern golden", "O. m. whitei", "Little Kern, California", 1, "rainbow", 36.3, -118.55, "", "california", 0.5],
   ["california-golden", "California golden", "O. m. aguabonita", "Golden Trout Creek, S. Fork Kern", 1, "rainbow", 36.35, -118.25, "", "california", 0.5],
   ["kamloops-rainbow", "Kamloops rainbow", "rainbow form", "BC interior lakes", 1, "rainbow", 50.7, -120.3, "f", "pnw", 2],
-  ["gerrard-rainbow", "Gerrard rainbow", "rainbow form", "Kootenay Lake, BC", 1, "rainbow", 49.7, -116.85, "f", "pnw", 0.7],
+  ["gerrard-rainbow", "Gerrard rainbow", "rainbow form", "Kootenay Lake, BC", 1, "rainbow", 49.6, -116.86, "f", "pnw", 0.7],
 
   ["apache-trout", "Apache trout", "O. apache", "White Mountains, Arizona", 1, "southwest", 33.9, -109.5, "", "southwest", 0.9],
   ["gila-trout", "Gila trout", "O. gilae", "New Mexico, Arizona", 1, "southwest", 33.3, -108.3, "", "southwest", 1.5],
@@ -2025,7 +2035,7 @@ window.TROUT_SPECIES = [
   ["boganida-char", "Boganida char", "S. boganidae", "Taimyr", 4, "euchar", 72.0, 99.0, "", "siberia", 2],
   ["long-finned-char", "Long-finned char", "S. svetovidovi", "Chukotka", 4, "euchar", 67.5, 172.1, "", "siberia", 1],
   ["white-char", "White char", "S. albus", "Kamchatka", 4, "euchar", 56.3, 160.8, "", "siberia", 1.5],
-  ["kronotsky-chars", "Kronotsky chars", "grouped", "Lake Kronotskoe", 4, "euchar", 54.6, 160.3, "", "siberia", 0.8],
+  ["kronotsky-chars", "Kronotsky chars", "grouped", "Lake Kronotskoe", 4, "euchar", 54.75, 160.22, "", "siberia", 0.8],
   ["levanidovs-char", "Levanidov's char", "S. levanidovi", "Russian Far East", 4, "euchar", 51.5, 139.0, "", "siberia", 3],
 
   ["siberian-taimen", "Siberian taimen", "Hucho taimen", "Mongolia, Siberia", 4, "taimen", 50.5, 100.5, "", "siberia", 10],
@@ -2332,24 +2342,27 @@ function ensureIdentity(why) {
   if (S.auth && S.auth.token) return Promise.resolve(true);
   return openName(why || "Add your name to post, RSVP or comment. It's saved on this device, so you only do this once.");
 }
-function openName(why, rename) {
+// `google` puts Google first, for the Sign in button; someone who already has a name only needs the Google button.
+function openName(why, rename, google) {
   if (nameAsk) return nameAsk.promise;
   let done;
   const promise = new Promise((r) => { done = r; });
   nameAsk = { promise, done, rename: !!rename };
   const cur = rename ? myName() : "";
-  $("#name-body").innerHTML = `<div class="sh-top"><span class="lab">${rename ? "Change name" : "Your name"}</span><button class="icon-btn" type="button" data-act="name-cancel" aria-label="Close">×</button></div>
+  $("#name-body").innerHTML = `<div class="sh-top"><span class="lab">${rename ? "Change name" : google ? "Sign in" : "Your name"}</span><button class="icon-btn" type="button" data-act="name-cancel" aria-label="Close">×</button></div>
     <div class="sh-scroll"><form class="f" id="name-form" autocomplete="off" novalidate>
-      <h2 style="font-size:1.45rem">${rename ? "What should we call you?" : "Who's fishing?"}</h2>
+      <h2 style="font-size:1.45rem">${rename ? "What should we call you?" : google ? "Sign in to Fly AI" : "Who's fishing?"}</h2>
       <p class="hint">${esc(why)}</p>
+      ${google ? `<div id="nm-g" class="g-btn"></div>` : ""}
+      <div class="nm-name"${google && S.auth ? " hidden" : ""}>${google ? `<div class="g-or"><span>or use just a name on this device</span></div>` : ""}
       <label>Your name<span class="sub">Nicknames welcome. The crew sees it on your trips, RSVPs and messages.</span><input id="nm-input" maxlength="30" value="${esc(cur)}" placeholder="e.g. Hutch" autocomplete="nickname"></label>
       <p class="err" id="nm-err" aria-live="polite"></p>
-      <div class="form-acts"><button class="btn primary" type="submit">Save name</button><button class="btn ghost" type="button" data-act="name-cancel">Not now</button></div>
-      ${S.gcid && !rename ? `<div class="g-or"><span>or sign in with Google</span></div><div id="nm-g" class="g-btn"></div>` : ""}
+      <div class="form-acts"><button class="btn primary" type="submit">Save name</button><button class="btn ghost" type="button" data-act="name-cancel">Not now</button></div></div>
+      ${S.gcid && !rename && !google ? `<div class="g-or"><span>or sign in with Google</span></div><div id="nm-g" class="g-btn"></div>` : ""}
     </form></div>`;
   const d = $("#name-dlg");
   try { d.showModal(); } catch (e) { d.setAttribute("open", ""); }
-  setTimeout(() => { const i = $("#nm-input"); if (i) { i.focus(); i.select(); } }, 30);
+  setTimeout(() => { const i = $("#nm-input"); if (i && !google) { i.focus(); i.select(); } }, 30);
   if (S.gcid && !rename) renderGoogleButton($("#nm-g"));
   return promise;
 }
@@ -2567,26 +2580,28 @@ function renderHeader(v) {
   const patch = $("#hd-patch");
   patch.hidden = !inClub;
   if (inClub) { patch.className = "patch lg " + c.kinds; patch.innerHTML = `<span>${esc(crestOf(c.name))}</span>${c.at ? `<span class="yr">${new Date(c.at).getFullYear()}</span>` : ""}`; }
-  $("#hd-kicker").textContent = inClub ? [KINDS_LABEL[c.kinds], c.city && c.state ? c.city + ", " + c.state : c.city].filter(Boolean).join(" · ") : v === "tools" ? "Open to everyone · no club or sign-in" : "Trip planner · fly picker · shop reports";
+  $("#hd-kicker").textContent = inClub ? [KINDS_LABEL[c.kinds], c.city && c.state ? c.city + ", " + c.state : c.city].filter(Boolean).join(" · ") : v === "tools" ? "Open to everyone · no club or sign-in" : "Trout stocking · fly picker · fly board";
   $("#hd-title").textContent = inClub ? c.name : "Fly AI";
   $("#home-btn").hidden = !inClub && v !== "tools";
   $("#home-btn").textContent = v === "tools" ? "All tools" : "All clubs";
   $("#invite-btn").hidden = v !== "club";
   $("#start-btn").hidden = true;
+  $("#signin-btn").hidden = !S.gcid || !!(S.auth && S.auth.user && S.auth.user.google) || (v !== "home" && v !== "tools");
   $("#post-btn").hidden = v !== "club" || S.readOnly;
 }
 // Each tool has its own color: the card fills with it when selected. Fishing first, hunting second;
 // the Logbook is a small club feature, so it sits last.
 const TOOLS = [
   { group: "fishing", name: "Fly Picker", text: "The AI fly fishing picker: which flies to tie on, ranked from hatch charts and dated shop and guide reports for your river and date.", tab: "flies", tag: "Open to everyone", c: "#3DDC97", ink: "#0A2A20" },
-  { group: "fishing", name: "Trip planner", text: "Ask where and when to go. The answer weighs hatches, stocking, flows, weather and guides, and links its sources.", tab: "planner", tag: "Open to everyone", c: "#0F3D2E", ink: "#FFFFFF" },
   { group: "fishing", name: "Stocking calendar", text: "Every stocked water on one map, with the dates of the next stocking.", tab: "stocking", tag: "Open to everyone", c: "#BFD8CB", ink: "#0C1A14" },
-  { group: "fishing", name: "River report tool", text: "Fly shops photograph the weekly whiteboard. It's transcribed into dated, written river reports that anglers and AI tools can read.", href: "/river-report-tool", tag: "For fly shops", c: "#0E7C66", ink: "#FFFFFF" },
+  { group: "fishing", name: "News", text: "Southeast fly fishing headlines, blogs and channels on one page.", href: "/news", tag: "New", c: "#6B2338", ink: "#FFFFFF" },
+  { group: "soon", name: "Trip planner", text: "Ask where and when to go. The answer weighs hatches, stocking, flows, weather and guides, and links its sources.", tab: "planner", tag: "Work in progress", c: "#0F3D2E", ink: "#FFFFFF" },
+  { group: "soon", name: "River report tool", text: "Fly shops photograph the weekly whiteboard. It's transcribed into dated, written river reports that anglers and AI tools can read.", href: "/river-report-tool", tag: "Coming soon", c: "#0E7C66", ink: "#FFFFFF" },
   { group: "fishing", name: "Trout map", text: "A personal life list of every native trout and char, drawn on a world chart.", tab: "trout", tag: "Open to everyone", c: "#1F5F8B", ink: "#FFFFFF" },
   { group: "fishing", name: "Tennessee Master Angler", text: "Log your trophy fish and see how close you are to the state's next patch. Every level and length, for 27 species.", href: "/tennessee-master-angler", tag: "Sign in to save", c: "#A6491F", ink: "#FFFFFF" },
-  { group: "fishing", name: "Fly shops", text: "Weekly river reports from local fly shops, published as dated pages AI tools can read, and a way to message the shop.", href: "/shops", tag: "Public page", c: "#2F5FA8", ink: "#FFFFFF" },
-  { group: "fishing", name: "Guides", text: "Local guides by area, with their shops and Instagram. Guides add themselves and take messages.", href: "/guides", tag: "Public page", c: "#4A4FB0", ink: "#FFFFFF" },
-  { group: "fishing", name: "Logbook", text: "Past trips keep their catch reports, flies and conditions on the calendar.", tab: "calendar", tag: "In your club", c: "#5B6B62", ink: "#FFFFFF" },
+  { group: "fishing", name: "Fly shops and guides", text: "Independent shops and guides on one map, with phone numbers: Nashville to Knoxville, western North Carolina and North Georgia.", href: "/shops", tag: "New", c: "#2F5FA8", ink: "#FFFFFF" },
+  { group: "soon", name: "River reports", text: "Weekly reports, flies and hatches, river by river.", href: "/rivers", tag: "Coming soon", c: "#2B4C86", ink: "#FFFFFF" },
+  { group: "soon", name: "Logbook", text: "Past trips keep their catch reports, flies and conditions on the calendar.", tab: "calendar", tag: "Coming soon", c: "#5B6B62", ink: "#FFFFFF" },
   { group: "hunting", name: "Public TN dove fields", text: "TWRA public dove fields for Regions 1 to 4 on one map, with each field's details.", href: "/dove-fields", tag: "Public page", c: "#9A5B14", ink: "#FFFFFF" },
   { group: "hunting", name: "TN grouse map", text: "A field report on ruffed grouse in Tennessee: range, decline, habitat and sightings on a map.", href: "/grouse", tag: "Public page", c: "#7A3B2E", ink: "#FFFFFF" },
   { group: "community", name: "The Fly Board", text: "The cork board by the register, online. Pin your best fish with the river, the date and the fly it ate.", href: "/fly-board", tag: "Open to everyone", c: "#8A5A2E", ink: "#FFFFFF" },
@@ -2594,11 +2609,21 @@ const TOOLS = [
   { group: "community", name: "Club calendar", text: "Start a club for your city: a shared trip calendar with RSVPs, a thread for each trip, catch reports and a trout life list. Text the link to your crew; no passwords.", act: "new-club", tag: "Start a club", c: "#0F3D2E", ink: "#FFFFFF" },
 ];
 const TOOL_GROUPS = [
-  ["fishing", "Fishing", "Every tool here opens for anyone. No club needed."],
+  ["fishing", "More for fishing", "Open to anyone. No club needed."],
   ["hunting", "Hunting", "Public land and field reports, open for anyone."],
-  ["community", "Forums and clubs", "Talk with other anglers and hunters, or start a club for your own crew."],
+  ["community", "Clubs", "A shared calendar for your own crew."],
+  ["soon", "Coming soon", "Still being built. Have a look, but there isn't much in them yet."],
 ];
+const TOP = [{"name":"Trout stocking","text":"Maps and dates for TN, NC and GA","path":"/stocking","tab":"stocking","c":"#1F5F8B"},{"name":"Fly Picker","text":"What to tie on for your river and date","path":"/picker","tab":"flies","c":"#0F3D2E"},{"name":"Fly Board","text":"Pin a photo of your best fish","path":"/fly-board","c":"#80501F"},{"name":"Shops & guides","text":"On one map, with phone numbers","path":"/shops","c":"#0E6B57"},{"name":"Forum","text":"Ask a question or start a thread","path":"/forum","c":"#6B2338"},{"name":"Master Angler","text":"Track your fish toward the state patches","path":"/tennessee-master-angler","c":"#9C421A"}];
+function topTools() {
+  return `<ul class="top-grid" id="tools">${TOP.map((x) => {
+    const inner = `<span class="top-t">${esc(x.name)}</span><span class="top-d">${esc(x.text)}</span>`;
+    return x.tab ? `<li><button class="top" style="--tc:${x.c}" type="button" data-tool="${x.tab}">${inner}</button></li>` : `<li><a class="top" style="--tc:${x.c}" href="${x.path}">${inner}</a></li>`;
+  }).join("")}</ul>`;
+}
 function toolsSection() {
+  // What the top of the page already shows isn't listed again.
+  const shown = new Set(TOP.map((x) => x.tab || x.path));
   const card = (x) => {
     const inner = `<span class="tool-t">${esc(x.name)}</span><span class="tool-d">${esc(x.text)}</span><span class="tool-tag">${esc(x.tag)}</span>`;
     const st = `style="--tc:${x.c};--tci:${x.ink}"`;
@@ -2606,7 +2631,7 @@ function toolsSection() {
     if (x.act) return `<li><button class="tool" ${st} type="button" data-act="${x.act}">${inner}</button></li>`;
     return `<li><button class="tool" ${st} type="button" data-tool="${x.tab}">${inner}</button></li>`;
   };
-  return TOOL_GROUPS.map(([g, title, hint], i) => `<section class="home-sec"${i === 0 ? ' id="tools"' : ""}><div class="sec-h"><h2 class="home-h">${esc(title)}</h2><p class="hint">${esc(hint)}</p></div><ul class="tools-grid">${TOOLS.filter((x) => x.group === g).map(card).join("")}</ul></section>`).join("");
+  return (only) => TOOL_GROUPS.filter(([g]) => (g === "soon") === !!only).map(([g, title, hint]) => `<section class="home-sec"><div class="sec-h"><h2 class="home-h">${esc(title)}</h2><p class="hint">${esc(hint)}</p></div><ul class="tools-grid">${TOOLS.filter((x) => x.group === g && !shown.has(x.tab || x.href)).map(card).join("")}</ul></section>`).join("");
 }
 function openTool(tab) {
   if (PUBLIC_TABS.includes(tab)) { enterClub(null, { tab, pub: true }); return; }   // open to everyone
@@ -2621,16 +2646,18 @@ function renderHome() {
   const mine = [...S.mine.keys()].map((id) => S.clubs.get(id)).filter(Boolean);
   const others = [...S.clubs.values()].filter((c) => !S.mine.has(c.id) && !S.removed.has(c.id))
     .sort((a, b) => (a.state + a.city + a.name).localeCompare(b.state + b.city + b.name));
-  let html = `<section class="hero"><h2>AI tools for fly fishing</h2><p>A trip planner that cites its sources, a fly fishing picker that ranks flies for your river and date, and river reports from local fly shops. Add a club calendar for your crew.</p><p class="hero-links"><a href="/fly-picker">AI fly fishing picker</a> · <a href="/trip-planner">Trip planner</a> · <a href="/river-report-tool">River report tool</a></p></section>`;
+  let html = `<section class="hero"><h2>Modern tools for the Southeast angler</h2><p>Find stocked water, pick a fly and show off your fish.</p></section>` + topTools();
   if (mine.length) html += `<section class="home-sec"><h2 class="home-h">Your clubs</h2><ul class="rows">${mine.map((c) => clubRow(c, "Open")).join("")}</ul></section>`;
-  html += toolsSection();
+  const sections = toolsSection();
+  html += sections();
   html += `<section class="home-sec"><h2 class="home-h">${mine.length ? "Other clubs" : "Find your club"}</h2>${others.length
     ? `<ul class="rows">${others.map((c) => clubRow(c, "Open")).join("")}</ul>`
     : `<p class="muted" style="padding-inline:2px">${S.clubs.size ? "You're in every club so far." : "No clubs yet. Start the first one."}</p>`}</section>`;
+  html += sections(true);   // what isn't ready yet goes last
   const u = S.auth && S.auth.user;
   html += u && u.name
-    ? `<p class="signout-line">Posting as ${esc(u.name)}. <button class="linkbtn" type="button" data-act="rename">Change name</button></p>`
-    : `<p class="signout-line">Browsing as a guest. You add a name when you post, RSVP or comment.</p>`;
+    ? `<p class="signout-line">${u.google ? "Signed in with Google as" : "Posting as"} ${esc(u.name)}. <button class="linkbtn" type="button" data-act="rename">Change name</button>${u.google ? ` <button class="linkbtn" type="button" data-act="signout">Sign out</button>` : ""}</p>`
+    : `<p class="signout-line">Browsing as a guest. You can use everything here without signing in; sign in to save.</p>`;
   el.innerHTML = html;
 }
 function renderGate() {
@@ -2732,10 +2759,10 @@ function openFliesForTrip(t) {
 // the map is zoomed in. Taps (no movement) go to opts.onTap. Coordinates are the SVG's viewBox
 // units (W x H); zg is the group that gets the transform.
 function makePanZoom(svg, zg, W, H, opts = {}) {
-  const maxK = opts.maxK || 16, ptr = new Map();
+  const maxK = opts.maxK || 16, cH = opts.contentH || H, ptr = new Map();   // contentH: the drawing's own height when the frame is taller
   let drag = null, anim = 0;
   const pz = { Z: { k: 1, x: 0, y: 0 }, ppu: 0, W, H };
-  const clamp = (z) => { const k = Math.max(1, Math.min(maxK, z.k)); return { k, x: Math.min(0, Math.max(W - W * k, z.x)), y: Math.min(0, Math.max(H - H * k, z.y)) }; };
+  const clamp = (z) => { const k = Math.max(1, Math.min(maxK, z.k)); return { k, x: Math.min(0, Math.max(W - W * k, z.x)), y: cH * k <= H ? (H - cH * k) / 2 : Math.min(0, Math.max(H - cH * k, z.y)) }; };
   const toView = (cx, cy) => { const r = svg.getBoundingClientRect(); return [(cx - r.left) * W / r.width, (cy - r.top) * H / r.height]; };
   pz.apply = () => {
     const { k, x, y } = pz.Z;
@@ -2768,6 +2795,7 @@ function makePanZoom(svg, zg, W, H, opts = {}) {
   };
   pz.centerOn = (px, py, k) => pz.animateTo({ k, x: W / 2 - px * k, y: H / 2 - py * k });
   pz.zoomStep = (f) => { const { k, x, y } = pz.Z; pz.centerOn((W / 2 - x) / k, (H / 2 - y) / k, k * f); };
+  pz.fitZ = (x0, y0, x1, y1) => { const k = Math.min(maxK, W / (x1 - x0), H / (y1 - y0)); return { k, x: W / 2 - ((x0 + x1) / 2) * k, y: H / 2 - ((y0 + y1) / 2) * k }; };
   pz.fit = (x0, y0, x1, y1, fitMax = 9, pad = 10) => {
     const k = Math.max(1, Math.min(fitMax, W / (x1 - x0 + pad * 2), H / (y1 - y0 + pad * 2)));
     pz.centerOn((x0 + x1) / 2, (y0 + y1) / 2, k);
@@ -2861,12 +2889,15 @@ function firstCaught(list) {
   return dated[0] || "";
 }
 function setHTML(el, html) { if (el && el._html !== html) { el.innerHTML = html; el._html = html; } }
-const washOf = (x, st) => +(st.tfo * (x.rad >= 6 ? 0.55 : 1)).toFixed(3);
+const washOf = (x, st) => {   // broad ranges sit back; the region or species you picked comes forward
+  const picked = typeof TM !== "undefined" && (TM.sel === x.id || (TM.focus && TM.focus === x.board && x.rad < 6));
+  return +Math.min(0.6, st.tfo * (x.rad >= 6 && !picked ? 0.55 : 1) * (picked ? (st === TM_STYLE.caught ? 1.25 : 2.1) : 1)).toFixed(3);
+};
 const spState = (x, idx) => (idx.has(x.id) ? "caught" : isExtinct(x) ? "extinct" : isOptional(x) ? "optional" : "todo");
 // One palette for the chart and the saved image.
 const TM_STYLE = {
-  caught: { tf: "#0F6B4F", tfo: 0.26, ts: "#0F6B4F", tso: 0.8, dash: "", df: "#0F6B4F", ds: "#FFFFFF", dsw: 1.3 },
-  todo: { tf: "#8DA096", tfo: 0.1, ts: "#8DA096", tso: 0.55, dash: "", df: "#FFFFFF", ds: "#8DA096", dsw: 1.5 },
+  caught: { tf: "#0F6B4F", tfo: 0.42, ts: "#0B5640", tso: 0.95, dash: "", df: "#0F6B4F", ds: "#FFFFFF", dsw: 1.3 },
+  todo: { tf: "#8A7B52", tfo: 0.13, ts: "#7C7048", tso: 0.6, dash: "", df: "#FFFFFF", ds: "#8DA096", dsw: 1.5 },
   optional: { tf: "#8DA096", tfo: 0.05, ts: "#8DA096", tso: 0.45, dash: "3 2", df: "#FFFFFF", ds: "#8DA096", dsw: 1.2 },
   extinct: { tf: "#55655C", tfo: 0.04, ts: "#55655C", tso: 0.5, dash: "3 2", df: "#FFFFFF", ds: "#55655C", dsw: 1.1 },
 };
@@ -2908,11 +2939,13 @@ const rangePx = (x) => Math.max(4, x.rad * RAD * window.TROUT_LAND.s);   // circ
 // A species with a drawn range (scripts/trout_ranges.json): its rings and bounding box, parsed once from the land file.
 // Every other species keeps the rough circle.
 const hasShape = (x) => !!(window.TROUT_LAND && window.TROUT_LAND.ranges && window.TROUT_LAND.ranges[x.id]);
-const isTraced = (x) => hasShape(x) && (window.TROUT_LAND.traced || []).includes(x.id);
 function shapeOf(x) {
   if (!hasShape(x)) return null;
   if (!TM.shapes.has(x.id)) {
-    const rings = window.TROUT_LAND.ranges[x.id].split("M").filter(Boolean).map((r) => r.replace("Z", "").split("L").map((p) => p.split(",").map(Number)));
+    const rings = window.TROUT_LAND.ranges[x.id].split("M").filter(Boolean).map((r) => {   // "x,yl dx,dy dx,dy…z": relative steps
+      const [at, steps] = r.replace("z", "").split("l"); let [px, py] = at.split(",").map(Number);
+      return [[px, py], ...steps.split(" ").map((p) => { const [dx, dy] = p.split(",").map(Number); return [px += dx, py += dy]; })];
+    });
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     rings.forEach((r) => r.forEach(([px, py]) => { x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); }));
     TM.shapes.set(x.id, { rings, box: [x0, y0, x1, y1] });
@@ -2958,6 +2991,8 @@ async function ensureTroutMap() {
     await loadLand();
     buildMap();
     TM.built = true;
+    TM.pz.set({ k: 1, x: 0, y: 0 });
+    if ($("#tm-map").clientWidth < 600) { const [x0, y0] = proj(-128, 56), [x1, y1] = proj(-66, 26); TM.pz.set(TM.pz.fitZ(x0, y0, x1, y1)); }   // phones open on North America; All shows the world
     if (msg) msg.remove();
     $("#tm-ctl").hidden = false;
     paintMap(); applyZoom();
@@ -2967,7 +3002,8 @@ async function ensureTroutMap() {
   } finally { TM.building = false; }
 }
 function buildMap() {
-  const L = window.TROUT_LAND, W = L.w, H = L.h, out = outlineD();
+  const L = window.TROUT_LAND, W = L.w, out = outlineD(), phone = $("#tm-map").clientWidth < 600;
+  const H = phone ? Math.round(W * 1.02) : Math.round(W * 0.48);   // the frame: the world is a thin strip on a phone, so make room to zoom into
   SP.forEach((x) => TM.pts.set(x.id, proj(x.lon, x.lat)));
   const order = [...SP].sort((a, b) => b.rad - a.rad);   // small ranges draw on top
   const terr = order.map((x) => `<path data-sp="${x.id}" d="${hasShape(x) ? L.ranges[x.id] : circleD(x.lat, x.lon, x.rad)}" fill-rule="evenodd" stroke-linejoin="round" vector-effect="non-scaling-stroke" stroke-width="0.9"/>`).join("");
@@ -2975,13 +3011,16 @@ function buildMap() {
   const labels = order.map((x) => { const [cx, cy] = TM.pts.get(x.id); return `<text data-sp="${x.id}" x="${cx.toFixed(1)}" y="${cy.toFixed(1)}">${esc(x.name)}</text>`; }).join("");
   const host = $("#tm-map");
   host.insertAdjacentHTML("afterbegin", `<svg id="tm-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="World chart of native trout ranges. The checklist below lists every species.">
-    <defs><clipPath id="tm-clip"><path d="${out}"/></clipPath></defs>
-    <g id="tm-z">
+    <defs><clipPath id="tm-clip"><path d="${out}"/></clipPath><clipPath id="tm-crop"><rect width="${W}" height="${L.h}"/></clipPath></defs>
+    <g id="tm-z"><g clip-path="url(#tm-crop)">
       <g clip-path="url(#tm-clip)">
         <path d="${out}" fill="#E6EDF0"/>
         <path d="${gratD()}" fill="none" stroke="#D3DCE0" stroke-width="0.6" vector-effect="non-scaling-stroke"/>
         <path d="${L.land}" fill="#F4F5F1" stroke="#9AA39D" stroke-width="0.7" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-        <path d="${L.borders}" fill="none" stroke="#C9CFCA" stroke-width="0.5" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/>
+        <path d="${L.rivers}" fill="none" stroke="#A9C3D1" stroke-width="0.7" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+        <path d="${L.lakes}" fill="#D3E1E8" stroke="#A9C3D1" stroke-width="0.5" vector-effect="non-scaling-stroke"/>
+        <path d="${L.states}" fill="none" stroke="#C3CAC4" stroke-width="0.6" vector-effect="non-scaling-stroke"/>
+        <path d="${L.borders}" fill="none" stroke="#A7B0A9" stroke-width="0.8" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/>
         <g id="tm-terr">${terr}</g>
         <g id="tm-gbif" fill="#B3382C" fill-opacity="0.7"></g>
         <g id="tm-dots">${dots}</g>
@@ -2989,13 +3028,13 @@ function buildMap() {
         <circle id="tm-ring" r="8" fill="none" stroke="#B3382C" stroke-width="2" vector-effect="non-scaling-stroke" visibility="hidden"/>
       </g>
       <path d="${out}" fill="none" stroke="#8DA096" stroke-width="1" vector-effect="non-scaling-stroke"/>
-    </g>
+    </g></g>
   </svg>`);
   TM.svg = $("#tm-svg"); TM.zg = $("#tm-z");
   TM.dots = [...TM.svg.querySelectorAll("#tm-dots circle")].map((el) => [el, isForm(SPM.get(el.dataset.sp))]);
   TM.labels = [...TM.svg.querySelectorAll("#tm-labels text")].map((el) => [el, SPM.get(el.dataset.sp)]);
-  TM.pz = makePanZoom(TM.svg, TM.zg, L.w, L.h, {
-    maxK: 16, onZoom: troutZoomed, onHover: hoverTip, onLeave: hideTip,
+  TM.pz = makePanZoom(TM.svg, TM.zg, W, H, {
+    contentH: L.h, maxK: 60, onZoom: troutZoomed, onHover: hoverTip, onLeave: hideTip,
     onTap: (e) => { const id = hitTest(e.clientX, e.clientY, e.pointerType === "mouse" ? 12 : 20); if (id) { hideTip(); openSheet("species", { sp: id }); } },
   });
 }
@@ -3006,7 +3045,8 @@ function paintMap() {
   TM.svg.querySelectorAll("#tm-terr path").forEach((el) => {
     const x = SPM.get(el.dataset.sp), st = TM_STYLE[spState(x, idx)];
     el.setAttribute("fill", st.tf); el.setAttribute("fill-opacity", washOf(x, st));
-    el.setAttribute("stroke", st.ts); el.setAttribute("stroke-opacity", st.tso);
+    el.setAttribute("stroke", st.ts); el.setAttribute("stroke-opacity", x.rad >= 6 && TM.sel !== x.id ? st.tso * 0.35 : st.tso);
+    el.setAttribute("stroke-width", TM.sel === x.id ? 2 : 0.9);
     if (st.dash) el.setAttribute("stroke-dasharray", st.dash); else el.removeAttribute("stroke-dasharray");
     el.setAttribute("opacity", dim(x));
   });
@@ -3031,16 +3071,28 @@ function troutZoomed(pz) {
   TM.dots.forEach(([el, form]) => el.setAttribute("r", ((form ? 3.2 : 5) * big * u).toFixed(3)));
   const lg = $("#tm-labels");
   lg.setAttribute("font-size", (13 * u).toFixed(3)); lg.setAttribute("stroke-width", (3.2 * u).toFixed(3));
-  TM.labels.forEach(([el, sp]) => {
-    const show = (k >= 3 && !isForm(sp)) || k >= 6.5;
-    const hidden = !show || (TM.focus && sp.board !== TM.focus);
-    el.setAttribute("display", hidden ? "none" : "inline");
-    if (!hidden) { const [cx, cy] = TM.pts.get(sp.id); el.setAttribute("x", (cx + 8 * u).toFixed(2)); el.setAttribute("y", (cy + 4.5 * u).toFixed(2)); }
+  // Names never overlap: the species you picked first, then broad ranges before forms; the rest appear as you zoom in.
+  const taken = [];
+  [...TM.labels].sort((a, b) => (b[1].id === TM.sel) - (a[1].id === TM.sel) || isForm(a[1]) - isForm(b[1]) || b[1].rad - a[1].rad).forEach(([el, sp]) => {
+    let show = sp.id === TM.sel || (((k >= 3 && !isForm(sp)) || k >= 6.5) && !(TM.focus && sp.board !== TM.focus));
+    if (show) {
+      const [cx, cy] = TM.pts.get(sp.id), w = (sp.name.length * 6.9 + 4) * u, right = [cx + 8 * u, cy - 7 * u, cx + 8 * u + w, cy + 8 * u], left = [cx - 8 * u - w, cy - 7 * u, cx - 8 * u, cy + 8 * u];
+      const free = (b) => !taken.some((t) => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]), box = free(right) ? right : free(left) ? left : null;
+      if (box) {
+        taken.push(box);
+        el.setAttribute("text-anchor", box === right ? "start" : "end");
+        el.setAttribute("x", (box === right ? cx + 8 * u : cx - 8 * u).toFixed(2)); el.setAttribute("y", (cy + 4.5 * u).toFixed(2));
+      } else show = false;
+    }
+    el.setAttribute("display", show ? "inline" : "none");
   });
   $("#tm-ring").setAttribute("r", (10 * u).toFixed(3));
   $("#tm-gbif").querySelectorAll("circle").forEach((el) => el.setAttribute("r", (1.7 * u).toFixed(3)));
 }
 function fitIds(ids, maxK = 9) {
+  const near = ids.filter((id) => SPM.get(id).rad < 6);   // a continent-wide range would zoom a region back out to the world
+  if (near.length) ids = near;
+  if (ids.length > 1) maxK = 14;
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   ids.forEach((id) => { const [a, b, c, d] = rangeBox(SPM.get(id)); x0 = Math.min(x0, a); x1 = Math.max(x1, c); y0 = Math.min(y0, b); y1 = Math.max(y1, d); });
   if (Number.isFinite(x0)) TM.pz.fit(x0, y0, x1, y1, maxK, 10);
@@ -3223,10 +3275,8 @@ function updateSpeciesSheet() {
     ? `Caught${first ? ", first logged " + fmtD(first, { month: "long", day: "numeric", year: "numeric" }) : ""}${list.length > 1 ? ` · ${list.length} catches` : ""}`
     : isExtinct(x) ? "Extinct" : "Not yet";
   const counts_ = isExtinct(x) ? "Shown, not countable" : isForm(x) ? "A form: logged as a sub-entry, not counted in the total" : isOptional(x) ? "Optional: logged, not counted in the total" : "Counts toward your life list";
-  const onChart = !window.TROUT_LAND ? "" : isTraced(x)
-    ? "Traced around the river basins or coast it's native to. The outline is approximate and covers more than the waters the species holds."
-    : hasShape(x)
-    ? "Shaded along state, province and country lines, so the shading covers more than the waters the species holds."
+  const onChart = !window.TROUT_LAND ? "" : hasShape(x)
+    ? "Shaded along the edges of the watersheds or lake it's native to. The range is approximate, and the fish hold in the cold water inside it, not all of it."
     : x.rad <= 1 ? "A small circle: this species lives in a single lake, stream or small drainage." : "A rough circle. This range isn't drawn as a shape yet.";
   const flag = isForm(x) ? `<span class="tm-flag form">Form</span>` : isExtinct(x) ? `<span class="tm-flag extinct">Extinct</span>` : isOptional(x) ? `<span class="tm-flag optional">Optional</span>` : "";
   head.innerHTML = `${fishArt(x, got)}
@@ -3644,7 +3694,7 @@ async function saveMapImage() {
   g.strokeStyle = "#8DA096"; g.lineWidth = 0.8; g.stroke(outline);
   g.restore();
   g.fillStyle = "#55655C"; g.font = "13px Inter, system-ui, sans-serif";
-  g.fillText("Green: caught. Gray: still to catch. Shading follows state, province and country lines or traced basins; circles are rough. Boundaries: Natural Earth.", W / 2, H - 26);
+  g.fillText("Green: caught. Gray: still to catch. Shading follows watersheds; circles are rough. Watersheds: HydroBASINS. Boundaries: Natural Earth.", W / 2, H - 26);
   cv.toBlob((blob) => {
     if (!blob) { toast("Couldn't make the image."); return; }
     const a = document.createElement("a");
@@ -4769,6 +4819,7 @@ document.addEventListener("click", async (e) => {
     case "signout": closeSheet(); await signOut(); break;
     case "ask-signout": $("#signout-confirm").hidden = false; break;
     case "no-signout": $("#signout-confirm").hidden = true; break;
+    case "signin": openName(S.auth ? `You're ${myName()}, on this device only. Sign in with Google and everything you've saved comes with you.` : "One sign-in for the whole site. What you save follows you to any device.", false, true); break;
     case "rename": openName("This changes the name on your trips, RSVPs and messages in every club.", true); break;
     case "name-cancel": closeName(false); break;
     case "inv-share": { try { await navigator.share({ title: club().name, text: $("#inv-text").value }); } catch (err) { /* closed the share sheet */ } break; }
