@@ -647,11 +647,12 @@ header.club .kicker{color:var(--green)}
         <div class="tm">
           <div class="chips sk-states" role="group" aria-label="State">
             <button class="chip" type="button" data-sksa="TN" aria-pressed="true">Tennessee</button>
+            <button class="chip" type="button" data-sksa="NC" aria-pressed="false">North Carolina</button>
             <button class="chip" type="button" data-sksa="GA" aria-pressed="false">Georgia</button>
           </div>
-          <p class="tm-lede" data-st="TN" id="sk-lede">The state's trout stocking schedule, with every stocked water on one map. Tap a water to see its dates or post a trip there.</p>
-          <div class="tm-score" data-st="TN" id="sk-score"></div>
-          <div data-st="TN">
+          <p class="tm-lede" data-st="TN NC" id="sk-lede">The state's trout stocking schedule, with every stocked water on one map. Tap a water to see its dates or post a trip there.</p>
+          <div class="tm-score" data-st="TN NC" id="sk-score"></div>
+          <div data-st="TN NC">
             <div class="tm-map" id="sk-map">
               <div class="tm-loading sk-loading" id="sk-map-msg">Loading the schedule…</div>
               <div class="tm-ctl" id="sk-ctl" hidden>
@@ -664,8 +665,8 @@ header.club .kicker{color:var(--green)}
             <div class="tm-foot"><div class="tm-legend" id="sk-legend" aria-label="Map key"></div></div>
             <p class="tm-note" id="sk-note"></p>
           </div>
-          <section data-st="TN">
-            <div class="tm-sec-h"><h2>Coming up</h2><span class="hint" id="sk-count"></span></div>
+          <section data-st="TN NC">
+            <div class="tm-sec-h"><h2 id="sk-h">Coming up</h2><span class="hint" id="sk-count"></span></div>
             <div class="sk-filters">
               <input class="tm-search" id="sk-q" type="search" placeholder="Find a water or county" aria-label="Find a water or county" autocomplete="off">
               <label class="sk-when">When
@@ -781,7 +782,7 @@ header.club .kicker{color:var(--green)}
     </div>
   </section>
 </main>
-<nav class="pubnav" aria-label="Public pages"><a href="/fly-picker">AI fly fishing picker</a> &middot; <a href="/trip-planner">Trip planner</a> &middot; <a href="/river-report-tool">River report tool</a> &middot; <a href="/clubs">Club calendar</a> &middot; <a href="/rivers">River reports</a> &middot; <a href="/shops">Fly shops</a> &middot; <a href="/guides">Guides</a> &middot; <a href="/forum">Forum</a> &middot; <a href="/dove-fields">Dove fields</a> &middot; <a href="/grouse">Grouse map</a></nav>
+<nav class="pubnav" aria-label="Public pages"><a href="/fly-picker">AI fly fishing picker</a> &middot; <a href="/trip-planner">Trip planner</a> &middot; <a href="/river-report-tool">River report tool</a> &middot; <a href="/clubs">Club calendar</a> &middot; <a href="/rivers">River reports</a> &middot; <a href="/shops">Fly shops</a> &middot; <a href="/guides">Guides</a> &middot; <a href="/fly-board">Fly Board</a> &middot; <a href="/forum">Forum</a> &middot; <a href="/dove-fields">Dove fields</a> &middot; <a href="/grouse">Grouse map</a></nav>
 
 <datalist id="waters"></datalist>
 <dialog class="sheet" id="sheet" aria-label="Details"><div class="sh" id="sheet-body"></div></dialog>
@@ -1339,6 +1340,7 @@ const TOOLS = [
   { group: "fishing", name: "Logbook", text: "Past trips keep their catch reports, flies and conditions on the calendar.", tab: "calendar", tag: "In your club", c: "#5B6B62", ink: "#FFFFFF" },
   { group: "hunting", name: "Public TN dove fields", text: "TWRA public dove fields for Regions 1 to 4 on one map, with each field's details.", href: "/dove-fields", tag: "Public page", c: "#9A5B14", ink: "#FFFFFF" },
   { group: "hunting", name: "TN grouse map", text: "A field report on ruffed grouse in Tennessee: range, decline, habitat and sightings on a map.", href: "/grouse", tag: "Public page", c: "#7A3B2E", ink: "#FFFFFF" },
+  { group: "community", name: "The Fly Board", text: "The cork board by the register, online. Pin your best fish with the river, the date and the fly it ate.", href: "/fly-board", tag: "Open to everyone", c: "#8A5A2E", ink: "#FFFFFF" },
   { group: "community", name: "Forum", text: "Ask about rivers, hatches, flies, gear, hunting and trips, or start a thread. Anyone can read; add a name to post.", href: "/forum", tag: "Open to everyone", c: "#B4532A", ink: "#FFFFFF" },
   { group: "community", name: "Club calendar", text: "Start a club for your city: a shared trip calendar with RSVPs, a thread for each trip, catch reports and a trout life list. Text the link to your crew; no passwords.", act: "new-club", tag: "Start a club", c: "#0F3D2E", ink: "#FFFFFF" },
 ];
@@ -2590,38 +2592,48 @@ async function tpAsk(question) {
 // TWRA's trout stocking schedule (src/stocking-tn.js, loaded with the tab) for Tennessee clubs:
 // a state map with every stocked water, filters, and a list sorted by the next stocking.
 const SK = {
-  me: null, data: null, loading: null, built: false, narrow: null, pz: null, svg: null, proj: null, pins: [], cities: [], tcol: {},
+  me: null, data: null, ds: null, over: false, loading: {}, built: false, narrow: null, pz: null, svg: null, proj: null, pins: [], cities: [], tcol: {},
   when: "upcoming", sort: "soon", q: "", regions: new Set(), types: new Set(), sel: null, state: null,
 };
-// Which state's schedule shows: a Georgia club opens on Georgia, everyone else on Tennessee, until they pick.
+// Tennessee and North Carolina share this map and list (dated schedules with a pin per water); Georgia has its own screen.
+const SK_FILES = { TN: ["/stocking-tn.js", "STOCKING"], NC: ["/stocking-nc.js", "STOCKING_NC"] };
+// Which state's schedule shows: a Georgia or North Carolina club opens on its own state, everyone else on Tennessee, until they pick.
 function skState() {
-  if (!SK.state) { const c = club(); SK.state = c && c.state === "GA" ? "GA" : "TN"; }
+  if (!SK.state) { const c = club(); SK.state = c && (c.state === "GA" || c.state === "NC") ? c.state : "TN"; }
   return SK.state;
 }
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const stockOk = () => { const c = club(); return !!c && (c.state === "TN" || c.state === "GA") && kinds() !== "hunt"; };
+const stockOk = () => { const c = club(); return !!c && (c.state === "TN" || c.state === "GA" || c.state === "NC") && kinds() !== "hunt"; };
 const evEnd = (e) => (e[1] === "week" ? addDays(e[0], 5) : e[0]);   // "week of" a Sunday: within five days
 const dayGap = (a, b) => Math.round((parseD(a) - parseD(b)) / 864e5);
-function loadStocking() {
-  if (window.STOCKING) return Promise.resolve();
-  if (!SK.loading) SK.loading = new Promise((res, rej) => {
+function loadStocking(st) {
+  const [src, key] = SK_FILES[st];
+  if (window[key]) return Promise.resolve();
+  if (!SK.loading[st]) SK.loading[st] = new Promise((res, rej) => {
     const el = document.createElement("script");
-    el.src = "/stocking-tn.js";
-    el.onload = () => (window.STOCKING ? res() : rej(new Error("empty")));
-    el.onerror = () => { SK.loading = null; el.remove(); rej(new Error("load")); };
+    el.src = src;
+    el.onload = () => (window[key] ? res() : rej(new Error("empty")));
+    el.onerror = () => { SK.loading[st] = null; el.remove(); rej(new Error("load")); };
     document.head.appendChild(el);
   });
-  return SK.loading;
+  return SK.loading[st];
 }
 async function ensureStocking() {
-  if (SK.data) return true;
-  try { await loadStocking(); }
+  const st = skState();
+  if (!SK_FILES[st]) return false;
+  if (SK.data && SK.ds === st) return true;
+  try { await loadStocking(st); }
   catch (e) {
     const m = $("#sk-map-msg");
     if (m) m.innerHTML = `The schedule didn't load. <button class="linkbtn" type="button" data-act="sk-retry">Try again</button>`;
     return false;
   }
-  const D = window.STOCKING;
+  if (skState() !== st) return true;   // switched away while it loaded; the next draw picks up the new state
+  const D = window[SK_FILES[st][1]];
+  // A new state starts clean: its own filters, map and default window (the whole season once every posted date has passed).
+  SK.ds = st; SK.built = false; SK.sel = null; SK.regions.clear(); SK.types.clear();
+  SK.over = !D.waters.some((L) => L.months.length || L.ev.some((e) => evEnd(e) >= todayStr()));
+  SK.when = SK.over ? "all" : "upcoming"; $("#sk-when").value = SK.when;
   const order = ["Tailwater", "Delayed Harvest", "Reservoir", "Weekly", "Seasonal", "Winter"];
   D.waters.forEach((L, i) => {
     L.id = i;
@@ -2636,6 +2648,7 @@ async function ensureStocking() {
   $("#sk-legend").innerHTML = D.types.map(([, lab, col]) => `<span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="${col}" stroke="#FFFFFF" stroke-width="1.5"/></svg>${esc(lab)}</span>`).join("")
     + `<span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="#B3382C" stroke-width="1.6"/></svg>Stocked within 7 days</span>`;
   $("#sk-note").innerHTML = `Pins are approximate. "Week of" dates are Sundays; the truck comes within five days. Weather and water levels move stockings, so <a href="${esc(D.source)}" target="_blank" rel="noopener">check ${esc(D.agency)}</a> before you drive.`;
+  if (D.hatchery) $("#sk-note").innerHTML = `Pins are approximate, and a few mark only the county. These are ${esc(D.agency)}'s scheduled dates; weather can move a truck. Hatchery Supported waters aren't on this map: the state publishes them only as a <a href="${esc(D.hatchery)}" target="_blank" rel="noopener">PDF lookup by county</a>. Its <a href="${esc(D.daily)}" target="_blank" rel="noopener">daily update</a> shows what was stocked this week. <a href="${esc(D.source)}" target="_blank" rel="noopener">Check ${esc(D.agency)}</a> before you drive.`;
   return true;
 }
 // Where distances are measured from: the club, or, with no club, the spot the visitor shared with "Nearest".
@@ -2705,16 +2718,18 @@ const evLabel = (e) => (e[1] === "week" ? "Week of " : "") + fmtD(e[0], { weekda
 
 function renderStockingTab() {
   const st = skState();
-  document.querySelectorAll("#v-stocking [data-st]").forEach((el) => { el.hidden = el.dataset.st !== st; });
+  document.querySelectorAll("#v-stocking [data-st]").forEach((el) => { el.hidden = !el.dataset.st.split(" ").includes(st); });
   document.querySelectorAll("[data-sksa]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sksa === st)));
   if (st === "GA") { renderGA(); return; }
-  if (!SK.data) {
+  if (!SK.data || SK.ds !== st) {
     $("#sk-list").innerHTML = `<li class="loading">Loading the schedule…</li>`;
     ensureStocking().then((ok) => { if (ok) scheduleRender(); });
     return;
   }
   const t0 = todayStr(), D = SK.data;
   $("#sk-lede").innerHTML = `${esc(D.agency)}'s trout stocking schedule for the ${esc(D.season)} season, every stocked water on one map. Tap a water for its dates${S.clubId ? ", or post a trip there" : ""}. Open to everyone; no club needed.`;
+  if (D.hatchery) $("#sk-lede").innerHTML = `${esc(D.agencyLong)}'s Delayed Harvest trout waters, with the dates it scheduled for ${esc(D.season)}. Tap a water for its date${S.clubId ? ", or to post a trip there" : ""}. Open to everyone; no club needed.`;
+  $("#sk-h").textContent = SK.over ? "Scheduled this season" : "Coming up";
   if (!SK.built) skBuild();
   const week = D.waters.flatMap((L) => L.ev.filter((e) => evEnd(e) >= t0 && e[0] <= addDays(t0, 7)).map((e) => ({ L, e })));
   const home = homeLL();
@@ -2725,27 +2740,34 @@ function renderStockingTab() {
   setHTML($("#sk-score"), `<div class="tm-big">${week.length}</div>
     <div class="tm-score-r"><span class="tm-cap">Stockings in the next 7 days</span>
       <span class="tm-sub">${nearTxt || "Nothing on the schedule this week."} ${D.waters.length} waters on the ${esc(D.season)} schedule.</span></div>`);
+  if (SK.over) setHTML($("#sk-score"), `<div class="tm-big">${D.waters.length}</div>
+    <div class="tm-score-r"><span class="tm-cap">Waters on the ${esc(D.season)} schedule</span>
+      <span class="tm-sub">Every posted date has passed.${D.pending ? " " + esc(D.pending) + " yet." : ""}</span></div>`);
   const vis = skVisible(t0);
   if (SK.sort === "near") vis.sort((a, b) => (a.mi ?? 9e9) - (b.mi ?? 9e9) || a.L.name.localeCompare(b.L.name));
   else vis.sort((a, b) => (a.next ? a.next[0] : "9999").localeCompare(b.next ? b.next[0] : "9999") || a.L.name.localeCompare(b.L.name));
   const nEv = vis.reduce((sum, v) => sum + v.n, 0);
-  $("#sk-count").textContent = `${vis.length} ${vis.length === 1 ? "water" : "waters"} · ${nEv} dated ${nEv === 1 ? "stocking" : "stockings"}`;
+  if (SK.over && SK.sort !== "near") vis.sort((a, b) => skLast(b.L).localeCompare(skLast(a.L)) || a.L.name.localeCompare(b.L.name));   // latest first
+  $("#sk-count").textContent = SK.over ? `${vis.length} ${vis.length === 1 ? "water" : "waters"}` : `${vis.length} ${vis.length === 1 ? "water" : "waters"} · ${nEv} dated ${nEv === 1 ? "stocking" : "stockings"}`;
   setHTML($("#sk-list"), vis.length ? vis.map((v) => skRow(v, t0)).join("") : `<li class="tm-empty">No waters match. Try a longer window or fewer filters.</li>`);
   document.querySelectorAll("[data-sks]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sks === SK.sort)));
   document.querySelectorAll("[data-skr]").forEach((b) => b.setAttribute("aria-pressed", String(SK.regions.has(b.dataset.skr))));
   document.querySelectorAll("[data-skt]").forEach((b) => b.setAttribute("aria-pressed", String(SK.types.has(b.dataset.skt))));
   skPaint(new Set(vis.map((v) => v.L.id)), t0);
 }
+const skLast = (L) => (L.ev.length ? L.ev[L.ev.length - 1][0] : "");
 function skRow({ L, next, mi }, t0) {
+  const last = !next && !L.months.length && L.ev.length ? L.ev[L.ev.length - 1] : null;
+  if (SK.over && last) next = last;   // a finished season lists the dates that were scheduled
   const stamp = next
     ? `<span class="stamp" aria-hidden="true"><span class="${next[1] === "week" ? "wk" : "dow"}">${next[1] === "week" ? "Week of" : esc(fmtD(next[0], { weekday: "short" }))}</span><span class="dnum">${esc(fmtD(next[0], { day: "numeric" }))}</span><span class="mon">${esc(fmtD(next[0], { month: "short" }))}</span></span>`
     : `<span class="stamp" aria-hidden="true"><span class="dow">${L.months.length ? "Monthly" : "Done"}</span></span>`;
-  const rel = next ? whenText(next, t0) : L.months.length ? `Monthly, ${monthsText(L)}` : "Done for the season";
-  const soon = next && next[0] <= addDays(t0, 7);
+  const rel = next && next === last ? `${dayGap(t0, last[0])} days ago` : next ? whenText(next, t0) : L.months.length ? `Monthly, ${monthsText(L)}` : "Done for the season";
+  const soon = next && next !== last && next[0] <= addDays(t0, 7);
   const types = L.types.map((t) => `<span class="sk-dot" style="background:${SK.tcol[t] || "#999"}"></span>${esc(t)}`).join(" · ");
   return `<li><button class="sk-row ${L.id === SK.sel ? "sel" : ""}" type="button" data-skw="${L.id}" aria-label="${esc(L.name + ", " + (next ? evLabel(next) : rel))}">
     ${stamp}
-    <span class="tmain"><span class="sk-nm">${esc(L.name)}</span><span class="tm-meta">${esc(L.county)} Co. · ${types} · ${esc(L.species.join(", "))}</span></span>
+    <span class="tmain"><span class="sk-nm">${esc(L.name)}</span><span class="tm-meta">${esc(L.county)} Co. · ${types}${L.species.length ? " · " + esc(L.species.join(", ")) : ""}</span></span>
     <span class="sk-side"><span class="sk-rel ${soon ? "soon" : ""}">${esc(rel)}</span>${mi != null ? `<span class="sk-mi">${mi} mi</span>` : ""}</span>
   </button></li>`;
 }
@@ -2756,21 +2778,21 @@ function skRow({ L, next, mi }, t0) {
 function skBuild() {
   const D = SK.data, host = $("#sk-map");
   const narrow = host.clientWidth < 640;
-  const B = { x0: -90.45, x1: -81.5, y0: 34.85, y1: 36.8 }, K = Math.cos(35.8 * RAD);
+  const b = D.bounds || [-90.45, -81.5, 34.85, 36.8], B = { x0: b[0], x1: b[1], y0: b[2], y1: b[3] }, K = Math.cos(35.8 * RAD);
   const W = 960, sc = W / ((B.x1 - B.x0) * K), Hc = (B.y1 - B.y0) * sc;
   const VH = narrow ? Math.round(W * 0.66) : Math.round(Hc), oy = (VH - Hc) / 2;
   SK.proj = (lon, lat) => [(lon - B.x0) * K * sc, oy + (B.y1 - lat) * sc];
   const line = (pts) => "M" + pts.map(([lon, lat]) => SK.proj(lon, lat).map((v) => v.toFixed(1)).join(",")).join("L");
   const state = line(D.outline) + "Z";
   let grat = "";
-  for (let lon = -90; lon <= -82; lon++) grat += line([[lon, B.y0], [lon, B.y1]]);
+  for (let lon = Math.ceil(B.x0); lon <= B.x1; lon++) grat += line([[lon, B.y0], [lon, B.y1]]);
   for (let lat = 35; lat <= 36.5; lat += 0.5) grat += line([[B.x0, lat], [B.x1, lat]]);
   const c = homeLL(), [ccx, ccy] = c ? SK.proj(c.lon, c.lat) : [0, 0];
   const pins = D.waters.map((L) => { const [x, y] = SK.proj(L.lon, L.lat); return `<circle class="sk-ring" data-w="${L.id}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="none" stroke="#B3382C" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`; }).join("")
     + D.waters.map((L) => { const [x, y] = SK.proj(L.lon, L.lat); return `<circle class="sk-pin" data-w="${L.id}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${SK.tcol[L.primary]}" stroke="#FFFFFF" stroke-width="1.3" vector-effect="non-scaling-stroke"/>`; }).join("");
   const cities = D.cities.map(([n, lat, lon]) => { const [x, y] = SK.proj(lon, lat); return `<g class="sk-city" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2" fill="#0C1A14"/><text x="${x.toFixed(1)}" y="${y.toFixed(1)}">${esc(n)}</text></g>`; }).join("");
   const old = $("#sk-svg"); if (old) old.remove();
-  host.insertAdjacentHTML("afterbegin", `<svg id="sk-svg" viewBox="0 0 ${W} ${VH}" role="img" aria-label="Map of Tennessee's stocked trout waters. The list below has every water.">
+  host.insertAdjacentHTML("afterbegin", `<svg id="sk-svg" viewBox="0 0 ${W} ${VH}" role="img" aria-label="Map of ${esc(D.mapName || "Tennessee")}'s stocked trout waters. The list below has every water.">
     <defs><clipPath id="sk-clip"><path d="${state}"/></clipPath></defs>
     <rect width="${W}" height="${VH}" fill="#E6EDF0"/>
     <g id="sk-z">
@@ -2783,7 +2805,7 @@ function skBuild() {
   </svg>`);
   const m = $("#sk-map-msg"); if (m) m.remove();
   $("#sk-ctl").hidden = false;
-  SK.svg = $("#sk-svg"); SK.narrow = narrow; SK.built = true; SK.H = VH; SK.Hc = Hc;
+  SK.svg = $("#sk-svg"); SK.narrow = narrow; SK.built = true; SK.H = VH; SK.Hc = Hc; SK.B = B;
   SK.pins = [...SK.svg.querySelectorAll(".sk-pin")]; SK.rings = [...SK.svg.querySelectorAll(".sk-ring")];
   SK.pz = makePanZoom(SK.svg, $("#sk-z"), W, VH, {
     maxK: 30, onZoom: skZoomed, onHover: skHover, onLeave: skHideTip,
@@ -2796,7 +2818,7 @@ function skHome(animate) {
   if (!SK.pz) return;
   let z = { k: 1, x: 0, y: 0 };
   if (SK.narrow) {
-    const c = homeLL(), k = SK.H / SK.Hc, [cx, cy] = c ? SK.proj(Math.max(-89, Math.min(-82.5, c.lon)), c.lat) : [480, SK.H / 2];
+    const c = homeLL(), k = SK.H / SK.Hc, [cx, cy] = c ? SK.proj(Math.max(SK.B.x0 + 1.4, Math.min(SK.B.x1 - 1, c.lon)), c.lat) : [480, SK.H / 2];
     z = { k, x: 480 - cx * k, y: SK.H / 2 - cy * k };
   }
   if (animate) SK.pz.animateTo(z); else SK.pz.set(z);
@@ -2847,7 +2869,7 @@ function skHover(e) {
   const id = skHit(e.clientX, e.clientY, 12), tip = $("#sk-tip");
   if (id == null) { skHideTip(); return; }
   const L = SK.data.waters[id], t0 = todayStr(), n = skNext(L, t0), box = $("#sk-map").getBoundingClientRect();
-  tip.textContent = L.name + " · " + (n ? evLabel(n) : L.months.length ? "monthly" : "done for the season");
+  tip.textContent = L.name + " · " + (n ? evLabel(n) : L.months.length ? "monthly" : SK.over ? "scheduled " + evLabel(L.ev[L.ev.length - 1]) : "done for the season");
   tip.style.left = (e.clientX - box.left) + "px"; tip.style.top = (e.clientY - box.top) + "px";
   tip.hidden = false; SK.svg.style.cursor = "pointer";
 }
@@ -2864,7 +2886,7 @@ function waterSheetMarkup(id) {
   let nextBox;
   if (next) nextBox = `<div class="sk-next"><span class="tm-cap">Next stocking</span><b>${esc(evLabel(next))}</b><span class="muted">${esc(whenText(next, t0))}${next[1] === "week" ? ". The truck comes within five days of that Sunday." : "."}</span></div>`;
   else if (L.months.length) nextBox = `<div class="sk-next"><span class="tm-cap">Stocked monthly</span><b>${esc(monthsText(L))}</b></div>`;
-  else nextBox = `<div class="sk-next"><span class="tm-cap">Next stocking</span><b>None left this season</b></div>`;
+  else nextBox = `<div class="sk-next"><span class="tm-cap">Next stocking</span><b>${SK.over && D.pending ? "Not posted yet" : "None left this season"}</b>${SK.over && D.pending ? `<span class="muted">${esc(D.pending)} yet. The last scheduled stocking was ${esc(evLabel(L.ev[L.ev.length - 1]))}.</span>` : ""}</div>`;
   const byType = {};
   L.ev.forEach((e) => (byType[e[2]] = byType[e[2]] || []).push(e));
   const sched = L.types.map((t) => {
@@ -2876,14 +2898,14 @@ function waterSheetMarkup(id) {
       ${tbd.map((x) => `<span>To be set: ${esc(x[1])}</span>`).join("")}
     </div></section>`;
   }).join("");
-  const gm = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(L.name.replace(/ TW /, " Tailwater ") + ", " + L.county.split("/")[0] + " County, Tennessee");
+  const gm = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(L.name.replace(/ TW /, " Tailwater ") + ", " + L.county.split("/")[0] + " County, " + (D.stateName || "Tennessee"));
   return sheetTop("Stocking") + `<div class="sh-scroll">
     <div style="display:grid;gap:12px">
       <div>${pills}</div>
       <h2 class="tv-title">${esc(L.name)}</h2>
       <p class="tv-when">${esc(L.county)} County · ${esc(D.regions[L.region] || "")}${mi != null ? ` · ${mi} miles from ${club() ? "the club" : "you"}` : ""}</p>
       ${nextBox}
-      <dl class="facts"><div><dt>Species</dt><dd>${esc(L.species.join(", "))}</dd></div><div><dt>Region</dt><dd>${esc(D.agency)} Region ${esc(L.region)}</dd></div></dl>
+      ${L.species.length ? `<dl class="facts"><div><dt>Species</dt><dd>${esc(L.species.join(", "))}</dd></div><div><dt>Region</dt><dd>${esc(D.agency)} Region ${esc(L.region)}</dd></div></dl>` : ""}
       <div class="host-tools">
         ${S.readOnly || !S.clubId ? "" : `<button class="btn primary small" type="button" data-act="sk-post" data-w="${L.id}">Post a trip here</button>`}
         ${S.clubId ? "" : `<button class="btn ghost small" type="button" data-act="sk-ask" data-w="${L.id}">Ask the trip planner</button>`}
@@ -2893,7 +2915,7 @@ function waterSheetMarkup(id) {
       </div>
     </div>
     ${sched}
-    <p class="hint">Pin placement is approximate. Schedules change with weather and water levels, so <a href="${esc(D.source)}" target="_blank" rel="noopener">check ${esc(D.agency)}</a> before you drive.</p>
+    <p class="hint">${L.countyPin ? "This pin marks the county, not the water." : "Pin placement is approximate."} Schedules change with weather and water levels, so <a href="${esc(D.source)}" target="_blank" rel="noopener">check ${esc(D.agency)}</a> before you drive.</p>
   </div>`;
 }
 // A trip for the next stocking: the day itself, or the Saturday after a "week of" stocking.
@@ -2913,17 +2935,17 @@ function skLocate() {
     scheduleRender();
   }, () => toast("Couldn't get your location. Allow it in the browser, or keep sorting by soonest."), { timeout: 10000, maximumAge: 600000 });
 }
-// From a water's sheet, hand the question to the trip planner (Tennessee is where the schedule is).
+// From a water's sheet, hand the question to the trip planner (in the state whose schedule is showing).
 function skAsk(id) {
   const L = SK.data.waters[id];
   closeSheet();
-  if (!S.clubId) { const p = tpPlace(); if (!p.state) { p.state = "TN"; tpSavePlace(); } }
+  if (!S.clubId) { const p = tpPlace(); if (!p.state) { p.state = SK.ds || "TN"; tpSavePlace(); } }
   goTab("planner");
-  const ta = $("#tp-q"); if (ta) { ta.value = `Should I fish ${L.water} this week? When is it stocked next, and what flies should I bring?`; tpGrow(); ta.focus(); }
+  const ta = $("#tp-q"); if (ta) { ta.value = `Should I fish ${L.water}${SK.ds === "NC" ? ` (${L.county} County, North Carolina)` : ""} this week? When is it stocked next, and what flies should I bring?`; tpGrow(); ta.focus(); }
 }
 async function skShow(id) {
   closeSheet();
-  SK.state = "TN";
+  SK.state = SK.ds || "TN";
   if (S.tab !== "stocking") goTab("stocking");
   for (let i = 0; i < 40 && !SK.built; i++) await sleep(100);
   if (!SK.built) return;
@@ -3562,7 +3584,7 @@ window.addEventListener("resize", () => {
   clearTimeout(tmResize);
   tmResize = setTimeout(() => {
     if (TM.built && S.tab === "trout") applyZoom();
-    if (SK.built && S.tab === "stocking" && skState() === "TN") {
+    if (SK.built && S.tab === "stocking" && skState() !== "GA") {
       if (($("#sk-map").clientWidth < 640) !== SK.narrow) { SK.built = false; renderStockingTab(); } else SK.pz.apply();
     }
     if (GA.built && S.tab === "stocking" && skState() === "GA") {

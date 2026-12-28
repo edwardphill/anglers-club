@@ -37,6 +37,9 @@
     { "source": "/rivers/:key", "destination": "/api/page?kind=river&key=:key" },
     { "source": "/shops", "destination": "/api/page?kind=shops" },
     { "source": "/shops/:slug", "destination": "/api/page?kind=shop&slug=:slug" },
+    { "source": "/fly-board", "destination": "/api/page?kind=board" },
+    { "source": "/fly-board/photo/:id", "destination": "/api/board?photo=:id" },
+    { "source": "/fly-board/:id", "destination": "/api/page?kind=boardpin&id=:id" },
     { "source": "/forum", "destination": "/api/page?kind=forum" },
     { "source": "/forum/c/:key", "destination": "/api/page?kind=forumcat&key=:key" },
     { "source": "/forum/t/:key", "destination": "/api/page?kind=forumthread&key=:key" },
@@ -57,6 +60,10 @@
     },
     "api/shops.js": {
       "includeFiles": "data/flypicker.json"
+    },
+    "api/board.js": {
+      "maxDuration": 30,
+      "includeFiles": "data/*.json"
     },
     "api/forum.js": {
       "includeFiles": "data/*.json"

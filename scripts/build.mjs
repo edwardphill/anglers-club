@@ -99,6 +99,10 @@ copyFileSync(join(root, "src/trout-land.js"), join(root, "public/trout-land.js")
 writeFileSync(join(root, "public/stocking-tn.js"),
   "// Tennessee trout stocking schedule (TWRA). Generated from data/stocking-tn.json by npm run build.\n" +
   "window.STOCKING = " + read("data/stocking-tn.json").trim() + ";\n");
+// North Carolina's Delayed Harvest dates load when that switch is first used.
+writeFileSync(join(root, "public/stocking-nc.js"),
+  "// North Carolina Delayed Harvest stocking dates (NCWRC). Generated from data/stocking-nc.json by npm run build.\n" +
+  "window.STOCKING_NC = " + JSON.stringify(JSON.parse(read("data/stocking-nc.json"))) + ";\n");
 // Georgia's frequency sheet loads when the Georgia switch is first used.
 writeFileSync(join(root, "public/stocking-ga.js"),
   "// Georgia trout stocking frequencies (Georgia WRD). Generated from data/stocking-ga.json by npm run build.\n" +

@@ -1,0 +1,63 @@
+// The Fly Board end to end against a real Postgres: pinning, the rules, the photo check, waiting photos, reports, the admin, the pages.
+// Usage: PGTEST="-h /path/to/socket -p 54329 -U user -d dbname" node tests/board.test.mjs
+import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import assert from "node:assert/strict";
+import { usePsql } from "./pg-adapter.mjs";
+import { fakeGoogle } from "./google-test.mjs";
+const conn = (process.env.PGTEST || "").split(" ").filter(Boolean);
+if (!conn.length) { console.log("Set PGTEST to psql connection flags to run these tests."); process.exit(0); }
+usePsql(conn);
+const G = fakeGoogle(); process.env.GOOGLE_CLIENT_ID = G.clientId; globalThis.__nacJwks = G.jwks;
+process.env.ADMIN_EMAILS = "admin@example.com"; process.env.ANTHROPIC_API_KEY = "test";
+const psql = (sql) => spawnSync("psql", [...conn, "-qtAc", sql], { encoding: "utf8" }).stdout.trim();
+let says = "OK", asked = 0;
+globalThis.fetch = async () => { asked++; if (says === "down") throw new Error("down"); return { ok: true, json: async () => ({ content: [{ type: "text", text: says }] }) }; };
+const [board, auth, page] = (await Promise.all(["board", "auth", "page"].map((f) => import(`../api/${f}.js`)))).map((m) => m.default);
+const call = (h, { method = "GET", query = {}, body, token, ip = "10.0.0.1" } = {}) => new Promise((resolve) => {
+  const headers = {}, res = { statusCode: 200, setHeader(k, v) { headers[k.toLowerCase()] = v; }, status(c) { this.statusCode = c; return this; }, json(o) { resolve({ status: this.statusCode, body: o }); }, end(b) { resolve({ status: this.statusCode, body: b, headers }); } };
+  h({ method, query, body, headers: { authorization: token ? `Bearer ${token}` : "", "x-forwarded-for": ip, host: "test.example" } }, res);
+});
+const B = (body, token, ip) => call(board, { method: "POST", body, token, ip }), ME = (token) => call(board, { query: { op: "me" }, token });
+const PIC = (id, token) => call(board, { query: { photo: id + ".jpg" }, token }), PAGE = (kind, x = {}) => call(page, { query: { kind, ...x } });
+const guest = async (name) => (await call(auth, { method: "POST", ip: "10.9." + name.length + "." + name.charCodeAt(0), body: { type: "guest", name } })).body;
+spawnSync("psql", [...conn, "-q", "-c", "drop schema public cascade; create schema public;"]);
+// A tiny JPEG with a location block in it, to prove the block is dropped.
+const plain = readFileSync(new URL("../public/board/cork.jpg", import.meta.url));
+const exif = Buffer.concat([Buffer.from([0xff, 0xe1, 0, 18]), Buffer.from("Exif\0\0GPSSECRET!")]);
+const photo = Buffer.concat([plain.subarray(0, 2), exif, plain.subarray(2)]).toString("base64");
+const good = { op: "pin", photo, fish: "Brown trout", inches: "21.5", river: "caney fork river", date: "2026-11-14", fly: "Zebra midge, #18", hand: 2 };
+let n = 0; const ok = (s) => console.log("ok", ++n, s);
+
+let r = await PAGE("board"); assert.equal(r.status, 200); assert.match(r.body, /<h1>The Fly Board<\/h1>/); assert.match(r.body, /Be the first/); ok("an empty board invites the first photo");
+r = await B(good); assert.equal(r.status, 401); assert.equal(asked, 0); ok("pinning needs a name");
+const ann = await guest("Ann"), bo = await guest("Bobby"), cy = await guest("Cyrus1"), di = await guest("Dianne12");
+for (const bad of [{ fish: "" }, { river: "" }, { fly: "" }, { date: "nope" }, { date: "2026-02-31" }, { date: "2999-01-01" }, { inches: "900" }, { inches: "big" }, { fly: "see www.spam.com" }, { river: "spam.com" }, { photo: "" }, { photo: "bm90IGEganBlZw==" }, { photo: "<x>" }]) {
+  r = await B({ ...good, ...bad }, ann.token); assert.ok(r.status >= 400 && r.status < 500, JSON.stringify(bad) + r.status);
+}
+assert.equal(asked, 0); ok("missing words, bad dates and lengths, links and files that aren't photos are refused before the check runs");
+r = await B({ ...good, website: "x" }, ann.token); assert.equal(r.status, 200); assert.equal(psql("select count(*) from board_pins"), "0"); ok("a bot that fills the hidden field gets a quiet success");
+
+r = await B(good, ann.token); assert.equal(r.body.status, "live"); const id = r.body.url.split("/").pop();
+r = await PIC(id); assert.equal(r.status, 200); assert.equal(r.headers["content-type"], "image/jpeg"); assert.ok(!r.body.includes("GPSSECRET")); ok("a photo that passes goes up, with its location data gone");
+r = await PAGE("board"); for (const s of ["Ann", "21.5&quot; Brown trout", "11/14/26", "Zebra midge, #18", "ink h2", `/fly-board/photo/${id}.jpg`]) assert.ok(r.body.includes(s), s);
+r = await PAGE("boardpin", { id }); assert.equal(r.status, 200); assert.ok(r.body.includes(`og:image" content="https://test.example/fly-board/photo/${id}.jpg`) && r.body.includes('href="/rivers/caney-fork"')); ok("the print has the name, fish, river, date and fly, and its own page to share");
+assert.ok((await PAGE("sitemap")).body.includes("/fly-board/" + id) && (await PAGE("llms")).body.includes("/fly-board)")); ok("the sitemap and llms.txt list it");
+
+says = "HOLD"; r = await B({ ...good, fly: "<script>alert(1)</script>" }, bo.token); assert.equal(r.body.status, "held"); const held = r.body.url.split("/").pop();
+assert.equal((await PIC(held)).status, 404); assert.equal((await PIC(held, ann.token)).status, 404); r = await PIC(held, bo.token); assert.equal(r.status, 200); assert.match(r.headers["cache-control"], /no-store/);
+assert.equal((await PAGE("boardpin", { id: held })).status, 404); assert.ok(!(await PAGE("board")).body.includes(held)); ok("a photo the check doubts waits, and only its owner can see it");
+for (const s of ["down", "OK but HOLD", ""]) { says = s; r = await B(good, cy.token); assert.equal(r.body.status, "held", s); }
+const key = process.env.ANTHROPIC_API_KEY; delete process.env.ANTHROPIC_API_KEY; r = await B(good, cy.token); assert.equal(r.body.status, "held"); process.env.ANTHROPIC_API_KEY = key; ok("if the check is down, unclear or not set up, the photo waits");
+const admin = (await call(auth, { method: "POST", body: { type: "google", credential: G.mint({ sub: "a", email: "admin@example.com", name: "Ed" }) } })).body, fake = await guest("Admin");
+assert.equal((await B({ op: "approve", id: held }, fake.token)).status, 403); assert.equal((await ME(fake.token)).body.held.length, 0); assert.equal((await ME(admin.token)).body.held.length, 5);
+assert.equal((await PIC(held, admin.token)).status, 200); assert.equal((await B({ op: "approve", id: held }, admin.token)).status, 200);
+r = await PAGE("board"); assert.ok(r.body.includes("&lt;script&gt;alert(1)") && !r.body.includes("<script>alert(1)")); ok("only the admin can put a waiting photo up, and its words are escaped");
+
+for (const u of [bo, bo, cy]) await B({ op: "report", id }, u.token); assert.ok((await PAGE("board")).body.includes(id)); assert.equal((await B({ op: "report", id }, ann.token)).status, 400);
+r = await B({ op: "report", id }, di.token); assert.equal(r.body.hidden, true); assert.ok(!(await PAGE("board")).body.includes(id)); assert.equal((await PIC(id)).status, 404); ok("three different people reporting a photo takes it off the board");
+await B({ op: "approve", id }, admin.token); assert.equal((await B({ op: "remove", id }, bo.token)).status, 403); assert.equal((await B({ op: "remove", id }, ann.token)).status, 200); assert.equal(psql(`select count(*) from board_pins where id='${id}'`), "0"); ok("people can take down their own photos and nobody else's, and it is deleted");
+says = "OK"; for (let i = 0; i < 7; i++) assert.equal((await B({ ...good, inches: String(10 + i) }, ann.token)).status, 200, String(i)); assert.equal((await B(good, ann.token)).status, 429); ok("eight photos a day for each name");
+r = await PAGE("board", { sort: "big" }); assert.ok(r.body.indexOf('16&quot;') < r.body.indexOf('10&quot;') && /noindex/.test(r.body)); ok("Biggest sorts by length");
+assert.equal(psql("select relrowsecurity from pg_class where relname='board_pins'"), "t"); ok("the table has row-level security");
+console.log("all board checks passed");
