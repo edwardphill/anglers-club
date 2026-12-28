@@ -37,8 +37,8 @@ const seoHead = `<meta name="description" content="${E(HOME_DESC)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${E(HOME_TITLE)}"><meta name="twitter:description" content="${E(HOME_DESC)}">
 <script type="application/ld+json">${JSON.stringify(homeLd).replace(/</g, "\\u003c")}</script>`;
 const seoStatic = `<section id="seo-static" class="home">
-    <section class="hero"><h2>AI tools for fly fishing</h2><p>Pick a fly, plan a trip, find stocked water and keep track of what you catch.</p></section>
-    <ul class="top-grid">${HIGHLIGHTS.map((h) => `<li><a class="top" style="--tc:${h.c}" href="${h.path}"><span class="top-t">${E(h.name)}</span><span class="top-d">${E(h.text)}</span>${h.wip ? `<span class="top-w">Work in progress</span>` : ""}</a></li>`).join("")}</ul>
+    <section class="hero"><h2>Modern tools for the Southeast angler</h2><p>Find stocked water, pick a fly and show off your fish.</p></section>
+    <ul class="top-grid">${HIGHLIGHTS.map((h) => `<li><a class="top" style="--tc:${h.c}" href="${h.path}"><span class="top-t">${E(h.name)}</span><span class="top-d">${E(h.text)}</span></a></li>`).join("")}</ul>
     <section class="home-sec"><h2 class="home-h">More about the tools</h2>
       <ul class="tools-grid">${PRODUCTS.map((p, i) => `<li><a class="tool" href="${p.path}"><span class="tool-n">${String(i + 1).padStart(2, "0")}</span><span class="tool-t">${E(p.name)}</span><span class="tool-d">${E(p.text)}</span></a></li>`).join("")}</ul>
       <p class="hint">Also: ${OTHER.map((o) => `<a href="${o.path}">${E(o.name)}</a>`).join(" · ")}</p>

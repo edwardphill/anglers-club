@@ -1,0 +1,65 @@
+// The shops and guides directory: the data is complete and tidy, and /shops and /guides show it. The add and remove checks need PGTEST.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const { outfittersPage } = await import("../lib/outfitters.js");
+const { OUTFITTERS, merged } = await import("../lib/listings.js");
+const { parseFeed, headlines, newsPage } = await import("../lib/news.js");
+const D = { shops: merged("shop", []), guides: merged("guide", []) };
+assert.equal(D.guides.length, OUTFITTERS.guides.length);
+let n = 0; const ok = (l) => console.log("ok", ++n, l);
+const all = [...D.shops, ...D.guides], phone = /^\d{3}-\d{3}-\d{4}$/;
+for (const x of all) {
+  assert.ok(x.name && x.city && ["TN", "NC", "GA"].includes(x.state), x.name + " has a town and state");
+  assert.ok(x.lat > 34 && x.lat < 37 && x.lon > -88 && x.lon < -81, x.name + " is on the map");
+  assert.ok(!x.phone || phone.test(x.phone), x.name + " phone"); assert.ok(!x.website || /^https?:\/\/[^\s]+$/.test(x.website), x.name + " website");
+  assert.ok(x.phone || x.website, x.name + " can be reached");
+}
+for (const x of D.shops) assert.ok(x.phone && x.website && x.address && /^\d{5}$/.test(x.zip), x.name + " has a full address, phone and website");
+assert.equal(new Set(all.map((x) => x.name)).size, all.length, "no repeats");
+assert.ok(!all.some((x) => /bass pro|cabela|academy sports|orvis|walmart|sportsman's warehouse/i.test(x.name)), "no chains or big-box stores");
+for (const want of ["Fly South", "The Hatch Outfitters", "Music City Anglers"]) assert.ok(all.some((x) => x.name === want), want);
+ok("every shop and guide has a place, a way to reach it and no repeats");
+const s = outfittersPage({ base: "https://t.example", tab: "shops" }), g = outfittersPage({ base: "https://t.example", tab: "guides" });
+assert.ok(s.includes('href="/shops" data-tab="shops" aria-current="page"') && g.includes('href="/guides" data-tab="guides" aria-current="page"'));
+assert.ok(s.includes('href="tel:+16153410420"') && s.includes('class="of-list" data-pane="guides" hidden') && g.includes('class="of-list" data-pane="shops" hidden'));
+assert.ok(s.includes('canonical" href="https://t.example/shops"') && g.includes('canonical" href="https://t.example/guides"'));
+for (const p of [s, g]) { const ld = JSON.parse(/ld\+json">([\s\S]*?)<\/script>/.exec(p)[1]); assert.ok(ld.mainEntity.itemListElement.length >= 30); JSON.parse(/id="of-data">([\s\S]*?)<\/script>/.exec(p)[1]); }
+ok("both addresses open the same page on their own tab, with phone links, a canonical link and list data");
+// ---- news ----
+const now = Date.parse("2026-12-28T12:00:00Z");
+const xml = `<rss><channel><title>X</title><item><title><![CDATA[Trout &amp; <b>Dams</b>]]></title><link>https://a.example/1?utm_source=rss&#038;utm_medium=rss</link><pubDate>Wed, 09 Dec 2026 17:08:04 +0000</pubDate></item>
+<item><title>Old</title><link>https://a.example/2</link><pubDate>Wed, 09 Dec 2020 17:08:04 +0000</pubDate></item><item><title>Bad</title><link>javascript:alert(1)</link><pubDate>Wed, 09 Dec 2026 17:08:04 +0000</pubDate></item></channel></rss>`;
+assert.deepEqual(parseFeed(xml, "A", now).map((x) => [x.title, x.url]), [["Trout & Dams", "https://a.example/1"]]);
+const got = await headlines(now, async (u) => { if (/drake/.test(u)) return { ok: true, text: async () => xml }; throw new Error("down"); });
+assert.equal(got.length, 1);
+let np = newsPage({ base: "https://t.example", added: [], feed: got });
+assert.ok(/nw-top"[^>]*><a href="https:\/\/www\.timesfreepress\.com[^>]*>Shoulder season/.test(np) && np.includes("Trout &amp; Dams") && np.includes("@FifthDayFlyFishing"));
+np = newsPage({ base: "https://t.example", added: [{ name: "Big <news>", website: "https://b.example/" }], feed: got }); assert.ok(np.includes('data-listing="Big &lt;news&gt;"'));
+ok("the news page shows titles and links only, drops old and unsafe items, survives a feed being down, and puts an added headline on top");
+
+// ---- adding and removing, against a real database ----
+const conn = (process.env.PGTEST || "").split(" ").filter(Boolean);
+if (conn.length) {
+  const { usePsql } = await import("./pg-adapter.mjs"), { fakeGoogle } = await import("./google-test.mjs"), { spawnSync } = await import("node:child_process");
+  usePsql(conn); const G = fakeGoogle(); process.env.GOOGLE_CLIENT_ID = G.clientId; globalThis.__nacJwks = G.jwks; process.env.ADMIN_EMAILS = "admin@example.com";
+  spawnSync("psql", [...conn, "-q", "-c", "drop schema public cascade; create schema public;"]);
+  const api = (await import("../api/shops.js")).default, auth = (await import("../api/auth.js")).default, page = (await import("../api/page.js")).default;
+  const call = (h, { method = "GET", query = {}, body, token } = {}) => new Promise((done) => { const res = { statusCode: 200, setHeader() {}, status(c) { this.statusCode = c; return this; }, json(o) { done({ status: this.statusCode, body: o }); }, end(b) { done({ status: this.statusCode, body: b }); } }; h({ method, query, body, headers: { authorization: token ? "Bearer " + token : "", "x-forwarded-for": "10.0.0.9", host: "t.example" } }, res); });
+  const who = async (sub) => (await call(auth, { method: "POST", body: { type: "google", credential: G.mint({ sub, email: sub + "@example.com", name: sub }) } })).body.token;
+  const admin = await who("admin"), other = await who("someone"), P = (op, b, token = admin) => call(api, { method: "POST", body: { op, ...b }, token }), guides = async () => (await call(page, { query: { kind: "guides" } })).body;
+  const g = { kind: "guide", name: "Test Guide", city: "Mt. Juliet", state: "TN", phone: "(615) 555-0101", website: "testguide.com" };
+  assert.equal((await P("listing_add", g, other)).status, 403); assert.equal((await P("listing_remove", { kind: "guide", name: "Music City Anglers" }, other)).status, 403);
+  assert.deepEqual((await call(api, { query: { op: "listings" }, token: other })).body, { admin: false });
+  assert.equal((await P("listing_add", { ...g, city: "Nowhereville" })).status, 400); assert.equal((await P("listing_add", { ...g, phone: "123" })).status, 400); assert.equal((await P("listing_add", { ...g, phone: "", website: "" })).status, 400);
+  assert.equal((await P("listing_add", g)).status, 200); let h = await guides(); assert.ok(h.includes(">Test Guide<") && h.includes("tel:+16155550101") && h.includes('href="https://testguide.com/"'));
+  assert.equal((await P("listing_add", { ...g, name: "music city anglers" })).status, 409);
+  assert.equal((await P("listing_remove", { kind: "guide", name: "Music City Anglers" })).status, 200); assert.ok(!(await guides()).includes("Music City Anglers"));
+  assert.deepEqual((await call(api, { query: { op: "listings" }, token: admin })).body, { admin: true, removed: [{ kind: "guide", name: "Music City Anglers" }] });
+  assert.equal((await P("listing_restore", { kind: "guide", name: "Music City Anglers" })).status, 200); h = await guides(); assert.ok(h.includes(">Music City Anglers<") && h.includes("615-829-6249"));
+  assert.equal((await P("listing_remove", { kind: "guide", name: "Test Guide" })).status, 200); assert.ok(!(await guides()).includes("Test Guide"));
+  assert.equal((await P("listing_add", { kind: "news", name: "Sulphurs are on", website: "https://example.com/x" })).status, 200); assert.ok((await call(page, { query: { kind: "news" } })).body.includes("Sulphurs are on"));
+  assert.equal((await P("listing_add", { kind: "news", name: "Bad", website: "javascript:alert(1)" })).status, 400);
+  ok("only the admin can add, remove and put back; a bad town, phone or link is refused; the page changes at once");
+}
+readFileSync(new URL("../public/outfitters.js", import.meta.url)); console.log("outfitters: ok");
+process.exit(0);

@@ -71,7 +71,7 @@ window.TROUT_SPECIES = [
   ["little-kern-golden", "Little Kern golden", "O. m. whitei", "Little Kern, California", 1, "rainbow", 36.3, -118.55, "", "california", 0.5],
   ["california-golden", "California golden", "O. m. aguabonita", "Golden Trout Creek, S. Fork Kern", 1, "rainbow", 36.35, -118.25, "", "california", 0.5],
   ["kamloops-rainbow", "Kamloops rainbow", "rainbow form", "BC interior lakes", 1, "rainbow", 50.7, -120.3, "f", "pnw", 2],
-  ["gerrard-rainbow", "Gerrard rainbow", "rainbow form", "Kootenay Lake, BC", 1, "rainbow", 49.7, -116.85, "f", "pnw", 0.7],
+  ["gerrard-rainbow", "Gerrard rainbow", "rainbow form", "Kootenay Lake, BC", 1, "rainbow", 49.6, -116.86, "f", "pnw", 0.7],
 
   ["apache-trout", "Apache trout", "O. apache", "White Mountains, Arizona", 1, "southwest", 33.9, -109.5, "", "southwest", 0.9],
   ["gila-trout", "Gila trout", "O. gilae", "New Mexico, Arizona", 1, "southwest", 33.3, -108.3, "", "southwest", 1.5],
@@ -152,7 +152,7 @@ window.TROUT_SPECIES = [
   ["boganida-char", "Boganida char", "S. boganidae", "Taimyr", 4, "euchar", 72.0, 99.0, "", "siberia", 2],
   ["long-finned-char", "Long-finned char", "S. svetovidovi", "Chukotka", 4, "euchar", 67.5, 172.1, "", "siberia", 1],
   ["white-char", "White char", "S. albus", "Kamchatka", 4, "euchar", 56.3, 160.8, "", "siberia", 1.5],
-  ["kronotsky-chars", "Kronotsky chars", "grouped", "Lake Kronotskoe", 4, "euchar", 54.6, 160.3, "", "siberia", 0.8],
+  ["kronotsky-chars", "Kronotsky chars", "grouped", "Lake Kronotskoe", 4, "euchar", 54.75, 160.22, "", "siberia", 0.8],
   ["levanidovs-char", "Levanidov's char", "S. levanidovi", "Russian Far East", 4, "euchar", 51.5, 139.0, "", "siberia", 3],
 
   ["siberian-taimen", "Siberian taimen", "Hucho taimen", "Mongolia, Siberia", 4, "taimen", 50.5, 100.5, "", "siberia", 10],
