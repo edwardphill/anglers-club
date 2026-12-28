@@ -50,7 +50,9 @@ const gaStock = ga.slice(ga.indexOf("## Stocking"), ga.indexOf("\n## ", ga.index
 assert.ok(gaStock.includes("Boggs Creek") && !/week of|Week of|TWRA|\d{4}-\d{2}-\d{2}/.test(gaStock), "no dates in Georgia's stocking section");
 const gsp = systemPrompt(publicPlace({ state: "GA" }), t0);
 assert.ok(/Georgia publishes no dates/.test(gsp) && /don't present a Tennessee hatch chart as local/.test(gsp));
-assert.ok(!/## Stocking/.test(await buildContext(publicPlace({ state: "NC", city: "Asheville" }), t0, {})), "no stocking section outside Tennessee and Georgia");
+assert.ok(!/## Stocking/.test(await buildContext(publicPlace({ state: "VA", city: "Roanoke" }), t0, {})), "no stocking section outside Tennessee, North Carolina and Georgia");
+const ncStock = await buildContext(publicPlace({ state: "NC", city: "Asheville" }), t0, {});
+assert.ok(/## Stocking \(North Carolina/.test(ncStock) && /never guess one/.test(ncStock) && /Hatchery Supported waters are not in this list/.test(ncStock), "North Carolina gets its Delayed Harvest dates and is told what is missing");
 ok("Georgia's trip planner context lists frequencies, says there are no dates, and links the weekly report");
 
 // ---- the endpoint ----

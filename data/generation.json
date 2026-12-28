@@ -33,5 +33,19 @@
     "dam": "Wilbur Dam",
     "note": "TVA runs Wilbur and posts its release schedule on the dam page. Wade only with the dam not generating; releases can change on short notice.",
     "url": "https://www.tva.com/energy/our-power-system/hydroelectric/wilbur"
+  },
+  {
+    "match": "clinch|norris",
+    "water": "Clinch River",
+    "dam": "Norris Dam",
+    "note": "TVA runs Norris and posts its releases. Wade only with the generators off; the river comes up fast.",
+    "url": "https://www.tva.com/environment/lake-levels/norris"
+  },
+  {
+    "match": "cherokee|(^|/ )holston river",
+    "water": "Holston River",
+    "dam": "Cherokee Dam",
+    "note": "TVA runs Cherokee and posts its releases. Only minimum flow is worth wading, and in late winter and spring short pulses come through between.",
+    "url": "https://www.tva.com/environment/lake-levels/cherokee"
   }
 ]

@@ -6,14 +6,17 @@
 //   POST /api/forum { op: "report", kind, id, reason }
 //   POST /api/forum { op: "remove", kind, id }   the author hides their own post (an admin may too)
 //   POST /api/forum { op: "mod", kind, id, action: hide|unhide|delete|pin|unpin|lock|unlock }   admin only
+//   anything with ?on=board is the Fly Board's (lib/board-api.js), which shares this function; ?on=master is the Master Angler tracker's
 // "website" is a field people never see: anything written in it is a bot, and the post is dropped without an error.
+import { boardApi } from "../lib/board-api.js";
+import { masterApi } from "../lib/master-api.js";
 import { route, readBody, str, clientIp, HttpError } from "../lib/http.js";
 import { ensureSchema, q } from "../lib/db.js";
 import { requireUser, currentUser, limit } from "../lib/auth.js";
 import { isAdmin } from "../lib/shops.js";
 import { threadInput, replyInput, createThread, createReply, report, removeOwn, moderate, reported, threadPath } from "../lib/forum.js";
 
-export default route(["GET", "POST"], async (req) => {
+const forumApi = route(["GET", "POST"], async (req) => {
   await ensureSchema();
   if (req.method === "GET") {
     const op = str(req.query && req.query.op, 20);
@@ -54,3 +57,8 @@ export default route(["GET", "POST"], async (req) => {
   if (op === "mod") return await moderate(user, b);
   throw new HttpError(400, "That isn't something the forum does.");
 });
+
+export default (req, res) => {
+  const on = req.query && req.query.on;
+  return (on === "board" ? boardApi : on === "master" ? masterApi : forumApi)(req, res);
+};

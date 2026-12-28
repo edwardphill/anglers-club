@@ -90,6 +90,8 @@ export default route(["GET", "POST"], async (req) => {
            and not exists (select 1 from members m2 where m2.club_id = members.club_id and m2.user_id = $2)`,
         [guest.id, userId],
       );
+      await q("update master_catches set user_id = $2 where user_id = $1", [guest.id, userId]);
+      await q("update board_pins set author_id = $2 where author_id = $1", [guest.id, userId]);
     }
   } else if (guest) {
     // First Google sign-in from a named device: the same person, now with an account behind the name.

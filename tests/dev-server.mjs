@@ -57,7 +57,7 @@ http.createServer(async (req, res) => {
   }
   const file = join(root, "public", url.pathname === "/" ? "index.html" : url.pathname);
   if (!existsSync(file)) { res.statusCode = 404; return res.end("Not found"); }
-  const type = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", json: "application/json" }[file.split(".").pop()];
+  const type = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", json: "application/json", woff2: "font/woff2", jpg: "image/jpeg", png: "image/png", svg: "image/svg+xml" }[file.split(".").pop()];
   res.setHeader("Content-Type", type || "application/octet-stream");
   res.end(readFileSync(file));
 }).listen(Number(process.env.PORT || 3999), () => console.log("dev server ready"));
