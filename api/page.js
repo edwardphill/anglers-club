@@ -16,6 +16,7 @@ import { guideOut, resolveShops } from "../lib/guides.js";
 import { doveIndex, doveFieldPage } from "../lib/dove.js";
 import { doveField } from "../lib/dovedata.js";
 import { boardPage, pinPage, listPins, getPin, recentPins } from "../lib/board.js";
+import { masterPage } from "../lib/master.js";
 import { forumIndex, forumCategory, forumThread, catOf, categoryCounts, listThreads, getThread, recentThreads, idFromKey, threadPath } from "../lib/forum.js";
 
 const baseUrl = siteBase;
@@ -99,6 +100,7 @@ async function build(req) {
     const [g] = await guidesWhere("and slug = $1", [str(req.query.slug, 60).toLowerCase()]);
     return g ? html(guidePage({ base, guide: g })) : notFound("That guide");
   }
+  if (kind === "master") return forumHtml(masterPage({ base }));
   if (kind === "board") {
     const sort = str(req.query.sort, 5) === "big" ? "big" : "new";
     const page = Math.min(500, Math.max(1, parseInt(str(req.query.page, 4), 10) || 1));

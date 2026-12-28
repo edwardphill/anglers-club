@@ -37,6 +37,8 @@
     { "source": "/rivers/:key", "destination": "/api/page?kind=river&key=:key" },
     { "source": "/shops", "destination": "/api/page?kind=shops" },
     { "source": "/shops/:slug", "destination": "/api/page?kind=shop&slug=:slug" },
+    { "source": "/tennessee-master-angler", "destination": "/api/page?kind=master" },
+    { "source": "/api/master", "destination": "/api/forum?on=master" },
     { "source": "/api/board", "destination": "/api/forum?on=board" },
     { "source": "/fly-board", "destination": "/api/page?kind=board" },
     { "source": "/fly-board/photo/:id", "destination": "/api/forum?on=board&photo=:id" },

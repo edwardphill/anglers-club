@@ -613,7 +613,7 @@ header.club .kicker{color:var(--green)}
     <section class="hero"><h2>AI tools for fly fishing</h2><p>A trip planner that cites its sources, a fly fishing picker that ranks flies for your river and date, and river reports from local fly shops. Add a club calendar for your crew.</p></section>
     <section class="home-sec"><h2 class="home-h">Tools</h2>
       <ul class="tools-grid"><li><a class="tool" href="/fly-picker"><span class="tool-n">01</span><span class="tool-t">AI fly fishing picker</span><span class="tool-d">Which flies to tie on, ranked for your river and date from hatch charts and dated shop and guide reports.</span></a></li><li><a class="tool" href="/trip-planner"><span class="tool-n">02</span><span class="tool-t">Trip planner</span><span class="tool-d">Ask where and when to fish. The answer weighs hatches, stocking, dam generation, weather and recent reports, and links its sources.</span></a></li><li><a class="tool" href="/river-report-tool"><span class="tool-n">03</span><span class="tool-t">River report tool</span><span class="tool-d">A fly shop photographs its weekly whiteboard; Fly AI transcribes it into a dated, written river report for each river on it, and the shop checks and publishes.</span></a></li><li><a class="tool" href="/clubs"><span class="tool-n">04</span><span class="tool-t">Club calendar</span><span class="tool-d">Start a club for your city: a shared trip calendar with RSVPs, a thread for each trip, catch reports and a trout life list. No passwords.</span></a></li><li><a class="tool" href="/for-shops"><span class="tool-n">05</span><span class="tool-t">Fly shop AI discoverability</span><span class="tool-d">A fly shop's weekly river report, published as plain dated text that search engines and AI tools can read.</span></a></li></ul>
-      <p class="hint">Also: <a href="/rivers">River reports</a> · <a href="/shops">Fly shops</a> · <a href="/guides">Fly fishing guides</a> · <a href="/fly-board">The Fly Board</a> · <a href="/forum">Forum</a> · <a href="/dove-fields">Public Tennessee dove fields</a> · <a href="/grouse">Tennessee grouse map</a></p>
+      <p class="hint">Also: <a href="/rivers">River reports</a> · <a href="/shops">Fly shops</a> · <a href="/guides">Fly fishing guides</a> · <a href="/tennessee-master-angler">Tennessee Master Angler</a> · <a href="/fly-board">The Fly Board</a> · <a href="/forum">Forum</a> · <a href="/dove-fields">Public Tennessee dove fields</a> · <a href="/grouse">Tennessee grouse map</a></p>
     </section>
   </section>
 
@@ -2583,6 +2583,7 @@ const TOOLS = [
   { group: "fishing", name: "Stocking calendar", text: "Every stocked water on one map, with the dates of the next stocking.", tab: "stocking", tag: "Open to everyone", c: "#BFD8CB", ink: "#0C1A14" },
   { group: "fishing", name: "River report tool", text: "Fly shops photograph the weekly whiteboard. It's transcribed into dated, written river reports that anglers and AI tools can read.", href: "/river-report-tool", tag: "For fly shops", c: "#0E7C66", ink: "#FFFFFF" },
   { group: "fishing", name: "Trout map", text: "A personal life list of every native trout and char, drawn on a world chart.", tab: "trout", tag: "Open to everyone", c: "#1F5F8B", ink: "#FFFFFF" },
+  { group: "fishing", name: "Tennessee Master Angler", text: "Log your trophy fish and see how close you are to the state's next patch. Every level and length, for 27 species.", href: "/tennessee-master-angler", tag: "Sign in to save", c: "#A6491F", ink: "#FFFFFF" },
   { group: "fishing", name: "Fly shops", text: "Weekly river reports from local fly shops, published as dated pages AI tools can read, and a way to message the shop.", href: "/shops", tag: "Public page", c: "#2F5FA8", ink: "#FFFFFF" },
   { group: "fishing", name: "Guides", text: "Local guides by area, with their shops and Instagram. Guides add themselves and take messages.", href: "/guides", tag: "Public page", c: "#4A4FB0", ink: "#FFFFFF" },
   { group: "fishing", name: "Logbook", text: "Past trips keep their catch reports, flies and conditions on the calendar.", tab: "calendar", tag: "In your club", c: "#5B6B62", ink: "#FFFFFF" },
@@ -2593,7 +2594,7 @@ const TOOLS = [
   { group: "community", name: "Club calendar", text: "Start a club for your city: a shared trip calendar with RSVPs, a thread for each trip, catch reports and a trout life list. Text the link to your crew; no passwords.", act: "new-club", tag: "Start a club", c: "#0F3D2E", ink: "#FFFFFF" },
 ];
 const TOOL_GROUPS = [
-  ["fishing", "Fishing", "Every tool here opens for anyone: no club, no sign-in."],
+  ["fishing", "Fishing", "Every tool here opens for anyone. No club needed."],
   ["hunting", "Hunting", "Public land and field reports, open for anyone."],
   ["community", "Forums and clubs", "Talk with other anglers and hunters, or start a club for your own crew."],
 ];
