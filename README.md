@@ -38,7 +38,7 @@ A fly shop's whole job is a photo of its weekly whiteboard (`report_photo` in `a
 
 ## The Fly Board
 
-`/fly-board` is a cork board of visitors' catch photos (`lib/board.js`, `api/board.js`, `public/board.js`). Each print carries the angler's name, fish, river, date and fly in one of four handwriting fonts (in `public/fonts`, open licensed), and has its own page to share. The cork is drawn by `scripts/make_cork.py`.
+`/fly-board` is a cork board of visitors' catch photos (`lib/board.js`, `lib/board-api.js`, served by `api/forum.js` to stay inside Vercel Hobby's 12 functions, `public/board.js`). Each print carries the angler's name, fish, river, date and fly in one of four handwriting fonts (in `public/fonts`, open licensed), and has its own page to share. The cork is drawn by `scripts/make_cork.py`.
 
 - Photos are shrunk in the browser, stripped of location and camera data again on the server, and kept in `board_pins` as base64 like the shop photos.
 - Claude screens each photo before it shows (`photoPasses`). One that passes goes up at once. Anything else waits: a doubt, an error, or no `ANTHROPIC_API_KEY`. The site admin (`ADMIN_EMAILS`, signed in with Google) sees waiting photos at the top of the board, with "Put it up" and "Delete". `BOARD_MODEL` overrides the model; `BOARD_CHECK=off` sends every photo to the admin.

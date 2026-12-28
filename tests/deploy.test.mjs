@@ -33,4 +33,6 @@ for (const f of readdirSync(join(root, "api")).filter((x) => x.endsWith(".js")))
   for (const [file, by] of need) assert.ok(pats.some((re) => re.test(file)), `api/${f} reads ${file} (through ${by}) but vercel.json doesn't include it for that function`);
   n++;
 }
+// The Hobby plan refuses a deployment with more than 12 functions.
+assert.ok(n <= 12, `${n} functions in api/, and Vercel's Hobby plan allows 12: serve the new one from an existing function`);
 console.log(`ok deploy: ${n} functions have the data files they read`);

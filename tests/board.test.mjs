@@ -13,13 +13,14 @@ process.env.ADMIN_EMAILS = "admin@example.com"; process.env.ANTHROPIC_API_KEY = 
 const psql = (sql) => spawnSync("psql", [...conn, "-qtAc", sql], { encoding: "utf8" }).stdout.trim();
 let says = "OK", asked = 0;
 globalThis.fetch = async () => { asked++; if (says === "down") throw new Error("down"); return { ok: true, json: async () => ({ content: [{ type: "text", text: says }] }) }; };
-const [board, auth, page] = (await Promise.all(["board", "auth", "page"].map((f) => import(`../api/${f}.js`)))).map((m) => m.default);
+const [board, auth, page] = (await Promise.all(["forum", "auth", "page"].map((f) => import(`../api/${f}.js`)))).map((m) => m.default);
 const call = (h, { method = "GET", query = {}, body, token, ip = "10.0.0.1" } = {}) => new Promise((resolve) => {
   const headers = {}, res = { statusCode: 200, setHeader(k, v) { headers[k.toLowerCase()] = v; }, status(c) { this.statusCode = c; return this; }, json(o) { resolve({ status: this.statusCode, body: o }); }, end(b) { resolve({ status: this.statusCode, body: b, headers }); } };
   h({ method, query, body, headers: { authorization: token ? `Bearer ${token}` : "", "x-forwarded-for": ip, host: "test.example" } }, res);
 });
-const B = (body, token, ip) => call(board, { method: "POST", body, token, ip }), ME = (token) => call(board, { query: { op: "me" }, token });
-const PIC = (id, token) => call(board, { query: { photo: id + ".jpg" }, token }), PAGE = (kind, x = {}) => call(page, { query: { kind, ...x } });
+const on = { on: "board" };
+const B = (body, token, ip) => call(board, { method: "POST", query: on, body, token, ip }), ME = (token) => call(board, { query: { ...on, op: "me" }, token });
+const PIC = (id, token) => call(board, { query: { ...on, photo: id + ".jpg" }, token }), PAGE = (kind, x = {}) => call(page, { query: { kind, ...x } });
 const guest = async (name) => (await call(auth, { method: "POST", ip: "10.9." + name.length + "." + name.charCodeAt(0), body: { type: "guest", name } })).body;
 spawnSync("psql", [...conn, "-q", "-c", "drop schema public cascade; create schema public;"]);
 // A tiny JPEG with a location block in it, to prove the block is dropped.
