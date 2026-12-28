@@ -25,6 +25,9 @@ assert.ok(s.includes('href="tel:+16153410420"') && s.includes('class="of-list" d
 assert.ok(s.includes('canonical" href="https://t.example/shops"') && g.includes('canonical" href="https://t.example/guides"'));
 for (const p of [s, g]) { const ld = JSON.parse(/ld\+json">([\s\S]*?)<\/script>/.exec(p)[1]); assert.ok(ld.mainEntity.itemListElement.length >= 30); JSON.parse(/id="of-data">([\s\S]*?)<\/script>/.exec(p)[1]); }
 ok("both addresses open the same page on their own tab, with phone links, a canonical link and list data");
+for (const p of [s, g]) assert.ok(p.includes('id="of-svg"') && p.includes(">Caney Fork</text>") && p.includes('id="of-pins"') && !/leaflet|unpkg|nationalmap/i.test(p));
+assert.ok(all.filter((x) => /Caney Fork/.test(x.waters || "")).length >= 8);
+ok("the map is the site's own drawing, with no outside map service, and the Caney Fork guides are listed");
 // ---- news ----
 const now = Date.parse("2026-12-28T12:00:00Z");
 const xml = `<rss><channel><title>X</title><item><title><![CDATA[Trout &amp; <b>Dams</b>]]></title><link>https://a.example/1?utm_source=rss&#038;utm_medium=rss</link><pubDate>Wed, 09 Dec 2026 17:08:04 +0000</pubDate></item>

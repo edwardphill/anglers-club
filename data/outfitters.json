@@ -67,6 +67,12 @@
     {"name": "Reel Angling Adventures", "city": "Suches", "state": "GA", "phone": "866-899-5259", "website": "https://reelanglingadventures.com/", "waters": "Toccoa and Hiwassee"},
     {"name": "Georgia Wild Trout", "city": "Dahlonega", "state": "GA", "phone": "469-678-9154", "website": "https://georgiawildtrout.com/", "waters": "Toccoa, Noontootla, Rock and Cooper creeks"},
     {"name": "Blackhawk Fly Fishing", "city": "Clarkesville", "state": "GA", "phone": "706-947-3474", "website": "https://blackhawkflyfishing.com/", "waters": "Soque"},
+    {"name": "Andy Mahurin Fly Fishing", "city": "Silver Point", "state": "TN", "phone": "931-252-8709", "website": "https://www.andymahurinflyfishing.com/", "waters": "Caney Fork: trout, smallmouth, stripers and musky"},
+    {"name": "JW Fly Co", "city": "Allons", "state": "TN", "phone": "615-406-0851", "website": "https://jwflyco.com/", "waters": "Josh Williamson. Caney Fork, Obey and Dale Hollow Lake"},
+    {"name": "Living Waters Fly Guiding", "city": "Hartsville", "state": "TN", "phone": "615-478-4546", "website": "https://www.livingwatersflyguiding.com/", "waters": "B.J. West. Caney Fork"},
+    {"name": "Southeastern Fly", "city": "Murfreesboro", "state": "TN", "phone": "615-796-5143", "website": "https://www.southeasternfly.com/", "waters": "David Perry. Caney Fork and Elk"},
+    {"name": "Tennessee on the Fly", "city": "Nashville", "state": "TN", "phone": "615-314-1688", "website": "https://tennesseeonthefly.com/", "waters": "James Johnsey. Caney Fork, Duck, Buffalo, Elk and Collins"},
+    {"name": "Eye On The Fly Expeditions", "city": "Nashville", "state": "TN", "phone": "", "website": "https://fishingbooker.com/charters/view/16748", "waters": "Brian Stephens. Caney Fork and Elk"},
     {"name": "Bristol Anglers", "city": "Bristol", "state": "TN", "phone": "", "website": "https://bristolanglers.com/", "waters": "Matt Guinn. South Holston, Watauga and Holston"}
   ]
 }
