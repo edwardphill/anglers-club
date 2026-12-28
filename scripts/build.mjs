@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, readd
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { applyLocal } from "./fp-local.mjs";
-import { BRAND, HOME_TITLE, HOME_DESC, PRODUCTS, OTHER, orgLd, siteLd } from "../lib/brand.js";
+import { BRAND, HOME_TITLE, HOME_DESC, PRODUCTS, OTHER, HIGHLIGHTS, orgLd, siteLd } from "../lib/brand.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(root, p), "utf8");
@@ -37,12 +37,14 @@ const seoHead = `<meta name="description" content="${E(HOME_DESC)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${E(HOME_TITLE)}"><meta name="twitter:description" content="${E(HOME_DESC)}">
 <script type="application/ld+json">${JSON.stringify(homeLd).replace(/</g, "\\u003c")}</script>`;
 const seoStatic = `<section id="seo-static" class="home">
-    <section class="hero"><h2>AI tools for fly fishing</h2><p>A trip planner that cites its sources, a fly fishing picker that ranks flies for your river and date, and river reports from local fly shops. Add a club calendar for your crew.</p></section>
-    <section class="home-sec"><h2 class="home-h">Tools</h2>
+    <section class="hero"><h2>AI tools for fly fishing</h2><p>Pick a fly, plan a trip, find stocked water and keep track of what you catch.</p></section>
+    <ul class="top-grid">${HIGHLIGHTS.map((h) => `<li><a class="top" style="--tc:${h.c}" href="${h.path}"><span class="top-t">${E(h.name)}</span><span class="top-d">${E(h.text)}</span>${h.wip ? `<span class="top-w">Work in progress</span>` : ""}</a></li>`).join("")}</ul>
+    <section class="home-sec"><h2 class="home-h">More about the tools</h2>
       <ul class="tools-grid">${PRODUCTS.map((p, i) => `<li><a class="tool" href="${p.path}"><span class="tool-n">${String(i + 1).padStart(2, "0")}</span><span class="tool-t">${E(p.name)}</span><span class="tool-d">${E(p.text)}</span></a></li>`).join("")}</ul>
       <p class="hint">Also: ${OTHER.map((o) => `<a href="${o.path}">${E(o.name)}</a>`).join(" · ")}</p>
     </section>
   </section>`;
+swap("/*HIGHLIGHTS*/[]", JSON.stringify(HIGHLIGHTS));
 swap("<!--SEO_HEAD-->", seoHead);
 swap("<!--SEO_STATIC-->", seoStatic);
 swap("<!--FP_TEMPLATE-->", FP.template.trimEnd());

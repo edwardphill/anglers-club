@@ -1,27 +1,19 @@
-// The Fly Board's form and buttons. The board reads fine without this. A name is saved on this device the same way as in
-// the Fly AI app (localStorage "nac-auth", a session from /api/auth).
+// The Fly Board's form and buttons. The board reads fine without this. Signing in is public/signin.js.
 (function () {
   "use strict";
-  var KEY = "nac-auth", $ = function (s, r) { return (r || document).querySelector(s); };
-  function auth() { try { var a = JSON.parse(localStorage.getItem(KEY) || "null"); return a && a.token ? a : null; } catch (e) { return null; } }
-  function keep(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} mem = a; }
-  var mem = auth();
+  var A = window.FlyAuth, $ = function (s, r) { return (r || document).querySelector(s); };
+  var mem = A.get();
+  A.on(function (a) { mem = a; if (dlg) { var n = $('[name="name"]', dlg); if (!n.value.trim()) n.value = savedName(); } mine(); });
   function call(url, method, body) {
     var h = { "Content-Type": "application/json" };
     if (mem) h.Authorization = "Bearer " + mem.token;
     return fetch(url, { method: method, headers: h, body: body ? JSON.stringify(body) : undefined }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
-        if (r.status === 401) { mem = null; try { localStorage.removeItem(KEY); } catch (e) {} }
+        if (r.status === 401) A.set(null);
         if (!r.ok) throw new Error(j.error || (r.status === 413 ? "That photo is too large. Try another one." : "Something went wrong. Try again."));
         return j;
       });
     });
-  }
-  function named() {
-    if (mem) return Promise.resolve(true);
-    var n = window.prompt("Your name");
-    if (!n || !n.trim()) return Promise.resolve(false);
-    return call("/api/auth", "POST", { type: "guest", name: n }).then(function (j) { keep({ token: j.token, user: j.user }); return true; });
   }
   function today() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
 
@@ -39,55 +31,84 @@
     });
   }
 
-  var dlg, photo = null;
+  // The day the photo was taken, from the camera's own note in the file (EXIF), or "" when there isn't one.
+  function takenOn(file) {
+    return file.slice(0, 262144).arrayBuffer().then(function (buf) {
+      var v = new DataView(buf), p = 2;
+      if (v.getUint16(0) !== 0xffd8) return "";
+      while (v.getUint16(p) !== 0xffe1 || v.getUint32(p + 4) !== 0x45786966) { if (v.getUint8(p) !== 0xff) return ""; p += 2 + v.getUint16(p + 2); }
+      var t = p + 10, le = v.getUint16(t) === 0x4949, u16 = function (o) { return v.getUint16(o, le); }, u32 = function (o) { return v.getUint32(o, le); };
+      function find(dir, tag) { for (var n = u16(dir), i = 0; i < n; i++) if (u16(dir + 2 + i * 12) === tag) return u32(dir + 10 + i * 12); return 0; }
+      var sub = find(t + u32(t + 4), 0x8769), at = sub && find(t + sub, 0x9003); if (!at) return "";
+      var s = ""; for (var k = 0; k < 10; k++) s += String.fromCharCode(v.getUint8(t + at + k));
+      s = s.replace(/:/g, "-"); return /^(19|20)\d\d-\d\d-\d\d$/.test(s) && s <= today() ? s : "";
+    }).catch(function () { return ""; });
+  }
+
+  // Choosing the photo comes first, straight from the "Pin a photo" button. Then the print itself is the form: write on it
+  // or don't, and pin it. Nothing but the photo is required.
+  var FISH = ["Rainbow trout", "Brown trout", "Brook trout", "Smallmouth bass"];
+  var dlg, photo = null, pick = document.createElement("input"), dated = false, turn = 0;
+  pick.type = "file"; pick.accept = "image/*"; pick.id = "fb-file"; pick.hidden = true; document.body.appendChild(pick);
+  function choose() { pick.value = ""; pick.click(); }
+  function savedName() { return A.known(); }
+  function line(name, label, more) { return '<label><span>' + label + '</span><input name="' + name + '" ' + more + '></label>'; }
   function build() {
-    dlg = document.createElement("dialog"); dlg.className = "fb"; dlg.setAttribute("aria-labelledby", "fb-t");
-    dlg.innerHTML = '<form class="fb-form" novalidate><h2 id="fb-t">Pin a photo</h2>' +
-      '<div class="fb-prev"><div class="print"><span class="tack" style="--pin:#C8322B"></span><input type="file" id="fb-file" accept="image/*"><label class="fb-pick" for="fb-file" id="fb-pick">Choose a photo</label><img id="fb-img" alt="Your photo" hidden><span class="ink h0" id="fb-ink"></span></div></div>' +
-      '<label class="cta ghost" for="fb-file" id="fb-again" style="justify-self:center;margin:0" hidden>Choose a different photo</label>' +
-      '<label id="fb-namerow">Your name<input name="name" maxlength="30" autocomplete="nickname"></label>' +
-      '<div class="two"><label>Fish<input name="fish" maxlength="40" list="fb-fish" placeholder="Brown trout"></label><label>Inches (optional)<input name="inches" inputmode="decimal" maxlength="5"></label></div>' +
-      '<div class="two"><label>River<input name="river" maxlength="50" list="fb-rivers" placeholder="Caney Fork"></label><label>Date caught<input name="date" type="date"></label></div>' +
-      '<label>Fly<input name="fly" maxlength="50" list="fb-flies" placeholder="Zebra midge, #18"></label>' +
-      '<fieldset class="hands"><legend>Handwriting</legend>' + [0, 1, 2, 3].map(function (i) { return '<label class="h' + i + '" aria-label="Style ' + (i + 1) + '"><input type="radio" name="hand" value="' + i + '"' + (i ? "" : " checked") + '>Trout</label>'; }).join("") + "</fieldset>" +
-      '<div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>' +
-      '<p class="hint">Everyone can see the board. The photo\'s location is removed, so only the river you type is shown. Photos are screened before they go up.</p>' +
-      '<p class="fb-msg" role="status"></p><div class="fb-row"><button class="cta" type="submit">Pin it</button><button class="cta ghost" type="button" data-close>Cancel</button></div></form>';
+    dlg = document.createElement("dialog"); dlg.className = "fb"; dlg.setAttribute("aria-label", "Pin a photo");
+    dlg.innerHTML = '<form class="fb-form" novalidate><div class="fb-in"><div class="print"><span class="tack" style="--pin:#C8322B"></span><div class="fb-wait">Getting your photo ready…</div><img id="fb-img" alt="Your photo" hidden>' +
+      '<div class="fb-w h0">' + line("name", "Name", 'maxlength="30" autocomplete="nickname" autocapitalize="words" enterkeyhint="next"') +
+      '<div class="pair">' + line("fish", "Fish", 'maxlength="40" list="fb-fish" autocomplete="off" enterkeyhint="next"') + '<label><input name="inches" inputmode="decimal" maxlength="5" aria-label="Length in inches" enterkeyhint="next"><span>inches</span></label></div>' +
+      '<div class="fb-chips" role="group" aria-label="Common fish">' + FISH.map(function (x) { return '<button type="button" aria-pressed="false">' + x + "</button>"; }).join("") + "</div>" +
+      line("river", "River", 'maxlength="50" list="fb-rivers" autocomplete="off" autocapitalize="words" enterkeyhint="next"') + line("fly", "Fly", 'maxlength="50" list="fb-flies" autocomplete="off" enterkeyhint="done"') + line("date", "Date", 'type="date"') + "</div></div>" +
+      '<fieldset class="hands"><legend>Handwriting</legend>' + [0, 1, 2, 3].map(function (i) { return '<label class="h' + i + '"><input type="radio" name="hand" value="' + i + '" aria-label="Handwriting ' + (i + 1) + '"' + (i ? "" : " checked") + '>Trout</label>'; }).join("") + "</fieldset>" +
+      '<div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div></div>' +
+      '<div class="fb-foot"><p class="fb-msg" role="status"></p><p class="hint">Write what you like, or just pin it. Everyone can see the board. The photo\'s location is removed.</p>' +
+      '<div class="fb-row"><button class="cta ghost" type="button" data-close>Cancel</button><button class="cta ghost" type="button" data-swap>New photo</button><button class="cta" type="submit" autofocus>Pin it</button></div></div></form>';
     document.body.appendChild(dlg);
-    var f = $("form", dlg), msg = $(".fb-msg", dlg), go = $('[type="submit"]', f), done = false;
-    f.date.value = f.date.max = today();
-    $("#fb-namerow").hidden = !!mem;
-    function ink() {
-      var el = $("#fb-ink"), d = f.date.value.split("-"), n = mem && mem.user ? mem.user.name : f.elements.name.value.trim(), inch = f.inches.value.trim();
-      el.className = "ink h" + f.hand.value; el.textContent = "";
-      [["b", n || "Your name"], ["span", (inch ? inch + '" ' : "") + (f.fish.value.trim() || "What it was")], ["span", (f.river.value.trim() || "The river") + (d.length === 3 ? ", " + (+d[1]) + "/" + (+d[2]) + "/" + d[0].slice(2) : "")], ["span", f.fly.value.trim() || "The fly"]]
-        .forEach(function (x) { var s = document.createElement(x[0]); s.textContent = x[1]; el.appendChild(s); });
-    }
-    f.addEventListener("input", ink); ink();
-    $("#fb-file").addEventListener("change", function () {
-      var file = this.files && this.files[0]; if (!file) return;
-      msg.textContent = "";
-      toJpeg(file).then(function (p) {
-        photo = p; var im = $("#fb-img");
-        im.src = p.url; im.hidden = false; $("#fb-pick").hidden = true; $("#fb-again").hidden = false;
-        im.parentNode.className = "print " + (p.w > p.h * 1.15 ? "wide" : p.h > p.w * 1.15 ? "tall" : "");
-      }).catch(function (e) { msg.textContent = e.message; });
+    var f = $("form", dlg), msg = $(".fb-msg", dlg), go = $('[type="submit"]', f), chips = [].slice.call(dlg.querySelectorAll(".fb-chips button"));
+    f.date.max = today(); f.elements.name.value = savedName();
+    f.date.addEventListener("input", function () { dated = true; });
+    f.addEventListener("input", function () {
+      $(".fb-w", dlg).className = "fb-w h" + f.hand.value;
+      chips.forEach(function (c) { c.setAttribute("aria-pressed", String(c.textContent.toLowerCase() === f.fish.value.trim().toLowerCase())); });
     });
-    $("[data-close]", dlg).onclick = function () { dlg.close(); if (done) location.reload(); };
+    chips.forEach(function (c) { c.onclick = function () { f.fish.value = c.getAttribute("aria-pressed") === "true" ? "" : c.textContent; f.dispatchEvent(new Event("input")); }; });
+    // The keyboard's Next moves down the print instead of posting it half written.
+    f.addEventListener("keydown", function (ev) {
+      if (ev.key !== "Enter" || ev.target.tagName !== "INPUT" || ev.target.type === "radio") return;
+      ev.preventDefault(); var o = ["name", "fish", "inches", "river", "fly"], i = o.indexOf(ev.target.name);
+      if (i > -1 && i < o.length - 1) f.elements[o[i + 1]].focus(); else ev.target.blur();
+    });
+    $("[data-swap]", dlg).onclick = choose;
+    $("[data-close]", dlg).onclick = function () { dlg.close(); };
     f.onsubmit = function (ev) {
       ev.preventDefault(); msg.textContent = "";
-      var miss = !photo ? "Choose a photo first." : !mem && !f.elements.name.value.trim() ? "Add your name." : !f.fish.value.trim() ? "What kind of fish is it?" : !f.river.value.trim() ? "Which river was it?" : !f.date.value ? "Pick the day you caught it." : !f.fly.value.trim() ? "What fly did it eat?" : "";
-      if (miss) { msg.textContent = miss; return; }
+      if (!photo) { msg.textContent = "Choose a photo first."; return; }
+      var name = f.elements.name.value.trim(), inch = f.inches.value.replace(/[^0-9.]/g, "");
       go.disabled = true; go.textContent = "Pinning…";
-      (mem ? Promise.resolve() : call("/api/auth", "POST", { type: "guest", name: f.elements.name.value }).then(function (j) { keep({ token: j.token, user: j.user }); $("#fb-namerow").hidden = true; }))
-        .then(function () { return call("/api/board", "POST", { op: "pin", photo: photo.b64, fish: f.fish.value, inches: f.inches.value, river: f.river.value, date: f.date.value, fly: f.fly.value, hand: +f.hand.value, website: f.website.value }); })
+      var ready = !mem ? A.enter({ type: "guest", name: name || A.NONAME })
+        : name && !savedName() ? A.post({ type: "rename", name: name }).then(function (j) { A.set({ token: mem.token, user: j.user }); }) : Promise.resolve();
+      ready.then(function () { return call("/api/board", "POST", { op: "pin", photo: photo.b64, name: name, fish: f.fish.value, inches: inch, river: f.river.value, date: f.date.value, fly: f.fly.value, hand: +f.hand.value, website: f.website.value }); })
         .then(function (j) {
           if (j.status !== "held") { location.href = "/fly-board?n=" + Date.now(); return; }
-          done = true; go.hidden = true; msg.className = "fb-msg good"; msg.textContent = "Got it. Your photo goes up once someone has looked at it."; $("[data-close]", dlg).textContent = "Close";
+          msg.className = "fb-msg good"; msg.textContent = "Got it. Your photo goes up once someone has looked at it.";
+          [go, $("[data-swap]", dlg), $(".fb-foot .hint", dlg)].forEach(function (x) { x.hidden = true; }); $("[data-close]", dlg).textContent = "Close"; $("[data-close]", dlg).onclick = function () { location.reload(); };
         })
-        .catch(function (e) { msg.textContent = e.message; go.disabled = false; go.textContent = "Pin it"; if (!mem) $("#fb-namerow").hidden = false; });
+        .catch(function (e) { msg.textContent = e.message; go.disabled = false; go.textContent = "Pin it"; });
     };
   }
+  pick.addEventListener("change", function () {
+    var file = pick.files && pick.files[0]; if (!file) return;
+    if (!dlg) build();
+    var f = $("form", dlg), im = $("#fb-img"), wait = $(".fb-wait", dlg), msg = $(".fb-msg", dlg), go = $('[type="submit"]', f), mine = ++turn;
+    photo = null; msg.textContent = ""; im.hidden = true; wait.hidden = false; wait.textContent = "Getting your photo ready…"; go.disabled = true;
+    if (!dlg.open) dlg.showModal();
+    takenOn(file).then(function (d) { if (mine === turn && !dated) f.date.value = d; });
+    toJpeg(file).then(function (p) {
+      if (mine !== turn) return;
+      photo = p; im.src = p.url; im.hidden = false; wait.hidden = true; go.disabled = false; go.focus({ preventScroll: true });
+    }).catch(function (e) { if (mine !== turn) return; wait.textContent = "No photo"; msg.textContent = e.message; });
+  });
 
   function heldBox(j) {
     var box = $("#fb-held"); if (!box) return;
@@ -98,7 +119,7 @@
     var ul = document.createElement("ul"); box.appendChild(ul);
     rows.forEach(function (p) {
       var li = document.createElement("li"), im = document.createElement("img"), t = document.createElement("div");
-      im.alt = p.fish + ", " + p.river; t.textContent = p.name + ": " + p.fish + ", " + p.river + ", " + p.fly;
+      im.alt = p.fish || "Waiting photo"; t.textContent = [p.name, p.fish, p.river, p.fly].filter(Boolean).join(", ") || "No caption";
       // A waiting photo is private, so it is fetched with the sign-in and not by its address alone.
       fetch("/api/board?photo=" + p.id, { headers: { Authorization: "Bearer " + mem.token } }).then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) { if (b) im.src = URL.createObjectURL(b); });
       li.appendChild(im); li.appendChild(t);
@@ -116,7 +137,7 @@
 
   document.addEventListener("click", function (ev) {
     var t = ev.target.closest && ev.target.closest("[data-pin-open],[data-share],[data-report],[data-remove]"); if (!t) return;
-    if (t.hasAttribute("data-pin-open")) { if (!dlg) build(); dlg.showModal(); return; }
+    if (t.hasAttribute("data-pin-open")) { choose(); return; }
     var id = t.closest("[data-pin]").getAttribute("data-pin");
     if (t.hasAttribute("data-share")) {
       var u = location.origin + "/fly-board/" + id;
@@ -125,14 +146,19 @@
       else window.prompt("Copy this link", u);
     } else if (t.hasAttribute("data-report")) {
       if (!window.confirm("Report this photo?")) return;
-      named().then(function (ok) { if (ok) return call("/api/board", "POST", { op: "report", id: id }).then(function () { t.textContent = "Reported"; t.disabled = true; }); }).catch(function (e) { window.alert(e.message); });
+      A.ask("Sign in to report a photo.").then(function (ok) { if (ok) return call("/api/board", "POST", { op: "report", id: id }).then(function () { t.textContent = "Reported"; t.disabled = true; }); }).catch(function (e) { window.alert(e.message); });
     } else {
       if (!window.confirm("Delete this photo for good?")) return;
       call("/api/board", "POST", { op: "remove", id: id }).then(function () { location.href = "/fly-board?n=" + Date.now(); }).catch(function (e) { window.alert(e.message); });
     }
   });
-  if (mem) call("/api/board?op=me", "GET").then(function (j) {
-    heldBox(j);
-    var a = $("[data-pin]"); if (a && (j.admin || j.own.some(function (p) { return p.id === a.getAttribute("data-pin"); }))) $("[data-remove]", a).hidden = false;
-  }).catch(function () {});
+  // What this person can do here: take down their own photos, and for the admin, approve the ones waiting.
+  function mine() {
+    var box = $("#fb-held"), a = $("[data-pin]"); if (box) { box.textContent = ""; box.className = ""; } if (a) $("[data-remove]", a).hidden = true;
+    if (mem) call("/api/board?op=me", "GET").then(function (j) {
+      if (box) { box.textContent = ""; box.className = ""; } heldBox(j);
+      if (a && (j.admin || j.own.some(function (p) { return p.id === a.getAttribute("data-pin"); }))) $("[data-remove]", a).hidden = false;
+    }).catch(function () {});
+  }
+  A.ready.then(function () { if (mem) mine(); });
 })();

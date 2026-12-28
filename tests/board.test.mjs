@@ -33,10 +33,10 @@ let n = 0; const ok = (s) => console.log("ok", ++n, s);
 let r = await PAGE("board"); assert.equal(r.status, 200); assert.match(r.body, /<h1>The Fly Board<\/h1>/); assert.match(r.body, /Be the first/); ok("an empty board invites the first photo");
 r = await B(good); assert.equal(r.status, 401); assert.equal(asked, 0); ok("pinning needs a name");
 const ann = await guest("Ann"), bo = await guest("Bobby"), cy = await guest("Cyrus1"), di = await guest("Dianne12");
-for (const bad of [{ fish: "" }, { river: "" }, { fly: "" }, { date: "nope" }, { date: "2026-02-31" }, { date: "2999-01-01" }, { inches: "900" }, { inches: "big" }, { fly: "see www.spam.com" }, { river: "spam.com" }, { photo: "" }, { photo: "bm90IGEganBlZw==" }, { photo: "<x>" }]) {
+for (const bad of [{ name: "www.spam.com" }, { date: "nope" }, { date: "2026-02-31" }, { date: "2999-01-01" }, { inches: "900" }, { inches: "big" }, { fly: "see www.spam.com" }, { river: "spam.com" }, { photo: "" }, { photo: "bm90IGEganBlZw==" }, { photo: "<x>" }]) {
   r = await B({ ...good, ...bad }, ann.token); assert.ok(r.status >= 400 && r.status < 500, JSON.stringify(bad) + r.status);
 }
-assert.equal(asked, 0); ok("missing words, bad dates and lengths, links and files that aren't photos are refused before the check runs");
+assert.equal(asked, 0); ok("bad dates and lengths, links and files that aren't photos are refused before the check runs");
 r = await B({ ...good, website: "x" }, ann.token); assert.equal(r.status, 200); assert.equal(psql("select count(*) from board_pins"), "0"); ok("a bot that fills the hidden field gets a quiet success");
 
 r = await B(good, ann.token); assert.equal(r.body.status, "live"); const id = r.body.url.split("/").pop();
@@ -45,6 +45,10 @@ r = await PAGE("board"); for (const s of ["Ann", "21.5&quot; Brown trout", "11/1
 r = await PAGE("boardpin", { id }); assert.equal(r.status, 200); assert.ok(r.body.includes(`og:image" content="https://test.example/fly-board/photo/${id}.jpg`) && r.body.includes('href="/rivers/caney-fork"')); ok("the print has the name, fish, river, date and fly, and its own page to share");
 assert.ok((await PAGE("sitemap")).body.includes("/fly-board/" + id) && (await PAGE("llms")).body.includes("/fly-board)")); ok("the sitemap and llms.txt list it");
 
+r = await B({ op: "pin", photo, name: "" }, cy.token); assert.equal(r.body.status, "live"); const bare = r.body.url.split("/").pop();
+r = await PAGE("board"); assert.ok(r.body.includes("/fly-board/" + bare) && !/undefined|null|NaN|Invalid/.test(r.body.split('class="wall"')[1])); assert.ok(r.body.includes('<span class="ink h0"></span>'));
+r = await PAGE("boardpin", { id: bare }); assert.equal(r.status, 200); assert.ok(r.body.includes("A catch") && !/undefined|NaN|Invalid Date|creditText/.test(r.body)); assert.equal((await PAGE("sitemap")).status, 200);
+r = await B({ op: "pin", photo, name: "Cy", river: "Elk River" }, cy.token); r = await PAGE("boardpin", { id: r.body.url.split("/").pop() }); assert.ok(r.body.includes("<b>Cy</b><span>Elk River</span></span>")); ok("a photo is enough on its own, and any line can be left off");
 says = "HOLD"; r = await B({ ...good, fly: "<script>alert(1)</script>" }, bo.token); assert.equal(r.body.status, "held"); const held = r.body.url.split("/").pop();
 assert.equal((await PIC(held)).status, 404); assert.equal((await PIC(held, ann.token)).status, 404); r = await PIC(held, bo.token); assert.equal(r.status, 200); assert.match(r.headers["cache-control"], /no-store/);
 assert.equal((await PAGE("boardpin", { id: held })).status, 404); assert.ok(!(await PAGE("board")).body.includes(held)); ok("a photo the check doubts waits, and only its owner can see it");
