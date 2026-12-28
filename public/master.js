@@ -113,7 +113,7 @@
       f.onsubmit = function (ev) {
         ev.preventDefault(); var err = $(".ma-err", dlg), go = $('[type="submit"]', f); err.textContent = ""; go.disabled = true;
         call("/api/master", "POST", { op: "add", species: f.species.value, inches: f.inches.value, date: f.date.value, water: f.water.value, status: f.status.value })
-          .then(function (j) { dlg.close(); show(j); }).catch(function (e) { err.textContent = e.message; }).then(function () { go.disabled = false; });
+          .then(function (j) { flyTrack("catch_logged", { species: f.species.value }); dlg.close(); show(j); }).catch(function (e) { err.textContent = e.message; }).then(function () { go.disabled = false; });
       };
     }
     var fm = $("form", dlg); fm.reset(); fm.species.value = sp || ""; fm.date.value = fm.date.max = today(); $(".ma-err", dlg).textContent = ""; tell(); dlg.showModal();

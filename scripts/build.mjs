@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, readd
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { applyLocal } from "./fp-local.mjs";
+import { ANALYTICS_TAG } from "../lib/analytics.js";
 import { BRAND, HOME_TITLE, HOME_DESC, PRODUCTS, OTHER, orgLd, siteLd } from "../lib/brand.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -82,6 +83,7 @@ const html = `<!doctype html>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+${ANALYTICS_TAG}
 ${head.trim()}
 </head>
 <body>
@@ -92,6 +94,10 @@ ${body.trim()}
 
 mkdirSync(join(root, "public"), { recursive: true });
 writeFileSync(join(root, "public/index.html"), html);
+// Google Analytics: only a production build carries the measurement ID, so previews and local runs don't count as visits.
+const gaId = process.env.VERCEL_ENV === "production" ? String(process.env.GA_MEASUREMENT_ID || "").trim() : "";
+if (gaId && !/^G-[A-Z0-9]+$/.test(gaId)) throw new Error("GA_MEASUREMENT_ID should look like G-XXXXXXXXXX");
+writeFileSync(join(root, "public/analytics.js"), read("src/analytics.js").replace("__GA_ID__", () => gaId));
 // The Trout Map's coastlines load with that tab, not with the page.
 copyFileSync(join(root, "src/trout-land.js"), join(root, "public/trout-land.js"));
 // The Stocking tab's schedule loads with that tab too. data/stocking-tn.json is the source; the

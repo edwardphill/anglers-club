@@ -35,6 +35,7 @@
     { "source": "/clubs", "destination": "/api/page?kind=clubs" },
     { "source": "/rivers", "destination": "/api/page?kind=rivers" },
     { "source": "/rivers/:key", "destination": "/api/page?kind=river&key=:key" },
+    { "source": "/river-watch/:key", "destination": "/api/page?kind=riverwatch&key=:key" },
     { "source": "/shops", "destination": "/api/page?kind=shops" },
     { "source": "/shops/:slug", "destination": "/api/page?kind=shop&slug=:slug" },
     { "source": "/tennessee-master-angler", "destination": "/api/page?kind=master" },

@@ -85,6 +85,7 @@
           : { op: "reply", thread: mount.getAttribute("data-thread"), body: body.value, website: trap.value };
         return call("/api/forum", "POST", payload);
       }).then(function (j) {
+        flyTrack("forum_post", { kind: kind });
         // The page is cached for a few seconds; the extra query makes the new post show at once.
         var u = String(j.url || "/forum"), at = u.indexOf("#"), hash = at < 0 ? "" : u.slice(at), path = at < 0 ? u : u.slice(0, at);
         location.href = path + (path.indexOf("?") < 0 ? "?" : "&") + "n=" + Date.now() + hash;

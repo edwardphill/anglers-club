@@ -82,6 +82,7 @@
       (mem ? Promise.resolve() : call("/api/auth", "POST", { type: "guest", name: f.elements.name.value }).then(function (j) { keep({ token: j.token, user: j.user }); $("#fb-namerow").hidden = true; }))
         .then(function () { return call("/api/board", "POST", { op: "pin", photo: photo.b64, fish: f.fish.value, inches: f.inches.value, river: f.river.value, date: f.date.value, fly: f.fly.value, hand: +f.hand.value, website: f.website.value }); })
         .then(function (j) {
+          flyTrack("photo_submit");
           if (j.status !== "held") { location.href = "/fly-board?n=" + Date.now(); return; }
           done = true; go.hidden = true; msg.className = "fb-msg good"; msg.textContent = "Got it. Your photo goes up once someone has looked at it."; $("[data-close]", dlg).textContent = "Close";
         })
