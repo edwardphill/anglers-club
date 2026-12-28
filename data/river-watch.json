@@ -1,0 +1,14 @@
+{
+  "chattanooga": {
+    "name": "River Watch",
+    "area": "Chattanooga",
+    "draft": true,
+    "timezone": "America/New_York",
+    "counties": ["Bledsoe", "Bradley", "Grundy", "Hamilton", "Marion", "McMinn", "Meigs", "Polk", "Rhea", "Sequatchie"],
+    "days": 45,
+    "dams": ["Hiwassee River"],
+    "partner": { "name": "", "url": "", "subscribe": "" },
+    "column": { "title": "", "url": "" },
+    "modules": { "stocking": true, "dams": true, "counties": true, "column": false, "photos": false, "catches": false }
+  }
+}

@@ -16,6 +16,7 @@ import { guideOut, resolveShops } from "../lib/guides.js";
 import { doveIndex, doveFieldPage } from "../lib/dove.js";
 import { doveField } from "../lib/dovedata.js";
 import { boardPage, pinPage, listPins, getPin, recentPins } from "../lib/board.js";
+import { edition, riverWatchPage } from "../lib/riverwatch.js";
 import { masterPage } from "../lib/master.js";
 import { forumIndex, forumCategory, forumThread, catOf, categoryCounts, listThreads, getThread, recentThreads, idFromKey, threadPath } from "../lib/forum.js";
 
@@ -65,6 +66,10 @@ async function build(req) {
   if (kind === "rivertool") return html(riverReportToolPage({ base }));
   if (kind === "clubs") return html(clubsPage({ base }));
   if (kind === "forshops") return html(forShopsPage({ base }));
+  if (kind === "riverwatch") {
+    const ed = edition(str(req.query.key, 40));
+    return ed ? html(riverWatchPage({ base, ed, now })) : notFound("That River Watch page");
+  }
   if (kind === "dove") return html(doveIndex({ base }));
   if (kind === "dovefield") {
     const f = doveField(str(req.query.slug, 80));
