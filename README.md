@@ -104,6 +104,10 @@ In GA4: turn off "Page changes based on browser history events" under Enhanced m
 
 `/admin` (`lib/admin.js`, `public/admin.js`) shows daily visitors and signups for the last 30 days and lists everyone who has signed up. The page is an empty shell; `/api/admin` sends the numbers only to a Google sign-in listed in `ADMIN_EMAILS`, who also gets an Admin link in the menu. Visitors are counted by the site (`lib/visits.js`, `public/visit.js`), not read from Google Analytics: each device once a day, Central time, bots and the admin left out, and only the day's total is stored. The two won't match exactly, since Analytics also leaves out Edward's home internet and is blocked by some browsers.
 
+## People on the site now
+
+The strip under the home page skyline shows how many people have the site open (`lib/live.js`, `public/live.js`). Every page in view sends a random device id about once a minute; a device not heard from for two and a half minutes no longer counts, and its row is deleted by the next one that checks in. Bots are left out, and test copies of the site show the number without adding to it. Unlike the daily count, the admin is included.
+
 ## River Watch
 
 `/river-watch/<edition>` is a partner-ready local page from the same stocking and dam data as the rest of the site. An edition is an entry in `data/river-watch.json`: counties, days ahead, partner links and which modules are on. `draft: true` marks the page as a draft and keeps it out of search engines; it isn't in the menus or the sitemap. Column needs a link to show; photos and catches are reserved names, not built yet.
