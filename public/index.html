@@ -15,7 +15,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="Tennessee Valley Angler"><meta property="og:locale" content="en_US"><meta property="og:title" content="Tennessee Valley Angler: trout stocking maps, fly picker, fly shops and guides"><meta property="og:description" content="Trout stocking maps for Tennessee, North Carolina and Georgia, a fly picker for your river and date, and a map of Southeast fly shops and guides."><meta property="og:url" content="https://angler-club.vercel.app/">
 <meta property="og:image" content="https://angler-club.vercel.app/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Tennessee Valley Angler">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Tennessee Valley Angler: trout stocking maps, fly picker, fly shops and guides"><meta name="twitter:description" content="Trout stocking maps for Tennessee, North Carolina and Georgia, a fly picker for your river and date, and a map of Southeast fly shops and guides.">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://angler-club.vercel.app/#org","name":"Tennessee Valley Angler","url":"https://angler-club.vercel.app/","logo":"https://angler-club.vercel.app/apple-touch-icon.png"},{"@type":"WebSite","@id":"https://angler-club.vercel.app/#site","name":"Tennessee Valley Angler","url":"https://angler-club.vercel.app/","description":"Trout stocking maps for Tennessee, North Carolina and Georgia, a fly picker for your river and date, and a map of Southeast fly shops and guides.","inLanguage":"en-US","publisher":{"@id":"https://angler-club.vercel.app/#org"}},{"@type":"WebApplication","@id":"https://angler-club.vercel.app/#app","name":"Tennessee Valley Angler","url":"https://angler-club.vercel.app/","description":"Trout stocking maps for Tennessee, North Carolina and Georgia, a fly picker for your river and date, and a map of Southeast fly shops and guides.","applicationCategory":"SportsApplication","operatingSystem":"Any (web browser)","featureList":["Fly Picker","Trip planner","Club calendar","Trip calendars for fishing and hunting clubs","Trout stocking schedule map","Trout species life list","Public Tennessee dove field map"],"publisher":{"@id":"https://angler-club.vercel.app/#org"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://angler-club.vercel.app/#org","name":"Tennessee Valley Angler","url":"https://angler-club.vercel.app/","logo":"https://angler-club.vercel.app/apple-touch-icon.png"},{"@type":"WebSite","@id":"https://angler-club.vercel.app/#site","name":"Tennessee Valley Angler","url":"https://angler-club.vercel.app/","description":"Trout stocking maps for Tennessee, North Carolina and Georgia, a fly picker for your river and date, and a map of Southeast fly shops and guides.","inLanguage":"en-US","publisher":{"@id":"https://angler-club.vercel.app/#org"}},{"@type":"WebApplication","@id":"https://angler-club.vercel.app/#app","name":"Tennessee Valley Angler","url":"https://angler-club.vercel.app/","description":"Trout stocking maps for Tennessee, North Carolina and Georgia, a fly picker for your river and date, and a map of Southeast fly shops and guides.","applicationCategory":"SportsApplication","operatingSystem":"Any (web browser)","featureList":["Fly Picker","Trip planner","River report tool","Club calendar","Fly shop AI discoverability","Trip calendars for fishing and hunting clubs","Trout stocking schedule map","Trout species life list","Public Tennessee dove field map"],"publisher":{"@id":"https://angler-club.vercel.app/#org"}}]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
@@ -2697,7 +2697,6 @@ function renderHeader(v) {
   $("#signin-btn").hidden = !S.gcid || !!(S.auth && S.auth.user && S.auth.user.google) || (v !== "home" && v !== "tools");
   $("#post-btn").hidden = v !== "club" || S.readOnly;
 }
-const RIVER_REPORTS = false;   // lib/brand.js: the River report tool is hidden while this is false
 // Each tool has its own color: the card fills with it when selected. Fishing first, hunting second.
 const TOOLS = [
   { group: "fishing", name: "Fly Picker", text: "Ranks flies for your river and date using hatch charts and local reports.", tab: "flies", tag: "Open to everyone", c: "#3DDC97", ink: "#0A2A20" },
@@ -2707,10 +2706,10 @@ const TOOLS = [
   { group: "fishing", name: "Trout map", text: "A personal life list of every native trout and char, drawn on a world chart.", tab: "trout", tag: "Open to everyone", c: "#1F5F8B", ink: "#FFFFFF" },
   { group: "fishing", name: "Tennessee Master Angler", text: "Log your trophy fish and see how close you are to the state's next patch. Covers 27 species.", href: "/tennessee-master-angler", tag: "Sign in to save", c: "#A6491F", ink: "#FFFFFF" },
   { group: "fishing", name: "Fly shops and guides", text: "Independent shops and guides from Nashville to Knoxville, western North Carolina and North Georgia.", href: "/shops", tag: "New", c: "#2F5FA8", ink: "#FFFFFF" },
-  { group: "soon", name: "River reports", report: true, text: "Weekly reports, flies and hatches for each river.", href: "/rivers", tag: "Coming soon", c: "#2B4C86", ink: "#FFFFFF" },
+  { group: "soon", name: "River reports", text: "Weekly reports, flies and hatches for each river.", href: "/rivers", tag: "Coming soon", c: "#2B4C86", ink: "#FFFFFF" },
   { group: "hunting", name: "Public TN dove fields", text: "A map of TWRA's public dove fields in all four regions.", href: "/dove-fields", tag: "Public page", c: "#9A5B14", ink: "#FFFFFF" },
   { group: "hunting", name: "TN grouse map", text: "More than 740 ruffed grouse sightings on one map, with the public land to try first.", href: "/grouse", tag: "By request", c: "#7A3B2E", ink: "#FFFFFF" },
-  { group: "shops", name: "River report tool", report: true, text: "Photograph the weekly whiteboard and publish it as a written river report.", href: "/river-report-tool", tag: "By invitation", c: "#0E7C66", ink: "#FFFFFF" },
+  { group: "shops", name: "River report tool", text: "Photograph the weekly whiteboard and publish it as a written river report.", href: "/river-report-tool", tag: "By invitation", c: "#0E7C66", ink: "#FFFFFF" },
   { group: "community", name: "The Fly Board", text: "A cork board for your best fish. Fresh or salt. Plus local classifieds: boats, gear and events.", href: "/fly-board", tag: "Open to everyone", c: "#8A5A2E", ink: "#FFFFFF" },
   { group: "community", name: "Forum", text: "Freshwater, saltwater, gear, fly tying, shops and guides. Anyone can read. Add a name to post.", href: "/forum", tag: "Open to everyone", c: "#B4532A", ink: "#FFFFFF" },
   { group: "community", name: "Club calendar", text: "Start a shared trip calendar for your city. Friends can RSVP, talk about each trip and leave catch reports.", act: "new-club", tag: "Start a club", c: "#0F3D2E", ink: "#FFFFFF" },
@@ -2740,7 +2739,7 @@ function toolsSection() {
     if (x.act) return `<li><button class="tool" ${st} type="button" data-act="${x.act}">${inner}</button></li>`;
     return `<li><button class="tool" ${st} type="button" data-tool="${x.tab}">${inner}</button></li>`;
   };
-  return (only) => TOOL_GROUPS.filter(([g]) => (g === "soon") === !!only).map(([g, title, hint]) => [g, title, hint, TOOLS.filter((x) => x.group === g && (RIVER_REPORTS || !x.report) && !shown.has(x.tab || x.href))]).filter(([, , , list]) => list.length).map(([, title, hint, list]) => `<section class="home-sec"><div class="sec-h"><h2 class="home-h">${esc(title)}</h2><p class="hint">${esc(hint)}</p></div><ul class="tools-grid">${list.map(card).join("")}</ul></section>`).join("");
+  return (only) => TOOL_GROUPS.filter(([g]) => (g === "soon") === !!only).map(([g, title, hint]) => [g, title, hint, TOOLS.filter((x) => x.group === g && !shown.has(x.tab || x.href))]).filter(([, , , list]) => list.length).map(([, title, hint, list]) => `<section class="home-sec"><div class="sec-h"><h2 class="home-h">${esc(title)}</h2><p class="hint">${esc(hint)}</p></div><ul class="tools-grid">${list.map(card).join("")}</ul></section>`).join("");
 }
 function openTool(tab) {
   if (PUBLIC_TABS.includes(tab)) { enterClub(null, { tab, pub: true }); return; }   // open to everyone
@@ -5861,7 +5860,7 @@ async function gaShow(s) {
 
   function messagesView() {
     if (!signedIn()) return `<p class="muted">Add your name to message a shop or guide.</p>`;
-    if (!SH.threads.length) return `<p class="muted">No conversations yet. ${RIVER_REPORTS ? "Ask a shop about its river report" : "Message a shop"} from the <button class="linkish" type="button" data-sx="tab" data-tab="shops">Shops</button> tab${RIVER_REPORTS ? " or the Fly Picker" : ""}, or message a guide from the <button class="linkish" type="button" data-sx="tab" data-tab="guides">Guides</button> tab.</p>`;
+    if (!SH.threads.length) return `<p class="muted">No conversations yet. Ask a shop about its river report from the <button class="linkish" type="button" data-sx="tab" data-tab="shops">Shops</button> tab or the Fly Picker, or message a guide from the <button class="linkish" type="button" data-sx="tab" data-tab="guides">Guides</button> tab.</p>`;
     return `<div>${SH.threads.map((t) => `<button class="sx-row" type="button" data-sx="thread" data-id="${esc(t.id)}">
       <span class="t">${esc(t.side === "shop" ? t.from + " → " + t.shop.name : t.shop.name)}${t.unread ? ` <span class="sx-dot" aria-label="unread">•</span>` : ""}</span>
       <span class="w">${esc(ago(t.last))}</span><span class="s">${esc(t.subject)}${t.kind === "guide" ? " · guide" : ""}${t.status === "closed" ? " · closed" : ""}</span></button>`).join("")}</div>`;
@@ -5894,7 +5893,7 @@ async function gaShow(s) {
   function shopsView() {
     if (!SH.shops) return `<p class="muted">Loading shops…</p>`;
     if (!SH.shops.length) return `<p class="muted">No shops are listed yet.</p>`;
-    return `<p class="hint">${RIVER_REPORTS ? "Fly shops post a photo of their river report each week. " : ""}Message a shop to ask what's working.</p>
+    return `<p class="hint">Fly shops post a photo of their river report each week. Message one to ask what's working.</p>
       <div>${SH.shops.map((s) => `<div class="sx-card" style="margin-bottom:10px"><div><h3 style="font-size:1.2rem"><a href="/shops/${esc(s.slug)}">${esc(s.name)}</a></h3>
         <p class="muted">${esc(where(s))}${s.lastReport ? " · report " + esc(fmtD(s.lastReport, { month: "short", day: "numeric" })) : ""}</p></div>
         ${s.about ? `<p>${esc(s.about)}</p>` : ""}
@@ -5989,9 +5988,9 @@ async function gaShow(s) {
         <span class="s">${esc(r.riverName)} · ${r.live ? "live in results" : "archived"} · <button class="linkish" type="button" data-sx="edit-report" data-shop="${esc(s.id)}" data-id="${esc(r.id)}">Edit</button> · <button class="linkish" type="button" data-sx="rm-report" data-id="${esc(r.id)}">Remove</button></span></div>`).join("");
     return `<section class="sx-card"><div><h2 style="font-size:1.35rem">${esc(s.name)}</h2>
         <p class="muted">${esc(where(s))} · ${s.role === "admin" ? "listed by you, not claimed yet" : esc(s.role)}${s.status === "hidden" ? " · hidden from the site" : ""} · <a href="/shops/${esc(s.slug)}">public page</a></p></div>
-      ${RIVER_REPORTS ? `<div class="tool-row"><label class="btn primary small" style="cursor:pointer">Photograph this week's whiteboard<input type="file" accept="image/*" hidden data-sx="photo" data-shop="${esc(s.id)}"></label></div>
-      <p class="hint">${stale(s)}Tennessee Valley Angler writes a report for each river on the board. You check the text before it goes live.${SH.mine.drafting ? "" : " Drafting is off here, so you'll type it in."}</p>` : ""}
-      ${reports ? `<div>${reports}</div>` : RIVER_REPORTS ? `<p class="muted">No reports yet.</p>` : ""}
+      <div class="tool-row"><label class="btn primary small" style="cursor:pointer">Photograph this week's whiteboard<input type="file" accept="image/*" hidden data-sx="photo" data-shop="${esc(s.id)}"></label></div>
+      <p class="hint">${stale(s)}Tennessee Valley Angler writes a report for each river on the board. You check the text before it goes live.${SH.mine.drafting ? "" : " Drafting is off here, so you'll type it in."}</p>
+      ${reports ? `<div>${reports}</div>` : `<p class="muted">No reports yet.</p>`}
       ${owner ? `<details><summary>Shop details and people</summary>${detailsForm(s)}</details>` : ""}
       ${SH.mine.admin ? `<div class="tool-row"><button class="btn ghost small" type="button" data-sx="hide" data-shop="${esc(s.id)}" data-to="${s.status === "hidden" ? "active" : "hidden"}">${s.status === "hidden" ? "Show on the site" : "Hide from the site"}</button></div>` : ""}
     </section>`;
@@ -6005,7 +6004,7 @@ async function gaShow(s) {
       <div class="sx-grid"><label>City<input name="city" maxlength="60" value="${esc(s.city)}"></label><label>State<input name="state" maxlength="2" value="${esc(s.state)}"></label></div>
       <label>About<textarea name="about" rows="3" maxlength="400">${esc(s.about)}</textarea></label>
       <div class="sx-grid"><label>Website<input name="website" maxlength="200" value="${esc(s.website)}" placeholder="https://"></label><label>Instagram<input name="instagram" maxlength="31" value="${esc(s.instagram)}"></label></div>
-      <div class="lab-like"><span class="sub">Rivers you cover</span>${riverChecks(s.rivers)}</div>
+      <div class="lab-like"><span class="sub">Rivers you report on</span>${riverChecks(s.rivers)}</div>
       <div class="form-acts"><button class="btn primary small" type="submit">Save details</button></div></form>
       <form class="f" data-sx-form="invite" data-shop="${esc(s.id)}" autocomplete="off"><label>Invite someone from the shop<span class="sub">They sign in with this Google address to join.</span><input name="email" type="email" maxlength="120" required></label>
       <div class="form-acts"><button class="btn ghost small" type="submit">Send invite</button></div></form>`;
@@ -6013,14 +6012,14 @@ async function gaShow(s) {
 
   function adminBlock() {
     return `<section class="sx-card"><h2 style="font-size:1.35rem">List a shop</h2>
-      <p class="hint">The owner claims it by signing in with Google using the email below.${RIVER_REPORTS ? " Until then you can post for them." : ""} The town and state put it on the map.</p>
+      <p class="hint">The owner claims it by signing in with Google using the email below. Until then you can post for them. The town and state put it on the map.</p>
       <form class="f" data-sx-form="shop_create" autocomplete="off">
       <label>Shop name<input name="name" maxlength="80" required></label>
       <div class="sx-grid"><label>City<input name="city" maxlength="60"></label><label>State<input name="state" maxlength="2" placeholder="TN"></label></div>
       <div class="sx-grid"><label>Latitude<input name="lat" inputmode="decimal"></label><label>Longitude<input name="lon" inputmode="decimal"></label></div>
       <div class="sx-grid"><label>Website<input name="website" maxlength="200" placeholder="https://"></label><label>Instagram<input name="instagram" maxlength="31"></label></div>
       <label>About<textarea name="about" rows="2" maxlength="400"></textarea></label>
-      <div class="lab-like"><span class="sub">Rivers they cover</span>${riverChecks([])}</div>
+      <div class="lab-like"><span class="sub">Rivers they report on</span>${riverChecks([])}</div>
       <label>Owner's Google email<input name="owner_email" type="email" maxlength="120"></label>
       <div class="form-acts"><button class="btn primary small" type="submit">List the shop</button></div></form></section>`;
   }

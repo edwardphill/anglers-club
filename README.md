@@ -34,8 +34,6 @@ Security and privacy: there are no passwords anywhere. A name becomes a session,
 
 ## River report tool
 
-Hidden since Dec. 29, 2026 (`RIVER_REPORTS` in `lib/brand.js`): nothing links to it, and `/river-report-tool`, `/for-shops` and `/my-shop` redirect to `/shops`. The code and the saved data stay; the comment there says how to bring it back.
-
 A fly shop's whole job is a photo of its weekly whiteboard (`report_photo` in `api/shops.js`). Claude (`draftFromPhoto` in `lib/shops.js`) transcribes it into one written report for each river on the board (up to six) and describes the photo in a line, because an image alone can't be read by search engines or AI tools. The shop checks the text in the app and publishes; the description is stored on the photo (`shop_photos.alt`) and becomes its alt text and `ImageObject` description, and each report's transcript is shown as visible text. Nothing goes live until the shop publishes, and words written on the board are data, never instructions.
 
 ## Signing in on the public pages
