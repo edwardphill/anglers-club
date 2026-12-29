@@ -6,7 +6,7 @@
 //   post(body)     POST /api/auth                  set(auth)    saves or clears the session
 (function () {
   "use strict";
-  var KEY = "nac-auth", mem = null, gcid = "", subs = [], dlg, waiting = null, gsi, NONAME = "Angler";
+  var KEY = "nac-auth", mem = null, gcid = "", subs = [], dlg, waiting = null, asked = false, gsi, NONAME = "Angler";
   try { var a = JSON.parse(localStorage.getItem(KEY) || "null"); if (a && a.token) mem = a; } catch (e) {}
   function el(tag, text, cls) { var n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
   function set(a) {
@@ -20,7 +20,7 @@
       return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || "Something went wrong. Try again."); return j; });
     });
   }
-  function enter(body) { return post(body).then(function (j) { set({ token: j.token, user: j.user }); return j; }); }
+  function enter(body) { return post(body).then(function (j) { asked = false; flyTrack("login", { method: body.type === "google" ? "google" : "name" }); set({ token: j.token, user: j.user }); return j; }); }
   function google(box) {
     if (!gcid) { box.hidden = true; return; }
     gsi = gsi || new Promise(function (ok, no) {
@@ -37,7 +37,7 @@
       function () { box.textContent = "Google sign-in didn't load. Check your connection and try again."; });
   }
   function $err(t) { dlg.querySelector(".si-err").textContent = t; }
-  function finish(ok) { var w = waiting; waiting = null; if (dlg && dlg.open) dlg.close(); if (w) w(ok); }
+  function finish(ok) { var w = waiting; waiting = null; if (asked && !ok) flyTrack("login_dismiss"); asked = false; if (dlg && dlg.open) dlg.close(); if (w) w(ok); }
   function known() { return mem && mem.user && mem.user.name && mem.user.name !== NONAME ? mem.user.name : ""; }
 
   function open(why, onlyG) {
@@ -46,6 +46,7 @@
       dlg.addEventListener("close", function () { finish(false); });
     }
     var isG = mem && mem.user && mem.user.google, box = el("div", null, "si-in"), t = el("h2", isG ? "Your account" : mem ? "Keep your account" : "Sign in"); t.id = "si-t"; t.tabIndex = -1; t.autofocus = true;   // so a phone doesn't open its keyboard over the Google button
+    if (!isG) { asked = true; flyTrack("login_prompt", { reason: why || (mem ? "Keep your account" : "Sign in button") }); }
     dlg.textContent = ""; dlg.appendChild(box); box.appendChild(t);
     box.appendChild(el("p", why || (isG ? "Signed in with Google. What you save follows you to any device." : mem ? "You're " + (known() || "using this device without a name") + ", on this device only. Sign in with Google and everything you've saved comes with you." : "One sign-in for the whole site. What you save follows you to any device."), "muted"));
     if (!isG && gcid) { var g = el("div", null, "si-g"); box.appendChild(g); google(g); }

@@ -276,6 +276,7 @@ function gaPickCounty(c) {
 
 /* A water's sheet, and the sheet for a reported stocking of a water that isn't on the frequency sheet. */
 function gaOpen(id) {
+  { const w = GA.data && GA.data.waters[id]; if (w) flyTrack("stocking_water", { water: w.name, county: w.cs[0], state: "GA" }); }
   GA.sel = id;
   if (S.tab === "stocking") renderStockingTab();
   openSheet("gawater", { w: id });
@@ -285,6 +286,7 @@ function gaOpenEv(i) {
   const e = GA.ev && GA.ev[i];
   if (!e) return;
   if (e.w != null) { gaOpen(e.w); return; }
+  flyTrack("stocking_water", { water: e.name, county: e.cs[0], state: "GA" });
   GA.sel = null;
   openSheet("gaevent", { i });
 }

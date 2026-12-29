@@ -7,7 +7,7 @@
   let dlgEl = null, poll = null, badgeTimer = null, btn = null, cache = {};
 
   const sget = (op, q) => api("shops?" + new URLSearchParams({ op, ...(q || {}) }).toString());
-  const spost = (op, body) => api("shops", { method: "POST", body: { op, ...body } });
+  const spost = (op, body) => api("shops", { method: "POST", body: { op, ...body } }).then((out) => { if (op !== "thread_read") flyTrack("shop_action", { action: op }); return out; });
   const signedIn = () => !!(S.auth && S.auth.token);
   const riverName = (k) => (typeof DATA !== "undefined" && DATA.rivers && DATA.rivers[k] ? DATA.rivers[k].name : k);
   const rivers = () => (typeof DATA !== "undefined" && DATA.rivers ? Object.entries(DATA.rivers).map(([k, r]) => [k, r.name]) : []);
@@ -527,6 +527,7 @@
     card.addEventListener("click", async (e) => {
       const b = e.target.closest("[data-shr]"); if (!b) return;
       const [slug, id] = b.dataset.shr.split("|");
+      flyTrack("form_open", { form: "shop_message" });
       const rows = (cache[river.value] || {}).rows || [], r = rows.find((x) => x.id === id);
       if (!(await ensureIdentity("Add your name to message a shop. It's saved on this device."))) return;
       SH.tab = "shops"; SH.thread = null; SH.draft = null; SH.err = ""; SH.note = "";

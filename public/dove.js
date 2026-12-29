@@ -13,7 +13,7 @@
     var old = box.querySelector("svg"); if (old) old.remove();
     var f = DrawnMap.frame({ x0: -90.4, x1: -81.6, y0: 34.95, y1: 36.72 }, 1000, 1000 * H / W);
     box.insertAdjacentHTML("afterbegin", DrawnMap.markup("dove-svg", f, ["TN"], "Drawn map of Tennessee's public dove fields"));
-    map = DrawnMap.start(box.querySelector("svg"), f, { maxK: 30, focus: true, labelPins: true, group: false, gap: 0.004, onPin: function (id, m) { show(m); }, onMiss: close,
+    map = DrawnMap.start(box.querySelector("svg"), f, { maxK: 30, focus: true, labelPins: true, group: false, gap: 0.004, onPin: function (id, m) { flyTrack("dove_field", { field: m.ids[0] }); show(m); }, onMiss: close,
       onHover: function (m) { clearTimeout(timer); timer = m ? setTimeout(function () { show(m); }, card ? 90 : 30) : setTimeout(close, 280); } });
     map.pins(shown().map(pin), focus || null); map.pz.set(home());
   }
@@ -33,13 +33,13 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
   box.querySelector(".dz").addEventListener("click", function (e) { var b = e.target.closest("[data-z]"); if (!b) return; close(); if (b.dataset.z === "all") map.pz.animateTo(focus ? { k: 1, x: 0, y: 0 } : home()); else map.pz.zoomStep(+b.dataset.z); });
   all("[data-show]").forEach(function (b) { b.addEventListener("click", function () {
-    var f = D.fields.filter(function (x) { return x.slug === b.dataset.show; })[0]; if (!f) return;
+    var f = D.fields.filter(function (x) { return x.slug === b.dataset.show; })[0]; if (!f) return; flyTrack("dove_field", { field: f.slug });
     box.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "center" }); map.pins(shown().map(pin), f.slug); var t = map.fit([pin(f)], 7); t.y += 1000 * box.clientHeight / box.clientWidth * .27; map.pz.set(t);   // room for the card above the pin
     var m = map.marks().filter(function (x) { return x.ids[0] === f.slug; })[0]; if (m) show(m);
   }); });
   var chips = all("[data-filter]");
   chips.forEach(function (chip) { chip.addEventListener("click", function () {
-    want[chip.dataset.group] = chip.dataset.filter;
+    want[chip.dataset.group] = chip.dataset.filter; flyTrack("dove_filter", { filter: chip.dataset.group, choice: chip.dataset.filter });
     chips.forEach(function (c) { if (c.dataset.group === chip.dataset.group) c.setAttribute("aria-pressed", String(c === chip)); });
     var on = {}; shown().forEach(function (f) { on[f.slug] = 1; });
     D.fields.forEach(function (f) { var c = document.getElementById("f-" + f.slug); if (c) c.hidden = !on[f.slug]; });

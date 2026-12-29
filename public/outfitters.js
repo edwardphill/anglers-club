@@ -16,7 +16,7 @@
     box.insertAdjacentHTML("afterbegin", DrawnMap.markup("of-svg", frame, ["TN", "NC", "GA"], "Drawn map of Tennessee, western North Carolina and North Georgia"));
     map = DrawnMap.start($("#of-svg"), frame, {
       maxK: 16, focus: true, labelPins: true, group: false, gap: 0.004,
-      onPin: (id, m) => show(m), onMiss: close, onHover: (m) => { clearTimeout(timer); if (m) timer = setTimeout(() => show(m), card ? 90 : 30); else later(); },
+      onPin: (id, m) => { flyTrack("listing_open", { listing: DATA[tab][m.ids[0]].n, kind: tab }); show(m); }, onMiss: close, onHover: (m) => { clearTimeout(timer); if (m) timer = setTimeout(() => show(m), card ? 90 : 30); else later(); },
     });
     pins(); map.pz.set(home());
   }
@@ -29,7 +29,7 @@
   const tel = (p) => `<a href="tel:+1${p.replace(/\D/g, "")}">${esc(p)}</a>`;
   function show(m) {
     close(); card = document.createElement("div"); card.className = "of-card";
-    const x = DATA[tab][m.ids[0]];
+    const x = DATA[tab][m.ids[0]]; card.dataset.place = x.n;
     card.innerHTML = `<b>${esc(x.n)}</b><p>${x.d ? `<a href="${esc(x.d)}" rel="nofollow noopener" target="_blank">${esc([x.r, x.w].filter(Boolean).join(", "))}</a>` : esc(x.w)}</p>${x.t ? `<p class="muted">${esc(x.t)}</p>` : ""}<p class="c">${x.p ? tel(x.p) : ""}${x.u ? `<a href="${esc(x.u)}" rel="nofollow noopener" target="_blank">${esc(x.u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a>` : ""}</p>${window.FlyListings && FlyListings.on(x.n, x.pg) ? `<button type="button" class="ad-x" data-rm="${esc(x.n)}" data-pg="${esc(x.pg || "")}">Remove</button>` : ""}`;
     card.addEventListener("pointerenter", () => clearTimeout(timer)); card.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") later(); });
     box.append(card);
@@ -57,7 +57,7 @@
   const bar = $(".of-st"); bar.hidden = false;
   bar.addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
-    st = b.dataset.st;
+    st = b.dataset.st; flyTrack("listing_filter", { state: st || "all", kind: tab });
     bar.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     $$(".of-list section[data-state]").forEach((s) => { s.hidden = !!st && s.dataset.state !== st; });
     if (map) { pins(); map.pz.animateTo(home()); }

@@ -15,9 +15,10 @@
   function call(url, method, body) {
     var a = auth(), headers = { "Content-Type": "application/json" };
     if (a) headers.Authorization = "Bearer " + a.token;
-    return fetch(url, { method: method, headers: headers, body: body ? JSON.stringify(body) : undefined }).catch(function () { throw new Error("The connection dropped. Nothing you typed was lost. Try again."); }).then(function (r) {
+    return fetch(url, { method: method, headers: headers, body: body ? JSON.stringify(body) : undefined }).catch(function () { flyTrack("request_failed", { endpoint: url.split("?")[0].slice(5), status: "offline" }); throw new Error("The connection dropped. Nothing you typed was lost. Try again."); }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
         if (r.status === 401) A.set(null);
+        if (!r.ok && r.status !== 401) flyTrack("request_failed", { endpoint: url.split("?")[0].slice(5), status: String(r.status) });
         if (!r.ok) throw new Error(j.error || "Something went wrong. Try again.");
         return j;
       });
@@ -94,6 +95,7 @@
     parts.push(nameRow); nameRow.hidden = !!auth(); A.on(function (a) { nameRow.hidden = !!a; });
     parts.push(el("div", { "class": "hp", "aria-hidden": "true" }, [field("Leave this empty", trap)]), msg, btn);
     var f = el("form", { "class": "fx-form" }, parts);
+    f.addEventListener("focusin", function () { flyTrack("form_open", { form: kind }); }, { once: true });
     f.onsubmit = function (ev) {
       ev.preventDefault();
       msg.textContent = "";
@@ -106,7 +108,7 @@
           : { op: "reply", thread: mount.getAttribute("data-thread"), body: body.value, photos: pics.list(), website: trap.value };
         return call("/api/forum", "POST", payload);
       }).then(function (j) {
-        flyTrack("forum_post", { kind: kind });
+        flyTrack("forum_post", { kind: kind, category: cat ? cat.value : "", photos: pics.list().length });
         // The page is cached for a few seconds; the extra query makes the new post show at once.
         var u = String(j.url || "/forum"), at = u.indexOf("#"), hash = at < 0 ? "" : u.slice(at), path = at < 0 ? u : u.slice(0, at);
         location.href = path + (path.indexOf("?") < 0 ? "?" : "&") + "n=" + Date.now() + (j.held ? "&held=" + j.held : "") + hash;

@@ -5,8 +5,8 @@ import vm from "node:vm";
 const src = readFileSync(new URL("../src/analytics.js", import.meta.url), "utf8");
 function run(id, url, queued = [], referrer = "") {
   const u = new URL(url), added = [], on = {};
-  const w = { flyq: queued, URL, URLSearchParams, location: { origin: u.origin, pathname: u.pathname, search: u.search },
-    document: { title: "Smith Family Club", referrer, addEventListener: (k, f) => { on[k] = f; }, createElement: () => ({}), head: { appendChild: (s) => added.push(s) } } };
+  const w = { flyq: queued, innerHeight: 1000, scrollY: 0, addEventListener: (k, f) => { on[k] = f; }, localStorage: { getItem: () => '{"token":"TOKEN1","user":{"name":"Jane Smith","google":true}}' }, URL, URLSearchParams, location: { origin: u.origin, pathname: u.pathname, search: u.search },
+    document: { title: "Smith Family Club", referrer, documentElement: { scrollHeight: 4000 }, addEventListener: (k, f) => { on[k] = f; }, createElement: () => ({}), head: { appendChild: (s) => added.push(s) } } };
   w.window = w; vm.runInNewContext(src.replace("__GA_ID__", id), w);
   return { w, added, on, sent: () => (w.dataLayer || []).map((a) => Array.from(a)) };
 }
@@ -14,13 +14,32 @@ const off = run("", "https://f.ai/"); off.w.flyq.push(["x"]);
 assert.equal(off.added.length, 0); assert.equal(off.sent().length, 0);
 const a = run("G-TEST123", "https://f.ai/?club=SECRET&utm_source=tfp#club-SECRET", [["view", { path: "/" }], ["view", { path: "/club/calendar" }]], "https://p.test/a?email=me@x.com");
 const all = JSON.stringify(a.sent());
-assert.ok(!/SECRET|me@x/.test(all));
+assert.ok(!/SECRET|me@x|TOKEN1|Jane/.test(all));
+assert.match(all, /"signed_in":"google"/);
 assert.ok(!/Smith Family/.test(JSON.stringify(run("G-TEST123", "https://f.ai/fly-board/abc").sent())));
 assert.match(all, /utm_source=tfp/);
 assert.equal(a.sent().filter((x) => x[1] === "page_view").length, 2);
 const r = run("G-TEST123", "https://f.ai/river-watch/chattanooga");
-const link = (pathname, dataset = {}) => ({ target: { closest: () => ({ origin: "https://f.ai", pathname, dataset, textContent: "Go" }) } });
+const link = (pathname, dataset = {}) => ({ target: { closest: (q) => (q !== "a[href]" ? null : { origin: "https://f.ai", pathname, dataset, textContent: "Go" }) } });
 r.on.click(link("/picker")); r.on.click(link("/x", { ev: "subscribe_click" }));
 const ev = r.sent().filter((x) => x[0] === "event").map((x) => [x[1], x[2].site]);
 assert.deepEqual(JSON.parse(JSON.stringify(ev)), [["page_view", "river_watch"], ["to_flyfisher", "river_watch"], ["subscribe_click", "river_watch"]]);
+// The clicks every page shares, scrolling, script errors, and what never leaves.
+const events = (x) => JSON.parse(JSON.stringify(x.sent().filter((y) => y[0] === "event" && y[1] !== "page_view").map((y) => [y[1], y[2]])));
+const go = (p, a, near = {}) => ({ target: { closest: (q) => (q === "a[href]" ? { textContent: "Go", dataset: {}, closest: (c) => near[c] || null, ...a } : null) } });
+const shops = run("G-TEST123", "https://f.ai/shops");
+shops.on.click(go("", { protocol: "tel:", origin: "null", hostname: "" }, { "[data-listing],[data-place]": { dataset: { listing: "Fly Shop" } } }));
+shops.on.click(go("", { protocol: "https:", origin: "https://f.ai", hostname: "f.ai", pathname: "/picker" }, { "header,#site-nav": {} }));
+assert.deepEqual(events(shops), [["contact_click", { site: "flyfisher", method: "phone", listing: "Fly Shop", kind: "shops" }], ["nav_click", { site: "flyfisher", link: "/picker", area: "header" }]]);
+const news = run("G-TEST123", "https://f.ai/news");
+news.on.click(go("", { protocol: "https:", origin: "https://www.p.test", hostname: "www.p.test", textContent: " Trout win " }));
+assert.deepEqual(events(news), [["news_click", { site: "flyfisher", headline: "Trout win", origin: "p.test" }]]);
+const s = run("G-TEST123", "https://f.ai/news");
+s.on.scroll(); s.w.scrollY = 1200; s.on.scroll(); s.on.scroll(); s.w.scrollY = 3000; s.on.scroll();
+assert.deepEqual(events(s).map((e) => e[1].percent), ["50", "90"]);
+s.on.error({ filename: "https://f.ai/forum.js?x=SECRET", lineno: 7, error: { name: "TypeError", message: "SECRET" } });
+s.on.error({ filename: "chrome-extension://x/a.js", lineno: 1 });
+assert.deepEqual(events(s).slice(2), [["site_error", { site: "flyfisher", error: "TypeError", at: "/forum.js:7" }]]);
+s.w.flyq.push(["x", { a: "to me@x.com now", n: 12, empty: "", none: undefined }]);
+assert.deepEqual(events(s)[3], ["x", { site: "flyfisher", a: "to (removed) now", n: 12 }]);
 console.log("ok analytics");

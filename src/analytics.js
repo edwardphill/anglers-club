@@ -22,11 +22,14 @@
   gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "granted" });
   gtag("js", new Date());
   gtag("set", { page_location: clean(location.pathname), page_referrer: ref });
+  // Guest, name only, or Google: which kind of visitor, never who.
+  try { var au = JSON.parse(localStorage.getItem("nac-auth") || "null"); gtag("set", "user_properties", { signed_in: au && au.token ? (au.user && au.user.google ? "google" : "name") : "guest" }); } catch (e) {}
   gtag("config", ID, { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false });
 
-  var last = "", site = siteOf(location.pathname);
+  var depth = 0, last = "", site = siteOf(location.pathname);
   function view(path) {
     if (path === last) return;
+    depth = 0;
     var from = last; last = path; site = siteOf(path);
     // Club screens and Fly Board photos get a fixed title: a photo's own title can carry the angler's name.
     gtag("set", { page_location: clean(path), page_title: /^\/club\//.test(path) ? "Club" : /^\/fly-board\/./.test(path) ? "Fly Board photo" : document.title });
@@ -37,7 +40,8 @@
     var name = item[0], p = item[1] || {};
     if (name === "view") return view(p.path);
     var out = { site: site };
-    for (var k in p) out[k] = String(p[k]).slice(0, 100);
+    // Numbers stay numbers so Analytics can average them. An email address is dropped in case one ever slips into a label.
+    for (var k in p) if (p[k] != null && p[k] !== "") out[k] = typeof p[k] === "number" ? p[k] : String(p[k]).replace(/\S+@\S+\.\S+/g, "(removed)").slice(0, 100);
     gtag("event", name, out);
   }
 
@@ -45,13 +49,44 @@
   for (var i = 0; i < queued.length; i++) send(queued[i]);
   window.flyq = { push: send };
 
-  // Links: data-ev names an event of its own; otherwise count River Watch readers who go on to the main site.
+  // Clicks that mean the same thing on every page. Only addresses, tool names, public business names and public headlines
+  // are read: a button's own words can hold a person's or a club's name.
   document.addEventListener("click", function (ev) {
-    var a = ev.target.closest && ev.target.closest("a[href]");
+    var t = (ev.composedPath && ev.composedPath()[0]) || ev.target;   // the Fly Picker lives in a shadow root
+    if (!t.closest) return;
+    var tool = t.closest("[data-tool],.tab[data-tab],a.top,a.tool"), a = t.closest("a[href]");
+    if (tool) return send(["tool_open", { tool: tool.dataset.tool || tool.dataset.tab || tool.pathname, area: tool.matches(".top") ? "home_top" : tool.matches(".tool") ? "home_tools" : "tabs" }]);
     if (!a) return;
     if (a.dataset.ev) return send([a.dataset.ev, { link: a.dataset.evLabel || a.textContent.trim() }]);
-    if (site === "river_watch" && a.origin === location.origin && siteOf(a.pathname) === "flyfisher") send(["to_flyfisher", { link: a.pathname }]);
+    if (site === "river_watch" && a.origin === location.origin && siteOf(a.pathname) === "flyfisher") return send(["to_flyfisher", { link: a.pathname }]);
+    if (site === "river_watch") return;
+    if (/^\/(shops|guides)(\/|$)/.test(location.pathname)) {
+      var how = a.protocol === "tel:" ? "phone" : /(^|\.)google\.com$/.test(a.hostname) ? "directions" : /(^|\.)instagram\.com$/.test(a.hostname) ? "instagram" : a.origin !== location.origin ? "website" : "";
+      var at = a.closest("[data-listing],[data-place]");
+      if (how) return send(["contact_click", { method: how, listing: at ? at.dataset.listing || at.dataset.place : location.pathname.split("/")[2], kind: location.pathname.split("/")[1] }]);
+    }
+    if (/^https?:$/.test(a.protocol) && a.origin !== location.origin) {
+      if (location.pathname === "/news") send(["news_click", { headline: a.textContent.trim(), origin: a.hostname.replace(/^www\./, "") }]);
+      return;   // Analytics counts other outbound links itself
+    }
+    if (a.origin === location.origin) send(["nav_click", { link: a.pathname, area: a.closest("header,#site-nav") ? "header" : a.closest("footer,.pubnav") ? "footer" : "page" }]);
   });
+
+  // How far down each screen people get, on screens long enough to scroll.
+  document.addEventListener("scroll", function () {
+    var d = document.documentElement, h = d.scrollHeight, seen = 100 * (window.innerHeight + window.scrollY) / h;
+    if (depth >= 90 || h < window.innerHeight * 1.5) return;
+    [50, 90].forEach(function (n) { if (seen >= n && depth < n) { depth = n; send(["scroll_depth", { percent: String(n) }]); } });
+  }, { passive: true });
+
+  // The site's own script errors, by file and line. The message stays out, since it can quote what someone typed.
+  var errs = 0;
+  function broke(e, file, line) {
+    if (++errs > 5) return;
+    send(["site_error", { error: (e && e.name) || "Error", at: file ? file + ":" + line : "promise" }]);
+  }
+  window.addEventListener("error", function (e) { try { var u = new URL(e.filename); if (u.origin === location.origin) broke(e.error, u.pathname, e.lineno); } catch (x) {} });
+  window.addEventListener("unhandledrejection", function (e) { broke(e.reason); });
 
   var s = document.createElement("script");
   s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + ID;
