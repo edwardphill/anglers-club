@@ -46,6 +46,7 @@
     $$("[data-pane]").forEach((n) => { n.hidden = n.dataset.pane !== tab; });
     document.dispatchEvent(new Event("outfitters:tab"));
     if (push) history.pushState({ tab }, "", "/" + tab);
+    flyTrack("view", { path: "/" + tab });
     if (map) pins();
   }
   $(".of-tabs").addEventListener("click", (e) => {

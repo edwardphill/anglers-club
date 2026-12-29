@@ -79,6 +79,12 @@ Off-white ground, thin lines, Inter. Dark green (`--deep`, `--green`) is the acc
 - `public/og.png` (share image) and `public/apple-touch-icon.png` come from `python3 scripts/make_brand_images.py`.
 - After deploying, submit `/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
 
+## Analytics
+
+Google Analytics (GA4) loads on every page from `public/analytics.js`, built from `src/analytics.js`. Set `GA_MEASUREMENT_ID` (`G-...`) in Vercel for Production and redeploy; without it, and on previews, nothing is loaded or sent. Events: `page_view`, `stocking_water`, `photo_submit`, `catch_logged`, `forum_post`, `club_action`, `planner_question`. Add one with `flyTrack(name, params)`. Don't send names, emails, club IDs, typed text or locations. The Content-Security-Policy in `vercel.json` has to allow Google's addresses.
+
+In GA4, turn off "Page changes based on browser history events" under Enhanced measurement: the app reports its own screens, without club IDs.
+
 ## Deploy on Vercel
 
 1. Import this repo in Vercel. `vercel.json` sets the build (`npm run build`) and the output directory (`public`).

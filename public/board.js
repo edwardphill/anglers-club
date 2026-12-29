@@ -90,6 +90,7 @@
         : name && !savedName() ? A.post({ type: "rename", name: name }).then(function (j) { A.set({ token: mem.token, user: j.user }); }) : Promise.resolve();
       ready.then(function () { return call("/api/board", "POST", { op: "pin", photo: photo.b64, name: name, fish: f.fish.value, inches: inch, river: f.river.value, date: f.date.value, fly: f.fly.value, hand: +f.hand.value, website: f.website.value }); })
         .then(function (j) {
+          flyTrack("photo_submit");
           if (j.status !== "held") { location.href = "/fly-board?n=" + Date.now(); return; }
           msg.className = "fb-msg good"; msg.textContent = "Got it. Your photo goes up once someone has looked at it.";
           [go, $("[data-swap]", dlg), $(".fb-foot .hint", dlg)].forEach(function (x) { x.hidden = true; }); $("[data-close]", dlg).textContent = "Close"; $("[data-close]", dlg).onclick = function () { location.reload(); };
