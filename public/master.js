@@ -27,7 +27,7 @@
     box.appendChild(el("h2", "Keep your list")); box.appendChild(el("p", A.hasGoogle() ? "Sign in with Google and your fish are saved on every device you use." : "Add your name and your fish are saved on this device."));
     var s = el("div", null, "ma-sign"), g = el("div"), b = el("button", A.hasGoogle() ? "Use just a name on this device" : "Add your name", "ma-link"); b.type = "button"; b.onclick = guest;
     if (A.hasGoogle()) { s.appendChild(g); A.google(g); } s.appendChild(b); box.appendChild(s);
-    paint();
+    paint(); board();
   }
   function guest() { A.ask(); }
   function load() { return call("/api/master", "GET").then(show); }
@@ -46,7 +46,37 @@
     var x = el("button", j.user.google ? "Account" : "Change", "ma-link"); x.type = "button"; x.style.padding = "0"; x.onclick = function () { document.getElementById("fly-me").click(); };
     w.appendChild(x); box.appendChild(w);
     if (!j.user.google && A.hasGoogle()) { box.appendChild(el("p", "Sign in with Google to keep it on every device.", "hint")); var g = el("div"); g.style.marginTop = "8px"; box.appendChild(g); A.google(g); }
-    paint();
+    paint(); board();
+  }
+
+  /* the leaderboard: everyone who turned it on, and the caller's own switch */
+  var turn = 0;
+  function board() {
+    var me = $("#lb-me"), box = $("#lb-rows"), t = ++turn; me.textContent = "";
+    if (state) {
+      var l = el("label", null, "lb-on"), c = el("input"), s = el("span", "Show me on the leaderboard"); c.type = "checkbox"; c.checked = state.board;
+      s.appendChild(el("small", "Everyone can see your first name and your progress. Your fish, photos and waters stay private."));
+      if (state.board && !state.catches.length) s.appendChild(el("small", "You'll show up once you log a fish."));
+      c.onchange = function () { c.disabled = true; call("/api/master", "POST", { op: "board", on: c.checked }).then(function (j) { show(j); var n = $("#lb-me input"); if (n) n.focus(); }).catch(function (e) { window.alert(e.message); board(); }); };
+      l.appendChild(c); l.appendChild(s); me.appendChild(l);
+    } else if (!mem) { var b = el("button", "Sign in to join the leaderboard", "ma-link"); b.type = "button"; b.onclick = function () { A.ask("Sign in to join the leaderboard."); }; me.appendChild(b); }
+    call("/api/master?board=1", "GET").then(function (j) { if (t === turn) rows(box, j.rows); }, function () { if (t === turn) { box.textContent = ""; box.appendChild(el("p", "The leaderboard didn't load. Refresh the page to try again.")); } });
+  }
+  function rows(box, list) {
+    box.textContent = "";
+    if (!list.length) { box.appendChild(el("p", "Nobody is on the leaderboard yet.")); return; }
+    var tb = el("table"), h = el("tr"), th = el("thead"), b = el("tbody"), rank = 0;
+    ["", "Angler", "Patches", "Fish caught"].forEach(function (x, i) { var c = el(i ? "th" : "td", x, i ? "" : "rk"); if (i) c.scope = "col"; h.appendChild(c); }); th.appendChild(h); tb.appendChild(th);
+    list.forEach(function (r, i) {
+      var p = list[i - 1], tr = el("tr", null, r.you ? "you" : ""), n = el("th", r.name); n.scope = "row"; if (!p || p.program !== r.program || p.caught !== r.caught) rank = i + 1;
+      if (r.you) n.appendChild(el("small", "You")); tr.appendChild(el("td", rank, "rk")); tr.appendChild(n);
+      [[r.program, r.patches + " of 5"], [r.caught, r.species + " of 27"]].forEach(function (v) {
+        var c = el("td"), bar = el("span", null, "lb-bar"), f = el("i"); f.style.width = v[0] + "%"; bar.appendChild(f);
+        c.appendChild(el("b", v[0] + "%")); c.appendChild(bar); c.appendChild(el("small", v[1])); tr.appendChild(c);
+      });
+      b.appendChild(tr);
+    });
+    tb.appendChild(b); box.appendChild(tb);
   }
   function paint() {
     var o = state ? state.official : { level: 0 }, l = state ? state.logged : { level: 0 }, best = {}, list = $("#ma-log");

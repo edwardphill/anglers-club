@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { usePsql } from "./pg-adapter.mjs";
 import { fakeGoogle } from "./google-test.mjs";
-import { SPECIES, standing } from "../lib/master.js";
+import { SPECIES, standing, percents } from "../lib/master.js";
 let n = 0; const ok = (s) => console.log("ok", ++n, s);
 const keys = Object.keys(SPECIES), of = (...l) => l.map((species) => ({ species }));
 assert.equal(keys.length, 27); assert.deepEqual([SPECIES.brook.min, SPECIES.brown.min, SPECIES.rainbow.min, SPECIES.blue_cat.min, SPECIES.gar.min], [10, 26, 24, 36, 45]);
@@ -12,6 +12,8 @@ for (const [l, level, left] of [[[], 0, 5], [Array(4).fill("brook"), 0, 1], [Arr
   const s = standing(of(...l)); assert.equal(s.level, level, l.length + " fish"); assert.equal(s.next ? s.next.left : null, left, l.length + " next");
 }
 ok("27 species, and the five levels change over at 5 fish and 5, 10, 15 and 20 species");
+for (const [fish, sp, program, caught] of [[0, 0, 0, 0], [1, 1, 4, 3], [5, 1, 24, 3], [5, 5, 40, 18], [12, 7, 48, 25], [10, 10, 60, 37], [19, 19, 96, 70], [20, 20, 100, 74], [27, 27, 100, 100]]) { const p = percents(fish, sp); assert.deepEqual([p.program, p.caught], [program, caught], fish + " fish, " + sp + " species"); }
+ok("each patch is 20% with part credit for the next, and fish caught is out of 27");
 const conn = (process.env.PGTEST || "").split(" ").filter(Boolean);
 if (!conn.length) { console.log("Set PGTEST to psql connection flags to run the rest."); process.exit(0); }
 usePsql(conn);
@@ -40,4 +42,11 @@ r = await POST({ op: "remove", id }, back.token); assert.equal(r.body.catches.le
 const jpg = (await import("node:fs")).readFileSync(new URL("fixtures/tiny.jpg", import.meta.url)).toString("base64"), PIC = (pid, token) => call(api, { query: { on: "master", photo: pid }, token });
 r = await POST({ ...add, photo: jpg }, back.token); const pic = r.body.catches.find((c) => c.photo).id; assert.equal(r.body.catches.filter((c) => c.photo).length, 1); assert.equal((await PIC(pic, back.token)).body[0], 0xff); assert.equal((await PIC(pic, bo.token)).status, 404); assert.equal((await PIC(pic)).status, 404);
 const plain = r.body.catches.find((c) => !c.photo).id; assert.equal((await POST({ op: "photo", id: plain, photo: jpg }, bo.token)).status, 404); assert.equal((await POST({ op: "photo", id: plain, photo: "eA==" }, back.token)).status, 415); r = await POST({ op: "photo", id: plain, photo: jpg }, back.token); assert.equal(r.body.catches.filter((c) => c.photo).length, 2); ok("a photo can go on with the fish or later, and only its owner can open it");
+const BOARD = async (token) => (await call(api, { query: { on: "master", board: "1" }, token })).body.rows;
+assert.deepEqual(await BOARD(), []); assert.equal((await GET(back.token)).body.board, false); assert.equal((await POST({ op: "board", on: true })).status, 401); ok("the leaderboard is empty until someone turns it on");
+await call(auth, { method: "POST", body: { type: "rename", name: "Ann Walker" }, token: back.token }); r = await POST({ op: "board", on: true }, back.token); assert.equal(r.body.board, true);
+let b = await BOARD(); assert.equal(b.length, 1); assert.deepEqual(Object.keys(b[0]).sort(), ["caught", "name", "patches", "program", "species", "you"]); assert.deepEqual([b[0].name, b[0].you], ["Ann", false]); assert.equal((await BOARD(back.token))[0].you, true); ok("it shows a first name and the counts, and nothing else");
+await POST({ op: "board", on: true }, bo.token); assert.equal((await BOARD()).length, 1); for (const species of keys.slice(0, 6)) await POST({ ...add, species, inches: "60" }, bo.token); await call(auth, { method: "POST", body: { type: "rename", name: "bo@example.com" }, token: bo.token });
+b = await BOARD(); assert.deepEqual(b.map((x) => x.name), ["Angler", "Ann"]); assert.ok(b[0].program > b[1].program); ok("no fish means no row, the most progress goes first, and an email typed as a name isn't shown");
+await POST({ op: "board", on: false }, back.token); assert.equal((await BOARD()).length, 1); ok("turning it off takes you off");
 console.log("all master checks passed");
