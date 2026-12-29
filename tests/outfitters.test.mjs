@@ -74,8 +74,15 @@ if (conn.length) {
   assert.equal((await P("listing_remove", { kind: "guide", name: "Music City Anglers" }, other)).status, 403); assert.equal((await P("listing_restore", { kind: "shop", name: "Test Fly Shop" }, other)).status, 403);
   assert.equal((await P("listing_remove", { kind: "shop", name: "Test Fly Shop" }, other)).status, 200); assert.ok(!(await shops()).includes("Test Fly Shop")); assert.equal((await P("listing_add", sh, other)).status, 200);
   await P("listing_remove", { kind: "shop", name: "Test Fly Shop" }); assert.equal((await P("listing_add", sh, other)).status, 409, "what the admin takes down stays down"); await q("delete from listings");
+  let h;
+  // a guide saved while lists were stored as strings: the page has to open, and the repair turns them back into lists
+  await q(`insert into guides (id, slug, user_id, name, city, about, instagrams, rivers, trips, shops, at, updated) select 'gdx', 'old-row', user_id, 'Old Row Guide', 'Brentwoord', 'Floats the Caney Fork.', to_jsonb('[]'::text), to_jsonb('["caney_fork"]'::text), to_jsonb('["float"]'::text), to_jsonb('[]'::text), 1, 1 from (select id as user_id from users limit 1) u`);
+  h = "" + await guides(); assert.ok(h.includes("Old Row Guide") && /"n":"Old Row Guide"[^}]*"a":3\d/.test(h), "listed and on the map");
+  const { SCHEMA } = await import("../lib/db.js"); for (const x of SCHEMA.filter((y) => /jsonb_typeof/.test(y))) await q(x);
+  assert.deepEqual(await q("select jsonb_typeof(rivers) as r, jsonb_typeof(trips) as t from guides where id = 'gdx'"), [{ r: "array", t: "array" }]);
+  assert.ok((await call(page, { query: { kind: "river", key: "caney-fork" } })).body.includes("Old Row Guide")); await q("delete from guides where id = 'gdx'");
   assert.equal((await P("listing_add", { ...g, city: "Nowhereville" })).status, 400); assert.equal((await P("listing_add", { ...g, phone: "123" })).status, 400); assert.equal((await P("listing_add", { ...g, phone: "", website: "" })).status, 400);
-  assert.equal((await P("listing_add", g)).status, 200); let h = await guides(); assert.ok(h.includes(">Test Guide<") && h.includes("tel:+16155550101") && h.includes('href="https://testguide.com/"'));
+  assert.equal((await P("listing_add", g)).status, 200); h = await guides(); assert.ok(h.includes(">Test Guide<") && h.includes("tel:+16155550101") && h.includes('href="https://testguide.com/"'));
   assert.equal((await P("listing_add", { ...g, name: "music city anglers" })).status, 409);
   assert.equal((await P("listing_remove", { kind: "guide", name: "Music City Anglers" })).status, 200); assert.ok(!(await guides()).includes("Music City Anglers"));
   assert.deepEqual((await call(api, { query: { op: "listings" }, token: admin })).body, { admin: true, removed: [{ kind: "guide", name: "Music City Anglers" }] });
