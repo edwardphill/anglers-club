@@ -7,9 +7,10 @@
   function call(url, method, body) {
     var h = { "Content-Type": "application/json" };
     if (mem) h.Authorization = "Bearer " + mem.token;
-    return fetch(url, { method: method, headers: h, body: body ? JSON.stringify(body) : undefined }).catch(function () { throw new Error("The connection dropped. Nothing you typed was lost. Try again."); }).then(function (r) {
+    return fetch(url, { method: method, headers: h, body: body ? JSON.stringify(body) : undefined }).catch(function () { flyTrack("request_failed", { endpoint: url.split("?")[0].slice(5), status: "offline" }); throw new Error("The connection dropped. Nothing you typed was lost. Try again."); }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
         if (r.status === 401) A.set(null);
+        if (!r.ok && r.status !== 401) flyTrack("request_failed", { endpoint: url.split("?")[0].slice(5), status: String(r.status) });
         if (!r.ok) throw new Error(j.error || (r.status === 413 ? "That photo is too large. Try another one." : "Something went wrong. Try again."));
         return j;
       });
@@ -50,7 +51,7 @@
   var FISH = ["Rainbow trout", "Brown trout", "Brook trout", "Smallmouth bass", "Redfish"];
   var dlg, photo = null, pick = document.createElement("input"), dated = false, turn = 0;
   pick.type = "file"; pick.accept = "image/*"; pick.id = "fb-file"; pick.hidden = true; document.body.appendChild(pick);
-  function choose() { pick.value = ""; pick.click(); }
+  function choose() { flyTrack("form_open", { form: "photo" }); pick.value = ""; pick.click(); }
   function savedName() { return A.known(); }
   function line(name, label, more) { return '<label><span>' + label + '</span><input name="' + name + '" ' + more + '></label>'; }
   function build() {
@@ -90,7 +91,7 @@
         : name && !savedName() ? A.post({ type: "rename", name: name }).then(function (j) { A.set({ token: mem.token, user: j.user }); }) : Promise.resolve();
       ready.then(function () { return call("/api/board", "POST", { op: "pin", photo: photo.b64, name: name, fish: f.fish.value, inches: inch, river: f.river.value, date: f.date.value, fly: f.fly.value, hand: +f.hand.value, website: f.website.value }); })
         .then(function (j) {
-          flyTrack("photo_submit");
+          flyTrack("photo_submit", { result: j.status === "held" ? "waiting" : "posted", filled: ["name", "fish", "inches", "river", "fly", "date"].filter(function (k) { return f.elements[k].value.trim(); }).join(",") || "none" });
           if (j.status !== "held") { location.href = "/fly-board?n=" + Date.now(); return; }
           msg.className = "fb-msg good"; msg.textContent = "Got it. Your photo goes up once someone has looked at it.";
           [go, $("[data-swap]", dlg), $(".fb-foot .hint", dlg)].forEach(function (x) { x.hidden = true; }); $("[data-close]", dlg).textContent = "Close"; $("[data-close]", dlg).onclick = function () { location.reload(); };
@@ -100,6 +101,7 @@
   }
   pick.addEventListener("change", function () {
     var file = pick.files && pick.files[0]; if (!file) return;
+    flyTrack("photo_chosen");
     if (!dlg) build();
     var f = $("form", dlg), im = $("#fb-img"), wait = $(".fb-wait", dlg), msg = $(".fb-msg", dlg), go = $('[type="submit"]', f), mine = ++turn;
     photo = null; msg.textContent = ""; im.hidden = true; wait.hidden = false; wait.textContent = "Getting your photo ready…"; go.disabled = true;
@@ -142,6 +144,7 @@
     var id = t.closest("[data-pin]").getAttribute("data-pin");
     if (t.hasAttribute("data-share")) {
       var u = location.origin + "/fly-board/" + id;
+      flyTrack("share", { content_type: "board_photo", method: navigator.share ? "share_sheet" : "copy" });
       if (navigator.share) navigator.share({ title: document.title, url: u }).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { t.textContent = "Link copied"; }, function () { window.prompt("Copy this link", u); });
       else window.prompt("Copy this link", u);

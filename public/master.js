@@ -7,9 +7,10 @@
   function el(tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
   function call(url, method, body) {
     var h = { "Content-Type": "application/json" }; if (mem) h.Authorization = "Bearer " + mem.token;
-    return fetch(url, { method: method, headers: h, body: body ? JSON.stringify(body) : undefined }).catch(function () { throw new Error("The connection dropped. Nothing you typed was lost. Try again."); }).then(function (r) {
+    return fetch(url, { method: method, headers: h, body: body ? JSON.stringify(body) : undefined }).catch(function () { flyTrack("request_failed", { endpoint: url.split("?")[0].slice(5), status: "offline" }); throw new Error("The connection dropped. Nothing you typed was lost. Try again."); }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
         if (r.status === 401 && mem) A.set(null);
+        if (!r.ok && r.status !== 401) flyTrack("request_failed", { endpoint: url.split("?")[0].slice(5), status: String(r.status) });
         if (!r.ok) throw new Error(j.error || "Something went wrong. Try again.");
         return j;
       });
@@ -112,6 +113,7 @@
   function open(sp) {
     if (!mem) { pending = sp || "any"; A.ask("Sign in to save your fish.").then(function (ok) { if (!ok) pending = null; }); return; }
     if (sp === "any") sp = "";
+    flyTrack("form_open", { form: "master_angler" });
     if (!dlg) {
       dlg = el("dialog", null, "ma"); dlg.setAttribute("aria-labelledby", "ma-t");
       dlg.innerHTML = '<form novalidate><h2 id="ma-t">Log a fish</h2><button type="button" class="ma-pic"></button><label>Species<select name="species"><option value="">Pick one</option></select></label>' +
@@ -132,7 +134,7 @@
       f.onsubmit = function (ev) {
         ev.preventDefault(); var err = $(".ma-err", dlg), go = $('[type="submit"]', f); err.textContent = ""; go.disabled = true; go.textContent = "Saving…";
         call("/api/master", "POST", { op: "add", species: f.species.value, inches: f.inches.value, date: f.date.value, water: f.water.value, photo: shot ? shot.split(",")[1] : undefined })
-          .then(function (j) { flyTrack("catch_logged", { species: f.species.value }); dlg.close(); show(j); }).catch(function (e) { err.textContent = e.message; }).then(function () { go.disabled = false; go.textContent = "Save"; });
+          .then(function (j) { flyTrack("catch_logged", { species: f.species.value, origin: "master_angler", photo: shot ? "yes" : "no" }); dlg.close(); show(j); }).catch(function (e) { err.textContent = e.message; }).then(function () { go.disabled = false; go.textContent = "Save"; });
       };
     }
     var fm = $("form", dlg); fm.reset(); shot = null; dated = false; drawShot(); fm.species.value = sp || ""; fm.date.value = fm.date.max = today(); $(".ma-err", dlg).textContent = ""; tell(); dlg.showModal();

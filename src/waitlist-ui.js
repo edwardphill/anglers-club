@@ -68,6 +68,7 @@
       busy = true;
       try {
         const r = await api("rivers", { method: "POST", body: { key: b.dataset.wl, me: !mine } });
+        if (!mine) flyTrack("river_request", { origin: "me_too" });
         await adopt(r);
         say(mine ? "Taken off the waitlist." : "You're on the list for it.", "ok"); paint();
       } catch (x) { if (x.status === 401) sessionEnded(); say(x.message, "err"); }
@@ -85,6 +86,7 @@
       busy = true; say("Saving…");
       try {
         const r = await api("rivers", { method: "POST", body: { name: v("river"), state: v("state"), stretch: v("stretch"), water: v("water"), gauge: v("gauge"), notes: v("notes") } });
+        flyTrack("river_request", { origin: "form", state: v("state") });
         await adopt(r);
         const got = list.find((x) => x.key === r.key);
         say(got ? `${got.name} is on the waitlist. ${got.votes === 1 ? "You're the first to ask." : got.votes + " people want it."}` : "It's on the waitlist.", "ok");

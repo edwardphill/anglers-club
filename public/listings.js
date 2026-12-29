@@ -25,6 +25,7 @@
   async function form() {
     const k = kind();
     if (!admin && !(await window.FlyAuth.ask(`Sign in with Google to add a ${NAME[k]} to the map. It keeps the list free of junk.`, true))) return;
+    flyTrack("form_open", { form: "listing_" + k });
     const d = el("dialog", null, { className: "ad-d" }), f = el("form"), field = (label, name, props) => { const l = el("label", label), i = el("input", null, { name, maxLength: 160, ...props }); l.append(i); f.append(l); };
     f.append(el("h2", "Add a " + NAME[k])); if (k !== "news" && !admin) f.append(el("p", "It goes on the map right away, and you can remove it later."));
     if (k === "news") { field("Headline", "name", { required: true }); field("Link", "website", { required: true, inputMode: "url", autocapitalize: "none" }); } else {
@@ -37,7 +38,7 @@
     const err = el("p", "", { className: "ad-e" }); err.setAttribute("role", "alert");
     const row = el("div", null, { className: "ad-r" }), ok = el("button", "Add " + NAME[k], { type: "submit", className: "cta" }), no = el("button", "Cancel", { type: "button", className: "cta ghost", onclick: () => d.close() });
     row.append(ok, no); f.append(err, row); d.append(f); document.body.append(d); d.onclose = () => d.remove();
-    f.onsubmit = async (e) => { e.preventDefault(); ok.disabled = true; err.textContent = ""; try { await call({ op: "listing_add", kind: k, ...Object.fromEntries(new FormData(f)) }); reload(); } catch (x) { ok.disabled = false; err.textContent = x.message; } };
+    f.onsubmit = async (e) => { e.preventDefault(); ok.disabled = true; err.textContent = ""; try { await call({ op: "listing_add", kind: k, ...Object.fromEntries(new FormData(f)) }); flyTrack("listing_added", { kind: k }); reload(); } catch (x) { ok.disabled = false; err.textContent = x.message; } };
     d.showModal();
   }
   function draw() {

@@ -1077,10 +1077,12 @@ async function api(path, { method = "GET", body } = {}) {
       try { res = await attempt(); } catch (e) { if (!res) throw e; }
     }
   } catch (e) {
+    flyTrack("request_failed", { endpoint: path.split("?")[0], status: "offline" });
     const err = new Error("Can't reach the club server. Check your connection and try again."); err.status = 0; throw err;
   }
   let data = {};
   try { data = await res.json(); } catch (e) {}
+  if (!res.ok && res.status !== 401) flyTrack("request_failed", { endpoint: path.split("?")[0], status: String(res.status) });
   if (!res.ok) { const err = new Error(data.error || "Something went wrong. Try again."); err.status = res.status; throw err; }
   return data;
 }
@@ -1131,6 +1133,7 @@ function openName(why, rename, google) {
   let done;
   const promise = new Promise((r) => { done = r; });
   nameAsk = { promise, done, rename: !!rename };
+  if (!rename) flyTrack("login_prompt", { reason: google && S.auth ? "Keep your account" : why });   // that one's text has the person's name in it
   const cur = rename ? myName() : "";
   $("#name-body").innerHTML = `<div class="sh-top"><span class="lab">${rename ? "Change name" : google ? "Sign in" : "Your name"}</span><button class="icon-btn" type="button" data-act="name-cancel" aria-label="Close">×</button></div>
     <div class="sh-scroll"><form class="f" id="name-form" autocomplete="off" novalidate>
@@ -1152,6 +1155,7 @@ function openName(why, rename, google) {
 function closeName(ok) {
   const a = nameAsk; nameAsk = null;
   const d = $("#name-dlg"); if (d.open) d.close();
+  if (a && !ok && !a.rename) flyTrack("login_dismiss");
   if (a) a.done(!!ok);
 }
 // A device that has a session: keep it, and refresh what depends on who we are.
@@ -1173,6 +1177,7 @@ async function submitName() {
 }
 async function createGuest(name) {
   const out = await api("auth", { method: "POST", body: { type: "guest", name, link: legacySessions() } });
+  flyTrack("login", { method: "name" });
   await adopt(out);
 }
 async function renameTo(name) {
@@ -1213,6 +1218,7 @@ async function renderGoogleButton(box) {
 async function onGoogle(resp) {
   try {
     const out = await api("auth", { method: "POST", body: { type: "google", credential: resp && resp.credential, link: legacySessions() } });
+    flyTrack("login", { method: "google" });
     await adopt(out);
     toast("Signed in as " + (out.user.name || out.user.email));
     if (window.NacShops) window.NacShops.refresh();
@@ -1512,10 +1518,37 @@ function ensureFlyPicker() {
     root.appendChild(tpl.content.cloneNode(true));
     S.fp = startFlyPicker(root, fpDefaults());
     S.fpClub = S.clubId;
+    trackPicker(root);
     if (window.NacShops) window.NacShops.attachFlyPicker(root, S.fp);   // the shops' river reports in the results
     if (window.NacWaitlist) window.NacWaitlist.attach(root);   // "Request a river" saves to the waitlist
   } catch (e) { console.error(e); S.fp = null; }
   return S.fp;
+}
+// What people do in the Fly Picker. It listens from here because the picker's own script comes from another repo.
+function trackPicker(root) {
+  const v = (id) => (root.getElementById(id) || {}).value || "";
+  const at = () => ({ river: v("river") && DATA.rivers[v("river")] ? DATA.rivers[v("river")].name : "Other water", water_type: v("water_type"), region: v("region") });
+  root.addEventListener("change", (e) => {
+    const field = e.target.name || e.target.id;
+    if (e.target.closest("#f") && !["lat", "lon", "place"].includes(field)) flyTrack("flypicker_change", { field, ...at(), month: v("date").slice(5, 7) });
+  });
+  root.addEventListener("click", (e) => {
+    const hit = (s) => e.target.closest(s), o = hit("button[data-outcome]"), food = hit("button[data-food]"), a = hit("a[href]");
+    if (o) flyTrack("fly_feedback", { fly: o.parentElement.dataset.fly, outcome: o.dataset.outcome, ...at() });
+    else if (food) flyTrack("hatch_open", { food: food.dataset.food, ...at() });
+    else if (hit("#req-open")) flyTrack("form_open", { form: "river_request" });
+    else if (a && a.origin !== location.origin) flyTrack("report_source_click", { origin: a.hostname.replace(/^www\./, ""), ...at() });
+  });
+}
+// A search box, once the typing stops: how many matches, and the top one's name when there are only a few. Never the words typed.
+let seekT = 0;
+function trackSearch(tool, input, rows, name) {
+  clearTimeout(seekT);
+  seekT = setTimeout(() => {
+    const chars = input.value.trim().length; if (chars < 3) return;
+    const hit = document.querySelectorAll(rows), n = hit.length, top = n && n <= 3 ? hit[0].querySelector(name) : null;
+    flyTrack("site_search", { tool, results: n > 5 ? "6+" : n > 1 ? "2-5" : String(n), match: top ? top.firstChild.textContent : "" });
+  }, 1200);
 }
 function flyRiverFor(t) {
   if (typeof DATA === "undefined" || !DATA.rivers) return null;
@@ -2050,6 +2083,7 @@ async function logFish(extra) {
   const first = !catchIdx().has(id);
   const out = await busy("Saving…", () => trout({ op: "add", species: id, ...(extra || {}) }));
   if (!out) return;
+  flyTrack("catch_logged", { species: x.name, origin: "trout_map", photo: extra && extra.photo ? "yes" : "no" });
   toast(first && counts(x) ? `${x.name} is on your life list` : "Logged");
   if (!S.sheet || S.sheet.sp !== id) return;
   TM.edit = out.id; updateSpeciesSheet();
@@ -2635,12 +2669,16 @@ function tpPaint(it) {
     if (el && S.tab === "planner") { el.outerHTML = tpCard(it); $("#tp-out")._html = null; tpScroll(); }
   });
 }
-async function tpAsk(question) {
+// What a question is about, worked out here so the question itself is never sent to Analytics.
+const TP_TOPICS = [["flows", /generat|\bflow|\bcfs\b|release|\bdam\b|\bwad(e|ing)\b|water level/i], ["stocking", /stock/i], ["flies", /\bfl(y|ies)\b|hatch|eating|nymph|streamer|midge|\bbait\b|\blure/i],
+  ["rules", /licen[sc]e|regulation|\blegal|\blimit\b|\bpermit/i], ["shops_guides", /\bguides?\b|\bshops?\b|outfitter/i], ["weather", /weather|\brain|\bwind|forecast|\bsnow/i], ["where", /\bwhere\b|\bshould i fish\b|\bbest (river|place|spot|water)/i], ["when", /\bwhen\b|what time|\bseason\b/i]];
+const tpTopic = (q) => (TP_TOPICS.find(([, re]) => re.test(q)) || ["other"])[0];
+async function tpAsk(question, source = "typed") {
   question = String(question || "").trim();
   if (!question || TP.busy) return;
   const cid = S.clubId;
   if (cid) { if (!(await ensureIdentity("Add your name to ask the trip planner. It's saved on this device."))) return; }
-  else if (!tpPlace().state) { toast("Pick the state you fish in first."); const pb = $("#tp-place"); if (pb) pb.classList.add("need"); const sel = $("#tp-state"); if (sel) sel.focus(); return; }
+  else if (!tpPlace().state) { flyTrack("planner_blocked", { reason: "no_state" }); toast("Pick the state you fish in first."); const pb = $("#tp-place"); if (pb) pb.classList.add("need"); const sel = $("#tp-state"); if (sel) sel.focus(); return; }
   const history = TP.items.filter((x) => x.a && !x.error && !x.busy).slice(0, 2).reverse().map((x) => ({ q: x.q, a: x.a.slice(0, 2500) }));
   const it = { id: nid("p"), q: question, a: "", cites: [], at: Date.now(), busy: true, status: "Thinking" };
   TP.items.unshift(it); TP.busy = true;
@@ -2657,7 +2695,7 @@ async function tpAsk(question) {
       it.error = d.error || "Something went wrong. Try again.";
       if (res.status === 401 && cid) sessionEnded();
     } else {
-      flyTrack("planner_question");
+      flyTrack("planner_question", { origin: source, topic: tpTopic(question), state: cid ? (club() || {}).state : tpPlace().state, follow_up: history.length ? "yes" : "no" });
       const reader = res.body.getReader(), dec = new TextDecoder();
       let buf = "";
       const take = (line) => {
@@ -2680,6 +2718,7 @@ async function tpAsk(question) {
   } catch (e) {
     it.error = it.a ? "The connection dropped before the answer finished." : "Can't reach the club server. Check your connection and try again.";
   }
+  flyTrack("planner_answer", { result: !it.error ? "ok" : it.a ? "cut_off" : "error", topic: tpTopic(question), seconds: Math.round((Date.now() - it.at) / 1000), source_count: it.cites.length });
   it.busy = false; it.status = ""; TP.busy = false;
   tpSave();
   if ((S.clubId || null) === (cid || null) && S.tab === "planner") { $("#tp-out")._html = null; renderPlanner(); }
@@ -2985,9 +3024,10 @@ function skLocate() {
   toast("Asking your browser for your location…");
   navigator.geolocation.getCurrentPosition((pos) => {
     SK.me = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+    flyTrack("stocking_filter", { filter: "near_me", choice: "allowed" });
     SK.sort = "near"; SK.built = false;   // rebuild so the map marks where you are
     scheduleRender();
-  }, () => toast("Couldn't get your location. Allow it in the browser, or keep sorting by soonest."), { timeout: 10000, maximumAge: 600000 });
+  }, () => { flyTrack("stocking_filter", { filter: "near_me", choice: "blocked" }); toast("Couldn't get your location. Allow it in the browser, or keep sorting by soonest."); }, { timeout: 10000, maximumAge: 600000 });
 }
 // From a water's sheet, hand the question to the trip planner (in the state whose schedule is showing).
 function skAsk(id) {
@@ -3110,7 +3150,10 @@ function scheduleRender() {
 
 /* ---------- sheet ---------- */
 const dlg = () => $("#sheet");
+const EV_FORM = { form: "trip", new: "club", log: "life_list" };
 function openSheet(mode, data = {}) {
+  if (EV_FORM[mode] && !data.id) flyTrack("form_open", { form: EV_FORM[mode] });
+  if (mode === "species") { const x = SPM.get(data.sp); if (x) flyTrack("species_open", { species: x.name }); }
   S.sheet = { mode, ...data };
   const body = $("#sheet-body");
   if (mode === "trip") body.innerHTML = tripSheetSkeleton(data.id);
@@ -3491,6 +3534,15 @@ function updateMembersList() {
 }
 
 /* ---------- events ---------- */
+// Buttons whose press is worth counting by itself; most others show up as club_action, form_open or a page view.
+const EV_ACT = {
+  "sk-ask": ["stocking_action", { action: "ask_planner" }], "sk-post": ["stocking_action", { action: "post_trip" }], "sk-show": ["stocking_action", { action: "show_on_map" }],
+  "ga-ask": ["stocking_action", { action: "ask_planner" }], "ga-post": ["stocking_action", { action: "post_trip" }], "ga-show": ["stocking_action", { action: "show_on_map" }],
+  "tm-share": ["share", { content_type: "trout_card", method: "image" }], "tm-save": ["share", { content_type: "trout_map", method: "image" }],
+  "inv-copy": ["share", { content_type: "club_invite", method: "copy" }], "inv-share": ["share", { content_type: "club_invite", method: "share_sheet" }], "copy-created": ["share", { content_type: "club_invite", method: "copy" }],
+  "copy": ["share", { content_type: "trip", method: "copy" }], "copy-announce": ["share", { content_type: "trip", method: "copy" }],
+  "flies-for-trip": ["trip_flies", {}],
+};
 document.addEventListener("click", async (e) => {
   const tab = e.target.closest(".tab[data-tab]");
   if (tab) { goTab(tab.dataset.tab); return; }
@@ -3505,11 +3557,11 @@ document.addEventListener("click", async (e) => {
   const sp = e.target.closest(".tm-row[data-sp]");
   if (sp) { openSheet("species", { sp: sp.dataset.sp }); return; }
   const tpx = e.target.closest("[data-tpx]");
-  if (tpx) { tpAsk(tpx.dataset.tpx); return; }
+  if (tpx) { tpAsk(tpx.dataset.tpx, "example"); return; }
   const skw = e.target.closest("[data-skw]");
   if (skw) { openWater(+skw.dataset.skw); return; }
   const sksa = e.target.closest("[data-sksa]");
-  if (sksa) { SK.state = sksa.dataset.sksa; SK.sel = null; GA.sel = null; renderStockingTab(); return; }
+  if (sksa) { flyTrack("stocking_filter", { filter: "state", choice: sksa.dataset.sksa }); SK.state = sksa.dataset.sksa; SK.sel = null; GA.sel = null; renderStockingTab(); return; }
   const gaw = e.target.closest("[data-gaw]");
   if (gaw) { gaOpen(+gaw.dataset.gaw); return; }
   const gag = e.target.closest("[data-gag]");
@@ -3524,12 +3576,13 @@ document.addEventListener("click", async (e) => {
   const skf = e.target.closest("[data-skr],[data-skt]");
   if (skf) {
     const set = skf.dataset.skr ? SK.regions : SK.types, v = skf.dataset.skr || skf.dataset.skt;
-    if (set.has(v)) set.delete(v); else set.add(v);
+    if (set.has(v)) set.delete(v); else { set.add(v); flyTrack("stocking_filter", { filter: skf.dataset.skr ? "region" : "type", choice: v }); }
     renderStockingTab(); return;
   }
   const sks = e.target.closest("[data-sks]");
   if (sks) {
     if (sks.dataset.sks === "near" && !homeLL()) { skLocate(); return; }
+    flyTrack("stocking_filter", { filter: "sort", choice: sks.dataset.sks });
     SK.sort = sks.dataset.sks; renderStockingTab(); return;
   }
   const tb = e.target.closest("[data-tmb]");
@@ -3553,6 +3606,7 @@ document.addEventListener("click", async (e) => {
   if (!a) { if (e.target === dlg()) closeSheet(); return; }
   const act = a.dataset.act;
   const t = S.sheet && S.sheet.id ? S.trips.get(S.sheet.id) : null;
+  if (EV_ACT[act]) flyTrack(...EV_ACT[act]);
   switch (act) {
     case "close": closeSheet(); break;
     case "home": enterClub(null); break;
@@ -3581,7 +3635,7 @@ document.addEventListener("click", async (e) => {
     case "name-cancel": closeName(false); break;
     case "inv-share": { try { await navigator.share({ title: club().name, text: $("#inv-text").value }); } catch (err) { /* closed the share sheet */ } break; }
     case "tp-del": TP.items = TP.items.filter((x) => x.id !== a.dataset.tp || x.busy); tpSave(); renderPlanner(); break;
-    case "tp-again": { const x = TP.items.find((y) => y.id === a.dataset.tp); if (x) tpAsk(x.q); break; }
+    case "tp-again": { const x = TP.items.find((y) => y.id === a.dataset.tp); if (x) tpAsk(x.q, "again"); break; }
     case "sk-zin": if (SK.pz) SK.pz.zoomStep(2); break;
     case "sk-zout": if (SK.pz) SK.pz.zoomStep(0.5); break;
     case "sk-all": if (!SK.pz) break; SK.sel = null; renderStockingTab(); skHome(true); break;
@@ -3638,12 +3692,12 @@ document.addEventListener("keydown", (e) => {
 });
 document.addEventListener("input", (e) => {
   if (e.target.id === "tp-q") tpGrow();
-  else if (e.target.id === "lg-q") renderLogList();
-  else if (e.target.id === "tm-q") { TM.q = e.target.value; renderChecklist(); }
-  else if (e.target.id === "sk-q") { SK.q = e.target.value; renderStockingTab(); }
-  else if (e.target.id === "ga-q") { GA.q = e.target.value; renderGA(); }
-  else if (e.target.id === "sk-when") { SK.when = e.target.value; renderStockingTab(); }
-  else if (e.target.id === "ga-when") { GA.when = e.target.value; renderGA(); }
+  else if (e.target.id === "lg-q") { renderLogList(); trackSearch("log_fish", e.target, "#lg-list .tm-row", ".tm-nm"); }
+  else if (e.target.id === "tm-q") { TM.q = e.target.value; renderChecklist(); trackSearch("trout_map", e.target, "#tm-list .tm-row", ".tm-nm"); }
+  else if (e.target.id === "sk-q") { SK.q = e.target.value; renderStockingTab(); trackSearch("stocking_" + skState(), e.target, "#sk-list .sk-row", ".sk-nm"); }
+  else if (e.target.id === "ga-q") { GA.q = e.target.value; renderGA(); trackSearch("stocking_GA", e.target, "#ga-list .sk-row", ".sk-nm"); }
+  else if (e.target.id === "sk-when") { SK.when = e.target.value; flyTrack("stocking_filter", { filter: "when", choice: SK.when }); renderStockingTab(); }
+  else if (e.target.id === "ga-when") { GA.when = e.target.value; flyTrack("stocking_filter", { filter: "when", choice: GA.when }); renderGA(); }
   else if (e.target.id === "tp-state") { tpPlace().state = e.target.value; tpSavePlace(); }
   else if (e.target.id === "tp-city") { tpPlace().city = e.target.value.slice(0, 60); tpSavePlace(); }
 });
@@ -3722,6 +3776,7 @@ async function submitNewClub(form) {
     }
     const out = await api("clubs", { method: "POST", body: { ...r.data, handle: given } });
     const c = normClub(out.club.id, out.club);
+    flyTrack("club_created", { state: r.data.state });
     S.clubs.set(c.id, c);
     S.mine.set(c.id, { memberId: out.memberId, role: "owner" });
     enterClub(c.id);
