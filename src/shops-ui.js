@@ -192,10 +192,10 @@
     let html = status;
     html += `<form class="f" data-sx-form="guide_save" autocomplete="off">
       <h2 style="font-size:1.4rem">${m.guide ? "Your guide page" : "Add yourself as a guide"}</h2>
-      ${m.guide ? `<p class="muted"><a href="/guides/${esc(g.slug)}">Public page</a></p>` : `<p class="hint">Anglers can find you in the Trip Planner, the Guides tab and a page search engines can read, and message you here. No email or phone number is shared.</p>`}
+      ${m.guide ? `<p class="muted"><a href="/guides/${esc(g.slug)}">Public page</a></p>` : `<p class="hint">You get a page on the Guides list that search engines can read, and anglers can message you here. No email or phone number is shared.</p>`}
       <label>Name or outfit<input name="name" maxlength="80" value="${esc(g.name)}" required></label>
       <div class="sx-grid"><label>City<input name="city" maxlength="60" value="${esc(g.city)}"></label><label>State<input name="state" maxlength="2" value="${esc(g.state)}" placeholder="TN"></label></div>
-      <label>About your trips<span class="sub">A few sentences: what you run, who it's for, what's included.</span><textarea name="about" rows="4" maxlength="700" required>${esc(g.about)}</textarea></label>
+      <label>About your trips<span class="sub">A sentence or two: what you run, who it's for, what's included.</span><textarea name="about" rows="4" maxlength="700" required>${esc(g.about)}</textarea></label>
       <div class="lab-like"><span class="sub">Rivers you guide</span>${riverChecks(g.rivers)}</div>
       <label>Other waters<span class="sub">Anything not listed above.</span><input name="waters" maxlength="160" value="${esc(g.waters)}"></label>
       <div class="lab-like"><span class="sub">Trips</span><div class="sx-rivers">${Object.entries(TRIPS).map(([k, n]) => `<label><input type="checkbox" name="trips" value="${esc(k)}"${(g.trips || []).includes(k) ? " checked" : ""}> ${esc(n)}</label>`).join("")}</div></div>
@@ -352,6 +352,7 @@
       temp_f: v("temp_f") === "" ? null : Number(v("temp_f")), hatches: csv(v("hatches")), flies: lines(v("flies")), tactics: v("tactics"), transcript: v("transcript") };
   }
 
+  const httpsUrl = (v) => { const u = String(v || "").trim().replace(/^http:\/\//i, "https://"); return u && !/^https:\/\//i.test(u) ? "https://" + u : u; };
   async function onSubmit(e) {
     const form = e.target.closest("form"); if (!form) return;
     e.preventDefault();
@@ -378,10 +379,10 @@
       if (kind === "guide_save") {
         const other = String(fd.get("other_shops") || "").split("\n").map((l) => l.trim()).filter(Boolean).map((l) => { const [name, instagram] = l.split("|").map((x) => (x || "").trim()); return { name, ...(instagram ? { instagram } : {}) }; });
         const body = { name: fd.get("name"), city: fd.get("city"), state: fd.get("state"), about: fd.get("about"), rivers: fd.getAll("rivers"), waters: fd.get("waters"), trips: fd.getAll("trips"),
-          website: fd.get("website"), instagrams: csvIg(fd.get("instagrams")), years: fd.get("years"), credentials: fd.get("credentials"),
+          website: httpsUrl(fd.get("website")), instagrams: csvIg(fd.get("instagrams")), years: fd.get("years"), credentials: fd.get("credentials"),
           shops: [...fd.getAll("shop_slug").map((slug) => ({ slug })), ...other] };
         await spost("guide_save", body);
-        SH.note = SH.myGuide && SH.myGuide.guide ? "Saved." : "Published. You're on the Guides tab, in the Trip Planner and on your own page."; SH.guides = null; await load(); return;
+        SH.note = SH.myGuide && SH.myGuide.guide ? "Saved." : "Published. Your page is on the Guides list."; SH.guides = null; await load(); const sc = body().querySelector(".sh-scroll"); if (sc) sc.scrollTop = 0; return;
       }
       if (kind === "invite") { await spost("invite", { shop: form.dataset.shop, email: fd.get("email") }); SH.note = "Invite saved. They'll see the shop when they sign in with that address."; form.reset(); paint(); return; }
       if (kind === "report_save") {
@@ -406,7 +407,11 @@
         SH.note = d.id ? "Saved." : `Published ${done.size === 1 ? "the report" : done.size + " reports"} as text. ${done.size === 1 ? "It's" : "They're"} live in the Fly Picker's results, on the river pages and on your shop's page.`;
         await load(); return;
       }
-    } catch (x) { SH.err = x.message; if (btn2) btn2.disabled = false; paint(); }
+    } catch (x) {   // keep what was typed, and say what's wrong next to the button
+      if (btn2) btn2.disabled = false;
+      let p = form.querySelector(".form-acts ~ .err"); if (!p) { p = document.createElement("p"); p.className = "err"; p.setAttribute("role", "alert"); form.append(p); }
+      p.textContent = x.message; p.scrollIntoView({ block: "nearest" });
+    }
   }
 
   async function openThread(id) {
