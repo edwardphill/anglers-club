@@ -542,6 +542,8 @@ header.club{border-bottom:1px solid var(--hair);margin-bottom:8px}
 header.club .club-in{padding-block:30px 24px}
 header.club .club-in::after{display:none}
 header.club .kicker{color:var(--green)}
+/* The logo letters have a tall invisible text box; keep the links above it or it takes their clicks. */
+header.club .kicker{position:relative;z-index:1}
 .kicker a{color:inherit;text-decoration:none;padding:10px 0}.kicker a:hover,.kicker a:focus-visible{text-decoration:underline;text-underline-offset:4px}
 /* Thin lines: each section opens with a rule, cards are outlined, not shadowed */
 .home-sec{border-top:1px solid var(--hair);padding-top:22px;margin-top:30px}
