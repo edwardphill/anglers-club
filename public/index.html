@@ -378,6 +378,15 @@ details.adv[open]>div{display:grid;gap:12px;margin-top:12px}
 .tm-catches{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .tm-catches li{border:1px solid var(--hair);background:var(--ground);padding:10px 14px;display:grid;gap:3px}
 .tm-catches .cm-h b{font-size:1.05rem}
+.tm-catches .cm-h button{margin-left:0;padding:8px 0;min-height:36px}.tm-catches .cm-h b{margin-right:auto}
+.tm-add{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:4;justify-self:center;min-height:50px;padding:0 26px!important;font-size:1.02rem!important;border-radius:99px!important;box-shadow:0 6px 20px rgba(12,26,20,.28)}
+#sp-hero{display:grid;gap:10px}.sp-own{display:block;width:100%;height:auto;min-height:180px;max-height:52vh;object-fit:cover;background:var(--ground);border-radius:10px}
+#sp-hero .tm-photo img{border-radius:10px}
+.sp-pics{display:flex;gap:8px;overflow-x:auto;padding:2px}.sp-pics button{flex:none;width:64px;height:64px;padding:0;border:0;border-radius:8px;overflow:hidden;background:var(--ground);color:var(--muted);font:500 .72rem/1.2 var(--sans);cursor:pointer}.sp-pics img{width:100%;height:100%;object-fit:cover;display:block}.sp-pics [aria-pressed=true]{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--green)}
+.lg-bar{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 22px calc(env(safe-area-inset-bottom,0px) + 12px);border-top:1px solid var(--hair);background:var(--paper)}.lg-bar .btn{min-height:50px;font-size:1rem}.lg-bar .err{grid-column:1/-1;margin:0}
+.sp-more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--green);font-weight:500}.sp-more[open]{display:grid;gap:14px}
+#lg-q{width:100%;max-width:none;box-sizing:border-box;font-size:1.05rem;padding:13px 14px}.lg-list{list-style:none;margin:0;padding:0}.lg-list .tm-row{min-height:56px;align-items:center;border-bottom:1px solid var(--hair)}.lg-list .tm-box{margin:0}
+#catch-form input,#catch-form textarea{font-size:16px}#catch-form .k-day{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .tm-empty{color:var(--muted);padding:14px 4px}
 
 /* Trip planner tab: a chat */
@@ -464,8 +473,9 @@ details.adv[open]>div{display:grid;gap:12px;margin-top:12px}
 .sk-dates span.past{color:var(--muted);text-decoration:line-through;opacity:.7}
 .sk-dates span.nx{border-color:var(--green);background:var(--green-wash);color:var(--green)}
 
-#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);background:var(--ink);color:var(--ground);font:400 1.05rem/1.3 var(--body);padding:11px 20px;max-width:calc(100% - 32px);text-align:center;z-index:30;pointer-events:none;opacity:0}
+#toast{display:block;position:fixed;inset:auto;margin:0;border:0;width:max-content;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);background:var(--ink);color:var(--ground);font:400 1.05rem/1.3 var(--body);padding:11px 20px;max-width:calc(100% - 32px);text-align:center;z-index:30;pointer-events:none;opacity:0}
 #toast.show{opacity:1}
+body:has(.lg-bar) #toast{bottom:calc(env(safe-area-inset-bottom,0px) + 90px)}
 @media (prefers-reduced-motion:no-preference){#toast{transition:opacity .2s}}
 .ro .w{display:none!important}
 
@@ -524,6 +534,7 @@ dialog.sheet.name-sheet{border:1px solid var(--hair);box-shadow:0 20px 50px rgba
 .linkbtn,.hint,.tm-note,.tv-when,.seatline{font-style:normal}
 details.adv summary{font-style:normal}
 #toast{border-radius:8px;font:500 .92rem/1.3 var(--sans)}
+#sk-map,#ga-map{padding:0;overflow:hidden;border-radius:12px}#sk-map .tm-ctl,#ga-map .tm-ctl{position:absolute;display:grid;gap:6px;top:auto;right:10px;bottom:10px;margin:0}#sk-map .icon-btn,#ga-map .icon-btn{width:42px;height:42px}
 .tm-tip{border-radius:6px;font:500 .85rem/1.25 var(--sans)}
 
 /* Small data labels: monospace, uppercase */
@@ -810,6 +821,7 @@ header.club .kicker{color:var(--green)}
             </div>
             <div id="tm-list"></div>
           </section>
+          <button class="btn primary tm-add" type="button" data-act="tm-log">+ Log a fish</button>
         </div>
       </div>
     </div>
@@ -820,7 +832,7 @@ header.club .kicker{color:var(--green)}
 <datalist id="waters"></datalist>
 <dialog class="sheet" id="sheet" aria-label="Details"><div class="sh" id="sheet-body"></div></dialog>
 <dialog class="sheet name-sheet" id="name-dlg" aria-label="Your name"><div class="sh" id="name-body"></div></dialog>
-<div id="toast" role="status" aria-live="polite"></div>
+<div id="toast" role="status" aria-live="polite" popover="manual"></div>
 
 <template id="fp-tpl"><style>/* Light design only, whatever the device theme. */
 :host{
@@ -2307,7 +2319,7 @@ function sessionEnded(msg) {
   S.auth = null; saveAuth();
   S.mine = new Map();
   S.me = { id: null, role: "" };
-  S.catches = []; S.catchIdx = null;
+  setCatches([]);
   if (msg) toast(msg);
   scheduleRender();
 }
@@ -2375,7 +2387,7 @@ function closeName(ok) {
 async function adopt(out) {
   S.auth = { token: out.token, user: out.user }; saveAuth();
   dropLegacy(out.linked || []);
-  await loadDirectory();
+  await Promise.all([loadDirectory(), loadTrout()]);
   if (S.clubId) await loadClub(S.clubId);
 }
 async function submitName() {
@@ -2469,7 +2481,10 @@ function afterBoot() {
 let toastT = 0;
 function toast(msg) {
   const el = $("#toast");
-  el.textContent = msg; el.classList.add("show");
+  el.textContent = msg;
+  // In the top layer, or an open sheet would cover it and an error would look like nothing happened.
+  if (el.showPopover) { try { el.hidePopover(); } catch (e) {} try { el.showPopover(); } catch (e) {} }
+  el.classList.add("show");
   clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 3400);
 }
 
@@ -2489,7 +2504,7 @@ function enterClub(cid, opts = {}) {
   S.pubTab = null; S.chose = true;   // the person chose where to go; the boot's pending link no longer applies
   S.me = { id: (S.mine.get(S.clubId) || {}).memberId || null, role: "" };
   S.loadSeq++;
-  S.trips = new Map(); S.rsvps = []; S.comments = []; S.reports = []; S.catches = []; S.catchIdx = null; S.members = new Map();
+  S.trips = new Map(); S.rsvps = []; S.comments = []; S.reports = []; S.members = new Map();
   S.loaded = { trips: false, members: false };
   TM.focus = null; TM.sel = null; if (TM.pz) TM.pz.set({ k: 1, x: 0, y: 0 });
   SK.sel = null; SK.built = false; SK.state = null; GA.sel = null; GA.built = false; GA.county = null; GA.ev = null;
@@ -2605,7 +2620,7 @@ const TOOLS = [
   { group: "hunting", name: "Public TN dove fields", text: "TWRA public dove fields for Regions 1 to 4 on one map, with each field's details.", href: "/dove-fields", tag: "Public page", c: "#9A5B14", ink: "#FFFFFF" },
   { group: "hunting", name: "TN grouse map", text: "A field report on ruffed grouse in Tennessee: range, decline, habitat and sightings on a map.", href: "/grouse", tag: "Public page", c: "#7A3B2E", ink: "#FFFFFF" },
   { group: "community", name: "The Fly Board", text: "The cork board by the register, online. Pin your best fish with the river, the date and the fly it ate.", href: "/fly-board", tag: "Open to everyone", c: "#8A5A2E", ink: "#FFFFFF" },
-  { group: "community", name: "Forum", text: "Ask about rivers, hatches, flies, gear, hunting and trips, or start a thread. Anyone can read; add a name to post.", href: "/forum", tag: "Open to everyone", c: "#B4532A", ink: "#FFFFFF" },
+  { group: "community", name: "Forum", text: "Freshwater, saltwater, gear, fly tying, shops and guides. Anyone can read; add a name to post.", href: "/forum", tag: "Open to everyone", c: "#B4532A", ink: "#FFFFFF" },
   { group: "community", name: "Club calendar", text: "Start a club for your city: a shared trip calendar with RSVPs, a thread for each trip, catch reports and a trout life list. Text the link to your crew; no passwords.", act: "new-club", tag: "Start a club", c: "#0F3D2E", ink: "#FFFFFF" },
 ];
 const TOOL_GROUPS = [
@@ -3156,7 +3171,7 @@ function renderTroutTab() {
     const a = full.filter((x) => x.tier === t), g = a.filter((x) => idx.has(x.id)).length;
     return `<div class="tm-tier"><span class="tm-cap">Tier ${roman(t)}</span><b>${esc(tierName(t))}</b><span>${g} of ${a.length}</span><div class="tm-bar" aria-hidden="true"><i style="width:${a.length ? Math.round((g / a.length) * 100) : 0}%"></i></div></div>`;
   }).join("");
-  const name = S.members.get(S.me.id)?.handle;
+  const name = myName();
   setHTML($("#tm-score"), `<div class="tm-big">${got}<small>of ${full.length}</small></div>
     <div class="tm-score-r"><span class="tm-cap">${name ? esc(name) + "'s life list" : "Your life list"}</span>
       <div class="tm-bar" role="progressbar" aria-label="Species on your life list" aria-valuemin="0" aria-valuemax="${full.length}" aria-valuenow="${got}"><i style="width:${pct}%"></i></div>
@@ -3190,7 +3205,7 @@ function renderChecklist() {
   $("#tm-count").textContent = show.length === SP.length ? `${SP.length} entries` : `${show.length} of ${SP.length} entries`;
   const el = $("#tm-list");
   if (!show.length) {
-    setHTML(el, `<p class="tm-empty">${TM.filter === "caught" && !q ? "Nothing logged here yet. Open a species and log a catch." : "Nothing matches."}</p>`);
+    setHTML(el, `<p class="tm-empty">${TM.filter === "caught" && !q ? "Nothing logged here yet. Tap Log a fish to start." : "Nothing matches."}</p>`);
     return;
   }
   let html = "", tier = 0, group = "";
@@ -3245,71 +3260,176 @@ function fishSvg(caught) {
     <circle cx="96" cy="139" r="6.5" fill="#0C1A14"/><g fill="#0C1A14" opacity=".45">${spots}</g>
   </svg>`;
 }
+/* The life list: yours alone, kept with your account (lib/trout.js), club or no club. */
+function setCatches(list) {
+  S.catches = Array.isArray(list) ? list : []; S.catchIdx = null;
+  const keep = new Set(S.catches.map((c) => c.id));
+  PICS.forEach((p, k) => { if (!keep.has(k)) { PICS.delete(k); p.then((u) => URL.revokeObjectURL(u), () => {}); } });
+}
+async function loadTrout() {
+  if (!authToken()) { setCatches([]); return; }
+  try { setCatches((await api("trout")).catches); scheduleRender(); } catch (e) { /* the next write or visit brings it back */ }
+}
+// Every change to the list. Resolves to the server's answer, or null after showing what went wrong.
+async function trout(body, retried) {
+  const err = $("#lg-err"); if (err) err.textContent = "";
+  if (!(await ensureTrout())) return null;
+  try {
+    const out = await api("trout", { method: "POST", body });
+    setCatches(out.catches); renderTroutTab(); updateSpeciesSheet();
+    return out;
+  } catch (e) {
+    if (e.status === 401 && !retried) { sessionEnded(); return trout(body, true); }
+    const el = $("#lg-err"); if (el) el.textContent = e.message; else toast(e.message);
+    return null;
+  }
+}
+const ensureTrout = () => (authToken() ? Promise.resolve(true) : openName("Sign in and your life list follows you to any device.", false, true));
+
+// Your photos need your session, so they're fetched and shown from memory.
+const PICS = new Map();
+function ownPhoto(id) {
+  if (PICS.has(id)) return PICS.get(id);
+  const job = fetch("/api/trout?photo=" + encodeURIComponent(id), { headers: { Authorization: "Bearer " + authToken() } })
+    .then((r) => { if (!r.ok) throw new Error("photo"); return r.blob(); }).then((b) => URL.createObjectURL(b));
+  PICS.set(id, job); job.catch(() => PICS.delete(id));
+  return job;
+}
+function fillPhotos(box) { box.querySelectorAll("img[data-ph]:not([src])").forEach((im) => ownPhoto(im.dataset.ph).then((u) => { im.src = u; }, () => {})); }
+const heroOf = (id) => (catchIdx().get(id) || []).filter((c) => c.photo && c.hero > 0).sort((a, b) => b.hero - a.hero)[0] || null;
+
+/* Log a fish: find it, tap it. */
+const COMMON_FISH = ["coastal-rainbow", "brown-trout", "brook-trout", "lake-trout", "westslope-cutthroat", "yellowstone-cutthroat", "steelhead"];
+function logSheetMarkup() {
+  return sheetTop("Log a fish") + `<div class="sh-scroll" style="gap:14px"><h2 class="tv-title">What did you catch?</h2>
+    <input class="tm-search" id="lg-q" type="search" placeholder="Search trout and char" aria-label="Search trout and char" autocomplete="off" enterkeyhint="search">
+    <ul class="lg-list" id="lg-list"></ul></div>`;
+}
+function renderLogList() {
+  const q = $("#lg-q").value.trim().toLowerCase(), idx = catchIdx();
+  const hit = q ? SP.filter((x) => !isExtinct(x) && (x.name + " " + x.sci + " " + x.range + " " + GROUPS[x.group]).toLowerCase().includes(q)).sort((a, b) => b.name.toLowerCase().includes(q) - a.name.toLowerCase().includes(q)) : COMMON_FISH.map((k) => SPM.get(k)).filter(Boolean);
+  $("#lg-list").innerHTML = hit.map((x) => `<li><button class="tm-row ${idx.has(x.id) ? "caught" : ""}" type="button" data-sp="${x.id}"><span class="tm-box" aria-hidden="true"></span><span class="tmain"><span class="tm-nm">${esc(x.name)}</span><span class="tm-meta">${esc(x.range)}</span></span><span class="tm-when">${idx.has(x.id) ? "Caught" : ""}</span></button></li>`).join("") || `<li class="tm-empty">No fish by that name. Try a shorter word.</li>`;
+}
+
+/* One fish: its photo, your catches, and two buttons that stay under your thumb. */
 function speciesSheetMarkup(id) {
   const x = SPM.get(id);
   if (!x) return sheetTop("Species") + `<div class="sh-scroll"><p class="muted">That species isn't on the checklist.</p></div>`;
-  const t0 = todayStr();
   return sheetTop("Checklist no. " + x.n) + `<div class="sh-scroll">
-    <div id="sp-head" style="display:grid;gap:12px"></div>
-    <section class="sh-sec"><h3>Your catches</h3><div id="sp-catches"></div></section>
-    ${isExtinct(x)
-      ? `<section class="sh-sec"><h3>Log a catch</h3><p class="hint">Extinct. It stays on the chart so the list tells the whole story, but there's nothing left to catch.</p></section>`
-      : `<form class="f sh-sec" id="catch-form" autocomplete="off" novalidate>
-      <h3>Log a catch</h3>
-      <div class="row2">
-        <label>Date<input id="k-date" type="date" value="${t0}" max="${t0}"></label>
-        <label>Water<input id="k-water" maxlength="80" placeholder="Optional"></label>
-      </div>
-      <label>Private note <span class="sub">Only you see it.</span><textarea id="k-note" rows="2" maxlength="500" placeholder="Fly, size, who was along"></textarea></label>
-      <p class="hint">A water name is plenty. Nothing here stores where you fished.</p>
-      <p class="err" id="k-err" aria-live="polite"></p>
-      <div class="form-acts"><button class="btn primary" type="submit">Log it</button></div>
-    </form>`}
-  </div>`;
+    <div id="sp-hero"></div>
+    <div id="sp-head" style="display:grid;gap:6px"></div>
+    <div id="sp-catches"></div>
+    <details class="sp-more"><summary>About this fish</summary><div id="sp-facts" style="display:grid;gap:14px"></div></details>
+  </div>
+  ${isExtinct(x) ? "" : `<div class="lg-bar"><p class="err" id="lg-err" role="alert"></p><button class="btn ghost" type="button" data-act="tm-photo">Add photo</button><button class="btn primary" type="button" data-act="tm-got" id="lg-go"></button></div>`}`;
 }
 function updateSpeciesSheet() {
-  const id = S.sheet && S.sheet.sp, x = SPM.get(id), head = $("#sp-head");
+  const id = S.sheet && S.sheet.mode === "species" && S.sheet.sp, x = SPM.get(id), head = $("#sp-head");
   if (!x || !head) return;
-  const list = catchIdx().get(id) || [], got = list.length > 0, first = firstCaught(list);
-  const status = got
-    ? `Caught${first ? ", first logged " + fmtD(first, { month: "long", day: "numeric", year: "numeric" }) : ""}${list.length > 1 ? ` · ${list.length} catches` : ""}`
-    : isExtinct(x) ? "Extinct" : "Not yet";
-  const counts_ = isExtinct(x) ? "Shown, not countable" : isForm(x) ? "A form: logged as a sub-entry, not counted in the total" : isOptional(x) ? "Optional: logged, not counted in the total" : "Counts toward your life list";
+  const list = catchIdx().get(id) || [], got = list.length > 0;
+  const own = heroOf(id), pics = list.filter((c) => c.photo), hero = $("#sp-hero");
+  setHTML(hero, (own ? `<img class="sp-own" data-ph="${esc(own.id)}" alt="${esc("Your " + x.name)}">` : fishArt(x, got))
+    + (pics.length ? `<div class="sp-pics" role="group" aria-label="Photo to show">${pics.map((c) => `<button type="button" data-act="tm-hero" data-k="${esc(c.id)}" aria-pressed="${!!own && own.id === c.id}" aria-label="Show this photo"><img data-ph="${esc(c.id)}" alt=""></button>`).join("")}<button type="button" data-act="tm-hero" data-k="" aria-pressed="${!own}">Example photo</button></div>` : ""));
+  fillPhotos(hero);
+  if (!own) showPhoto(x);
+  const flag = isForm(x) ? `<span class="tm-flag form">Form</span>` : isExtinct(x) ? `<span class="tm-flag extinct">Extinct</span>` : isOptional(x) ? `<span class="tm-flag optional">Optional</span>` : "";
+  setHTML(head, `<h2 class="tv-title">${esc(x.name)} ${flag}</h2><p class="tv-when">${esc(x.sci)} · ${esc(x.range)}</p>`);
+  const go = $("#lg-go"); if (go && !TM.busy) go.textContent = got ? "Log another" : "I caught one";
+  // The open form isn't redrawn while someone types in it: its markup only changes when the saved fish does.
+  setHTML($("#sp-catches"), got ? `<ul class="tm-catches">${list.map(catchRow).join("")}</ul>` : isExtinct(x) ? `<p class="muted">Extinct. It stays on the chart, but there's nothing left to catch.</p>` : "");
+  const counts_ = isExtinct(x) ? "Shown, not countable" : isForm(x) ? "A form: logged, but not in the total" : isOptional(x) ? "Optional: logged, but not in the total" : "Counts toward your life list";
   const onChart = !window.TROUT_LAND ? "" : hasShape(x)
     ? "Shaded along the edges of the watersheds or lake it's native to. The range is approximate, and the fish hold in the cold water inside it, not all of it."
     : x.rad <= 1 ? "A small circle: this species lives in a single lake, stream or small drainage." : "A rough circle. This range isn't drawn as a shape yet.";
-  const flag = isForm(x) ? `<span class="tm-flag form">Form</span>` : isExtinct(x) ? `<span class="tm-flag extinct">Extinct</span>` : isOptional(x) ? `<span class="tm-flag optional">Optional</span>` : "";
-  head.innerHTML = `${fishArt(x, got)}
-    <div class="tv-kind"><span class="kind fish">Tier ${roman(x.tier)} · ${esc(tierName(x.tier))}</span>${flag}</div>
-    <h2 class="tv-title">${esc(x.name)}</h2>
-    <p class="tv-when">${esc(x.sci)}</p>
-    <dl class="facts">
-      <div class="wide"><dt>Native range</dt><dd>${esc(x.range)}</dd></div>
-      ${onChart ? `<div class="wide"><dt>On the chart</dt><dd>${esc(onChart)}</dd></div>` : ""}
+  const box = $("#sp-facts");
+  if (!$("#sp-gbif")) box.innerHTML = `<dl class="facts" id="sp-dl"></dl><div class="host-tools"><button class="btn ghost small" type="button" data-act="tm-show" data-sp="${x.id}">Show on the chart</button></div><div id="sp-gbif"></div>`;
+  setHTML($("#sp-dl"), `${onChart ? `<div class="wide"><dt>On the chart</dt><dd>${esc(onChart)}</dd></div>` : ""}
+      <div><dt>Tier</dt><dd>${esc(roman(x.tier) + " · " + tierName(x.tier))}</dd></div>
       <div><dt>Regional board</dt><dd>${esc(BOARDS[x.board])}</dd></div>
       <div><dt>Group</dt><dd>${esc(GROUPS[x.group])}</dd></div>
-      <div><dt>Your list</dt><dd>${esc(status)}</dd></div>
-      <div><dt>Counts</dt><dd>${esc(counts_)}</dd></div>
-    </dl>
-    <div class="host-tools"><button class="btn ghost small" type="button" data-act="tm-show" data-sp="${x.id}">Show on the chart</button></div>
-    <div id="sp-gbif"></div>`;
-  showPhoto(x);
+      <div><dt>Counts</dt><dd>${esc(counts_)}</dd></div>`);
   drawGbif(x);
-  $("#sp-catches").innerHTML = got
-    ? `<ul class="tm-catches">${list.map((c) => `<li><div class="cm-h"><b>${c.caughtOn ? esc(fmtD(c.caughtOn, { month: "long", day: "numeric", year: "numeric" })) : "Undated"}</b>${c.water ? `<span class="muted">${esc(c.water)}</span>` : ""}<button type="button" data-act="tm-del" data-k="${esc(c.id)}">Delete</button></div>${c.note ? `<p class="cm-t">${esc(c.note)}</p>` : ""}</li>`).join("")}</ul>`
-    : `<p class="muted">${isExtinct(x) ? "Gone before anyone could log one." : "Not logged yet."}</p>`;
 }
-async function submitCatch() {
-  const id = S.sheet && S.sheet.sp, x = SPM.get(id), err = $("#k-err");
-  if (!x) return;
+function catchRow(c) {
+  const k = esc(c.id), day = c.caughtOn ? esc(fmtD(c.caughtOn, { month: "long", day: "numeric", year: "numeric" })) : "Caught";
+  if (TM.edit === c.id) return `<li><form class="f" id="catch-form" data-k="${k}" autocomplete="off" novalidate>
+      <p class="hint">On your list. The rest is optional.</p>
+      <div class="lab">Date<div class="k-day"><input id="k-date" type="date" value="${esc(c.caughtOn || "")}" max="${todayStr()}" aria-label="Date"><button class="btn ghost" type="button" data-act="tm-today">Today</button></div></div>
+      <label>Water<input id="k-water" maxlength="80" value="${esc(c.water || "")}" autocapitalize="words" enterkeyhint="next"></label>
+      <label>Note<input id="k-note" maxlength="500" value="${esc(c.note || "")}" placeholder="Fly, size, who was along" enterkeyhint="done"></label>
+      <div class="form-acts"><button class="btn primary" type="submit">Save</button><button class="btn ghost" type="button" data-act="tm-edit" data-k="">Skip</button></div></form></li>`;
+  return `<li><div class="cm-h"><b>${day}</b>${c.photo ? "" : `<button type="button" data-act="tm-photo" data-k="${k}">Add photo</button>`}<button type="button" data-act="tm-edit" data-k="${k}">${c.caughtOn || c.water || c.note ? "Edit" : "Add details"}</button><button type="button" data-act="tm-del" data-k="${k}">Delete</button></div>${c.water ? `<p>${esc(c.water)}</p>` : ""}${c.note ? `<p class="cm-t">${esc(c.note)}</p>` : ""}</li>`;
+}
+// While something is saving, both buttons wait, so a second tap can't log the fish twice.
+async function busy(label, job) {
+  if (TM.busy) return null;
+  TM.busy = true;
+  const go = $("#lg-go"), all = document.querySelectorAll(".lg-bar button"); all.forEach((b) => { b.disabled = true; }); if (go) go.textContent = label;
+  try { return await job(); } finally { TM.busy = false; all.forEach((b) => { b.disabled = false; }); updateSpeciesSheet(); }
+}
+// One tap: the species is all it takes. The date, water and note open underneath for whoever wants them.
+async function logFish(extra) {
+  const id = S.sheet && S.sheet.sp, x = SPM.get(id); if (!x) return;
+  const first = !catchIdx().has(id);
+  const out = await busy("Saving…", () => trout({ op: "add", species: id, ...(extra || {}) }));
+  if (!out) return;
+  toast(first && counts(x) ? `${x.name} is on your life list` : "Logged");
+  if (!S.sheet || S.sheet.sp !== id) return;
+  TM.edit = out.id; updateSpeciesSheet();
+  const f = $("#catch-form"); if (f) f.scrollIntoView({ block: "center" });
+}
+async function submitCatch(f) {
   const caughtOn = $("#k-date").value;
-  if (caughtOn && !/^\d{4}-\d{2}-\d{2}$/.test(caughtOn)) { err.textContent = "Pick a date, or clear it."; return; }
-  if (caughtOn && caughtOn > todayStr()) { err.textContent = "That date hasn't happened yet."; return; }
-  err.textContent = "";
-  const had = (catchIdx().get(id) || []).length > 0;
-  const ok = await act("catch.add", { speciesId: id, caughtOn, water: $("#k-water").value.trim(), note: $("#k-note").value.trim() },
-    had ? "Catch logged" : counts(x) ? `${x.name} is on your life list` : "Logged");
-  if (ok) { const w = $("#k-water"), n = $("#k-note"); if (w) w.value = ""; if (n) n.value = ""; }
+  if (caughtOn && caughtOn > todayStr()) { $("#lg-err").textContent = "That date hasn't happened yet."; return; }
+  if (await trout({ op: "edit", id: f.dataset.k, date: caughtOn, water: $("#k-water").value.trim(), note: $("#k-note").value.trim() })) { TM.edit = ""; updateSpeciesSheet(); toast("Saved"); }
+}
+
+/* Your photo of the fish. Choosing one logs the fish if it isn't on the list yet, and puts the photo at the top of its card. */
+let picker = null;
+async function pickPhoto(k) {
+  if (TM.busy) return;
+  if (!picker) {
+    picker = document.createElement("input"); picker.type = "file"; picker.accept = "image/*"; picker.id = "tm-file"; picker.hidden = true; document.body.appendChild(picker);
+    picker.addEventListener("change", () => { const file = picker.files[0]; if (file) savePhoto(file, picker.dataset.k, picker.dataset.sp); });
+  }
+  picker.dataset.k = k; picker.dataset.sp = S.sheet.sp; picker.value = ""; picker.click();   // right away: a phone only opens its photos straight from a tap
+}
+async function savePhoto(file, k, sp) {
+  if (!S.sheet || S.sheet.sp !== sp) return;
+  let b64, date;
+  try { [b64, date] = await Promise.all([toJpeg(file), takenOn(file)]); } catch (e) { $("#lg-err").textContent = e.message; return; }
+  // The bar's button fills in the newest fish that has no photo; when they all have one, it's another fish.
+  const c = (catchIdx().get(sp) || []).filter((c) => !c.photo).sort((a, b) => b.at - a.at)[0], to = k || (c && c.id);
+  if (!to) { await logFish({ photo: b64, date }); return; }
+  if (await busy("Saving…", () => trout({ op: "photo", id: to, photo: b64 }))) toast("Photo added");
+}
+// Redrawn on a canvas, which turns it upright, shrinks it and leaves the location and camera details behind.
+function toJpeg(file) {
+  return new Promise((ok, no) => {
+    const i = new Image(), u = URL.createObjectURL(file);
+    i.onload = () => {
+      const k = Math.min(1, 1200 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(i.naturalWidth * k)); c.height = Math.max(1, Math.round(i.naturalHeight * k));
+      c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      let url = ""; [0.82, 0.7, 0.55].some((q) => { url = c.toDataURL("image/jpeg", q); return url.length < 1300000; });
+      ok(url.split(",")[1]);
+    };
+    i.onerror = () => { URL.revokeObjectURL(u); no(new Error("This browser can't open that photo. Try a JPEG, or add it from your phone.")); };
+    i.src = u;
+  });
+}
+// The day the photo was taken, from the camera's own note in the file (EXIF), or "" when there isn't one. Same as public/board.js.
+async function takenOn(file) {
+  try {
+    const v = new DataView(await file.slice(0, 262144).arrayBuffer()); let p = 2;
+    if (v.getUint16(0) !== 0xffd8) return "";
+    while (v.getUint16(p) !== 0xffe1 || v.getUint32(p + 4) !== 0x45786966) { if (v.getUint8(p) !== 0xff) return ""; p += 2 + v.getUint16(p + 2); }
+    const t = p + 10, le = v.getUint16(t) === 0x4949, u16 = (o) => v.getUint16(o, le), u32 = (o) => v.getUint32(o, le);
+    const find = (dir, tag) => { for (let n = u16(dir), i = 0; i < n; i++) if (u16(dir + 2 + i * 12) === tag) return u32(dir + 10 + i * 12); return 0; };
+    const sub = find(t + u32(t + 4), 0x8769), at = sub && find(t + sub, 0x9003); if (!at) return "";
+    let s = ""; for (let k = 0; k < 10; k++) s += String.fromCharCode(v.getUint8(t + at + k));
+    s = s.replace(/:/g, "-"); return /^(19|20)\d\d-\d\d-\d\d$/.test(s) && s <= todayStr() ? s : "";
+  } catch (e) { return ""; }
 }
 
 // Full scientific names for the photo and GBIF lookups (the checklist abbreviates them). Forms and lineages
@@ -3433,7 +3553,7 @@ function photoFigure(x, p) {
 function showPhoto(x) {
   if (ART[x.id]) return;
   wpPhoto(x).then((p) => {
-    const head = $("#sp-head");
+    const head = $("#sp-hero");
     if (!p || !head || !S.sheet || S.sheet.sp !== x.id) return;
     const old = head.querySelector(".tm-fish:not(.tm-art)");
     if (old) old.outerHTML = photoFigure(x, p);
@@ -3577,7 +3697,7 @@ async function shareCard(kind) {
   toast("Making your card…");
   try { await document.fonts.ready; } catch (e) {}
   const idx = catchIdx(), full = SP.filter(counts), got = full.filter((x) => idx.has(x.id)).length;
-  const name = S.members.get(S.me.id)?.handle;
+  const name = myName();
   const ink = "#0C1A14", muted = "#55655C", green = "#0F6B4F";
   g.fillStyle = "#F6F4EF"; g.fillRect(0, 0, W, H);
   g.strokeStyle = "#8DA096"; g.lineWidth = 2; g.strokeRect(28, 28, W - 56, H - 56); g.lineWidth = 1; g.strokeRect(38, 38, W - 76, H - 76);
@@ -3612,7 +3732,7 @@ async function shareCard(kind) {
     g.textAlign = "left"; g.fillStyle = muted; g.font = "600 24px ui-monospace, Menlo, monospace";
     g.fillText("LATEST ON THE LIST", 60, y); y += 22;
     const cols = 3, gap = 24, cw = (W - 120 - gap * (cols - 1)) / cols, ch = cw * 0.66;
-    const photos = await Promise.all(recent.map(async (r) => { const p = ART[r.x.id] ? null : await wpPhoto(r.x); return { p, im: await loadImg(ART[r.x.id] || (p && p.src)) }; }));
+    const photos = await Promise.all(recent.map(async (r) => { const own = heroOf(r.x.id), src = own && (await ownPhoto(own.id).catch(() => "")); if (src) return { p: null, im: await loadImg(src) }; const p = ART[r.x.id] ? null : await wpPhoto(r.x); return { p, im: await loadImg(ART[r.x.id] || (p && p.src)) }; }));
     recent.forEach((r, i) => {
       const cx = 60 + (i % cols) * (cw + gap), cy = y + Math.floor(i / cols) * (ch + 96);
       const { p, im } = photos[i];
@@ -3921,7 +4041,7 @@ async function ensureStocking() {
   const st = skState();
   if (!SK_FILES[st]) return false;
   if (SK.data && SK.ds === st) return true;
-  try { await loadStocking(st); }
+  try { await Promise.all([loadStocking(st), loadDrawnMap()]); }
   catch (e) {
     const m = $("#sk-map-msg");
     if (m) m.innerHTML = `The schedule didn't load. <button class="linkbtn" type="button" data-act="sk-retry">Try again</button>`;
@@ -3945,7 +4065,7 @@ async function ensureStocking() {
   $("#sk-regions").innerHTML = Object.entries(D.regions).map(([k, v]) => `<button class="chip" type="button" data-skr="${k}" aria-pressed="false">${esc(v)}</button>`).join("");
   $("#sk-types").innerHTML = D.types.map(([k, lab, col]) => `<button class="chip" type="button" data-skt="${esc(k)}" aria-pressed="false"><span class="sk-dot" style="background:${col}"></span>${esc(lab)}</button>`).join("");
   $("#sk-legend").innerHTML = D.types.map(([, lab, col]) => `<span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="${col}" stroke="#FFFFFF" stroke-width="1.5"/></svg>${esc(lab)}</span>`).join("")
-    + `<span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="#B3382C" stroke-width="1.6"/></svg>Stocked within 7 days</span>`;
+    + `<span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="#B3382C" stroke-width="1.6"/></svg>Stocked within 7 days</span><span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" fill="#33463B"/><text x="8" y="11.4" text-anchor="middle" font-size="9.5" font-weight="600" fill="#fff">3</text></svg>Several waters: tap to zoom in</span>`;
   $("#sk-note").innerHTML = `Pins are approximate. "Week of" dates are Sundays; the truck comes within five days. Weather and water levels move stockings, so <a href="${esc(D.source)}" target="_blank" rel="noopener">check ${esc(D.agency)}</a> before you drive.`;
   if (D.hatchery) $("#sk-note").innerHTML = `Pins are approximate, and a few mark only the county. These are ${esc(D.agency)}'s scheduled dates; weather can move a truck. Hatchery Supported waters aren't on this map: the state publishes them only as a <a href="${esc(D.hatchery)}" target="_blank" rel="noopener">PDF lookup by county</a>. Its <a href="${esc(D.daily)}" target="_blank" rel="noopener">daily update</a> shows what was stocked this week. <a href="${esc(D.source)}" target="_blank" rel="noopener">Check ${esc(D.agency)}</a> before you drive.`;
   return true;
@@ -4071,106 +4191,62 @@ function skRow({ L, next, mi }, t0) {
   </button></li>`;
 }
 
-/* Stocking map: a plain projection of Tennessee (it's small enough that a cosine-scaled
-   equirectangular map reads right). On phones the map is taller than the state and opens zoomed
-   in on the club, so pins are big enough to tap. */
+/* Stocking map: the site's drawn map (public/drawn-map.js, shared with the shops page) with a pin per stocked water. Waters
+   the filters leave out aren't drawn, and pins that would overlap gather into a number. */
+function loadDrawnMap() {
+  if (window.DrawnMap) return Promise.resolve();
+  if (!SK.loading.map) SK.loading.map = new Promise((res, rej) => {
+    const el = document.createElement("script"); el.src = "/drawn-map.js";
+    el.onload = () => (window.DrawnMap ? res() : rej(new Error("empty"))); el.onerror = () => { SK.loading.map = null; el.remove(); rej(new Error("load")); };
+    document.head.appendChild(el);
+  });
+  return SK.loading.map;
+}
 function skBuild() {
-  const D = SK.data, host = $("#sk-map");
-  const narrow = host.clientWidth < 640;
-  const b = D.bounds || [-90.45, -81.5, 34.85, 36.8], B = { x0: b[0], x1: b[1], y0: b[2], y1: b[3] }, K = Math.cos(35.8 * RAD);
-  const W = 960, sc = W / ((B.x1 - B.x0) * K), Hc = (B.y1 - B.y0) * sc;
-  const VH = narrow ? Math.round(W * 0.66) : Math.round(Hc), oy = (VH - Hc) / 2;
-  SK.proj = (lon, lat) => [(lon - B.x0) * K * sc, oy + (B.y1 - lat) * sc];
-  const line = (pts) => "M" + pts.map(([lon, lat]) => SK.proj(lon, lat).map((v) => v.toFixed(1)).join(",")).join("L");
-  const state = line(D.outline) + "Z";
-  let grat = "";
-  for (let lon = Math.ceil(B.x0); lon <= B.x1; lon++) grat += line([[lon, B.y0], [lon, B.y1]]);
-  for (let lat = 35; lat <= 36.5; lat += 0.5) grat += line([[B.x0, lat], [B.x1, lat]]);
+  const D = SK.data, host = $("#sk-map"), narrow = host.clientWidth < 640;
+  const b = D.bounds || [-90.45, -81.5, 34.85, 36.8], B = { x0: b[0], x1: b[1], y0: b[2], y1: b[3] };
+  const f = DrawnMap.frame(B, 960, narrow ? 860 : 960 * Math.max(0.4, (B.y1 - B.y0) / ((B.x1 - B.x0) * 0.813)));
+  SK.proj = f.proj;
   const c = homeLL(), [ccx, ccy] = c ? SK.proj(c.lon, c.lat) : [0, 0];
-  const pins = D.waters.map((L) => { const [x, y] = SK.proj(L.lon, L.lat); return `<circle class="sk-ring" data-w="${L.id}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="none" stroke="#B3382C" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`; }).join("")
-    + D.waters.map((L) => { const [x, y] = SK.proj(L.lon, L.lat); return `<circle class="sk-pin" data-w="${L.id}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${SK.tcol[L.primary]}" stroke="#FFFFFF" stroke-width="1.3" vector-effect="non-scaling-stroke"/>`; }).join("");
-  const cities = D.cities.map(([n, lat, lon]) => { const [x, y] = SK.proj(lon, lat); return `<g class="sk-city" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2" fill="#0C1A14"/><text x="${x.toFixed(1)}" y="${y.toFixed(1)}">${esc(n)}</text></g>`; }).join("");
   const old = $("#sk-svg"); if (old) old.remove();
-  host.insertAdjacentHTML("afterbegin", `<svg id="sk-svg" viewBox="0 0 ${W} ${VH}" role="img" aria-label="Map of ${esc(D.mapName || "Tennessee")}'s stocked trout waters. The list below has every water.">
-    <defs><clipPath id="sk-clip"><path d="${state}"/></clipPath></defs>
-    <rect width="${W}" height="${VH}" fill="#E6EDF0"/>
-    <g id="sk-z">
-      <path d="${state}" fill="#F4F5F1" stroke="#0F6B4F" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
-      <path d="${grat}" fill="none" stroke="#D3DCE0" stroke-width="0.6" stroke-dasharray="2 3" vector-effect="non-scaling-stroke" clip-path="url(#sk-clip)"/>
-      <g id="sk-pins">${pins}</g>
-      <g id="sk-cities" font-family="Inter, system-ui, sans-serif" fill="#55655C" stroke="#F4F5F1" paint-order="stroke" stroke-linejoin="round" pointer-events="none">${cities}</g>
-      ${c ? `<path id="sk-club" data-x="${ccx.toFixed(1)}" data-y="${ccy.toFixed(1)}" fill="#8DA096" stroke="#FFFFFF" stroke-width="1.2" vector-effect="non-scaling-stroke" pointer-events="none"/>` : ""}
-    </g>
-  </svg>`);
+  host.insertAdjacentHTML("afterbegin", DrawnMap.markup("sk-svg", f, [D.state], `Drawn map of ${D.mapName || "Tennessee"}'s stocked trout waters. The list below has every water.`,
+    c ? `<path id="sk-club" data-x="${ccx.toFixed(1)}" data-y="${ccy.toFixed(1)}" style="fill:#26332B;stroke:#fff;stroke-width:1.4" pointer-events="none"/>` : ""));
   const m = $("#sk-map-msg"); if (m) m.remove();
   $("#sk-ctl").hidden = false;
-  SK.svg = $("#sk-svg"); SK.narrow = narrow; SK.built = true; SK.H = VH; SK.Hc = Hc; SK.B = B;
-  SK.pins = [...SK.svg.querySelectorAll(".sk-pin")]; SK.rings = [...SK.svg.querySelectorAll(".sk-ring")];
-  SK.pz = makePanZoom(SK.svg, $("#sk-z"), W, VH, {
-    maxK: 30, onZoom: skZoomed, onHover: skHover, onLeave: skHideTip,
-    onTap: (e) => { const id = skHit(e.clientX, e.clientY, e.pointerType === "mouse" ? 12 : 22); if (id != null) { skHideTip(); openWater(id); } },
-  });
+  SK.svg = $("#sk-svg"); SK.narrow = narrow; SK.built = true; SK.H = f.H; SK.B = B;
+  SK.map = DrawnMap.start(SK.svg, f, { maxK: narrow ? 30 : 16, labelPins: true, gap: 0.02, onPin: (id) => { skHideTip(); openWater(id); }, onHover: skHover, onDraw: skClub });
+  SK.pz = SK.map.pz;
   skHome(false);
 }
-// The opening view: the whole state on wide screens; on phones, filled to height around the club.
+// The opening view: the whole state on wide screens; on phones, half of long Tennessee around the club, or its trout country.
 function skHome(animate) {
   if (!SK.pz) return;
   let z = { k: 1, x: 0, y: 0 };
-  if (SK.narrow) {
-    const c = homeLL(), k = SK.H / SK.Hc, [cx, cy] = c ? SK.proj(Math.max(SK.B.x0 + 1.4, Math.min(SK.B.x1 - 1, c.lon)), c.lat) : [480, SK.H / 2];
+  if (SK.narrow && SK.ds === "TN") {
+    const c = homeLL(), k = 2, [cx, cy] = SK.proj(Math.max(SK.B.x0 + 2.2, Math.min(SK.B.x1 - 2.1, c ? c.lon : -85)), 35.8);
     z = { k, x: 480 - cx * k, y: SK.H / 2 - cy * k };
   }
   if (animate) SK.pz.animateTo(z); else SK.pz.set(z);
 }
-function skZoomed(pz) {
-  const u = pz.unit(); if (!u) return;
-  const big = SK.narrow ? 1.2 : 1;
-  SK.pins.forEach((el) => el.setAttribute("r", ((+el.dataset.w === SK.sel ? 7.5 : 5) * big * u).toFixed(3)));
-  SK.rings.forEach((el) => el.setAttribute("r", (9.5 * big * u).toFixed(3)));
-  const cg = $("#sk-cities");
-  cg.setAttribute("font-size", (13 * u).toFixed(3)); cg.setAttribute("stroke-width", (3 * u).toFixed(3));
-  cg.querySelectorAll(".sk-city").forEach((g) => {
-    g.querySelector("circle").setAttribute("r", (2.4 * u).toFixed(3));
-    const t = g.querySelector("text");
-    t.setAttribute("x", (+g.dataset.x + 5 * u).toFixed(2)); t.setAttribute("y", (+g.dataset.y - 4 * u).toFixed(2));
-  });
-  const cl = $("#sk-club");
-  if (cl) { const x = +cl.dataset.x, y = +cl.dataset.y, r = 7 * u; cl.setAttribute("d", `M${x},${y - r}L${x + r},${y}L${x},${y + r}L${x - r},${y}Z`); }
+function skClub(u) {
+  const cl = $("#sk-club"); if (!cl) return;
+  const x = +cl.dataset.x, y = +cl.dataset.y, r = 7 * u; cl.setAttribute("d", `M${x},${y - r}L${x + r},${y}L${x},${y + r}L${x - r},${y}Z`);
 }
 function skPaint(visible, t0) {
   if (!SK.built) return;
-  const L = SK.data.waters;
-  SK.pins.forEach((el) => {
-    const id = +el.dataset.w, on = visible.has(id);
-    el.setAttribute("opacity", on ? 1 : 0.15);
-    el.setAttribute("stroke", id === SK.sel ? "#0C1A14" : "#FFFFFF");
-    el.setAttribute("stroke-width", id === SK.sel ? 2.4 : 1.3);
-  });
-  SK.rings.forEach((el) => { const id = +el.dataset.w; el.setAttribute("display", visible.has(id) && skSoon(L[id], t0) ? "inline" : "none"); });
-  // Matching pins draw on top of the dimmed ones.
-  const g = $("#sk-pins");
-  SK.pins.filter((el) => visible.has(+el.dataset.w)).forEach((el) => g.appendChild(el));
-  const sel = SK.pins.find((el) => +el.dataset.w === SK.sel); if (sel) g.appendChild(sel);
-  SK.pz.apply();
+  const show = SK.data.waters.filter((L) => visible.has(L.id) || L.id === SK.sel);
+  SK.map.pins(show.map((L) => ({ id: L.id, lon: L.lon, lat: L.lat, color: SK.tcol[L.primary], label: L.name, ring: skSoon(L, t0) })), SK.sel);
 }
-function skHit(cx, cy, tol) {
-  const t0 = todayStr(), vis = new Set(skVisible(t0).map((v) => v.L.id));
-  let best = null, bd = tol;
-  SK.data.waters.forEach((L) => {
-    const [px, py] = SK.proj(L.lon, L.lat), [sx, sy] = SK.pz.screenOf(px, py);
-    const d = Math.hypot(sx - cx, sy - cy) * (vis.has(L.id) ? 1 : 1.8);
-    if (d < bd) { bd = d; best = L.id; }
-  });
-  return best;
-}
-function skHideTip() { const t = $("#sk-tip"); if (t) t.hidden = true; if (SK.svg) SK.svg.style.cursor = ""; }
-function skHover(e) {
-  const id = skHit(e.clientX, e.clientY, 12), tip = $("#sk-tip");
-  if (id == null) { skHideTip(); return; }
-  const L = SK.data.waters[id], t0 = todayStr(), n = skNext(L, t0), box = $("#sk-map").getBoundingClientRect();
-  tip.textContent = L.name + " · " + (n ? evLabel(n) : L.months.length ? "monthly" : SK.over ? "scheduled " + evLabel(L.ev[L.ev.length - 1]) : "done for the season");
-  tip.style.left = (e.clientX - box.left) + "px"; tip.style.top = (e.clientY - box.top) + "px";
-  tip.hidden = false; SK.svg.style.cursor = "pointer";
+function skHideTip() { const t = $("#sk-tip"); if (t) t.hidden = true; }
+function skHover(m) {
+  const tip = $("#sk-tip"); if (!m) { skHideTip(); return; }
+  const [sx, sy] = SK.pz.screenOf(m.x, m.y), box = $("#sk-map").getBoundingClientRect();
+  if (m.ids.length > 1) tip.textContent = `${m.ids.length} waters. Click to zoom in.`;
+  else {
+    const L = SK.data.waters[m.ids[0]], n = skNext(L, todayStr());
+    tip.textContent = L.name + " · " + (n ? evLabel(n) : L.months.length ? "monthly" : SK.over ? "scheduled " + evLabel(L.ev[L.ev.length - 1]) : "done for the season");
+  }
+  tip.style.left = (sx - box.left) + "px"; tip.style.top = (sy - box.top) + "px"; tip.hidden = false;
 }
 function openWater(id) {
   SK.sel = id;
@@ -4251,7 +4327,7 @@ async function skShow(id) {
   SK.sel = id;
   renderStockingTab();
   const L = SK.data.waters[id], [px, py] = SK.proj(L.lon, L.lat);
-  SK.pz.centerOn(px, py, Math.max(SK.pz.Z.k, SK.narrow ? 6 : 5));
+  SK.pz.centerOn(px, py, Math.max(SK.pz.Z.k, SK.narrow ? 7 : 5));
   const el = $("#sk-map"), r = el.getBoundingClientRect();
   if (r.top < 60 || r.bottom > window.innerHeight) el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
 }
@@ -4366,7 +4442,8 @@ function openSheet(mode, data = {}) {
   else if (mode === "club") body.innerHTML = clubSheetMarkup();
   else if (mode === "new") body.innerHTML = newClubMarkup();
   else if (mode === "created") body.innerHTML = createdMarkup(data);
-  else if (mode === "species") body.innerHTML = speciesSheetMarkup(data.sp);
+  else if (mode === "species") { TM.edit = ""; body.innerHTML = speciesSheetMarkup(data.sp); }
+  else if (mode === "log") { body.innerHTML = logSheetMarkup(); renderLogList(); }
   else if (mode === "invite") body.innerHTML = inviteSheetMarkup();
   if (!dlg().open) { try { dlg().showModal(); } catch (e) { dlg().setAttribute("open", ""); } }
   const sc = $(".sh-scroll", body); if (sc) sc.scrollTop = 0;
@@ -4377,7 +4454,7 @@ function openSheet(mode, data = {}) {
   if (mode === "club") { const f = $("#club-form"); if (f) wireClubFields(f, false); updateMembersList(); if ($("#acct-g")) renderGoogleButton($("#acct-g")); }
 }
 function closeSheet() {
-  S.sheet = null;
+  S.sheet = null; const bar = $(".lg-bar"); if (bar) bar.remove();
   if (dlg().open) dlg().close();
 }
 function sheetTop(label) {
@@ -4849,7 +4926,18 @@ document.addEventListener("click", async (e) => {
     case "tm-save": await saveMapImage(); break;
     case "tm-share": await shareCard(a.dataset.size === "story" ? "story" : "post"); break;
     case "tm-show": await showOnMap(a.dataset.sp); break;
-    case "tm-del": await act("catch.delete", { id: a.dataset.k }, "Catch removed"); break;
+    case "tm-log": openSheet("log"); break;
+    case "tm-got": await logFish(); break;
+    case "tm-photo": pickPhoto(a.dataset.k || ""); break;
+    case "tm-hero": await trout({ op: "hero", species: S.sheet.sp, id: a.dataset.k || "" }); break;
+    case "tm-edit": TM.edit = a.dataset.k; updateSpeciesSheet(); break;
+    case "tm-today": $("#k-date").value = todayStr(); break;
+    case "tm-del": {
+      const c = (S.catches || []).find((k) => k.id === a.dataset.k);
+      if (c && c.photo && !confirm("Delete this fish and its photo?")) break;
+      if (await trout({ op: "remove", id: a.dataset.k })) toast("Removed");
+      break;
+    }
     case "copy-announce": copyText($("#announce-text").value, $("#announce"), "Copied. Paste it into your group text."); break;
     case "done-announce": { const el = $("#announce"); if (el) el.remove(); if (S.sheet) S.sheet.justPosted = false; break; }
     case "copy-created": copyText($("#created-text").value, null, "Copied. Paste it into your group text."); break;
@@ -4870,6 +4958,7 @@ document.addEventListener("keydown", (e) => {
 });
 document.addEventListener("input", (e) => {
   if (e.target.id === "tp-q") tpGrow();
+  else if (e.target.id === "lg-q") renderLogList();
   else if (e.target.id === "tm-q") { TM.q = e.target.value; renderChecklist(); }
   else if (e.target.id === "sk-q") { SK.q = e.target.value; renderStockingTab(); }
   else if (e.target.id === "ga-q") { GA.q = e.target.value; renderGA(); }
@@ -4908,7 +4997,7 @@ document.addEventListener("submit", async (e) => {
     else if (id === "name-form") await submitName();
     else if (id === "new-form") await submitNewClub(e.target);
     else if (id === "club-form") await submitClubDetails(e.target);
-    else if (id === "catch-form") await submitCatch();
+    else if (id === "catch-form") await submitCatch(e.target);
   } finally { if (btn && btn.isConnected) btn.disabled = false; }
 });
 
@@ -5031,7 +5120,6 @@ async function loadClub(cid) {
     S.profiles = {};
     S.trips = new Map(out.trips.map((t) => [t.id, { ...t, seats: typeof t.seats === "number" ? t.seats : null, kind: t.kind === "hunt" ? "hunt" : "fish" }]));
     S.rsvps = out.rsvps; S.comments = out.comments; S.reports = out.reports;
-    S.catches = Array.isArray(out.catches) ? out.catches : []; S.catchIdx = null;
     S.loaded = { trips: true, members: true };
     S.connected = true;
     scheduleRender();
@@ -5129,6 +5217,7 @@ async function boot() {
     else if (S.auth && a.user) { S.auth.user = a.user; saveAuth(); }
   } catch (e) { S.connected = false; }
   if (S.connected && !S.auth && legacySessions().length) await restoreLegacy();
+  loadTrout();
   await loadDirectory();
   S.booting = false;
   afterBoot();
@@ -5158,7 +5247,7 @@ function gaLoad() {
 }
 async function ensureGA() {
   if (GA.data) return true;
-  try { await gaLoad(); }
+  try { await Promise.all([gaLoad(), loadDrawnMap()]); }
   catch (e) {
     const m = $("#ga-map-msg");
     if (m) m.innerHTML = `The schedule didn't load. <button class="linkbtn" type="button" data-act="ga-retry">Try again</button>`;
@@ -5314,56 +5403,41 @@ function gaRow(w) {
   </button></li>`;
 }
 
-/* The map: north Georgia on a plain projection, a numbered circle per county. On phones it opens
+/* The map: north Georgia on the site's drawn map (public/drawn-map.js), a numbered circle per county. On phones it opens
    zoomed in on the mountains, where nearly every water is, so the circles are big enough to tap. */
 function gaBuild() {
-  const D = GA.data, host = $("#ga-map");
-  const narrow = host.clientWidth < 640;
-  const B = { x0: -85.65, x1: -82.0, y0: 33.5, y1: 35.05 }, K = Math.cos(34.3 * RAD);
-  const W = 960, sc = W / ((B.x1 - B.x0) * K), Hc = (B.y1 - B.y0) * sc;
-  const VH = narrow ? Math.round(W * 0.78) : Math.round(Hc), oy = (VH - Hc) / 2;
-  GA.proj = (lon, lat) => [(lon - B.x0) * K * sc, oy + (B.y1 - lat) * sc];
-  const line = (pts) => "M" + pts.map(([lon, lat]) => GA.proj(lon, lat).map((v) => v.toFixed(1)).join(",")).join("L");
-  const outline = line(D.outline) + "Z";
-  let grat = "";
-  for (let lon = -85; lon <= -82; lon++) grat += line([[lon, B.y0], [lon, B.y1]]);
-  for (let lat = 34; lat <= 35; lat += 0.5) grat += line([[B.x0, lat], [B.x1, lat]]);
+  const host = $("#ga-map"), narrow = host.clientWidth < 640;
+  const f = DrawnMap.frame({ x0: -85.75, x1: -82.35, y0: 33.6, y1: 35.12 }, 960, narrow ? 860 : 540);
+  GA.proj = f.proj;
   const marks = Object.entries(GA.cc).map(([c, [lat, lon]]) => {
-    const [x, y] = GA.proj(lon, lat);
-    return `<g class="ga-mk" data-c="${esc(c)}" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}"><circle class="ga-c" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" fill="#2E6B45" stroke="#FFFFFF" stroke-width="1.5" vector-effect="non-scaling-stroke"/><circle class="ga-ring" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="14" fill="none" stroke="#B3382C" stroke-width="1.6" vector-effect="non-scaling-stroke" display="none" pointer-events="none"/><text x="${x.toFixed(1)}" y="${y.toFixed(1)}" dy=".35em" text-anchor="middle" fill="#FFFFFF" font-family="Inter, system-ui, sans-serif" font-weight="600" pointer-events="none"></text><text class="ga-nm" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" fill="#55655C" stroke="#F4F5F1" paint-order="stroke" stroke-linejoin="round" font-family="Inter, system-ui, sans-serif" font-weight="500" pointer-events="none">${esc(c)}</text></g>`;
+    const [x, y] = GA.proj(lon, lat), at = `cx="${x.toFixed(1)}" cy="${y.toFixed(1)}"`, xy = `x="${x.toFixed(1)}" y="${y.toFixed(1)}"`;
+    return `<g class="ga-mk" data-c="${esc(c)}" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}"><circle class="ga-c" ${at} r="12" fill="#2E6B45" stroke="#FFFFFF" stroke-width="2" vector-effect="non-scaling-stroke"/><circle class="ga-ring" ${at} r="14" fill="none" stroke="#B3382C" stroke-width="2" vector-effect="non-scaling-stroke" display="none" pointer-events="none"/><text ${xy} dy=".35em" style="fill:#fff;stroke:none;font-family:Inter,system-ui,sans-serif;font-weight:600"></text><text class="ga-nm" ${xy}>${esc(c)}</text></g>`;
   }).join("");
-  const cities = D.cities.map(([n, lat, lon]) => { const [x, y] = GA.proj(lon, lat); return `<g class="ga-city" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2" fill="#0C1A14"/><text x="${x.toFixed(1)}" y="${y.toFixed(1)}">${esc(n)}</text></g>`; }).join("");
   const old = $("#ga-svg"); if (old) old.remove();
-  host.insertAdjacentHTML("afterbegin", `<svg id="ga-svg" viewBox="0 0 ${W} ${VH}" role="img" aria-label="Map of north Georgia with a circle for each county that has stocked trout waters, ringed in red where a stocking was reported in the last 7 days. The lists below have every water.">
-    <defs><clipPath id="ga-clip"><path d="${outline}"/></clipPath></defs>
-    <rect width="${W}" height="${VH}" fill="#E6EDF0"/>
-    <g id="ga-z">
-      <path d="${outline}" fill="#F4F5F1" stroke="#0F6B4F" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
-      <path d="${grat}" fill="none" stroke="#D3DCE0" stroke-width="0.6" stroke-dasharray="2 3" vector-effect="non-scaling-stroke" clip-path="url(#ga-clip)"/>
-      <g id="ga-cities" font-family="Inter, system-ui, sans-serif" fill="#55655C" stroke="#F4F5F1" paint-order="stroke" stroke-linejoin="round" pointer-events="none">${cities}</g>
-      <g id="ga-marks">${marks}</g>
-    </g>
-  </svg>`);
+  host.insertAdjacentHTML("afterbegin", DrawnMap.markup("ga-svg", f, ["GA"], "Drawn map of north Georgia with a circle for each county that has stocked trout waters, ringed in red where a stocking was reported in the last 7 days. The lists below have every water.", `<g id="ga-marks">${marks}</g>`));
   const m = $("#ga-map-msg"); if (m) m.remove();
   $("#ga-ctl").hidden = false;
-  GA.svg = $("#ga-svg"); GA.narrow = narrow; GA.built = true; GA.H = VH;
+  GA.svg = $("#ga-svg"); GA.narrow = narrow; GA.built = true; GA.H = f.H;
   GA.mk = [...GA.svg.querySelectorAll(".ga-mk")];
-  GA.pz = makePanZoom(GA.svg, $("#ga-z"), W, VH, {
-    maxK: 12, onZoom: gaZoomed, onHover: gaHover, onLeave: gaHideTip,
-    onTap: (e) => { const c = gaHit(e.clientX, e.clientY, e.pointerType === "mouse" ? 4 : 12); if (c) { gaHideTip(); gaPickCounty(c); } },
+  const hit = (e, pad) => gaHit(e.clientX, e.clientY, pad);
+  GA.map = DrawnMap.start(GA.svg, f, {
+    maxK: 12, onDraw: gaZoomed,
+    // The county circles and names are this map's own: town and river names keep clear of them.
+    blocks: (u) => GA.mk.map((g) => { const r = (+g.dataset.n ? gaRad(+g.dataset.n) : 5) + 3, x = +g.dataset.x, y = +g.dataset.y, w = Math.max(r, g.dataset.c.length * 3.6), named = g.querySelector(".ga-nm").getAttribute("display") !== "none"; return [x - (named ? w : r) * u, y - r * u, x + (named ? w : r) * u, y + (r + (named ? 15 : 0)) * u]; }),
+    onHoverAt: (e) => gaHover(e), onLeave: gaHideTip, onTapAt: (e) => { const c = hit(e, e.pointerType === "mouse" ? 4 : 12); if (c) { gaHideTip(); gaPickCounty(c); } },
   });
+  GA.pz = GA.map.pz;
   gaHome(false);
 }
 // The opening view: all of north Georgia on wide screens; on phones, filled to height around the mountain counties.
 function gaHome(animate) {
   if (!GA.pz) return;
   let z = { k: 1, x: 0, y: 0 };
-  if (GA.narrow) { const k = 2.1, [cx, cy] = GA.proj(-83.9, 34.68); z = { k, x: 480 - cx * k, y: GA.H / 2 - cy * k }; }
+  if (GA.narrow) { const k = 1.75, [cx, cy] = GA.proj(-83.95, 34.68); z = { k, x: 480 - cx * k, y: GA.H / 2 - cy * k }; }
   if (animate) GA.pz.animateTo(z); else GA.pz.set(z);
 }
 const gaRad = (n) => (8 + 2.2 * Math.sqrt(Math.max(n, 1))) * (GA.narrow ? 1.1 : 1);   // screen pixels
-function gaZoomed(pz) {
-  const u = pz.unit(); if (!u) return;
+function gaZoomed(u, pz) {
   const picked = gaPicked();
   GA.mk.forEach((g) => {
     const n = +g.dataset.n || 0, r = n ? gaRad(n) * u : 5 * u;
@@ -5375,14 +5449,7 @@ function gaZoomed(pz) {
     nm.setAttribute("display", !GA.narrow || pz.Z.k >= 2.6 || on ? "inline" : "none");
     nm.setAttribute("font-size", (11.5 * u).toFixed(3)); nm.setAttribute("stroke-width", (3 * u).toFixed(3));
     nm.setAttribute("y", (+g.dataset.y + r + 12.5 * u).toFixed(2));
-    nm.setAttribute("fill", on ? "#0C1A14" : "#55655C"); nm.setAttribute("font-weight", on ? 700 : 500);
-  });
-  const cg = $("#ga-cities");
-  cg.setAttribute("font-size", (13 * u).toFixed(3)); cg.setAttribute("stroke-width", (3 * u).toFixed(3));
-  cg.querySelectorAll(".ga-city").forEach((g) => {
-    g.querySelector("circle").setAttribute("r", (2.4 * u).toFixed(3));
-    const t = g.querySelector("text");
-    t.setAttribute("x", (+g.dataset.x + 5 * u).toFixed(2)); t.setAttribute("y", (+g.dataset.y - 4 * u).toFixed(2));
+     nm.style.fontWeight = on ? 700 : 400;
   });
 }
 // The county of the picked water or the picked county is drawn dark and on top.
@@ -5548,7 +5615,7 @@ async function gaShow(s) {
   const fliesText = (fl) => (fl || []).map((f) => f.name + (f.size ? " " + f.size : "")).join(", ");
 
   const css = `
-.sx-btn{font:500 .85rem/1 var(--caps);letter-spacing:0;background:var(--paper);border:1px solid var(--hair);border-radius:8px;color:var(--ink);padding:9px 12px;cursor:pointer;display:inline-flex;gap:8px;align-items:center;flex:none}
+.sx-btn{text-decoration:none;font:500 .85rem/1 var(--caps);letter-spacing:0;background:var(--paper);border:1px solid var(--hair);border-radius:8px;color:var(--ink);padding:9px 12px;cursor:pointer;display:inline-flex;gap:8px;align-items:center;flex:none}
 .sx-btn:hover{border-color:var(--green);color:var(--green)}
 .sx-dot{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--oxblood);color:#fff;font:600 .68rem/1 var(--body);letter-spacing:0}
 .sx-tabs{display:flex;gap:18px;border-bottom:1px solid var(--hair);padding:0 22px;flex:none}
@@ -5620,8 +5687,8 @@ async function gaShow(s) {
     const hasShop = SH.mine && (SH.mine.shops.length || SH.mine.admin);
     const tab = (k, label, extra) => `<button class="sx-tab" type="button" role="tab" data-sx="tab" data-tab="${k}" aria-selected="${SH.tab === k}">${label}${extra || ""}</button>`;
     const hasGuide = SH.myGuide && SH.myGuide.guide;
-    return `<div class="sh-top"><span class="lab">Shops and guides</span><button class="icon-btn" type="button" data-sx="close" aria-label="Close">×</button></div>
-      <div class="sx-tabs" role="tablist">${tab("messages", "Messages", SH.unread ? ` <span class="sx-dot">${SH.unread}</span>` : "")}${tab("shops", "Shops")}${tab("guides", "Guides")}${hasShop ? tab("mine", "My shop") : ""}${tab("gprofile", hasGuide ? "My guide page" : "I'm a guide")}</div>`;
+    return `<div class="sh-top"><span class="lab">Messages</span><button class="icon-btn" type="button" data-sx="close" aria-label="Close">×</button></div>
+      <div class="sx-tabs" role="tablist">${tab("messages", "Messages", SH.unread ? ` <span class="sx-dot">${SH.unread}</span>` : "")}${hasShop ? tab("mine", "My shop") : ""}${tab("gprofile", hasGuide ? "My guide page" : "I'm a guide")}</div>`;
   }
 
   function paint() {
@@ -5983,7 +6050,8 @@ async function gaShow(s) {
   // ---------- unread badge ----------
   function setBadge() {
     if (!btn) return;
-    btn.innerHTML = `Shops &amp; guides${SH.unread ? ` <span class="sx-dot" aria-label="${SH.unread} unread">${SH.unread}</span>` : ""}`;
+    // The button is a link to the shops and guides map. Unread messages take it over until they're read.
+    btn.innerHTML = SH.unread ? `Messages <span class="sx-dot" aria-label="${SH.unread} unread">${SH.unread}</span>` : "Shops &amp; guides";
   }
   async function refreshUnread() {
     if (!signedIn()) { SH.unread = 0; setBadge(); return; }
@@ -5993,9 +6061,9 @@ async function gaShow(s) {
   function sync(view) {
     const show = view === "tools" || (view === "club" && typeof kinds === "function" && kinds() !== "hunt");   // also in the tools open to everyone
     if (!btn) {
-      btn = document.createElement("button");
-      btn.className = "sx-btn"; btn.type = "button"; btn.id = "shop-btn"; btn.textContent = "Shops & guides";
-      btn.addEventListener("click", () => open(SH.unread ? "messages" : "shops"));
+      btn = document.createElement("a");
+      btn.className = "sx-btn"; btn.href = "/shops"; btn.id = "shop-btn"; btn.textContent = "Shops & guides";
+      btn.addEventListener("click", (e) => { if (SH.unread) { e.preventDefault(); open("messages"); } });
       const me = document.getElementById("me-btn");
       if (me && me.parentNode) me.parentNode.insertBefore(btn, me);
       document.head.append(Object.assign(document.createElement("style"), { textContent: css }));
