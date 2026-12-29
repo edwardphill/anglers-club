@@ -41,9 +41,9 @@ a{color:var(--green)}
 .club-in{display:flex;flex-direction:column;align-items:center;gap:14px;padding-block:36px 0;text-align:center}
 .club-in::after{content:"";align-self:stretch;height:5px;border-top:1px solid var(--brass);border-bottom:1px solid var(--brass);margin-top:6px}
 .brand{display:flex;flex-direction:column;align-items:center;gap:14px;min-width:0}
-.brand-t{min-width:0}#hd-logo{display:block;margin:0 auto 10px}
+.brand-t{min-width:0}
 @font-face{font-family:"Anton TV";src:url(/fonts/anton-tv.woff2) format("woff2");font-display:swap}
-.brand h1.wordmark{font:400 clamp(1.75rem,6.4vw,2.9rem)/1.1 "Anton TV",Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#163B2D}
+.brand h1.wordmark{display:grid;gap:8px;font:400 1rem/1 "Anton TV",Impact,sans-serif;text-transform:uppercase;color:#A8321F}.wordmark b{font-weight:400;font-size:clamp(4.6rem,20vw,6.6rem);letter-spacing:.04em}.wordmark span{font-size:clamp(1.25rem,5.4vw,1.75rem);letter-spacing:.05em}
 .kicker{font:500 .74rem/1.5 var(--caps);letter-spacing:.01em;color:var(--brass-ink);margin-bottom:4px}
 .brand h1{font-size:clamp(2.2rem,6.5vw,3.5rem);line-height:1.05;letter-spacing:.01em;overflow-wrap:anywhere}
 .club-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
@@ -585,7 +585,7 @@ header.club .kicker{color:var(--green)}
       <span class="patch lg" id="hd-patch" hidden></span>
       <div class="brand-t">
         <p class="kicker" id="hd-kicker">Trout stocking · fly picker · fly board</p>
-        <img id="hd-logo" src="/favicon.svg" alt="" width="76" height="76"><h1 id="hd-title" class="wordmark">Tennessee Valley Angler</h1>
+        <h1 id="hd-title" class="wordmark"><b>TVA</b><span>Tennessee Valley Angler</span></h1>
       </div>
     </div>
     <div class="club-acts">
@@ -1349,8 +1349,9 @@ function renderHeader(v) {
   patch.hidden = !inClub;
   if (inClub) { patch.className = "patch lg " + c.kinds; patch.innerHTML = `<span>${esc(crestOf(c.name))}</span>${c.at ? `<span class="yr">${new Date(c.at).getFullYear()}</span>` : ""}`; }
   $("#hd-kicker").textContent = inClub ? [KINDS_LABEL[c.kinds], c.city && c.state ? c.city + ", " + c.state : c.city].filter(Boolean).join(" · ") : v === "tools" ? "Free for everyone" : "Trout stocking · fly picker · fly board";
-  $("#hd-logo").hidden = !!inClub; $("#hd-title").classList.toggle("wordmark", !inClub);
-  $("#hd-title").textContent = inClub ? c.name : "Tennessee Valley Angler";
+  $("#hd-title").classList.toggle("wordmark", !inClub);
+  if (inClub) $("#hd-title").textContent = c.name; else setHTML($("#hd-title"), "<b>TVA</b><span>Tennessee Valley Angler</span>");
+  if (inClub) $("#hd-title")._html = null;
   $("#home-btn").hidden = !inClub && v !== "tools";
   $("#home-btn").textContent = v === "tools" ? "All tools" : "All clubs";
   $("#invite-btn").hidden = v !== "club";
@@ -1373,7 +1374,7 @@ const TOOLS = [
   { group: "soon", name: "Logbook", text: "Past trips keep their catch reports, flies and conditions on the calendar.", tab: "calendar", tag: "Coming soon", c: "#5B6B62", ink: "#FFFFFF" },
   { group: "hunting", name: "Public TN dove fields", text: "A map of TWRA's public dove fields in all four regions.", href: "/dove-fields", tag: "Public page", c: "#9A5B14", ink: "#FFFFFF" },
   { group: "hunting", name: "TN grouse map", text: "A field report on ruffed grouse in Tennessee: range, decline, habitat and sightings on a map.", href: "/grouse", tag: "Public page", c: "#7A3B2E", ink: "#FFFFFF" },
-  { group: "community", name: "The Fly Board", text: "A cork board for your best fish. Add the river, the date and the fly if you like.", href: "/fly-board", tag: "Open to everyone", c: "#8A5A2E", ink: "#FFFFFF" },
+  { group: "community", name: "The Fly Board", text: "A cork board for your best fish. Fresh or salt. Add the water, the date and the fly if you like.", href: "/fly-board", tag: "Open to everyone", c: "#8A5A2E", ink: "#FFFFFF" },
   { group: "community", name: "Forum", text: "Freshwater, saltwater, gear, fly tying, shops and guides. Anyone can read. Add a name to post.", href: "/forum", tag: "Open to everyone", c: "#B4532A", ink: "#FFFFFF" },
   { group: "community", name: "Club calendar", text: "Start a shared trip calendar for your city. Friends can RSVP, talk about each trip and leave catch reports.", act: "new-club", tag: "Start a club", c: "#0F3D2E", ink: "#FFFFFF" },
 ];

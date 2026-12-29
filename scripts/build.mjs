@@ -33,7 +33,7 @@ const seoHead = `<meta name="description" content="${E(HOME_DESC)}">
 <link rel="canonical" href="${E(SITE)}/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website"><meta property="og:site_name" content="${E(BRAND)}"><meta property="og:locale" content="en_US"><meta property="og:title" content="${E(HOME_TITLE)}"><meta property="og:description" content="${E(HOME_DESC)}"><meta property="og:url" content="${E(SITE)}/">
-<meta property="og:image" content="${E(SITE)}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${E(BRAND)} logo: a trout over a river dam">
+<meta property="og:image" content="${E(SITE)}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${E(BRAND)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${E(HOME_TITLE)}"><meta name="twitter:description" content="${E(HOME_DESC)}">
 <script type="application/ld+json">${JSON.stringify(homeLd).replace(/</g, "\\u003c")}</script>`;
 const seoStatic = `<section id="seo-static" class="home">

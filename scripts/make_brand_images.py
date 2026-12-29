@@ -8,15 +8,15 @@ from PIL import Image, ImageDraw, ImageFont
 import io, pathlib, subprocess
 out = pathlib.Path(__file__).resolve().parent.parent / "public"
 INTER, ANTON = "/usr/share/fonts/opentype/inter/", "/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf"
-CREAM, GREEN, MUTED = "#F3E9CF", "#163B2D", "#4B5A50"
-logo = lambda n: Image.open(io.BytesIO(subprocess.run(["rsvg-convert", "-w", str(n), "-h", str(n), str(out / "favicon.svg")], check=True, capture_output=True).stdout)).convert("RGBA")
+CREAM, RED = "#F1E2C4", "#A8321F"
+square = (out / "favicon.svg").read_text().replace(' rx="10"', "").encode()
+logo = lambda n: Image.open(io.BytesIO(subprocess.run(["rsvg-convert", "-w", str(n), "-h", str(n)], input=square, check=True, capture_output=True).stdout)).convert("RGBA")
 
-im = Image.new("RGB", (1200, 630), CREAM); d = ImageDraw.Draw(im)
-m = logo(440); im.paste(m, (64, 95), m)
-for i, w in enumerate(("TENNESSEE", "VALLEY", "ANGLER")): d.text((556, 92 + i * 128), w, font=ImageFont.truetype(ANTON, 118), fill=GREEN)
-d.text((560, 510), "Modern tools for the Southeast angler", font=ImageFont.truetype(INTER + "Inter-Regular.otf", 32), fill=MUTED)
+im = Image.new("RGB", (1200, 630), RED); d = ImageDraw.Draw(im)
+d.text((600, 235), "TVA", font=ImageFont.truetype(ANTON, 330), fill=CREAM, anchor="mm")
+d.text((600, 470), "TENNESSEE VALLEY ANGLER", font=ImageFont.truetype(ANTON, 74), fill=CREAM, anchor="mm")
+d.text((600, 556), "Modern tools for the Southeast angler", font=ImageFont.truetype(INTER + "Inter-Regular.otf", 30), fill="#E3C9A0", anchor="mm")
 im.save(out / "og.png", optimize=True)
 
-ic = Image.new("RGB", (180, 180), CREAM); m = logo(164); ic.paste(m, (8, 8), m)
-ic.save(out / "apple-touch-icon.png", optimize=True)
+logo(180).convert("RGB").save(out / "apple-touch-icon.png", optimize=True)   # the phone rounds the corners itself
 print("wrote og.png and apple-touch-icon.png")

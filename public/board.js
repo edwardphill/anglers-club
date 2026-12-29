@@ -47,7 +47,7 @@
 
   // Choosing the photo comes first, straight from the "Pin a photo" button. Then the print itself is the form: write on it
   // or don't, and pin it. Nothing but the photo is required.
-  var FISH = ["Rainbow trout", "Brown trout", "Brook trout", "Smallmouth bass"];
+  var FISH = ["Rainbow trout", "Brown trout", "Brook trout", "Smallmouth bass", "Redfish"];
   var dlg, photo = null, pick = document.createElement("input"), dated = false, turn = 0;
   pick.type = "file"; pick.accept = "image/*"; pick.id = "fb-file"; pick.hidden = true; document.body.appendChild(pick);
   function choose() { pick.value = ""; pick.click(); }
@@ -59,7 +59,7 @@
       '<div class="fb-w h0">' + line("name", "Name", 'maxlength="30" autocomplete="nickname" autocapitalize="words" enterkeyhint="next"') +
       '<div class="pair">' + line("fish", "Fish", 'maxlength="40" list="fb-fish" autocomplete="off" enterkeyhint="next"') + '<label><input name="inches" inputmode="decimal" maxlength="5" aria-label="Length in inches" enterkeyhint="next"><span>inches</span></label></div>' +
       '<div class="fb-chips" role="group" aria-label="Common fish">' + FISH.map(function (x) { return '<button type="button" aria-pressed="false">' + x + "</button>"; }).join("") + "</div>" +
-      line("river", "River", 'maxlength="50" list="fb-rivers" autocomplete="off" autocapitalize="words" enterkeyhint="next"') + line("fly", "Fly", 'maxlength="50" list="fb-flies" autocomplete="off" enterkeyhint="done"') + line("date", "Date", 'type="date"') + "</div></div>" +
+      line("river", "Water", 'maxlength="50" list="fb-rivers" autocomplete="off" autocapitalize="words" enterkeyhint="next"') + line("fly", "Fly", 'maxlength="50" list="fb-flies" autocomplete="off" enterkeyhint="done"') + line("date", "Date", 'type="date"') + "</div></div>" +
       '<fieldset class="hands"><legend>Handwriting</legend>' + [0, 1, 2, 3].map(function (i) { return '<label class="h' + i + '"><input type="radio" name="hand" value="' + i + '" aria-label="Handwriting ' + (i + 1) + '"' + (i ? "" : " checked") + '>Trout</label>'; }).join("") + "</fieldset>" +
       '<div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div></div>' +
       '<div class="fb-foot"><p class="fb-msg" role="status"></p><p class="hint">Write what you like, or just pin it. Everyone can see the board. The photo\'s location is removed.</p>' +

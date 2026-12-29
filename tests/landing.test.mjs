@@ -91,7 +91,7 @@ ok("the sitemap lists the home page and the product pages with a lastmod");
 const lt = llms({ base, latest: {}, shops: [], guides: [] });
 assert.ok(lt.startsWith("# Tennessee Valley Angler\n\n> ") && lt.includes(HOME_DESC));
 for (const p of PRODUCTS) assert.ok(lt.includes(`[${p.name}](${base}${p.path})`), p.name);
-assert.ok(/rules engine, not a chatbot/.test(lt) && /Nothing on this site is a guarantee/.test(lt));
+assert.ok(/The fly picker is a rules engine/.test(lt) && /Nothing on this site is a guarantee/.test(lt));
 assert.ok(lt.includes("## Fishing tools") && lt.includes("## Hunting") && /transcribes it into a written report for each river/.test(lt));
 ok("llms.txt leads with the one-line description, lists the products with links under fishing and hunting, and says what is and isn't a language model");
 
