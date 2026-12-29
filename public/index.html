@@ -3806,7 +3806,7 @@ async function shareCard(kind) {
   // footer: where it's from, and photo credits the licences require
   g.textAlign = "center";
   g.fillStyle = ink; g.font = "600 30px Inter, system-ui, sans-serif";
-  g.fillText("flyfisher.ai/trout", W / 2, H - (credits.length ? 120 : 84));
+  g.fillText("TVAngler.com/trout", W / 2, H - (credits.length ? 120 : 84));
   g.fillStyle = muted; g.font = "17px Inter, system-ui, sans-serif";
   g.fillText("Ranges: Natural Earth and traced basins.", W / 2, H - (credits.length ? 88 : 56));
   if (credits.length) g.fillText(fitText(g, "Photos via Wikimedia Commons: " + [...new Set(credits)].join(" · "), W - 120), W / 2, H - 62);
@@ -3815,7 +3815,7 @@ async function shareCard(kind) {
   if (!blob) { toast("Couldn't make the image."); return; }
   const file = new File([blob], story ? "trout-life-list-story.png" : "trout-life-list.png", { type: "image/png" });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: "My trout life list", text: `${got} of ${full.length} trout species · flyfisher.ai/trout` }); } catch (e) { /* closed the share sheet */ }
+    try { await navigator.share({ files: [file], title: "My trout life list", text: `${got} of ${full.length} trout species · TVAngler.com/trout` }); } catch (e) { /* closed the share sheet */ }
     return;
   }
   const a = document.createElement("a");

@@ -4,6 +4,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "public",
   "redirects": [
+    { "source": "/:path((?!api/).*)", "has": [{ "type": "host", "value": "(?:www\\.)?flyfisher\\.ai" }], "destination": "https://tvangler.com/:path", "permanent": true },
     { "source": "/fly-picker", "destination": "/picker", "permanent": true },
     { "source": "/ai-fly-guide", "destination": "/trip-planner", "permanent": true },
     { "source": "/forum/c/:old(general|hunting|clubs)", "destination": "/forum", "permanent": false }
