@@ -171,7 +171,7 @@
   function guidesView() {
     if (!SH.guides) return `<p class="muted">Loading guides…</p>`;
     const mine = SH.myGuide && SH.myGuide.guide;
-    const intro = `<p class="hint">Guides list themselves here: where they guide, their Instagram, and the shops they work with. Message one to ask about a trip. They aren't verified by Fly AI, so check the Instagram and ask the shop.</p>`;
+    const intro = `<p class="hint">Guides list themselves here: where they guide, their Instagram, and the shops they work with. Message one to ask about a trip. They aren't verified by Tennessee Valley Angler, so check the Instagram and ask the shop.</p>`;
     const cta = mine ? "" : `<div class="tool-row"><button class="btn ghost small" type="button" data-sx="tab" data-tab="gprofile">I'm a guide: add my page</button></div>`;
     if (!SH.guides.length) return intro + `<p class="muted">No guides are listed yet.</p>` + cta;
     return intro + `<div>${SH.guides.map((g) => guideCard(g, !(mine && mine.id === g.id))).join("")}</div>` + cta;
@@ -182,7 +182,7 @@
     const m = SH.myGuide;
     if (!m) return `<p class="muted">Loading…</p>`;
     if (!m.google) {
-      return `<p class="hint">Guide pages need a Google sign-in, so your page is tied to an account you can always get back into. Your name stays the same.</p>
+      return `<p class="hint">Guide pages need a Google sign-in. Your name stays the same.</p>
         <div id="gd-g" class="g-btn"></div>${S.gcid ? "" : `<p class="muted">Google sign-in isn't set up on this site yet.</p>`}`;
     }
     const g = m.guide || { name: "", city: "", state: "", website: "", instagrams: [], about: "", rivers: [], waters: "", trips: [], years: null, credentials: "", shops: [], status: "active" };
@@ -204,7 +204,7 @@
       <div class="sx-grid"><label>Years guiding<input name="years" inputmode="numeric" maxlength="2" value="${g.years == null ? "" : esc(g.years)}"></label>
         <label>License or credentials<span class="sub">Shown as self-reported.</span><input name="credentials" maxlength="140" value="${esc(g.credentials)}" placeholder="e.g. TN licensed, insured"></label></div>
       <div class="lab-like"><span class="sub">Shops you work with</span>${(SH.shops || []).length ? `<div class="sx-rivers">${SH.shops.map((x) => `<label><input type="checkbox" name="shop_slug" value="${esc(x.slug)}"${listed.has(x.slug) ? " checked" : ""}> ${esc(x.name)}</label>`).join("")}</div>` : `<p class="muted">No shops are listed here yet.</p>`}</div>
-      <label>Other shops<span class="sub">One per line: name | Instagram (optional). Shown as not on Fly AI.</span><textarea name="other_shops" rows="3">${esc(other)}</textarea></label>
+      <label>Other shops<span class="sub">One per line: name | Instagram (optional). Shown as not on Tennessee Valley Angler.</span><textarea name="other_shops" rows="3">${esc(other)}</textarea></label>
       <div class="form-acts"><button class="btn primary" type="submit">${m.guide ? "Save changes" : "Publish my page"}</button></div></form>`;
     if (m.guide) {
       html += `<div class="tool-row">${g.status === "hidden" ? "" : `<button class="btn ghost small" type="button" data-sx="gstatus" data-to="${g.status === "paused" ? "active" : "paused"}">${g.status === "paused" ? "Show my page again" : "Pause my page"}</button>`}
@@ -242,7 +242,7 @@
     return `<section class="sx-card"><div><h2 style="font-size:1.35rem">${esc(s.name)}</h2>
         <p class="muted">${esc(where(s))} · ${s.role === "admin" ? "listed by you, not claimed yet" : esc(s.role)}${s.status === "hidden" ? " · hidden from the site" : ""} · <a href="/shops/${esc(s.slug)}">public page</a></p></div>
       <div class="tool-row"><label class="btn primary small" style="cursor:pointer">Photograph this week's whiteboard<input type="file" accept="image/*" hidden data-sx="photo" data-shop="${esc(s.id)}"></label></div>
-      <p class="hint">${stale(s)}That's all it takes. Fly AI writes a report for each river on the board and describes the photo in words, so search engines and AI tools can read it. You check the text before it goes live.${SH.mine.drafting ? "" : " Drafting is off here, so you'll type it in."}</p>
+      <p class="hint">${stale(s)}Tennessee Valley Angler writes a report for each river on the board. You check the text before it goes live.${SH.mine.drafting ? "" : " Drafting is off here, so you'll type it in."}</p>
       ${reports ? `<div>${reports}</div>` : `<p class="muted">No reports yet.</p>`}
       ${owner ? `<details><summary>Shop details and people</summary>${detailsForm(s)}</details>` : ""}
       ${SH.mine.admin ? `<div class="tool-row"><button class="btn ghost small" type="button" data-sx="hide" data-shop="${esc(s.id)}" data-to="${s.status === "hidden" ? "active" : "hidden"}">${s.status === "hidden" ? "Show on the site" : "Hide from the site"}</button></div>` : ""}
@@ -299,7 +299,7 @@
     const d = SH.draft, n = d.items.length;
     return `<div class="tool-row"><button class="btn ghost small" type="button" data-sx="cancel-draft">← Cancel</button></div>
       <h2 style="font-size:1.4rem">${d.id ? "Edit the report" : n > 1 ? `Check the ${n} reports` : "Check the report"}</h2>
-      ${d.error ? `<p class="hint">${esc(d.error)}</p>` : `<p class="hint">Fly AI read the photo and wrote ${n > 1 ? "a report for each river on it" : "this report"}. Fix anything that's off, then publish. Nothing goes live until you do.</p>`}
+      ${d.error ? `<p class="hint">${esc(d.error)}</p>` : `<p class="hint">Tennessee Valley Angler read the photo and wrote ${n > 1 ? "a report for each river on it" : "this report"}. Fix anything that's off, then publish. Nothing goes live until you do.</p>`}
       ${d.photo ? `<img class="sx-ph" src="${esc(d.photo)}" alt="${esc(d.alt || "Report photo")}">` : ""}
       <form class="f" data-sx-form="report_save" autocomplete="off">
         ${d.photo ? `<label>The photo, in words<span class="sub">A photo can't be read by search engines or AI tools, so this goes with it as its text description.</span><textarea name="photo_alt" rows="2" maxlength="300">${esc(d.alt || "")}</textarea></label>` : ""}
@@ -334,7 +334,7 @@
     try {
       const img = await toJpeg(file);
       const out = await spost("report_photo", { shop, image: img.b64 });
-      const why = { drafting_off: "Drafting is off, so fill the report in by hand.", not_a_report: "That doesn't look like a fishing report. Fill it in by hand, or try another photo.", upstream_error: "Fly AI couldn't read it just now. Fill it in by hand.", rate_limited: "Fly AI is busy. Fill it in by hand.", no_draft: "Fly AI couldn't read it. Fill it in by hand." }[out.draftError] || "";
+      const why = { drafting_off: "Drafting is off, so fill the report in by hand.", not_a_report: "That doesn't look like a fishing report. Fill it in by hand, or try another photo.", upstream_error: "Tennessee Valley Angler couldn't read it just now. Fill it in by hand.", rate_limited: "Tennessee Valley Angler is busy. Fill it in by hand.", no_draft: "Tennessee Valley Angler couldn't read it. Fill it in by hand." }[out.draftError] || "";
       SH.draft = { shop, photoId: out.photoId, photo: img.url, alt: out.description || "", items: out.drafts && out.drafts.length ? out.drafts : [{}], error: why };
       SH.note = "";
     } catch (e) { SH.err = e.message; SH.note = ""; }

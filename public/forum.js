@@ -126,7 +126,7 @@
         panel.setAttribute("data-on", "1");
         call("/api/forum?op=reported", "GET").then(function (j) {
           var list = document.getElementById("fx-mod-list");
-          var rows = [].concat(j.threads.map(function (t) { return { kind: "thread", id: t.id, text: t.title + " — " + t.body, by: t.by, hidden: t.hidden, reports: t.reports, author: t.author }; }),
+          var rows = [].concat(j.threads.map(function (t) { return { kind: "thread", id: t.id, text: t.title + ": " + t.body, by: t.by, hidden: t.hidden, reports: t.reports, author: t.author }; }),
             j.posts.map(function (p) { return { kind: "post", id: p.id, text: p.body, by: p.by, hidden: p.hidden, reports: p.reports, author: p.author }; }));
           if (!rows.length) { list.textContent = "Nothing hidden or reported."; panel.hidden = false; return; }
           var ul = el("ul");

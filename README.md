@@ -1,4 +1,4 @@
-# Fly AI
+# Tennessee Valley Angler
 
 AI tools for fly fishing: a trip planner, an AI fly fishing picker (the Fly Picker, a rules engine over hatch charts and dated reports, not a chatbot), and a way for fly shops to publish weekly river reports that search engines and AI tools can read. It also runs fishing and hunting trip calendars for clubs in any city. There is no sign-in and no club password: anyone can look around, and the first time someone posts a trip, RSVPs, comments or asks the trip planner they type a name, which is saved on that device. Anyone can start a club for their town and text the link to the crew, who can then:
 

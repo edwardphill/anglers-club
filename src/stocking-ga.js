@@ -123,7 +123,7 @@ function renderGA() {
   const run = GA.run, readOn = run && run.okAt ? fmtD(ymd(new Date(run.okAt)), { month: "short", day: "numeric" }) : "";
   const status = !run ? "" : run.ok ? ` The report was last read ${esc(readOn)}${run.week ? " and covers " + esc(gaWeek(run.week)) : ""}.`
     : readOn ? ` The last try at reading the report failed, so this is what it said on ${esc(readOn)}${run.week ? " (" + esc(gaWeek(run.week)) + ")" : ""}.` : " The report hasn't been read yet.";
-  $("#ga-note").innerHTML = `Georgia's report lists counties, not coordinates, so each circle sits at a county seat and does not mark a water. The map shows north Georgia, where the trout waters are. Every date and name here is as the state printed it in its <a href="${esc(D.weekly)}" target="_blank" rel="noopener">weekly stocking report</a>; a water the report names that isn't on the sheet is listed as printed. A past date doesn't predict the next one.${status} <a href="${esc(D.page)}" target="_blank" rel="noopener">${esc(D.agency)}'s trout page</a> has the current stream map. <a href="${esc(D.source)}" target="_blank" rel="noopener">Check ${esc(D.agency)}</a> before you drive.`;
+  $("#ga-note").innerHTML = `Georgia's report only names counties, so each circle sits at a county seat. The map shows north Georgia, where the trout waters are. Every date and name here is as the state printed it in its <a href="${esc(D.weekly)}" target="_blank" rel="noopener">weekly stocking report</a>; a water the report names that isn't on the sheet is listed as printed. A past date doesn't predict the next one.${status} <a href="${esc(D.page)}" target="_blank" rel="noopener">${esc(D.agency)}'s trout page</a> has the current stream map. <a href="${esc(D.source)}" target="_blank" rel="noopener">Check ${esc(D.agency)}</a> before you drive.`;
 
   // Reported stockings, newest first.
   const vis = ev ? ev.map((e, i) => [e, i]).filter(([e]) => gaEvMatch(e, t0)) : [], CAP = 200;
@@ -304,7 +304,7 @@ function gaActions(d, name, cs) {
     <a class="btn ghost small" href="${esc(gaMapsLink(name, cs))}" target="_blank" rel="noopener">Google Maps</a>
   </div>`;
 }
-const gaCaveat = (D) => `<p class="hint">Georgia reports a stocking after it happens, in its <a href="${esc(D.weekly)}" target="_blank" rel="noopener">weekly stocking report</a>, so a date is one that already went by and doesn't predict the next. The map marks the county, not the water. <a href="${esc(D.source)}" target="_blank" rel="noopener">Check ${esc(D.agency)}</a> before you drive.</p>`;
+const gaCaveat = (D) => `<p class="hint">Georgia reports a stocking after it happens, in its <a href="${esc(D.weekly)}" target="_blank" rel="noopener">weekly stocking report</a>, so these dates have already passed. The map marks counties. <a href="${esc(D.source)}" target="_blank" rel="noopener">Check ${esc(D.agency)}</a> before you drive.</p>`;
 function gaSheetMarkup(id) {
   const D = GA.data, w = D && D.waters[id];
   if (!w) return sheetTop("Stocking") + `<div class="sh-scroll"><p class="muted">That water isn't on the schedule.</p></div>`;

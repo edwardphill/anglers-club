@@ -1,5 +1,5 @@
 // Signing in, once, for every public page: a button in the header and one dialog, with Google or just a name. The session
-// is the same one the Fly AI app uses (localStorage "nac-auth", from /api/auth). Pages use window.FlyAuth:
+// is the same one the Tennessee Valley Angler app uses (localStorage "nac-auth", from /api/auth). Pages use window.FlyAuth:
 //   get()          { token, user } or null         ready        resolves when the saved session has been checked
 //   ask(why)       opens the dialog if nobody is signed in; resolves true once someone is
 //   google(box)    draws Google's button in box    on(fn)       runs fn(get()) after every change
