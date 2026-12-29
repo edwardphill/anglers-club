@@ -454,8 +454,8 @@
   // ---------- unread badge ----------
   function setBadge() {
     if (!btn) return;
-    // The button is a link to the shops and guides map. Unread messages take it over until they're read.
-    btn.innerHTML = SH.unread ? `Messages <span class="sx-dot" aria-label="${SH.unread} unread">${SH.unread}</span>` : "Shops &amp; guides";
+    // Only there while a message is waiting. The menu has the link to the shops and guides map.
+    btn.innerHTML = `Messages <span class="sx-dot" aria-label="${SH.unread} unread">${SH.unread}</span>`; btn.hidden = !SH.unread || !btn._show;
   }
   async function refreshUnread() {
     if (!signedIn()) { SH.unread = 0; setBadge(); return; }
@@ -466,13 +466,12 @@
     const show = view === "tools" || (view === "club" && typeof kinds === "function" && kinds() !== "hunt");   // also in the tools open to everyone
     if (!btn) {
       btn = document.createElement("a");
-      btn.className = "sx-btn"; btn.href = "/shops"; btn.id = "shop-btn"; btn.textContent = "Shops & guides";
+      btn.className = "sx-btn"; btn.href = "/shops"; btn.id = "shop-btn"; btn.hidden = true;
       btn.addEventListener("click", (e) => { if (SH.unread) { e.preventDefault(); open("messages"); } });
-      const me = document.getElementById("me-btn");
-      if (me && me.parentNode) me.parentNode.insertBefore(btn, me);
+      document.querySelector(".club-acts").prepend(btn);
       document.head.append(Object.assign(document.createElement("style"), { textContent: css }));
     }
-    btn.hidden = !show;
+    btn._show = show; setBadge();
     if (show && !badgeTimer) { refreshUnread(); badgeTimer = setInterval(() => { if (!document.hidden) refreshUnread(); }, 60000); }
     if (!show && badgeTimer) { clearInterval(badgeTimer); badgeTimer = null; }
   }

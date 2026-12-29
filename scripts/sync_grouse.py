@@ -139,7 +139,7 @@ plate = '''<figure class="plate"><img src="/grouse/img/forest-floor.jpg" loading
   '''
 html = sub(r'(?=<section id="habitat">)', lambda m: plate, html)
 html = sub(r"(<footer>)", lambda m: m.group(1) + '\n    <div>Source and data: <a href="https://github.com/edwardphill/tn-grouse">github.com/edwardphill/tn-grouse</a>. Shown here as part of Tennessee Valley Angler.</div>', html)
-html = sub(r"(</footer>)", lambda m: '    <nav aria-label="Tennessee Valley Angler pages"><a href="/fly-picker">AI fly fishing picker</a> <a href="/clubs">Club calendar</a> <a href="/shops">Fly shops</a> <a href="/guides">Fly fishing guides</a> <a href="/forum">Forum</a> <a href="/dove-fields">Public Tennessee dove fields</a></nav>\n  ' + m.group(1), html)
+html = sub(r"(</footer>)", lambda m: '    <nav aria-label="Tennessee Valley Angler pages"><a href="/picker">Fly Picker</a> <a href="/clubs">Club calendar</a> <a href="/shops">Fly shops</a> <a href="/guides">Fly fishing guides</a> <a href="/forum">Forum</a> <a href="/dove-fields">Public Tennessee dove fields</a></nav>\n  ' + m.group(1), html)
 
 # the footer sits on tweed, below the column
 foot = re.search(r"\s*<footer>.*?</footer>", html, re.S)
