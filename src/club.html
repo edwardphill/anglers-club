@@ -570,7 +570,7 @@ body.in-tools .wrap,body.in-tools .pubnav{max-width:760px;padding-left:max(18px,
 @media(min-width:641px){header.club.home .club-in{position:relative;width:100%;box-sizing:border-box}header.club.home .club-acts{position:absolute;top:18px;right:max(16px,env(safe-area-inset-right,0px))}header.club.home .club-acts .btn{min-height:40px;border-color:#B9C7BF;background:var(--paper)}}
 .top-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .top-grid>li{display:flex}
-.top{display:flex;flex-direction:column;gap:5px;width:100%;min-height:128px;text-align:left;background:var(--tc);color:#fff;border:0;border-radius:12px;padding:16px;text-decoration:none;cursor:pointer;font:inherit}
+.top{display:flex;flex-direction:column;gap:5px;width:100%;min-height:128px;text-align:left;background:var(--tc);color:var(--ti,#fff);border:0;border-radius:12px;padding:16px;text-decoration:none;cursor:pointer;font:inherit}
 .top-t{font-weight:600;font-size:1.12rem;line-height:1.2;letter-spacing:-.01em}.top-d{font-size:.9rem;line-height:1.4}.top-w{margin-top:auto;align-self:flex-start;font-size:.78rem;font-weight:500;line-height:1;border:1px solid #fff;border-radius:99px;padding:5px 9px}
 .top:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 @media (hover:hover){.top:hover{filter:brightness(1.14)}}
@@ -1414,19 +1414,19 @@ function renderHeader(v) {
 }
 // Each tool has its own color: the card fills with it when selected. Fishing first, hunting second.
 const TOOLS = [
-  { group: "fishing", name: "Fly Picker", text: "Ranks flies for your river and date using hatch charts and local reports.", tab: "flies", tag: "Open to everyone", c: "#3DDC97", ink: "#0A2A20" },
-  { group: "fishing", name: "Stocking calendar", text: "See which waters get trout next and when.", tab: "stocking", tag: "Open to everyone", c: "#BFD8CB", ink: "#0C1A14" },
-  { group: "fishing", name: "News", text: "Southeast fly fishing headlines, blogs and channels on one page.", href: "/news", tag: "New", c: "#6B2338", ink: "#FFFFFF" },
-  { group: "soon", name: "Trip planner", text: "Ask where and when to go. Answers use hatches, stocking, flows and weather, and link to their sources.", tab: "planner", tag: "Work in progress", c: "#0F3D2E", ink: "#FFFFFF" },
-  { group: "fishing", name: "Trout map", text: "A personal life list of every native trout and char, drawn on a world chart.", tab: "trout", tag: "Open to everyone", c: "#1F5F8B", ink: "#FFFFFF" },
-  { group: "fishing", name: "Tennessee Master Angler", text: "Log your trophy fish and see how close you are to the state's next patch. Covers 27 species.", href: "/tennessee-master-angler", tag: "Sign in to save", c: "#A6491F", ink: "#FFFFFF" },
-  { group: "fishing", name: "Fly shops and guides", text: "Independent shops and guides from Nashville to Knoxville, western North Carolina and North Georgia.", href: "/shops", tag: "New", c: "#2F5FA8", ink: "#FFFFFF" },
-  { group: "soon", name: "River reports", text: "Weekly reports, flies and hatches for each river.", href: "/rivers", tag: "Coming soon", c: "#2B4C86", ink: "#FFFFFF" },
-  { group: "hunting", name: "Public TN dove fields", text: "A map of TWRA's public dove fields in all four regions.", href: "/dove-fields", tag: "Public page", c: "#9A5B14", ink: "#FFFFFF" },
-  { group: "hunting", name: "TN grouse map", text: "More than 740 ruffed grouse sightings on one map, with the public land to try first.", href: "/grouse", tag: "By request", c: "#7A3B2E", ink: "#FFFFFF" },
-  { group: "shops", name: "River report tool", text: "Photograph the weekly whiteboard and publish it as a written river report.", href: "/river-report-tool", tag: "By invitation", c: "#0E7C66", ink: "#FFFFFF" },
-  { group: "community", name: "The Fly Board", text: "A cork board for your best fish. Fresh or salt. Plus local classifieds: boats, gear and events.", href: "/fly-board", tag: "Open to everyone", c: "#8A5A2E", ink: "#FFFFFF" },
-  { group: "community", name: "Forum", text: "Freshwater, saltwater, gear, fly tying, shops and guides. Anyone can read. Add a name to post.", href: "/forum", tag: "Open to everyone", c: "#B4532A", ink: "#FFFFFF" },
+  { group: "fishing", name: "Fly Picker", text: "Ranks flies for your river and date using hatch charts and local reports.", tab: "flies", tag: "Open to everyone", c: "#0F3D2E", ink: "#FFFFFF" },
+  { group: "fishing", name: "Stocking calendar", text: "See which waters get trout next and when.", tab: "stocking", tag: "Open to everyone", c: "#1D5C63", ink: "#FFFFFF" },
+  { group: "fishing", name: "News", text: "Southeast fly fishing headlines, blogs and channels on one page.", href: "/news", tag: "New", c: "#0F3D2E", ink: "#FFFFFF" },
+  { group: "soon", name: "Trip planner", text: "Ask where and when to go. Answers use hatches, stocking, flows and weather, and link to their sources.", tab: "planner", tag: "Work in progress", c: "#1D5C63", ink: "#FFFFFF" },
+  { group: "fishing", name: "Trout map", text: "A personal life list of every native trout and char, drawn on a world chart.", tab: "trout", tag: "Open to everyone", c: "#1D5C63", ink: "#FFFFFF" },
+  { group: "fishing", name: "Tennessee Master Angler", text: "Log your trophy fish and see how close you are to the state's next patch. Covers 27 species.", href: "/tennessee-master-angler", tag: "Sign in to save", c: "#A8321F", ink: "#FFFFFF" },
+  { group: "fishing", name: "Fly shops and guides", text: "Independent shops and guides from Nashville to Knoxville, western North Carolina and North Georgia.", href: "/shops", tag: "New", c: "#EBC07A", ink: "#0A2A20" },
+  { group: "soon", name: "River reports", text: "Weekly reports, flies and hatches for each river.", href: "/rivers", tag: "Coming soon", c: "#1D5C63", ink: "#FFFFFF" },
+  { group: "hunting", name: "Public TN dove fields", text: "A map of TWRA's public dove fields in all four regions.", href: "/dove-fields", tag: "Public page", c: "#DB7B32", ink: "#0A2A20" },
+  { group: "hunting", name: "TN grouse map", text: "More than 740 ruffed grouse sightings on one map, with the public land to try first.", href: "/grouse", tag: "By request", c: "#A8321F", ink: "#FFFFFF" },
+  { group: "shops", name: "River report tool", text: "Photograph the weekly whiteboard and publish it as a written river report.", href: "/river-report-tool", tag: "By invitation", c: "#1D5C63", ink: "#FFFFFF" },
+  { group: "community", name: "The Fly Board", text: "A cork board for your best fish. Fresh or salt. Plus local classifieds: boats, gear and events.", href: "/fly-board", tag: "Open to everyone", c: "#A8321F", ink: "#FFFFFF" },
+  { group: "community", name: "Forum", text: "Freshwater, saltwater, gear, fly tying, shops and guides. Anyone can read. Add a name to post.", href: "/forum", tag: "Open to everyone", c: "#DB7B32", ink: "#0A2A20" },
   { group: "community", name: "Club calendar", text: "Start a shared trip calendar for your city. Friends can RSVP, talk about each trip and leave catch reports.", act: "new-club", tag: "Start a club", c: "#0F3D2E", ink: "#FFFFFF" },
 ];
 const TOOL_GROUPS = [
@@ -1440,7 +1440,7 @@ const TOP = /*HIGHLIGHTS*/[], COVERAGE = /*COVERAGE*/"";
 function topTools() {
   return `<ul class="top-grid" id="tools">${TOP.map((x) => {
     const inner = `<span class="top-t">${esc(x.name)}</span><span class="top-d">${esc(x.text)}</span>${x.icon}`;
-    return x.tab ? `<li><button class="top" style="--tc:${x.c}" type="button" data-tool="${x.tab}">${inner}</button></li>` : `<li><a class="top" style="--tc:${x.c}" href="${x.path}">${inner}</a></li>`;
+    return x.tab ? `<li><button class="top" style="--tc:${x.c}${x.ink ? ";--ti:" + x.ink : ""}" type="button" data-tool="${x.tab}">${inner}</button></li>` : `<li><a class="top" style="--tc:${x.c}${x.ink ? ";--ti:" + x.ink : ""}" href="${x.path}">${inner}</a></li>`;
   }).join("")}</ul>`;
 }
 function toolsSection() {
