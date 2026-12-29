@@ -106,7 +106,10 @@ export default route(["GET", "POST"], async (req) => {
     );
     userId = u.id;
   }
-  if (guest && guest.id !== userId) await q("delete from sessions where user_id = $1", [guest.id]);
+  if (guest && guest.id !== userId) {
+    await q("delete from sessions where user_id = $1", [guest.id]);
+    await q("update users set merged = true where id = $1", [guest.id]);
+  }
   const token = await startSession(userId, now);
   const linked = await linkLegacy(userId, b.link);
   const [user] = await q("select id, email, name, picture, true as g from users where id = $1", [userId]);

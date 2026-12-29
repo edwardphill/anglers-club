@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
-<script>window.flyq=window.flyq||[];function flyTrack(n,p){window.flyq.push([n,p||{}])}</script><script src="/analytics.js" defer></script>
+<script>window.flyq=window.flyq||[];function flyTrack(n,p){window.flyq.push([n,p||{}])}</script><script src="/analytics.js" defer></script><script src="/visit.js" defer></script>
 <title>Tennessee Valley Angler: trout stocking maps, fly picker, fly shops and guides</title>
 <meta name="description" content="Trout stocking maps for Tennessee, North Carolina and Georgia, a fly picker for your river and date, and a map of Southeast fly shops and guides.">
 <link rel="canonical" href="https://angler-club.vercel.app/">
@@ -5354,6 +5354,10 @@ async function boot() {
     if (a.claims) {   // the site admin's: someone asked for a shop or guide listing
       const n = $('#site-nav a[href="/shops"]'); n.textContent = `Shops & guides (${+a.claims} to approve)`; n.href = "/my-shop";
       HOME_LINKS = `<a href="/my-shop">${+a.claims} shop or guide claim${+a.claims === 1 ? "" : "s"} to approve</a>`;   // in place of the links, which fill the line on a phone
+    }
+    if ("claims" in a) {   // sent only to the site admin: the way to the visitors and signups page
+      $("#site-nav").insertAdjacentHTML("beforeend", ' <a href="/admin">Admin</a>');
+      HOME_LINKS = HOME_LINKS.replace('<a href="/news">news</a>', '<a href="/admin">admin</a>');   // in its place, since the line is full on a phone and News has a card
     }
     if (S.auth && !a.user) { S.auth = null; saveAuth(); }
     else if (S.auth && a.user) { S.auth.user = a.user; saveAuth(); }
