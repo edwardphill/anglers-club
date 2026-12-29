@@ -582,7 +582,6 @@ header.club.tools #site-nav{display:flex;flex-wrap:wrap;gap:4px 16px;order:3;wid
 @media(max-width:640px){header.club.tools #site-nav{gap:0 16px}#site-nav a{padding:5px 0}}
 /* The open tools share the column of the site's other pages (main and header.site in lib/pages.js), so nothing shifts between tabs. */
 body.in-tools .wrap,body.in-tools .pubnav{max-width:760px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
-body.in-tools header.club{border-bottom:0}body.in-tools header.club .club-in{border-bottom:1px solid var(--hair)}
 /* Home on a wider screen: the logo stays centered and the account button sits in the top right corner, as on the other pages. */
 @media(min-width:641px){header.club.home .club-in{position:relative;width:100%;box-sizing:border-box}header.club.home .club-acts{position:absolute;top:18px;right:max(16px,env(safe-area-inset-right,0px))}header.club.home .club-acts .btn{min-height:40px;border-color:#B9C7BF;background:var(--paper)}}
 .top-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
@@ -612,14 +611,16 @@ body.in-tools header.club{border-bottom:0}body.in-tools header.club .club-in{bor
 @media (prefers-reduced-motion:reduce){.tool,.tool::before,.tool-d,.tool-tag{transition:none}.tool:hover{transform:none}}
 .home-sec+.home-sec{margin-top:8px}
 /* Home: a 1970s public-works look. The skyline of Mount Le Conte in flat bands under the logo, bold tight type, and a sign on each card. */
-.ridge{display:none}
+/* The skyline closes the header on every page: tall on the home page, a slim band elsewhere (the same band as .ridge in lib/pages.js). */
+.ridge{display:block;width:100%;height:clamp(40px,4.4vw,64px);object-fit:fill}
+header.club:not(.home){border-bottom:0}header.club.tools{gap:0}header.club.tools .club-in{padding-bottom:6px}header.club.tools #hd-kicker{display:none}
 header.club.home{border-bottom:0;margin-bottom:12px}header.club.home .club-in{position:relative;z-index:1}
-header.club.home .ridge{display:block;width:100%;height:clamp(96px,11vw,150px);object-fit:cover;object-position:0 100%;margin-top:-30px}
+header.club.home .ridge{height:clamp(96px,11vw,150px);object-fit:cover;object-position:0 100%;margin-top:-30px}
 @media(min-width:1360px){header.club.home .ridge{height:min(11vw,190px);object-fit:fill}}   /* wide screens stretch the skyline, so the peak is never cut off */
 .home .hero{gap:12px;max-width:none}.home .hero h2{font-size:clamp(1.9rem,5.4vw,2.9rem);line-height:1.02;letter-spacing:-.045em}.home .hero p{max-width:60ch}
 .home .home-h{font-size:1.6rem;font-weight:700;letter-spacing:-.04em}
 .home .top{position:relative;min-height:142px;padding-right:18px}.home .top-t{font-weight:700;font-size:1.22rem;letter-spacing:-.03em}.home .top-d{max-width:22ch;padding-bottom:26px}
-.top-i{position:absolute;right:14px;bottom:14px;width:34px;height:34px;fill:currentColor;opacity:.9}
+.top-i{position:absolute;right:14px;bottom:14px;width:26px;height:26px;fill:currentColor;opacity:.9}
 @media(max-width:640px){header.club.home .club-in{padding-bottom:12px}header.club.home .ridge{margin-top:0}}
 </style>
 </head>
@@ -627,6 +628,12 @@ header.club.home .ridge{display:block;width:100%;height:clamp(96px,11vw,150px);o
 <canvas id="topo" aria-hidden="true"></canvas>
 
 <header class="club home">
+<script>
+/* The tools' short links get their slim header before the first paint, so the tall home header never flashes. boot() decides for real. */
+if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^#(club|trip)-/.test(location.hash)) {
+  document.querySelector("header.club").className = "club tools"; document.body.classList.add("in-tools");
+}
+</script>
   <div class="wrap club-in">
     <div class="brand">
       <span class="patch lg" id="hd-patch" hidden></span>
@@ -643,7 +650,7 @@ header.club.home .ridge{display:block;width:100%;height:clamp(96px,11vw,150px);o
       <button class="btn primary w" id="start-btn" type="button" hidden>Start a club</button>
       <button class="btn primary w" id="post-btn" type="button" hidden>Post a trip</button>
     </div>
-    <nav id="site-nav" aria-label="Site" hidden><a href="/stocking">Trout stocking</a> <a href="/picker">Fly Picker</a> <a href="/fly-board">Fly Board</a> <a href="/shops">Shops &amp; guides</a> <a href="/forum">Forum</a> <a href="/tennessee-master-angler">Master Angler</a> <a href="/trout">Trout map</a> <a href="/news">News</a></nav>
+    <nav id="site-nav" aria-label="Site"><a href="/stocking">Trout stocking</a> <a href="/picker">Fly Picker</a> <a href="/fly-board">Fly Board</a> <a href="/shops">Shops &amp; guides</a> <a href="/forum">Forum</a> <a href="/tennessee-master-angler">Master Angler</a> <a href="/trout">Trout map</a> <a href="/news">News</a></nav>
   </div>
   <img class="ridge" src="/ridge.svg" width="2400" height="260" alt="">
 </header>
