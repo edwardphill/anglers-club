@@ -565,6 +565,9 @@ header.club .kicker{position:relative;z-index:1}
 .home-sec{border-top:1px solid var(--hair);padding-top:22px;margin-top:30px}
 .home-sec:first-of-type{border-top:0}
 /* Home: hero and tools */
+.hero{display:grid;gap:8px;padding:6px 2px 0;max-width:62ch}
+.hero h2{font-size:1.6rem;font-weight:700;letter-spacing:-.025em}
+.hero p{color:var(--muted)}
 /* The most useful tools, up top in their own colors */
 .cover{display:block;border:1px solid #C9C4AE;border-radius:12px;overflow:hidden;background:#E9E4D2}.cover img{display:block;width:100%;height:auto}.cover:hover{border-color:var(--green)}.cover:focus-visible{outline:3px solid #1F5F8B;outline-offset:2px}
 .wordmark a{color:inherit;text-decoration:none;display:grid;gap:8px}
@@ -608,26 +611,6 @@ body.in-tools header.club{border-bottom:0}body.in-tools header.club .club-in{bor
 }
 @media (prefers-reduced-motion:reduce){.tool,.tool::before,.tool-d,.tool-tag{transition:none}.tool:hover{transform:none}}
 .home-sec+.home-sec{margin-top:8px}
-/* Home page only: a painting across the top, Libre Caslon headings, square framed cards and colors from the painting. The tools keep their own look. */
-@font-face{font-family:"Caslon Text";font-style:italic;src:url(/fonts/libre-caslon-text-italic.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"Caslon Display";src:url(/fonts/libre-caslon-display.woff2) format("woff2");font-display:swap}
-body:has(header.club.home){--ground:#ECEBE3;--paper:#F6F5EF;--hair:#C6C5B8;--muted:#555A4F;--disp:"Caslon Display",Georgia,serif;overflow-x:clip}
-header.club.home{border-bottom:0;margin-bottom:0}header.club.home+.tabs+main.wrap{padding-top:0}
-.hero{position:relative;width:100vw;margin-left:calc(50% - 50vw)}
-.hero img{display:block;width:100%;height:clamp(340px,56vh,620px);object-fit:cover;object-position:30% 42%}
-.plaque{position:relative;box-sizing:border-box;width:min(33rem,100vw - 32px);margin:-6.5rem 0 0 max(16px,50vw - 484px);background:#2B3527;color:#F0F0E6;padding:30px 34px 32px}
-.plaque h2{font:400 clamp(2rem,4.6vw,2.9rem)/1.08 var(--disp);letter-spacing:0;margin-bottom:14px}.plaque p{font-size:1rem;line-height:1.55;color:#DDDFD1}
-.hero-cap{position:absolute;right:max(16px,50vw - 484px);top:calc(clamp(340px,56vh,620px) + 14px);font:italic 400 .9rem/1.3 "Caslon Text",Georgia,serif;color:var(--muted)}
-.home .home-h{font:400 1.9rem/1.15 var(--disp);letter-spacing:0}
-.home .top,.home .tool,.home .start,.home .btn,.home .cover,.home .patch{border-radius:0}
-.home .top{position:relative;min-height:148px;padding:22px 20px}
-.home .top::after{content:"";position:absolute;inset:6px;border:1px solid rgba(255,255,255,.26);pointer-events:none}
-.home .top-t{font:400 1.55rem/1.12 var(--disp);letter-spacing:0}
-.home .tool{padding:20px;grid-template-rows:auto 1fr auto}.home .tool::before{content:none}.home .tool-t{font:400 1.4rem/1.15 var(--disp);letter-spacing:0}
-.home .tool.soon-card,.home .tool.soon-card:hover,.home .tool.soon-card:active{background:#E4E3D9;border-color:#D3D2C5}
-.home .cover{border-color:var(--hair);background:var(--paper);padding:clamp(6px,1.2vw,12px)}
-@media(max-width:760px){.home .top{padding:18px 16px;min-height:132px}.home .top-t{font-size:1.36rem}}
-@media(max-width:640px){.hero img{height:min(52vh,96vw);object-position:50% 50%}.plaque{margin-top:-3.5rem;padding:24px 22px}.hero-cap{position:static;margin:10px 16px 0;text-align:right}}
 </style>
 </head>
 <body>
@@ -671,9 +654,9 @@ header.club.home{border-bottom:0;margin-bottom:0}header.club.home+.tabs+main.wra
   <div id="banner" class="banner" hidden></div>
   <p class="loading" id="v-loading">Loading clubs…</p>
   <section id="seo-static" class="home">
-    <section class="hero"><picture><source media="(max-width:640px)" srcset="/home/smokies-phone.jpg" width="1000" height="991"><img src="/home/smokies-2400.jpg" srcset="/home/smokies-1400.jpg 1400w, /home/smokies-2400.jpg 2400w" sizes="100vw" width="2400" height="1150" fetchpriority="high" alt="Mount Le Conte and the Smoky Mountains in evening light, with smoke in the valleys, painted from above Pigeon Forge"></picture><div class="plaque"><h2>Tools for Southern Appalachian anglers</h2><p>A hub for water, stocking, guides, shops, flies and news, with links to the major thinkers and doers in Southern fly fishing.</p></div><p class="hero-cap">Mount Le Conte, from above Pigeon Forge</p></section>
-    <ul class="top-grid"><li><a class="top" style="--tc:#4A5872" href="/stocking"><span class="top-t">Trout stocking</span><span class="top-d">Maps and dates for TN, NC and GA</span></a></li><li><a class="top" style="--tc:#2F3B2A" href="/picker"><span class="top-t">Fly Picker</span><span class="top-d">What to tie on for your river and date</span></a></li><li><a class="top" style="--tc:#74492A" href="/fly-board"><span class="top-t">Fly Board</span><span class="top-d">Pin your best fish. See local classifieds</span></a></li><li><a class="top" style="--tc:#4B5A3E" href="/shops"><span class="top-t">Shops &amp; guides</span><span class="top-d">Find a fly shop or guide near you</span></a></li><li><a class="top" style="--tc:#604459" href="/forum"><span class="top-t">Forum</span><span class="top-d">Ask a question or start a thread</span></a></li><li><a class="top" style="--tc:#7E3F2C" href="/tennessee-master-angler"><span class="top-t">Master Angler</span><span class="top-d">Track your fish toward the state patches</span></a></li><li><a class="top" style="--tc:#3B5058" href="/trout"><span class="top-t">Trout map</span><span class="top-d">Your life list of every native trout</span></a></li><li><a class="top" style="--tc:#5A5333" href="/news"><span class="top-t">News</span><span class="top-d">Fly fishing headlines and columns</span></a></li></ul>
+    <section class="hero"><h2>Tools for Southern Appalachian anglers</h2><p>A hub for water, stocking, guides, shops, flies and news, with links to the major thinkers and doers in Southern fly fishing.</p></section>
     <a class="cover" href="/shops"><picture><source media="(max-width:640px)" srcset="/coverage-phone.svg" width="357" height="181"><img src="/coverage-wide.svg" width="973" height="368" alt="Map of the area we cover: Nashville and Middle Tennessee, Chattanooga, Knoxville, western North Carolina and North Georgia. Opens the shops and guides map."></picture></a>
+    <ul class="top-grid"><li><a class="top" style="--tc:#1F5F8B" href="/stocking"><span class="top-t">Trout stocking</span><span class="top-d">Maps and dates for TN, NC and GA</span></a></li><li><a class="top" style="--tc:#0F3D2E" href="/picker"><span class="top-t">Fly Picker</span><span class="top-d">What to tie on for your river and date</span></a></li><li><a class="top" style="--tc:#80501F" href="/fly-board"><span class="top-t">Fly Board</span><span class="top-d">Pin your best fish. See local classifieds</span></a></li><li><a class="top" style="--tc:#0E6B57" href="/shops"><span class="top-t">Shops &amp; guides</span><span class="top-d">Find a fly shop or guide near you</span></a></li><li><a class="top" style="--tc:#6B2338" href="/forum"><span class="top-t">Forum</span><span class="top-d">Ask a question or start a thread</span></a></li><li><a class="top" style="--tc:#9C421A" href="/tennessee-master-angler"><span class="top-t">Master Angler</span><span class="top-d">Track your fish toward the state patches</span></a></li><li><a class="top" style="--tc:#2B4C86" href="/trout"><span class="top-t">Trout map</span><span class="top-d">Your life list of every native trout</span></a></li><li><a class="top" style="--tc:#4A5A2A" href="/news"><span class="top-t">News</span><span class="top-d">Fly fishing headlines and columns</span></a></li></ul>
     <section class="home-sec"><h2 class="home-h">More about the tools</h2>
       <ul class="tools-grid"><li><a class="tool" href="/picker"><span class="tool-n">01</span><span class="tool-t">Fly Picker</span><span class="tool-d">Ranks flies for your river and date using hatch charts and local reports.</span></a></li><li><a class="tool" href="/clubs"><span class="tool-n">02</span><span class="tool-t">Club calendar</span><span class="tool-d">Start a club for your city: a shared trip calendar with RSVPs, a thread for each trip, catch reports and a trout life list. No passwords.</span></a></li></ul>
       <p class="hint">Also: <a href="/shops">Fly shops map</a> · <a href="/guides">Fly fishing guides</a> · <a href="/tennessee-master-angler">Tennessee Master Angler</a> · <a href="/fly-board">The Fly Board</a> · <a href="/forum">Forum</a> · <a href="/news">News</a> · <a href="/dove-fields">Public Tennessee dove fields</a></p>
@@ -2720,7 +2703,7 @@ const TOOL_GROUPS = [
   ["community", "Clubs", "A shared calendar for your own crew."],
   ["soon", "Coming soon", "Still being built."],
 ];
-const TOP = [{"name":"Trout stocking","text":"Maps and dates for TN, NC and GA","path":"/stocking","tab":"stocking","c":"#4A5872"},{"name":"Fly Picker","text":"What to tie on for your river and date","path":"/picker","tab":"flies","c":"#2F3B2A"},{"name":"Fly Board","text":"Pin your best fish. See local classifieds","path":"/fly-board","c":"#74492A"},{"name":"Shops & guides","text":"Find a fly shop or guide near you","path":"/shops","c":"#4B5A3E"},{"name":"Forum","text":"Ask a question or start a thread","path":"/forum","c":"#604459"},{"name":"Master Angler","text":"Track your fish toward the state patches","path":"/tennessee-master-angler","c":"#7E3F2C"},{"name":"Trout map","text":"Your life list of every native trout","path":"/trout","tab":"trout","c":"#3B5058"},{"name":"News","text":"Fly fishing headlines and columns","path":"/news","c":"#5A5333"}], COVERAGE = "<a class=\"cover\" href=\"/shops\"><picture><source media=\"(max-width:640px)\" srcset=\"/coverage-phone.svg\" width=\"357\" height=\"181\"><img src=\"/coverage-wide.svg\" width=\"973\" height=\"368\" alt=\"Map of the area we cover: Nashville and Middle Tennessee, Chattanooga, Knoxville, western North Carolina and North Georgia. Opens the shops and guides map.\"></picture></a>", HERO = "<section class=\"hero\"><picture><source media=\"(max-width:640px)\" srcset=\"/home/smokies-phone.jpg\" width=\"1000\" height=\"991\"><img src=\"/home/smokies-2400.jpg\" srcset=\"/home/smokies-1400.jpg 1400w, /home/smokies-2400.jpg 2400w\" sizes=\"100vw\" width=\"2400\" height=\"1150\" fetchpriority=\"high\" alt=\"Mount Le Conte and the Smoky Mountains in evening light, with smoke in the valleys, painted from above Pigeon Forge\"></picture><div class=\"plaque\"><h2>Tools for Southern Appalachian anglers</h2><p>A hub for water, stocking, guides, shops, flies and news, with links to the major thinkers and doers in Southern fly fishing.</p></div><p class=\"hero-cap\">Mount Le Conte, from above Pigeon Forge</p></section>";
+const TOP = [{"name":"Trout stocking","text":"Maps and dates for TN, NC and GA","path":"/stocking","tab":"stocking","c":"#1F5F8B"},{"name":"Fly Picker","text":"What to tie on for your river and date","path":"/picker","tab":"flies","c":"#0F3D2E"},{"name":"Fly Board","text":"Pin your best fish. See local classifieds","path":"/fly-board","c":"#80501F"},{"name":"Shops & guides","text":"Find a fly shop or guide near you","path":"/shops","c":"#0E6B57"},{"name":"Forum","text":"Ask a question or start a thread","path":"/forum","c":"#6B2338"},{"name":"Master Angler","text":"Track your fish toward the state patches","path":"/tennessee-master-angler","c":"#9C421A"},{"name":"Trout map","text":"Your life list of every native trout","path":"/trout","tab":"trout","c":"#2B4C86"},{"name":"News","text":"Fly fishing headlines and columns","path":"/news","c":"#4A5A2A"}], COVERAGE = "<a class=\"cover\" href=\"/shops\"><picture><source media=\"(max-width:640px)\" srcset=\"/coverage-phone.svg\" width=\"357\" height=\"181\"><img src=\"/coverage-wide.svg\" width=\"973\" height=\"368\" alt=\"Map of the area we cover: Nashville and Middle Tennessee, Chattanooga, Knoxville, western North Carolina and North Georgia. Opens the shops and guides map.\"></picture></a>";
 function topTools() {
   return `<ul class="top-grid" id="tools">${TOP.map((x) => {
     const inner = `<span class="top-t">${esc(x.name)}</span><span class="top-d">${esc(x.text)}</span>`;
@@ -2753,7 +2736,7 @@ function renderHome() {
   const mine = [...S.mine.keys()].map((id) => S.clubs.get(id)).filter(Boolean);
   const others = [...S.clubs.values()].filter((c) => !S.mine.has(c.id) && !S.removed.has(c.id))
     .sort((a, b) => (a.state + a.city + a.name).localeCompare(b.state + b.city + b.name));
-  let html = HERO + topTools() + COVERAGE;
+  let html = `<section class="hero"><h2>Tools for Southern Appalachian anglers</h2><p>A hub for water, stocking, guides, shops, flies and news, with links to the major thinkers and doers in Southern fly fishing.</p></section>` + COVERAGE + topTools();
   if (mine.length) html += `<section class="home-sec"><h2 class="home-h">Your clubs</h2><ul class="rows">${mine.map((c) => clubRow(c, "Open")).join("")}</ul></section>`;
   const sections = toolsSection();
   html += sections();
