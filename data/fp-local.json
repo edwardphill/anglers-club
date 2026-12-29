@@ -1,6 +1,11 @@
 {
   "_about": "Local additions to the embedded Fly Picker, merged into its data by npm run build (scripts/fp-local.mjs). They live here, not in src/flypicker/, so syncing the Fly Picker from its own repo does not drop them. Every plan below is our reading of the cited sources: fly ids must exist in the Fly Picker's catalog (the build checks), months are 1-12, and dries is 'no' (leave them home), 'hatch-only' (only when fish are rising) or 'yes'.",
   "refs": {
+    "ff_toccoa": {"site": "Fly Fisherman (Toccoa River)", "url": "https://www.flyfisherman.com/editorial/options-georgias-toccoa-river/451620"},
+    "co_toccoa_dec": {"site": "Cohutta Fishing Company (December 2026)", "url": "https://cohuttafishingco.com/toccoa-river-fishing-report-upper-delayed-harvest-and-lower-toccoa-fly-picks/"},
+    "co_toccoa_nov": {"site": "Cohutta Fishing Company (November 2026)", "url": "https://cohuttafishingco.com/blue-ridge-fly-fishing-report-toccoa-tailwater-improving-fall-caddis-hatches-cooler-creek-conditions/"},
+    "co_toccoa_jul": {"site": "Cohutta Fishing Company (July 2026)", "url": "https://cohuttafishingco.com/blue-ridge-ga-fly-fishing-report-dry-fly-action-on-the-toccoa-and-summer-creek-tactics/"},
+    "co_toccoa_feb": {"site": "Cohutta Fishing Company (February 2026)", "url": "https://cohuttafishingco.com/best-flies-right-now-on-the-toccoa-river-fishing-report/"},
     "crctu": {"site": "Clinch River Chapter, Trout Unlimited", "url": "https://www.crctu.org/fishing.html"},
     "ca_clinch": {"site": "Coastal Angler (Clinch River)", "url": "https://coastalanglermag.com/fly-fishing-on-the-clinch-river-in-tennessee/"},
     "sea_clinch": {"site": "Southeastern Anglers (Clinch River)", "url": "https://southeasternanglers.com/the-rivers/clinch-river-fly-fishing-guide-service.html"},
@@ -59,12 +64,41 @@
     "netn_access": { "site": "Northeast Tennessee tourism", "url": "https://northeasttennessee.org/?p=103653" }
   },
   "places": {
+    "toccoa": "Toccoa River",
     "clinch": "Clinch River",
     "holston": "Holston River",
     "little_river": "Little River",
     "doe": "Doe River",
     "tellico": "Tellico River", "hiwassee": "Hiwassee River", "south_holston": "South Holston River", "watauga": "Watauga River" },
   "rivers": {
+    "toccoa": {
+      "season": { "sulfur": { "peak": [5], "on": [4, 6, 7] } },
+      "name": "Toccoa River",
+      "label": "Toccoa River (GA)",
+      "region": "south",
+      "water_type": "tailwater",
+      "place": "Toccoa River (Blue Ridge Dam tailwater), GA",
+      "lat": 34.89,
+      "lon": -84.28,
+      "hatch_notes": [
+        {"months": [2], "text": "Black caddis come off heavily in the last week of February, best from Tammen Park downstream.", "ref": "ff_toccoa"},
+        {"months": [5], "text": "Sulphurs bring fish up almost daily between Tammen Park and Curtis Switch.", "ref": "ff_toccoa"},
+        {"months": [7], "text": "Tiny tan caddis and sulphurs were both still hatching at the end of July 2026.", "ref": "co_toccoa_jul", "date": "2026-07-31"},
+        {"months": [10, 11], "text": "Tan and October caddis hatched mid-morning once the sun hit the water, with small blue-winged olives later in the day.", "ref": "co_toccoa_nov", "date": "2026-11-02"},
+        {"months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "text": "Midges hatch over the weed beds just below the dam and bring fish to the surface there.", "ref": "ff_toccoa"}
+      ],
+      "facts": [
+        {"text": "Check the TVA schedule for Blue Ridge Dam before you wade. A release takes about two hours to reach Curtis Switch.", "ref": "ff_toccoa"},
+        {"text": "Public access runs from below the dam to Tammen Park, Curtis Switch and Horseshoe Bend Park. Curtis Switch and Horseshoe Bend each have about a mile of wading.", "ref": "ff_toccoa"},
+        {"text": "In early November 2026 the water leaving the dam was 68 degrees while Horseshoe Bend was near 60 in the morning. After a warm fall, fish farther downstream.", "ref": "co_toccoa_nov"}
+      ],
+      "plan": [
+        {"months": [12, 1, 2], "dries": "hatch-only", "dries_text": "Little is on top most days. Carry a small Parachute Adams for risers, and watch for black caddis in the last week of February.", "picks": [{"fly": "pats_rubber_legs", "size": "#4-10", "why": "On the local shop's list in both December and February, and better when flows are up."}, {"fly": "glo_bug", "size": "#14-18", "why": "Eggs are on the same two winter reports."}, {"fly": "flashback_pheasant_tail", "size": "#14-20", "why": "The shop's small nymph for the lower river in winter."}], "src": ["co_toccoa_dec", "co_toccoa_feb", "ff_toccoa"]},
+        {"months": [3, 4, 5, 6], "dries": "yes", "dries_text": "The best dry-fly fishing of the year is April and May, with sulphurs in May.", "picks": [{"fly": "sulfur_parachute", "size": "#16-18", "why": "For the May sulphurs between Tammen Park and Curtis Switch."}, {"fly": "elk_hair_caddis", "size": "#12-18", "why": "A tan one is the everyday dry here, with a nymph below it."}, {"fly": "zebra_midge", "size": "#18-24", "why": "A black one as the dropper whenever nothing is hatching."}], "src": ["ff_toccoa"]},
+        {"months": [7, 8, 9], "dries": "yes", "dries_text": "Tan caddis and sulphurs were both hatching at the end of July 2026.", "picks": [{"fly": "elk_hair_caddis", "size": "#12-18", "why": "Smaller sizes, for the tiny tan caddis."}, {"fly": "sulfur_comparadun", "size": "#14-18", "why": "For the sulphurs still coming off in late July."}, {"fly": "zebra_midge", "size": "#18-24", "why": "Midges are here all year."}], "src": ["co_toccoa_jul", "ff_toccoa"]},
+        {"months": [10, 11], "dries": "yes", "dries_text": "Caddis hatch mid-morning and small olives come later. A dry with a dropper covers both.", "picks": [{"fly": "blowtorch", "size": "#14", "why": "The shop's lead nymph for the caddis."}, {"fly": "pt_soft_hackle", "size": "#20", "why": "Trailed behind the Blowtorch for the small olives."}, {"fly": "holy_grail", "size": "#12-18", "why": "For caddis, under a dry fly."}], "src": ["co_toccoa_nov"]}
+      ]
+    },
     "clinch": {
       "name": "Clinch River", "label": "Clinch River (TN)", "region": "south", "water_type": "tailwater", "place": "Clinch River (Norris Dam tailwater, Clinton), TN", "lat": 36.17, "lon": -84.09,
       "hatch_notes": [
@@ -563,6 +597,7 @@
       ]
     },
     "south_holston": {
+      "season": { "sulfur": { "peak": [5, 6, 7, 8], "on": [4, 9, 10] } },
       "name": "South Holston River",
       "label": "South Holston River (TN)",
       "region": "south",
@@ -680,6 +715,7 @@
       ]
     },
     "watauga": {
+      "season": { "sulfur": { "peak": [5, 6], "on": [4, 7, 8, 9] } },
       "name": "Watauga River",
       "label": "Watauga River (TN)",
       "region": "south",

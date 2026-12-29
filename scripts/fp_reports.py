@@ -37,7 +37,8 @@ extra = json.loads((root / "data" / "fp-aliases.json").read_text())
 aliases["phrases"].update(extra.get("phrases", {}))
 aliases["uncataloged"].update(extra.get("uncataloged", {}))
 aliases["groups"].update(extra.get("groups", {}))
-places = {**PLACES, **{k: v["name"] for k, v in cat.rivers.items()}}
+local = json.loads((root / "data" / "fp-local.json").read_text())["places"]   # rivers we added here
+places = {**PLACES, **{k: v["name"] for k, v in cat.rivers.items()}, **local}
 
 rows = []
 for path in sorted((root / "data" / "fp-reports").glob("*.csv")):
