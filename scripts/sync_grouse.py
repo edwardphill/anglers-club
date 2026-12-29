@@ -6,7 +6,7 @@ at /grouse. The report stays the source of truth in its own repo; run this after
     python3 scripts/sync_grouse.py /tmp/tn-grouse
 
 Patches applied (nothing else is touched): data paths made absolute, a description, canonical link and JSON-LD in the
-head, the Fly AI menu, the Hill House look (print, plaque, tweed, Libre Caslon) and a source line in the footer."""
+head, the Tennessee Valley Angler menu, the Hill House look (print, plaque, tweed, Libre Caslon) and a source line in the footer."""
 import json, os, re, shutil, sys
 
 src = sys.argv[1] if len(sys.argv) > 1 else "/tmp/tn-grouse"
@@ -115,7 +115,7 @@ header.site{padding-bottom:4px}header.site nav{flex-wrap:nowrap;overflow-x:auto;
 head = "\n".join([
     f'<meta name="description" content="{desc}">',
     f'<link rel="canonical" href="{base}/grouse">',
-    f'<meta property="og:type" content="article"><meta property="og:site_name" content="Fly AI"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{base}/grouse"><meta property="og:image" content="{base}/grouse/img/ruffed-grouse-1200.jpg"><meta name="twitter:card" content="summary_large_image">',
+    f'<meta property="og:type" content="article"><meta property="og:site_name" content="Tennessee Valley Angler"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{base}/grouse"><meta property="og:image" content="{base}/grouse/img/ruffed-grouse-1200.jpg"><meta name="twitter:card" content="summary_large_image">',
     f'<script type="application/ld+json">{ld_json}</script>',
     '<meta name="theme-color" content="#2b3527"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">',
 ]) + "\n"
@@ -124,7 +124,7 @@ html = sub(r"(<title>.*?</title>)", lambda m: m.group(1) + head, html, flags=re.
 html = sub(r'<link rel="preconnect" href="https://fonts\.googleapis\.com">\s*<link rel="preconnect"[^>]*>\s*<link href="https://fonts[^>]*>', '', html)
 html = sub(r"</head>", lambda m: "<style>" + CSS + "</style>\n</head>", html)
 bar = '''<div class="tweed" aria-hidden="true"></div>
-<header class="site"><a href="/">Fly AI</a><nav aria-label="Main"><a href="/stocking">Trout stocking</a> <a href="/picker">Fly Picker</a> <a href="/fly-board">Fly Board</a> <a href="/shops">Shops &amp; guides</a> <a href="/forum">Forum</a> <a href="/tennessee-master-angler">Master Angler</a> <a href="/news">News</a></nav></header>
+<header class="site"><a href="/">Tennessee Valley Angler</a><nav aria-label="Main"><a href="/stocking">Trout stocking</a> <a href="/picker">Fly Picker</a> <a href="/fly-board">Fly Board</a> <a href="/shops">Shops &amp; guides</a> <a href="/forum">Forum</a> <a href="/tennessee-master-angler">Master Angler</a> <a href="/news">News</a></nav></header>
 <figure class="gr-hero"><img src="/grouse/img/ruffed-grouse-2400.jpg" srcset="/grouse/img/ruffed-grouse-1200.jpg 1200w, /grouse/img/ruffed-grouse-2400.jpg 2400w" sizes="(max-width:640px) 240vw, 100vw" width="2400" height="1510" fetchpriority="high" alt="Audubon's print of three ruffed grouse among autumn leaves, moss and berries"></figure>'''
 # the title block moves out of the column and onto the plaque that overlaps the print
 block = re.search(r'\s*<!-- Masthead -->.*?<div class="byline">.*?</div>\n', html, re.S)
@@ -137,8 +137,8 @@ plate = '''<figure class="plate"><img src="/grouse/img/forest-floor.jpg" loading
 
   '''
 html = sub(r'(?=<section id="habitat">)', lambda m: plate, html)
-html = sub(r"(<footer>)", lambda m: m.group(1) + '\n    <div>Source and data: <a href="https://github.com/edwardphill/tn-grouse">github.com/edwardphill/tn-grouse</a>. Shown here as part of Fly AI.</div>', html)
-html = sub(r"(</footer>)", lambda m: '    <nav aria-label="Fly AI pages"><a href="/fly-picker">AI fly fishing picker</a> <a href="/trip-planner">Trip planner</a> <a href="/river-report-tool">River report tool</a> <a href="/clubs">Club calendar</a> <a href="/for-shops">Fly shop AI discoverability</a> <a href="/rivers">River reports</a> <a href="/shops">Fly shops</a> <a href="/guides">Fly fishing guides</a> <a href="/forum">Forum</a> <a href="/dove-fields">Public Tennessee dove fields</a> <a href="/grouse">Tennessee grouse map</a></nav>\n  ' + m.group(1), html)
+html = sub(r"(<footer>)", lambda m: m.group(1) + '\n    <div>Source and data: <a href="https://github.com/edwardphill/tn-grouse">github.com/edwardphill/tn-grouse</a>. Shown here as part of Tennessee Valley Angler.</div>', html)
+html = sub(r"(</footer>)", lambda m: '    <nav aria-label="Tennessee Valley Angler pages"><a href="/fly-picker">AI fly fishing picker</a> <a href="/trip-planner">Trip planner</a> <a href="/river-report-tool">River report tool</a> <a href="/clubs">Club calendar</a> <a href="/for-shops">Fly shop AI discoverability</a> <a href="/rivers">River reports</a> <a href="/shops">Fly shops</a> <a href="/guides">Fly fishing guides</a> <a href="/forum">Forum</a> <a href="/dove-fields">Public Tennessee dove fields</a> <a href="/grouse">Tennessee grouse map</a></nav>\n  ' + m.group(1), html)
 
 # the footer sits on tweed, below the column
 foot = re.search(r"\s*<footer>.*?</footer>", html, re.S)

@@ -52,7 +52,7 @@ async function guidesWhere(sql = "", params = []) {
   return rows.map((g) => guideOut({ ...g, shops: resolveShops(g.shops, listed) }));
 }
 
-const notFound = (what) => ({ status: 404, type: "text/html; charset=utf-8", cache: "public, s-maxage=60", body: `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Not found | Fly AI</title><body style="font:18px Georgia,serif;max-width:560px;margin:60px auto;padding:0 18px"><h1>${what} isn't here</h1><p><a href="/rivers">Rivers</a> · <a href="/shops">Shops</a> · <a href="/guides">Guides</a> · <a href="/">Fly AI</a></p>` });
+const notFound = (what) => ({ status: 404, type: "text/html; charset=utf-8", cache: "public, s-maxage=60", body: `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Not found | Tennessee Valley Angler</title><body style="font:18px Georgia,serif;max-width:560px;margin:60px auto;padding:0 18px"><h1>${what} isn't here</h1><p><a href="/rivers">Rivers</a> · <a href="/shops">Shops</a> · <a href="/guides">Guides</a> · <a href="/">Tennessee Valley Angler</a></p>` });
 
 async function build(req) {
   const now = Date.now(), base = baseUrl(req);

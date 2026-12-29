@@ -1,4 +1,4 @@
-<title>Fly AI: AI trip planner, AI fly fishing picker and fly shop reports</title>
+<title>Tennessee Valley Angler: trout stocking maps, fly picker, fly shops and guides</title>
 <!--SEO_HEAD-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,7 +41,9 @@ a{color:var(--green)}
 .club-in{display:flex;flex-direction:column;align-items:center;gap:14px;padding-block:36px 0;text-align:center}
 .club-in::after{content:"";align-self:stretch;height:5px;border-top:1px solid var(--brass);border-bottom:1px solid var(--brass);margin-top:6px}
 .brand{display:flex;flex-direction:column;align-items:center;gap:14px;min-width:0}
-.brand-t{min-width:0}
+.brand-t{min-width:0}#hd-logo{display:block;margin:0 auto 10px}
+@font-face{font-family:"Anton TV";src:url(/fonts/anton-tv.woff2) format("woff2");font-display:swap}
+.brand h1.wordmark{font:400 clamp(1.75rem,6.4vw,2.9rem)/1.1 "Anton TV",Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase;color:#163B2D}
 .kicker{font:500 .74rem/1.5 var(--caps);letter-spacing:.01em;color:var(--brass-ink);margin-bottom:4px}
 .brand h1{font-size:clamp(2.2rem,6.5vw,3.5rem);line-height:1.05;letter-spacing:.01em;overflow-wrap:anywhere}
 .club-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
@@ -583,7 +585,7 @@ header.club .kicker{color:var(--green)}
       <span class="patch lg" id="hd-patch" hidden></span>
       <div class="brand-t">
         <p class="kicker" id="hd-kicker">Trout stocking · fly picker · fly board</p>
-        <h1 id="hd-title">Fly AI</h1>
+        <img id="hd-logo" src="/favicon.svg" alt="" width="76" height="76"><h1 id="hd-title" class="wordmark">Tennessee Valley Angler</h1>
       </div>
     </div>
     <div class="club-acts">
@@ -670,7 +672,7 @@ header.club .kicker{color:var(--green)}
             <button class="chip" type="button" data-sksa="NC" aria-pressed="false">North Carolina</button>
             <button class="chip" type="button" data-sksa="GA" aria-pressed="false">Georgia</button>
           </div>
-          <p class="tm-lede" data-st="TN NC" id="sk-lede">The state's trout stocking schedule, with every stocked water on one map. Tap a water to see its dates or post a trip there.</p>
+          <p class="tm-lede" data-st="TN NC" id="sk-lede">The state's trout stocking schedule on a map. Tap a water to see its dates or post a trip there.</p>
           <div class="tm-score" data-st="TN NC" id="sk-score"></div>
           <div data-st="TN NC">
             <div class="tm-map" id="sk-map">
@@ -753,7 +755,7 @@ header.club .kicker{color:var(--green)}
       </div>
       <div id="v-trout" role="tabpanel" aria-labelledby="t-trout" hidden>
         <div class="tm">
-          <p class="tm-lede">Every native trout, char, taimen and lenok on one chart. Log a fish and its range fills in for good. A personal life list, like a birder's notebook: only you see yours.</p>
+          <p class="tm-lede">Every native trout, char, taimen and lenok on a chart. Log a fish and its range fills in. Only you see your list.</p>
           <div class="tm-score" id="tm-score"></div>
           <div>
             <div class="tm-map" id="tm-map">
@@ -778,7 +780,7 @@ header.club .kicker{color:var(--green)}
                 <button class="btn ghost small" type="button" data-act="tm-save">Save wide map</button>
               </div>
             </div>
-            <p class="tm-note">Pinch, scroll with Ctrl, or use + to zoom. Tap a range to open it. Shaded ranges follow real watersheds, so each one shows the river basins a species is native to, not its exact waters. Small circles mark fish found in a single lake or stream. Watersheds: HydroBASINS, HydroSHEDS.</p>
+            <p class="tm-note">Pinch, scroll with Ctrl, or use + to zoom. Tap a range to open it. Shaded ranges follow real watersheds and show the river basins a species is native to. Small circles mark fish found in a single lake or stream. Watersheds: HydroBASINS, HydroSHEDS.</p>
           </div>
           <div id="tm-focus" class="tm-focus" hidden></div>
           <section>
@@ -803,7 +805,7 @@ header.club .kicker{color:var(--green)}
     </div>
   </section>
 </main>
-<nav class="pubnav" aria-label="Public pages"><a href="/fly-picker">AI fly fishing picker</a> &middot; <a href="/trip-planner">Trip planner</a> &middot; <a href="/river-report-tool">River report tool</a> &middot; <a href="/clubs">Club calendar</a> &middot; <a href="/rivers">River reports</a> &middot; <a href="/shops">Fly shops</a> &middot; <a href="/guides">Guides</a> &middot; <a href="/fly-board">Fly Board</a> &middot; <a href="/forum">Forum</a> &middot; <a href="/dove-fields">Dove fields</a> &middot; <a href="/grouse">Grouse map</a></nav>
+<nav class="pubnav" aria-label="Public pages"><a href="/fly-picker">AI fly fishing picker</a> &middot; <a href="/trip-planner">Trip planner</a> &middot; <a href="/river-report-tool">River report tool</a> &middot; <a href="/clubs">Club calendar</a> &middot; <a href="/rivers">River reports</a> &middot; <a href="/shops">Fly shops</a> &middot; <a href="/guides">Guides</a> &middot; <a href="/fly-board">Fly Board</a> &middot; <a href="/forum">Forum</a> &middot; <a href="/dove-fields">Dove fields</a> &middot; <a href="/grouse">Grouse map</a><p><!--INDEPENDENT--></p></nav>
 
 <datalist id="waters"></datalist>
 <dialog class="sheet" id="sheet" aria-label="Details"><div class="sh" id="sheet-body"></div></dialog>
@@ -853,7 +855,7 @@ const TABS = ["calendar", "planner", "stocking", "flies", "trout"];
 const PUBLIC_TABS = ["planner", "stocking", "flies", "trout"];   // these four work with no club
 // Older links named tabs that are gone; they land on the calendar.
 const OLD_TABS = { upcoming: "calendar", logbook: "calendar" };
-const POST_WHY = "Add your name to post a trip. It's saved on this device, so you only do this once.";
+const POST_WHY = "Add your name to post a trip. It's saved on this device.";
 const NO_WRITE = "You can look around but can't change anything. Ask the person who shared this page for edit access.";
 
 /* ---------- state ---------- */
@@ -1103,7 +1105,7 @@ let nameAsk = null;
 // Resolves true once this device has a name and a session. Asks once, then it's saved.
 function ensureIdentity(why) {
   if (S.auth && S.auth.token) return Promise.resolve(true);
-  return openName(why || "Add your name to post, RSVP or comment. It's saved on this device, so you only do this once.");
+  return openName(why || "Add your name to post, RSVP or comment. It's saved on this device.");
 }
 // `google` puts Google first, for the Sign in button; someone who already has a name only needs the Google button.
 function openName(why, rename, google) {
@@ -1114,7 +1116,7 @@ function openName(why, rename, google) {
   const cur = rename ? myName() : "";
   $("#name-body").innerHTML = `<div class="sh-top"><span class="lab">${rename ? "Change name" : google ? "Sign in" : "Your name"}</span><button class="icon-btn" type="button" data-act="name-cancel" aria-label="Close">×</button></div>
     <div class="sh-scroll"><form class="f" id="name-form" autocomplete="off" novalidate>
-      <h2 style="font-size:1.45rem">${rename ? "What should we call you?" : google ? "Sign in to Fly AI" : "Who's fishing?"}</h2>
+      <h2 style="font-size:1.45rem">${rename ? "What should we call you?" : google ? "Sign in to Tennessee Valley Angler" : "Who's fishing?"}</h2>
       <p class="hint">${esc(why)}</p>
       ${google ? `<div id="nm-g" class="g-btn"></div>` : ""}
       <div class="nm-name"${google && S.auth ? " hidden" : ""}>${google ? `<div class="g-or"><span>or use just a name on this device</span></div>` : ""}
@@ -1346,8 +1348,9 @@ function renderHeader(v) {
   const patch = $("#hd-patch");
   patch.hidden = !inClub;
   if (inClub) { patch.className = "patch lg " + c.kinds; patch.innerHTML = `<span>${esc(crestOf(c.name))}</span>${c.at ? `<span class="yr">${new Date(c.at).getFullYear()}</span>` : ""}`; }
-  $("#hd-kicker").textContent = inClub ? [KINDS_LABEL[c.kinds], c.city && c.state ? c.city + ", " + c.state : c.city].filter(Boolean).join(" · ") : v === "tools" ? "Open to everyone · no club or sign-in" : "Trout stocking · fly picker · fly board";
-  $("#hd-title").textContent = inClub ? c.name : "Fly AI";
+  $("#hd-kicker").textContent = inClub ? [KINDS_LABEL[c.kinds], c.city && c.state ? c.city + ", " + c.state : c.city].filter(Boolean).join(" · ") : v === "tools" ? "Free for everyone" : "Trout stocking · fly picker · fly board";
+  $("#hd-logo").hidden = !!inClub; $("#hd-title").classList.toggle("wordmark", !inClub);
+  $("#hd-title").textContent = inClub ? c.name : "Tennessee Valley Angler";
   $("#home-btn").hidden = !inClub && v !== "tools";
   $("#home-btn").textContent = v === "tools" ? "All tools" : "All clubs";
   $("#invite-btn").hidden = v !== "club";
@@ -1358,27 +1361,27 @@ function renderHeader(v) {
 // Each tool has its own color: the card fills with it when selected. Fishing first, hunting second;
 // the Logbook is a small club feature, so it sits last.
 const TOOLS = [
-  { group: "fishing", name: "Fly Picker", text: "The AI fly fishing picker: which flies to tie on, ranked from hatch charts and dated shop and guide reports for your river and date.", tab: "flies", tag: "Open to everyone", c: "#3DDC97", ink: "#0A2A20" },
-  { group: "fishing", name: "Stocking calendar", text: "Every stocked water on one map, with the dates of the next stocking.", tab: "stocking", tag: "Open to everyone", c: "#BFD8CB", ink: "#0C1A14" },
+  { group: "fishing", name: "Fly Picker", text: "Ranks flies for your river and date using hatch charts and local reports.", tab: "flies", tag: "Open to everyone", c: "#3DDC97", ink: "#0A2A20" },
+  { group: "fishing", name: "Stocking calendar", text: "See which waters get trout next and when.", tab: "stocking", tag: "Open to everyone", c: "#BFD8CB", ink: "#0C1A14" },
   { group: "fishing", name: "News", text: "Southeast fly fishing headlines, blogs and channels on one page.", href: "/news", tag: "New", c: "#6B2338", ink: "#FFFFFF" },
-  { group: "soon", name: "Trip planner", text: "Ask where and when to go. The answer weighs hatches, stocking, flows, weather and guides, and links its sources.", tab: "planner", tag: "Work in progress", c: "#0F3D2E", ink: "#FFFFFF" },
-  { group: "soon", name: "River report tool", text: "Fly shops photograph the weekly whiteboard. It's transcribed into dated, written river reports that anglers and AI tools can read.", href: "/river-report-tool", tag: "Coming soon", c: "#0E7C66", ink: "#FFFFFF" },
+  { group: "soon", name: "Trip planner", text: "Ask where and when to go. Answers use hatches, stocking, flows and weather, and link to their sources.", tab: "planner", tag: "Work in progress", c: "#0F3D2E", ink: "#FFFFFF" },
+  { group: "soon", name: "River report tool", text: "Fly shops photograph the weekly whiteboard and publish it as a written river report.", href: "/river-report-tool", tag: "Coming soon", c: "#0E7C66", ink: "#FFFFFF" },
   { group: "fishing", name: "Trout map", text: "A personal life list of every native trout and char, drawn on a world chart.", tab: "trout", tag: "Open to everyone", c: "#1F5F8B", ink: "#FFFFFF" },
-  { group: "fishing", name: "Tennessee Master Angler", text: "Log your trophy fish and see how close you are to the state's next patch. Every level and length, for 27 species.", href: "/tennessee-master-angler", tag: "Sign in to save", c: "#A6491F", ink: "#FFFFFF" },
-  { group: "fishing", name: "Fly shops and guides", text: "Independent shops and guides on one map, with phone numbers: Nashville to Knoxville, western North Carolina and North Georgia.", href: "/shops", tag: "New", c: "#2F5FA8", ink: "#FFFFFF" },
-  { group: "soon", name: "River reports", text: "Weekly reports, flies and hatches, river by river.", href: "/rivers", tag: "Coming soon", c: "#2B4C86", ink: "#FFFFFF" },
+  { group: "fishing", name: "Tennessee Master Angler", text: "Log your trophy fish and see how close you are to the state's next patch. Covers 27 species.", href: "/tennessee-master-angler", tag: "Sign in to save", c: "#A6491F", ink: "#FFFFFF" },
+  { group: "fishing", name: "Fly shops and guides", text: "Independent shops and guides from Nashville to Knoxville, western North Carolina and North Georgia.", href: "/shops", tag: "New", c: "#2F5FA8", ink: "#FFFFFF" },
+  { group: "soon", name: "River reports", text: "Weekly reports, flies and hatches for each river.", href: "/rivers", tag: "Coming soon", c: "#2B4C86", ink: "#FFFFFF" },
   { group: "soon", name: "Logbook", text: "Past trips keep their catch reports, flies and conditions on the calendar.", tab: "calendar", tag: "Coming soon", c: "#5B6B62", ink: "#FFFFFF" },
-  { group: "hunting", name: "Public TN dove fields", text: "TWRA public dove fields for Regions 1 to 4 on one map, with each field's details.", href: "/dove-fields", tag: "Public page", c: "#9A5B14", ink: "#FFFFFF" },
+  { group: "hunting", name: "Public TN dove fields", text: "A map of TWRA's public dove fields in all four regions.", href: "/dove-fields", tag: "Public page", c: "#9A5B14", ink: "#FFFFFF" },
   { group: "hunting", name: "TN grouse map", text: "A field report on ruffed grouse in Tennessee: range, decline, habitat and sightings on a map.", href: "/grouse", tag: "Public page", c: "#7A3B2E", ink: "#FFFFFF" },
-  { group: "community", name: "The Fly Board", text: "The cork board by the register, online. Pin your best fish with the river, the date and the fly it ate.", href: "/fly-board", tag: "Open to everyone", c: "#8A5A2E", ink: "#FFFFFF" },
-  { group: "community", name: "Forum", text: "Freshwater, saltwater, gear, fly tying, shops and guides. Anyone can read; add a name to post.", href: "/forum", tag: "Open to everyone", c: "#B4532A", ink: "#FFFFFF" },
-  { group: "community", name: "Club calendar", text: "Start a club for your city: a shared trip calendar with RSVPs, a thread for each trip, catch reports and a trout life list. Text the link to your crew; no passwords.", act: "new-club", tag: "Start a club", c: "#0F3D2E", ink: "#FFFFFF" },
+  { group: "community", name: "The Fly Board", text: "A cork board for your best fish. Add the river, the date and the fly if you like.", href: "/fly-board", tag: "Open to everyone", c: "#8A5A2E", ink: "#FFFFFF" },
+  { group: "community", name: "Forum", text: "Freshwater, saltwater, gear, fly tying, shops and guides. Anyone can read. Add a name to post.", href: "/forum", tag: "Open to everyone", c: "#B4532A", ink: "#FFFFFF" },
+  { group: "community", name: "Club calendar", text: "Start a shared trip calendar for your city. Friends can RSVP, talk about each trip and leave catch reports.", act: "new-club", tag: "Start a club", c: "#0F3D2E", ink: "#FFFFFF" },
 ];
 const TOOL_GROUPS = [
-  ["fishing", "More for fishing", "Open to anyone. No club needed."],
-  ["hunting", "Hunting", "Public land and field reports, open for anyone."],
+  ["fishing", "More for fishing", "Open to anyone."],
+  ["hunting", "Hunting", "Public land and field reports."],
   ["community", "Clubs", "A shared calendar for your own crew."],
-  ["soon", "Coming soon", "Still being built. Have a look, but there isn't much in them yet."],
+  ["soon", "Coming soon", "Still being built."],
 ];
 const TOP = /*HIGHLIGHTS*/[];
 function topTools() {
@@ -1987,7 +1990,7 @@ function updateSpeciesSheet() {
   setHTML($("#sp-catches"), got ? `<ul class="tm-catches">${list.map(catchRow).join("")}</ul>` : isExtinct(x) ? `<p class="muted">Extinct. It stays on the chart, but there's nothing left to catch.</p>` : "");
   const counts_ = isExtinct(x) ? "Shown, not countable" : isForm(x) ? "A form: logged, but not in the total" : isOptional(x) ? "Optional: logged, but not in the total" : "Counts toward your life list";
   const onChart = !window.TROUT_LAND ? "" : hasShape(x)
-    ? "Shaded along the edges of the watersheds or lake it's native to. The range is approximate, and the fish hold in the cold water inside it, not all of it."
+    ? "Shaded along the edges of the watersheds or lake it's native to. The range is approximate. The fish hold in the cold water inside it."
     : x.rad <= 1 ? "A small circle: this species lives in a single lake, stream or small drainage." : "A rough circle. This range isn't drawn as a shape yet.";
   const box = $("#sp-facts");
   if (!$("#sp-gbif")) box.innerHTML = `<dl class="facts" id="sp-dl"></dl><div class="host-tools"><button class="btn ghost small" type="button" data-act="tm-show" data-sp="${x.id}">Show on the chart</button></div><div id="sp-gbif"></div>`;
@@ -2432,7 +2435,7 @@ async function saveMapImage() {
   const idx = catchIdx(), full = SP.filter(counts), got = full.filter((x) => idx.has(x.id)).length;
   const name = S.members.get(S.me.id)?.handle;
   g.textAlign = "center"; g.fillStyle = "#55655C"; g.font = "500 12px ui-monospace, Menlo, monospace";
-  g.fillText(((club() && club().name) || "Fly AI").toUpperCase(), W / 2, 44);
+  g.fillText(((club() && club().name) || "Tennessee Valley Angler").toUpperCase(), W / 2, 44);
   g.fillStyle = "#0C1A14"; g.font = "700 30px Inter, system-ui, sans-serif";
   g.fillText((name ? name + "'s" : "My") + " trout life list", W / 2, 80);
   g.fillStyle = "#55655C"; g.font = "16px Inter, system-ui, sans-serif";
@@ -2610,7 +2613,7 @@ async function tpAsk(question) {
   question = String(question || "").trim();
   if (!question || TP.busy) return;
   const cid = S.clubId;
-  if (cid) { if (!(await ensureIdentity("Add your name to ask the trip planner. It's saved on this device, so you only do this once."))) return; }
+  if (cid) { if (!(await ensureIdentity("Add your name to ask the trip planner. It's saved on this device."))) return; }
   else if (!tpPlace().state) { toast("Pick the state you fish in first."); const pb = $("#tp-place"); if (pb) pb.classList.add("need"); const sel = $("#tp-state"); if (sel) sel.focus(); return; }
   const history = TP.items.filter((x) => x.a && !x.error && !x.busy).slice(0, 2).reverse().map((x) => ({ q: x.q, a: x.a.slice(0, 2500) }));
   const it = { id: nid("p"), q: question, a: "", cites: [], at: Date.now(), busy: true, status: "Thinking" };
@@ -2794,8 +2797,8 @@ function renderStockingTab() {
     return;
   }
   const t0 = todayStr(), D = SK.data;
-  $("#sk-lede").innerHTML = `${esc(D.agency)}'s trout stocking schedule for the ${esc(D.season)} season, every stocked water on one map. Tap a water for its dates${S.clubId ? ", or post a trip there" : ""}. Open to everyone; no club needed.`;
-  if (D.hatchery) $("#sk-lede").innerHTML = `${esc(D.agencyLong)}'s Delayed Harvest trout waters, with the dates it scheduled for ${esc(D.season)}. Tap a water for its date${S.clubId ? ", or to post a trip there" : ""}. Open to everyone; no club needed.`;
+  $("#sk-lede").innerHTML = `${esc(D.agency)}'s trout stocking schedule for the ${esc(D.season)} season, every stocked water on one map. Tap a water for its dates${S.clubId ? ", or post a trip there" : ""}.`;
+  if (D.hatchery) $("#sk-lede").innerHTML = `${esc(D.agencyLong)}'s Delayed Harvest trout waters and their ${esc(D.season)} stocking dates. Tap a water for its date${S.clubId ? ", or to post a trip there" : ""}.`;
   $("#sk-h").textContent = SK.over ? "Scheduled this season" : "Coming up";
   if (!SK.built) skBuild();
   const week = D.waters.flatMap((L) => L.ev.filter((e) => evEnd(e) >= t0 && e[0] <= addDays(t0, 7)).map((e) => ({ L, e })));
@@ -2938,7 +2941,7 @@ function waterSheetMarkup(id) {
       </div>
     </div>
     ${sched}
-    <p class="hint">${L.countyPin ? "This pin marks the county, not the water." : "Pin placement is approximate."} Schedules change with weather and water levels, so <a href="${esc(D.source)}" target="_blank" rel="noopener">check ${esc(D.agency)}</a> before you drive.</p>
+    <p class="hint">${L.countyPin ? "This pin marks the county. Look up the exact water before you go." : "Pin placement is approximate."} Schedules change with weather and water levels. <a href="${esc(D.source)}" target="_blank" rel="noopener">Check ${esc(D.agency)}</a> before you drive.</p>
   </div>`;
 }
 // A trip for the next stocking: the day itself, or the Saturday after a "week of" stocking.
@@ -2988,7 +2991,7 @@ function inviteSheetMarkup() {
   const text = inviteText(c);
   return sheetTop("Invite") + `<div class="sh-scroll"><div style="display:grid;gap:18px">
     <div class="gate-h"><span class="patch lg ${c.kinds}" aria-hidden="true"><span>${esc(crestOf(c.name))}</span></span>
-      <div><h2 style="font-size:1.55rem">Invite someone to ${esc(c.name)}</h2><p class="muted">They open the link and add a name when they post or RSVP. No password, no sign-in.</p></div></div>
+      <div><h2 style="font-size:1.55rem">Invite someone to ${esc(c.name)}</h2><p class="muted">They open the link and add a name when they post or RSVP.</p></div></div>
     <textarea class="copybox" id="inv-text" rows="4" readonly aria-label="Invite text">${esc(text)}</textarea>
     <div class="tool-row" id="inv-tools">
       <button class="btn primary small" type="button" data-act="inv-copy">Copy invite</button>
@@ -3018,7 +3021,7 @@ function renderTabs() {
   if (!fishOk && S.tab === "planner") S.tab = "calendar";
   if (!stockShown && S.tab === "stocking") S.tab = "calendar";
   $("#t-stocking").hidden = !stockShown;
-  $("#tabsbar").setAttribute("aria-label", pub ? "Fly AI tools" : "Club views");
+  $("#tabsbar").setAttribute("aria-label", pub ? "Tennessee Valley Angler tools" : "Club views");
   document.querySelectorAll(".tab[data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === S.tab)));
   const tl = $(".tablist"), cur = $("#t-" + S.tab);
   if (tl && cur && tl.scrollWidth > tl.clientWidth) {
@@ -3238,7 +3241,7 @@ function gcalUrl(t) {
     dates = `${d}T${hm(h)}/${endD}T${hm(eh)}`;
   } else dates = `${d}/${addDays(t.date, 1).replace(/-/g, "")}`;
   const k = t.kind === "hunt" ? "hunt" : "fish";
-  const details = [t.meet ? "Meet at: " + t.meet : "", t.cond ? COND_LABEL[k] + ": " + t.cond : "", t.notes || "", (club() ? club().name : "Fly AI") + ": " + tripLink(t)].filter(Boolean).join("\n");
+  const details = [t.meet ? "Meet at: " + t.meet : "", t.cond ? COND_LABEL[k] + ": " + t.cond : "", t.notes || "", (club() ? club().name : "Tennessee Valley Angler") + ": " + tripLink(t)].filter(Boolean).join("\n");
   const p = new URLSearchParams({ action: "TEMPLATE", text: `${KIND[k]}: ${tripTitle(t)}`, dates, ctz: tz(), location: t.water || "", details });
   return "https://calendar.google.com/calendar/render?" + p.toString();
 }
@@ -3509,7 +3512,7 @@ document.addEventListener("click", async (e) => {
   if (cr) { enterClub(cr.dataset.club); return; }
   const r = e.target.closest("[data-rsvp]");
   if (r) { await setRsvp(r.dataset.rsvp); return; }
-  if (e.target.closest("#post-btn")) { if (await ensureIdentity("Add your name to post a trip. It's saved on this device, so you only do this once.")) openSheet("form", {}); return; }
+  if (e.target.closest("#post-btn")) { if (await ensureIdentity("Add your name to post a trip. It's saved on this device.")) openSheet("form", {}); return; }
   if (e.target.closest("#start-btn")) { if (await ensureIdentity("Add your name to start a club. You'll be its organizer.")) openSheet("new"); return; }
   if (e.target.closest("#home-btn")) { enterClub(null); return; }
   if (e.target.closest("#invite-btn")) { openSheet("invite"); return; }
@@ -3716,7 +3719,7 @@ async function leaveClub() {
 async function setRsvp(status) {
   const t = S.sheet && S.trips.get(S.sheet.id);
   if (!t) return;
-  if (!(await ensureIdentity("Add your name to RSVP. It's saved on this device, so you only do this once."))) return;
+  if (!(await ensureIdentity("Add your name to RSVP. It's saved on this device."))) return;
   const cur = myRsvp(t);
   if (status === "out" && !cur) { toast("Marked can't go"); return; }
   if (cur && cur.status === status) return;

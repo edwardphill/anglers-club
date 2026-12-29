@@ -25,7 +25,7 @@ for (const [kind, path, h1] of pages) {
   assert.equal((h.match(/<h1>/g) || []).length, 1, "one h1");
   assert.ok(h.includes(`<link rel="canonical" href="${base}${path}">`));
   assert.ok(h.includes("index,follow"));
-  assert.match(h, /<title>[^<]{20,75}\| Fly AI<\/title>/);
+  assert.match(h, /<title>[^<]{20,75}\| Tennessee Valley Angler<\/title>/);
   const d = /<meta name="description" content="([^"]+)"/.exec(h)[1]; assert.ok(d.length >= 90 && d.length <= 175, `description length ${d.length}`);
   assert.equal((h.match(/<meta name="description"/g) || []).length, 1);
   assert.ok(h.includes(`<meta property="og:image" content="${base}/og.png">`) && h.includes('name="twitter:card" content="summary_large_image"'));
@@ -45,12 +45,12 @@ const nSrc = FPD.sources.sources.length, nFlies = Object.keys(FPD.flies).length,
 assert.ok(h.includes(`${nSrc} dated reports`) && h.includes(`${nFlies}-fly catalog`), "numbers come from the picker's own data");
 for (const r of Object.values(FPD.rivers)) assert.ok(h.includes(r.name), r.name);
 assert.ok(h.includes('href="/rivers/south-holston"'));
-assert.ok(/rules engine, not a chatbot/i.test(h) && /not a chatbot/i.test(h), "says plainly that the picker isn't a language model");
+assert.ok(/It is a rules engine/i.test(h) && /only part of [^.]* that uses a language model/.test(h), "says plainly that the picker isn't a language model");
 assert.ok(ld(h)["@graph"].some((x) => x["@type"] === "SoftwareApplication" && x.featureList.length >= 4));
-ok("the picker page states its real numbers from the data (reports, flies, rivers), links each river, and says it is a rules engine, not a chatbot");
+ok("the picker page states its real numbers from the data (reports, flies, rivers), links each river, and says it is a rules engine");
 
 h = (await call({ kind: "tripplanner" })).body;
-assert.ok(/Stocking covers Tennessee \(the schedule, with dates\) and Georgia \(the dates its weekly report lists after each stocking, and how often each water is stocked\), and dam generation covers Tennessee\./.test(h) && /Yes\. Check flows/.test(h), "states its limits");
+assert.ok(/Tennessee stocking comes from the state.s dated schedule/.test(h.replace(/&#39;/g, "'")) && /Dam generation covers Tennessee only/.test(h) && /Yes\. Check flows/.test(h), "states its limits");
 assert.ok(h.includes('href="/guides"') && h.includes('href="/fly-picker"'));
 assert.ok(!/Claude|Anthropic|OpenAI|GPT/.test(h), "doesn't name a model vendor");
 ok("the trip planner page states its limits (stocking in Tennessee and Georgia, generation in Tennessee, can be wrong), links guides and the picker, and names no model vendor");
@@ -63,7 +63,7 @@ for (const [kind, href] of [["flypicker", "/picker"], ["tripplanner", "/plan"], 
 ok("every explainer page opens with a launch card that goes to the tool itself (the picker, the planner, the shop panel, a new club)");
 
 h = (await call({ kind: "rivertool" })).body;
-assert.ok(/photograph/i.test(h) && /An image alone can't be read/.test(h) && /up to six/.test(h) && /checks every report before it goes live/.test(h), "says what it does, why words matter and who checks");
+assert.ok(/photograph/i.test(h) && /read writing in a photo/.test(h) && /up to six/.test(h) && /checks every report before it goes live/.test(h), "says what it does, why words matter and who checks");
 assert.ok(/misread a number/.test(h) && /by invitation/.test(h) && h.includes("10 days"), "states its limits");
 assert.ok(h.includes('href="/for-shops"') && h.includes('href="/shops"') && h.includes('href="/rivers/south-holston"'));
 assert.ok(ld(h)["@graph"].some((x) => x["@type"] === "SoftwareApplication" && x.featureList.length >= 4));
@@ -89,7 +89,7 @@ assert.ok(/<loc>https:\/\/test\.example\/fly-picker<\/loc><lastmod>\d{4}-\d{2}-\
 ok("the sitemap lists the home page and the product pages with a lastmod");
 
 const lt = llms({ base, latest: {}, shops: [], guides: [] });
-assert.ok(lt.startsWith("# Fly AI\n\n> ") && lt.includes(HOME_DESC));
+assert.ok(lt.startsWith("# Tennessee Valley Angler\n\n> ") && lt.includes(HOME_DESC));
 for (const p of PRODUCTS) assert.ok(lt.includes(`[${p.name}](${base}${p.path})`), p.name);
 assert.ok(/rules engine, not a chatbot/.test(lt) && /Nothing on this site is a guarantee/.test(lt));
 assert.ok(lt.includes("## Fishing tools") && lt.includes("## Hunting") && /transcribes it into a written report for each river/.test(lt));

@@ -1,1 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0F3D2E"/><path d="M22 48V16h22v7H30v6h12v7H30v12z" fill="#fff"/><circle cx="46" cy="46" r="4" fill="#3DDC97"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs><clipPath id="c"><circle cx="32" cy="32" r="28"/></clipPath></defs>
+<circle cx="32" cy="32" r="32" fill="#163B2D"/><circle cx="32" cy="32" r="28.6" fill="#F3E9CF"/>
+<g clip-path="url(#c)">
+<path d="M0 34 12 22l7 7 10-13 11 14 8-8 16 13v30H0z" fill="#7C9A7A"/>
+<path d="M0 36h64v16H0z" fill="#D9C79B"/><path d="M0 36h64v3H0z" fill="#163B2D"/>
+<path d="M5 39h6v12H5zm12 0h6v12h-6zm12 0h6v12h-6zm12 0h6v12h-6zm12 0h6v12h-6z" fill="#F3E9CF"/>
+<path d="M0 49q4-3 8 0t8 0 8 0 8 0 8 0 8 0 8 0 8 0v16H0z" fill="#2B6A84"/><path d="M4 54q4-3 8 0t8 0m18 0q4-3 8 0t8 0M16 59q4-3 8 0t8 0 8 0" fill="none" stroke="#F3E9CF" stroke-width="1.6" stroke-linecap="round"/>
+</g>
+<g transform="translate(32 23.500) rotate(-16)" stroke-linejoin="round" stroke-linecap="round">
+<path d="M22 .5C18-5.500 8-8.300-1-7.200-7-6.400-11-4.300-14.500-2.600L-23-8.500Q-19.500 0-23 8.500L-14.500 3C-10 5.300-4 7.500 3 7.500 11 7.500 18.500 5.500 22 .5z" fill="#B4532A" stroke="#F3E9CF" stroke-width="5"/>
+<path d="M-3-6.500-5-12.500Q2-12.500 6-7zM-1 7-5 11.500Q1 11.500 4 7.200zM-9 5-12.500 9Q-8 9-6 6z" fill="#8E3F1F" stroke="#163B2D" stroke-width="1.300"/>
+<path d="M22 .5C18-5.500 8-8.300-1-7.200-7-6.400-11-4.300-14.500-2.600L-23-8.500Q-19.500 0-23 8.500L-14.500 3C-10 5.300-4 7.500 3 7.500 11 7.500 18.500 5.500 22 .5z" fill="#B4532A" stroke="#163B2D" stroke-width="1.700"/>
+<path d="M20.500 2.200C16.500 5.500 10 6.700 3 6.700-3 6.700-8 5-12.500 3-4 3.800 4 3.800 11 2.600z" fill="#EBC98A"/>
+<path d="M12.500-5.500Q8.800 0 11.500 5.500" fill="none" stroke="#163B2D" stroke-width="1.400"/><path d="M21.500.8 16.500 2" stroke="#163B2D" stroke-width="1.200"/>
+<circle cx="16.300" cy="-1.800" r="1.500" fill="#163B2D"/><g fill="#163B2D"><circle cx="6.500" cy="-3.500" r="1.100"/><circle cx="1.500" cy="-4.200" r="1.100"/><circle cx="3.500" cy="-.3" r="1"/><circle cx="-3.500" cy="-3" r="1.100"/><circle cx="-1.500" cy=".6" r="1"/><circle cx="-8.500" cy="-1.800" r="1"/><circle cx="-7" cy="1.300" r=".9"/></g></g>
+</svg>

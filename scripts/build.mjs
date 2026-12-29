@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, readd
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { applyLocal } from "./fp-local.mjs";
-import { BRAND, HOME_TITLE, HOME_DESC, PRODUCTS, OTHER, HIGHLIGHTS, orgLd, siteLd } from "../lib/brand.js";
+import { BRAND, HOME_TITLE, HOME_DESC, PRODUCTS, OTHER, HIGHLIGHTS, INDEPENDENT, orgLd, siteLd } from "../lib/brand.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(root, p), "utf8");
@@ -33,7 +33,7 @@ const seoHead = `<meta name="description" content="${E(HOME_DESC)}">
 <link rel="canonical" href="${E(SITE)}/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website"><meta property="og:site_name" content="${E(BRAND)}"><meta property="og:locale" content="en_US"><meta property="og:title" content="${E(HOME_TITLE)}"><meta property="og:description" content="${E(HOME_DESC)}"><meta property="og:url" content="${E(SITE)}/">
-<meta property="og:image" content="${E(SITE)}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${E(BRAND)}: AI trip planner, fly fishing picker and fly shop reports">
+<meta property="og:image" content="${E(SITE)}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${E(BRAND)} logo: a trout over a river dam">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${E(HOME_TITLE)}"><meta name="twitter:description" content="${E(HOME_DESC)}">
 <script type="application/ld+json">${JSON.stringify(homeLd).replace(/</g, "\\u003c")}</script>`;
 const seoStatic = `<section id="seo-static" class="home">
@@ -46,6 +46,7 @@ const seoStatic = `<section id="seo-static" class="home">
   </section>`;
 swap("/*HIGHLIGHTS*/[]", JSON.stringify(HIGHLIGHTS));
 swap("<!--SEO_HEAD-->", seoHead);
+swap("<!--INDEPENDENT-->", E(INDEPENDENT));
 swap("<!--SEO_STATIC-->", seoStatic);
 swap("<!--FP_TEMPLATE-->", FP.template.trimEnd());
 swap("<!--FP_SCRIPTS-->", FP.scripts.trimEnd());

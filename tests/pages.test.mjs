@@ -86,7 +86,7 @@ try {
   let g = await get("/rivers/south-holston");
   assert.equal(g.status, 200); assert.match(g.type, /text\/html/); assert.match(g.cache, /s-maxage=300/);
   const h = g.text;
-  assert.match(h, /<title>South Holston River fishing report and what to fish, \w+ \d{4} \| Fly AI<\/title>/);
+  assert.match(h, /<title>South Holston River fishing report and what to fish, \w+ \d{4} \| Tennessee Valley Angler<\/title>/);
   assert.ok(h.includes(`<link rel="canonical" href="${base}/rivers/south-holston">`));
   assert.ok(h.includes("<h1>South Holston River fishing report</h1>"));
   assert.ok(h.includes("Cumberland Fly Shop") && h.includes("350 cfs") && h.includes("Parachute Adams") && h.includes("#16"));
@@ -179,7 +179,7 @@ try {
   g = await get("/robots.txt");
   assert.match(g.type, /text\/plain/); assert.ok(g.text.includes(`Sitemap: ${base}/sitemap.xml`) && g.text.includes("Disallow: /api/") && g.text.includes("Allow: /"));
   g = await get("/llms.txt");
-  assert.match(g.type, /text\/plain/); assert.ok(g.text.startsWith("# Fly AI"));
+  assert.match(g.type, /text\/plain/); assert.ok(g.text.startsWith("# Tennessee Valley Angler"));
   assert.ok(g.text.includes(`[South Holston River](${base}/rivers/south-holston): latest shop report ${today} from Cumberland Fly Shop`));
   assert.ok(g.text.includes(`[Elk River](${base}/rivers/elk): no shop report in the last 10 days`) && g.text.includes(`[Cumberland Fly Shop](${base}/shops/cumberland-fly-shop): Bristol, TN`)); ok("sitemap.xml, robots.txt and llms.txt list the real pages and nothing hidden");
 
