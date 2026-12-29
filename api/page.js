@@ -19,6 +19,7 @@ import { newsPage, headlines } from "../lib/news.js";
 import { doveIndex, doveFieldPage } from "../lib/dove.js";
 import { doveField } from "../lib/dovedata.js";
 import { boardPage, pinPage, listPins, getPin, recentPins } from "../lib/board.js";
+import { grouse } from "../lib/grouse.js";
 import { masterPage } from "../lib/master.js";
 import { forumIndex, forumCategory, forumThread, catOf, categoryCounts, listThreads, getThread, recentThreads, idFromKey, threadPath } from "../lib/forum.js";
 
@@ -110,6 +111,7 @@ async function build(req) {
     const [g] = await guidesWhere("and slug = $1", [str(req.query.slug, 60).toLowerCase()]);
     return g ? html(guidePage({ base, guide: g })) : notFound("That guide");
   }
+  if (kind === "grouse") return grouse(req, base, str(req.query.file, 60));
   if (kind === "master") return forumHtml(masterPage({ base }));
   if (kind === "board") {
     const sort = str(req.query.sort, 5) === "big" ? "big" : "new";
@@ -166,6 +168,8 @@ export default async function (req, res) {
   res.setHeader("Content-Type", out.type);
   res.setHeader("Cache-Control", out.cache);
   if (out.location) res.setHeader("Location", out.location);
+  if (out.cookie) res.setHeader("Set-Cookie", out.cookie);
+  if (out.robots) res.setHeader("X-Robots-Tag", out.robots);
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.end(req.method === "HEAD" ? undefined : out.body);
 }

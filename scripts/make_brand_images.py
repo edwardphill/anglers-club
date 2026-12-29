@@ -15,7 +15,7 @@ logo = lambda n: Image.open(io.BytesIO(subprocess.run(["rsvg-convert", "-w", str
 im = Image.new("RGB", (1200, 630), RED); d = ImageDraw.Draw(im)
 d.text((600, 235), "TVA", font=ImageFont.truetype(ANTON, 330), fill=CREAM, anchor="mm")
 d.text((600, 470), "TENNESSEE VALLEY ANGLER", font=ImageFont.truetype(ANTON, 74), fill=CREAM, anchor="mm")
-d.text((600, 556), "Modern tools for the Southeast angler", font=ImageFont.truetype(INTER + "Inter-Regular.otf", 30), fill="#E3C9A0", anchor="mm")
+d.text((600, 556), "Tools for Southern Appalachian anglers", font=ImageFont.truetype(INTER + "Inter-Regular.otf", 30), fill="#E3C9A0", anchor="mm")
 im.save(out / "og.png", optimize=True)
 
 logo(180).convert("RGB").save(out / "apple-touch-icon.png", optimize=True)   # the phone rounds the corners itself

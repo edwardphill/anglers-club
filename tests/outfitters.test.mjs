@@ -44,6 +44,16 @@ np = newsPage({ base: "https://t.example", added: [{ name: "Big <news>", website
 np = newsPage({ base: "https://t.example", feed: [], now: now + 90 * 864e5 }); assert.ok(!np.includes("Traver") && np.includes("Shoulder season"));
 ok("the news page shows titles and links only, drops old and unsafe items, survives a feed being down, and puts an added headline on top");
 
+// ---- the grouse map, for people with the link ----
+{
+  const { grouse } = await import("../lib/grouse.js"), { existsSync } = await import("node:fs");
+  const at = (query = {}, cookie = "", file) => grouse({ query, headers: { cookie } }, "https://t.example", file);
+  let r = at(); assert.ok(r.body.includes("@epassanohill") && !/ebird/i.test(r.body) && r.cache === "private, no-store");
+  assert.ok(at({ key: "wrong-key-wrong-key" }).body.includes("That link doesn't work anymore")); assert.equal(at({}, "grouse=wrong-key-wrong-key", "gbif_grouse_tn.json").status, 404); assert.equal(at({}, "", "index.html").status, 404);
+  assert.ok(!existsSync(new URL("../public/grouse/index.html", import.meta.url)) && !existsSync(new URL("../public/grouse/data", import.meta.url)));
+  if (process.env.GROUSE_KEY) { r = at({ key: process.env.GROUSE_KEY }); assert.equal(r.status, 302); assert.ok(at({}, "grouse=" + process.env.GROUSE_KEY).body.includes("Ruffed Grouse")); }
+  ok("the grouse map opens only with its link, and nothing of it is public");
+}
 // ---- adding and removing, against a real database ----
 const conn = (process.env.PGTEST || "").split(" ").filter(Boolean);
 if (conn.length) {

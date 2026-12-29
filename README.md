@@ -105,7 +105,7 @@ PGTEST="-h localhost -p 5432 -U postgres -d anglers_test" npm test
 
 `/shops` and `/guides` are one page with a drawn map and a toggle (`lib/outfitters.js`, `public/outfitters.js`). The directory is `data/outfitters.json`: independent fly shops and guides from Nashville and Chattanooga to Knoxville, western North Carolina and North Georgia, no chains. It is the starting list. The site admin (a Google sign-in listed in `ADMIN_EMAILS`) gets Add and Remove buttons on the page and in the map popups; those changes are kept in the `listings` table (`lib/listings.js`) and win over the file. Shops and guides with their own page on the site come from the database and are listed first. The map is the site's own drawing, shared with the three stocking maps, with no outside map service: `scripts/make_shop_map.py` writes `data/map-base.json` from Natural Earth (public domain), and `npm run build` joins it with `src/pan-zoom.js` and `src/drawn-map.js` into `public/drawn-map.js`. Pins that would overlap gather into a number; tapping it zooms in.
 
-The grouse page takes its look (print, plaque, tweed, Libre Caslon) from `scripts/sync_grouse.py`, so rerunning it after the report changes keeps the design.
+The grouse map is shared by link, not public: `scripts/lock_grouse.mjs` seals it into `data/grouse-sealed.json`, and `lib/grouse.js` opens it for `/grouse?key=…`. Run that script with no key to change the link. It takes its look (print, plaque, tweed, Libre Caslon) from `scripts/sync_grouse.py`, so rerunning it after the report changes keeps the design.
 
 ## News
 

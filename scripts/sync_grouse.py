@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Copies the Tennessee grouse field report (github.com/edwardphill/tn-grouse) into public/grouse/ so it is served
-at /grouse. The report stays the source of truth in its own repo; run this after it changes:
+"""Copies the Tennessee grouse field report (github.com/edwardphill/tn-grouse) into private/, which is not
+committed; scripts/lock_grouse.mjs then seals it for /grouse. The report stays the source of truth in its own repo; run this after it changes:
 
     git clone --depth 1 https://github.com/edwardphill/tn-grouse /tmp/tn-grouse
     python3 scripts/sync_grouse.py /tmp/tn-grouse
+    GROUSE_KEY=<key in the shared link> node scripts/lock_grouse.mjs
 
 Patches applied (nothing else is touched): data paths made absolute, a description, canonical link and JSON-LD in the
 head, the Tennessee Valley Angler menu, the Hill House look (print, plaque, tweed, Libre Caslon) and a source line in the footer."""
@@ -11,7 +12,7 @@ import json, os, re, shutil, sys
 
 src = sys.argv[1] if len(sys.argv) > 1 else "/tmp/tn-grouse"
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-out = os.path.join(root, "public", "grouse")
+out = os.path.join(root, "private")
 base = os.environ.get("SITE_URL", "https://angler-club.vercel.app").rstrip("/")
 
 html = open(os.path.join(src, "index.html"), encoding="utf-8").read()
@@ -138,15 +139,15 @@ plate = '''<figure class="plate"><img src="/grouse/img/forest-floor.jpg" loading
   '''
 html = sub(r'(?=<section id="habitat">)', lambda m: plate, html)
 html = sub(r"(<footer>)", lambda m: m.group(1) + '\n    <div>Source and data: <a href="https://github.com/edwardphill/tn-grouse">github.com/edwardphill/tn-grouse</a>. Shown here as part of Tennessee Valley Angler.</div>', html)
-html = sub(r"(</footer>)", lambda m: '    <nav aria-label="Tennessee Valley Angler pages"><a href="/fly-picker">AI fly fishing picker</a> <a href="/trip-planner">Trip planner</a> <a href="/river-report-tool">River report tool</a> <a href="/clubs">Club calendar</a> <a href="/for-shops">Fly shop AI discoverability</a> <a href="/rivers">River reports</a> <a href="/shops">Fly shops</a> <a href="/guides">Fly fishing guides</a> <a href="/forum">Forum</a> <a href="/dove-fields">Public Tennessee dove fields</a> <a href="/grouse">Tennessee grouse map</a></nav>\n  ' + m.group(1), html)
+html = sub(r"(</footer>)", lambda m: '    <nav aria-label="Tennessee Valley Angler pages"><a href="/fly-picker">AI fly fishing picker</a> <a href="/clubs">Club calendar</a> <a href="/shops">Fly shops</a> <a href="/guides">Fly fishing guides</a> <a href="/forum">Forum</a> <a href="/dove-fields">Public Tennessee dove fields</a></nav>\n  ' + m.group(1), html)
 
 # the footer sits on tweed, below the column
 foot = re.search(r"\s*<footer>.*?</footer>", html, re.S)
 html = html.replace(foot.group(0), "", 1)
 html = sub(r"\n</div>\s*\n<script>", lambda m: '\n</div>\n<div class="tweed foot">' + foot.group(0) + "\n</div>\n\n<script>", html)
 
-os.makedirs(os.path.join(out, "data"), exist_ok=True)
-open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(html)
+os.makedirs(os.path.join(out, "grouse-data"), exist_ok=True)
+open(os.path.join(out, "grouse.html"), "w", encoding="utf-8").write(html)
 for f in ("ebird_grouse_tn.json", "gbif_grouse_tn.json", "grouse_observations.csv"):
-    shutil.copyfile(os.path.join(src, "data", f), os.path.join(out, "data", f))
-print("grouse: wrote public/grouse/index.html", len(html), "bytes; modified", modified or "unknown")
+    shutil.copyfile(os.path.join(src, "data", f), os.path.join(out, "grouse-data", f))
+print("grouse: wrote private/grouse.html", len(html), "bytes; modified", modified or "unknown")

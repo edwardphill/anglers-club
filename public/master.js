@@ -7,7 +7,7 @@
   function el(tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
   function call(url, method, body) {
     var h = { "Content-Type": "application/json" }; if (mem) h.Authorization = "Bearer " + mem.token;
-    return fetch(url, { method: method, headers: h, body: body ? JSON.stringify(body) : undefined }).then(function (r) {
+    return fetch(url, { method: method, headers: h, body: body ? JSON.stringify(body) : undefined }).catch(function () { throw new Error("The connection dropped. Nothing you typed was lost. Try again."); }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
         if (r.status === 401 && mem) A.set(null);
         if (!r.ok) throw new Error(j.error || "Something went wrong. Try again.");

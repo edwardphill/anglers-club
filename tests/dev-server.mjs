@@ -33,7 +33,9 @@ function rewrite(url) {
   return url;
 }
 
+const headers = JSON.parse(readFileSync(join(root, "vercel.json"), "utf8")).headers[0].headers;
 http.createServer(async (req, res) => {
+  for (const h of headers) if (h.key !== "Strict-Transport-Security") res.setHeader(h.key, h.value);
   const url = rewrite(new URL(req.url, "http://localhost"));
   if (G && url.pathname === "/test/google-token") {
     const p = Object.fromEntries(url.searchParams);
@@ -56,7 +58,7 @@ http.createServer(async (req, res) => {
     return routes[m[1]](vreq, res);
   }
   const file = join(root, "public", url.pathname === "/" ? "index.html" : url.pathname);
-  if (!existsSync(file)) { res.statusCode = 404; return res.end("Not found"); }
+  if (!existsSync(file)) { res.statusCode = 404; res.setHeader("Content-Type", "text/html; charset=utf-8"); return res.end(readFileSync(join(root, "public/404.html"))); }
   const type = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", json: "application/json", woff2: "font/woff2", jpg: "image/jpeg", png: "image/png", svg: "image/svg+xml" }[file.split(".").pop()];
   res.setHeader("Content-Type", type || "application/octet-stream");
   res.end(readFileSync(file));

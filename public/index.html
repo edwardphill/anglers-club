@@ -566,6 +566,10 @@ header.club .kicker{color:var(--green)}
 .hero p{color:var(--muted)}
 /* The most useful tools, up top in their own colors */
 .cover{display:block;border:1px solid #C9C4AE;border-radius:12px;overflow:hidden;background:#E9E4D2}.cover img{display:block;width:100%;height:auto}.cover:hover{border-color:var(--green)}.cover:focus-visible{outline:3px solid #1F5F8B;outline-offset:2px}
+.wordmark a{color:inherit;text-decoration:none;display:grid;gap:8px}
+.tool.soon-card,.tool.soon-card:hover,.tool.soon-card:active{background:#ECEEEB;border-color:#DDE1DC;color:#5A635D;cursor:default;transform:none}.tool.soon-card::before{background:#C5CBC5!important}.tool.soon-card .tool-d,.tool.soon-card:hover .tool-d,.tool.soon-card:active .tool-d{color:#5A635D}
+@media(max-width:400px){.tablist{gap:4px 12px}.tab{font-size:.84rem}.tabs-in{gap:10px}.tabs .sx-btn{padding-inline:9px;font-size:.8rem}}
+@media(max-width:640px){header.club .kicker{font-size:min(.66rem,2.85vw);white-space:nowrap}.wrap .chip,.wrap .btn.small,.wrap .linkbtn.req,.tp-ex button{min-height:40px}.tabs .sx-btn,.club-acts .btn,.tm-ctl .icon-btn{min-height:40px}.tm-ctl .icon-btn{min-width:40px}#tp-state,#tp-city{font-size:16px;min-height:42px}.pubnav a{display:inline-block;padding:8px 2px;border-bottom:0}}
 .top-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .top-grid>li{display:flex}
 .top{display:flex;flex-direction:column;gap:5px;width:100%;min-height:128px;text-align:left;background:var(--tc);color:#fff;border:0;border-radius:12px;padding:16px;text-decoration:none;cursor:pointer;font:inherit}
@@ -602,8 +606,8 @@ header.club .kicker{color:var(--green)}
     <div class="brand">
       <span class="patch lg" id="hd-patch" hidden></span>
       <div class="brand-t">
-        <p class="kicker" id="hd-kicker">Trout stocking · fly picker · fly board</p>
-        <h1 id="hd-title" class="wordmark"><b>TVA</b><span>Tennessee Valley Angler</span></h1>
+        <p class="kicker" id="hd-kicker">Trout stocking · fly picker · fly board · forum · news</p>
+        <h1 id="hd-title" class="wordmark"><a href="/"><b>TVA</b><span>Tennessee Valley Angler</span></a></h1>
       </div>
     </div>
     <div class="club-acts">
@@ -633,12 +637,12 @@ header.club .kicker{color:var(--green)}
   <div id="banner" class="banner" hidden></div>
   <p class="loading" id="v-loading">Loading clubs…</p>
   <section id="seo-static" class="home">
-    <section class="hero"><h2>Modern tools for the Southeast angler</h2><p>Find stocked water, pick a fly and show off your fish.</p></section>
+    <section class="hero"><h2>Tools for Southern Appalachian anglers</h2><p>Find stocked water, pick a fly and show off your fish.</p></section>
     <a class="cover" href="/shops"><picture><source media="(max-width:640px)" srcset="/coverage-phone.svg" width="357" height="181"><img src="/coverage-wide.svg" width="973" height="368" alt="Map of the area we cover: Nashville and Middle Tennessee, Chattanooga, Knoxville, western North Carolina and North Georgia. Opens the shops and guides map."></picture></a>
-    <ul class="top-grid"><li><a class="top" style="--tc:#1F5F8B" href="/stocking"><span class="top-t">Trout stocking</span><span class="top-d">Maps and dates for TN, NC and GA</span></a></li><li><a class="top" style="--tc:#0F3D2E" href="/picker"><span class="top-t">Fly Picker</span><span class="top-d">What to tie on for your river and date</span></a></li><li><a class="top" style="--tc:#80501F" href="/fly-board"><span class="top-t">Fly Board</span><span class="top-d">Pin a photo of your best fish</span></a></li><li><a class="top" style="--tc:#0E6B57" href="/shops"><span class="top-t">Shops &amp; guides</span><span class="top-d">Find a fly shop or guide near you</span></a></li><li><a class="top" style="--tc:#6B2338" href="/forum"><span class="top-t">Forum</span><span class="top-d">Ask a question or start a thread</span></a></li><li><a class="top" style="--tc:#9C421A" href="/tennessee-master-angler"><span class="top-t">Master Angler</span><span class="top-d">Track your fish toward the state patches</span></a></li></ul>
+    <ul class="top-grid"><li><a class="top" style="--tc:#1F5F8B" href="/stocking"><span class="top-t">Trout stocking</span><span class="top-d">Maps and dates for TN, NC and GA</span></a></li><li><a class="top" style="--tc:#0F3D2E" href="/picker"><span class="top-t">Fly Picker</span><span class="top-d">What to tie on for your river and date</span></a></li><li><a class="top" style="--tc:#80501F" href="/fly-board"><span class="top-t">Fly Board</span><span class="top-d">Pin a photo of your best fish</span></a></li><li><a class="top" style="--tc:#0E6B57" href="/shops"><span class="top-t">Shops &amp; guides</span><span class="top-d">Find a fly shop or guide near you</span></a></li><li><a class="top" style="--tc:#6B2338" href="/forum"><span class="top-t">Forum</span><span class="top-d">Ask a question or start a thread</span></a></li><li><a class="top" style="--tc:#9C421A" href="/tennessee-master-angler"><span class="top-t">Master Angler</span><span class="top-d">Track your fish toward the state patches</span></a></li><li><a class="top" style="--tc:#2B4C86" href="/trout"><span class="top-t">Trout map</span><span class="top-d">Your life list of every native trout</span></a></li><li><a class="top" style="--tc:#4A5A2A" href="/news"><span class="top-t">News</span><span class="top-d">Fly fishing headlines and columns</span></a></li></ul>
     <section class="home-sec"><h2 class="home-h">More about the tools</h2>
-      <ul class="tools-grid"><li><a class="tool" href="/fly-picker"><span class="tool-n">01</span><span class="tool-t">AI fly fishing picker</span><span class="tool-d">Ranks flies for your river and date using hatch charts and local reports.</span></a></li><li><a class="tool" href="/trip-planner"><span class="tool-n">02</span><span class="tool-t">Trip planner</span><span class="tool-d">Ask where and when to fish. Answers use hatches, stocking, dam generation, weather and recent reports, and link to their sources.</span></a></li><li><a class="tool" href="/river-report-tool"><span class="tool-n">03</span><span class="tool-t">River report tool</span><span class="tool-d">A fly shop photographs its weekly whiteboard; Tennessee Valley Angler transcribes it into a dated, written river report for each river on it, and the shop checks and publishes.</span></a></li><li><a class="tool" href="/clubs"><span class="tool-n">04</span><span class="tool-t">Club calendar</span><span class="tool-d">Start a club for your city: a shared trip calendar with RSVPs, a thread for each trip, catch reports and a trout life list. No passwords.</span></a></li><li><a class="tool" href="/for-shops"><span class="tool-n">05</span><span class="tool-t">Fly shop AI discoverability</span><span class="tool-d">A fly shop's weekly river report, published as plain dated text that search engines and AI tools can read.</span></a></li></ul>
-      <p class="hint">Also: <a href="/rivers">River reports</a> · <a href="/shops">Fly shops map</a> · <a href="/guides">Fly fishing guides</a> · <a href="/tennessee-master-angler">Tennessee Master Angler</a> · <a href="/fly-board">The Fly Board</a> · <a href="/forum">Forum</a> · <a href="/news">News</a> · <a href="/dove-fields">Public Tennessee dove fields</a> · <a href="/grouse">Tennessee grouse map</a></p>
+      <ul class="tools-grid"><li><a class="tool" href="/fly-picker"><span class="tool-n">01</span><span class="tool-t">AI fly fishing picker</span><span class="tool-d">Ranks flies for your river and date using hatch charts and local reports.</span></a></li><li><a class="tool" href="/clubs"><span class="tool-n">02</span><span class="tool-t">Club calendar</span><span class="tool-d">Start a club for your city: a shared trip calendar with RSVPs, a thread for each trip, catch reports and a trout life list. No passwords.</span></a></li></ul>
+      <p class="hint">Also: <a href="/shops">Fly shops map</a> · <a href="/guides">Fly fishing guides</a> · <a href="/tennessee-master-angler">Tennessee Master Angler</a> · <a href="/fly-board">The Fly Board</a> · <a href="/forum">Forum</a> · <a href="/news">News</a> · <a href="/dove-fields">Public Tennessee dove fields</a></p>
     </section>
   </section>
 
@@ -831,7 +835,7 @@ header.club .kicker{color:var(--green)}
     </div>
   </section>
 </main>
-<nav class="pubnav" aria-label="Public pages"><a href="/fly-picker">AI fly fishing picker</a> &middot; <a href="/trip-planner">Trip planner</a> &middot; <a href="/river-report-tool">River report tool</a> &middot; <a href="/clubs">Club calendar</a> &middot; <a href="/rivers">River reports</a> &middot; <a href="/shops">Fly shops</a> &middot; <a href="/guides">Guides</a> &middot; <a href="/fly-board">Fly Board</a> &middot; <a href="/forum">Forum</a> &middot; <a href="/dove-fields">Dove fields</a> &middot; <a href="/grouse">Grouse map</a><p>Tennessee Valley Angler is an independent site. It isn't part of, or endorsed by, the Tennessee Valley Authority.</p></nav>
+<nav class="pubnav" aria-label="Public pages"><a href="/fly-picker">AI fly fishing picker</a> &middot; <a href="/clubs">Club calendar</a> &middot; <a href="/shops">Fly shops</a> &middot; <a href="/guides">Guides</a> &middot; <a href="/fly-board">Fly Board</a> &middot; <a href="/forum">Forum</a> &middot; <a href="/tennessee-master-angler">Master Angler</a> &middot; <a href="/news">News</a> &middot; <a href="/dove-fields">Dove fields</a> &middot; <a href="/privacy">Privacy</a><p>Tennessee Valley Angler is an independent site. It isn't part of, or endorsed by, the Tennessee Valley Authority.</p></nav>
 
 <datalist id="waters"></datalist>
 <dialog class="sheet" id="sheet" aria-label="Details"><div class="sh" id="sheet-body"></div></dialog>
@@ -1573,7 +1577,7 @@ function startFlyPicker(FP_ROOT, FP_OPTS) {
     if (res.error) { $("notes").innerHTML = `<p class="note">${esc(res.error)}</p>`; return; }
     lastRes = res;
     const c = res.conditions;
-    $("engine").textContent = res.engine === "jev" ? "Ranked by Jev" : SERVER ? "Hatch-chart rules" : "Demo · hatch-chart rules";
+    $("engine").textContent = res.engine === "jev" ? "Ranked by Jev" : SERVER ? "Hatch-chart rules" : "Hatch charts and reports";
     const gauge = c.gauge ? ` (${esc(c.gauge.name)}, ${c.gauge.miles} mi)` : "";
     $("summary").innerHTML = [
       c.river ? `<span><b>${esc(c.river.name)}</b>${c.river.reports ? ` · tuned on ${c.river.reports} fishing reports` : ""}</span>` : "",
@@ -1599,7 +1603,7 @@ function startFlyPicker(FP_ROOT, FP_OPTS) {
     const nFlies = Object.keys(DATA.flies).length, nFoods = Object.keys(DATA.foods).length;
     $("foot").textContent = SERVER
       ? "Tap Caught fish or No luck after you fish a fly. Every tap goes into the catch log that will train a better ranker later."
-      : `This demo runs the hatch-chart rules in your browser: ${nFlies} flies and ${nFoods} foods, with hatch timing by month and river notes from local fishing reports. Caught fish and No luck taps stay on this device.`;
+      : `Picks come from hatch charts and dated reports: ${nFlies} flies and ${nFoods} foods, with hatch timing by month and river notes from local fishing reports. Caught fish and No luck taps stay on this device.`;
     const nReports = DATA.sources.sources.length;
     $("foot").textContent += res.cited_region
       ? ` Report links come from ${nReports} dated fishing reports and trip write-ups, each quoted in its own words.`
@@ -2285,7 +2289,6 @@ function dropLegacy(clubs) {
   } catch (e) {}
 }
 function saveProfile() { try { localStorage.setItem(LAST_KEY, S.clubId || ""); } catch (e) {} }
-function lastClub() { try { return localStorage.getItem(LAST_KEY) || null; } catch (e) { return null; } }
 const authToken = () => (S.auth && S.auth.token) || "";
 const myName = () => (S.auth && S.auth.user && S.auth.user.name) || "";
 
@@ -2460,15 +2463,13 @@ async function signOut() {
   enterClub(null);
   loadDirectory();
 }
-// Where to go once the page has loaded: the club or trip a link pointed at, else the last club you opened.
+// Where to go once the page has loaded: the club or trip a link pointed at, else the home page.
 function afterBoot() {
   if (S.wantShop) { S.wantShop = false; setTimeout(() => { if (window.NacShops) window.NacShops.open("mine"); }, 0); }
   if (S.wantStart) { S.wantStart = false; setTimeout(async () => { if (!S.readOnly && await ensureIdentity("Add your name to start a club. You'll be its organizer.")) openSheet("new"); }, 0); }
   if (S.chose || (S.pubTab && S.pub && !S.clubId)) { S.pubTab = null; scheduleRender(); return; }   // a tool link stays on the tool, and a choice made while loading wins
-  const last = lastClub();
   const only = S.clubs.size === 1 ? [...S.clubs.keys()][0] : null;
-  const start = S.pendingClub || (last && S.clubs.has(last) ? last : null)
-    || ((S.wantTab || S.mine.size === 1) ? [...S.mine.keys()][0] || (S.wantTab ? only : null) : null);
+  const start = S.pendingClub || (S.wantTab ? [...S.mine.keys()][0] || only : null);
   const trip = S.pendingTrip;
   S.pendingClub = null; S.pendingTrip = null;
   enterClub(start && S.clubs.has(start) ? start : null);
@@ -2599,10 +2600,10 @@ function renderHeader(v) {
   const patch = $("#hd-patch");
   patch.hidden = !inClub;
   if (inClub) { patch.className = "patch lg " + c.kinds; patch.innerHTML = `<span>${esc(crestOf(c.name))}</span>${c.at ? `<span class="yr">${new Date(c.at).getFullYear()}</span>` : ""}`; }
-  $("#hd-kicker").textContent = inClub ? [KINDS_LABEL[c.kinds], c.city && c.state ? c.city + ", " + c.state : c.city].filter(Boolean).join(" · ") : v === "tools" ? "" : "Trout stocking · fly picker · fly board";
+  $("#hd-kicker").textContent = inClub ? [KINDS_LABEL[c.kinds], c.city && c.state ? c.city + ", " + c.state : c.city].filter(Boolean).join(" · ") : v === "tools" ? "" : "Trout stocking · fly picker · fly board · forum · news";
   $("#hd-kicker").hidden = !$("#hd-kicker").textContent;
   $("#hd-title").classList.toggle("wordmark", !inClub);
-  if (inClub) $("#hd-title").textContent = c.name; else setHTML($("#hd-title"), "<b>TVA</b><span>Tennessee Valley Angler</span>");
+  if (inClub) $("#hd-title").textContent = c.name; else setHTML($("#hd-title"), '<a href="/"><b>TVA</b><span>Tennessee Valley Angler</span></a>');
   if (inClub) $("#hd-title")._html = null;
   $("#home-btn").hidden = !inClub && v !== "tools";
   $("#home-btn").textContent = v === "tools" ? "All tools" : "All clubs";
@@ -2625,7 +2626,7 @@ const TOOLS = [
   { group: "soon", name: "River reports", text: "Weekly reports, flies and hatches for each river.", href: "/rivers", tag: "Coming soon", c: "#2B4C86", ink: "#FFFFFF" },
   { group: "soon", name: "Logbook", text: "Past trips keep their catch reports, flies and conditions on the calendar.", tab: "calendar", tag: "Coming soon", c: "#5B6B62", ink: "#FFFFFF" },
   { group: "hunting", name: "Public TN dove fields", text: "A map of TWRA's public dove fields in all four regions.", href: "/dove-fields", tag: "Public page", c: "#9A5B14", ink: "#FFFFFF" },
-  { group: "hunting", name: "TN grouse map", text: "A field report on ruffed grouse in Tennessee: range, decline, habitat and sightings on a map.", href: "/grouse", tag: "Public page", c: "#7A3B2E", ink: "#FFFFFF" },
+  { group: "hunting", name: "TN grouse map", text: "Shared by request. DM @epassanohill on Instagram to get access.", href: "/grouse", tag: "Private", c: "#7A3B2E", ink: "#FFFFFF" },
   { group: "community", name: "The Fly Board", text: "A cork board for your best fish. Fresh or salt. Add the water, the date and the fly if you like.", href: "/fly-board", tag: "Open to everyone", c: "#8A5A2E", ink: "#FFFFFF" },
   { group: "community", name: "Forum", text: "Freshwater, saltwater, gear, fly tying, shops and guides. Anyone can read. Add a name to post.", href: "/forum", tag: "Open to everyone", c: "#B4532A", ink: "#FFFFFF" },
   { group: "community", name: "Club calendar", text: "Start a shared trip calendar for your city. Friends can RSVP, talk about each trip and leave catch reports.", act: "new-club", tag: "Start a club", c: "#0F3D2E", ink: "#FFFFFF" },
@@ -2636,7 +2637,7 @@ const TOOL_GROUPS = [
   ["community", "Clubs", "A shared calendar for your own crew."],
   ["soon", "Coming soon", "Still being built."],
 ];
-const TOP = [{"name":"Trout stocking","text":"Maps and dates for TN, NC and GA","path":"/stocking","tab":"stocking","c":"#1F5F8B"},{"name":"Fly Picker","text":"What to tie on for your river and date","path":"/picker","tab":"flies","c":"#0F3D2E"},{"name":"Fly Board","text":"Pin a photo of your best fish","path":"/fly-board","c":"#80501F"},{"name":"Shops & guides","text":"Find a fly shop or guide near you","path":"/shops","c":"#0E6B57"},{"name":"Forum","text":"Ask a question or start a thread","path":"/forum","c":"#6B2338"},{"name":"Master Angler","text":"Track your fish toward the state patches","path":"/tennessee-master-angler","c":"#9C421A"}], COVERAGE = "<a class=\"cover\" href=\"/shops\"><picture><source media=\"(max-width:640px)\" srcset=\"/coverage-phone.svg\" width=\"357\" height=\"181\"><img src=\"/coverage-wide.svg\" width=\"973\" height=\"368\" alt=\"Map of the area we cover: Nashville and Middle Tennessee, Chattanooga, Knoxville, western North Carolina and North Georgia. Opens the shops and guides map.\"></picture></a>";
+const TOP = [{"name":"Trout stocking","text":"Maps and dates for TN, NC and GA","path":"/stocking","tab":"stocking","c":"#1F5F8B"},{"name":"Fly Picker","text":"What to tie on for your river and date","path":"/picker","tab":"flies","c":"#0F3D2E"},{"name":"Fly Board","text":"Pin a photo of your best fish","path":"/fly-board","c":"#80501F"},{"name":"Shops & guides","text":"Find a fly shop or guide near you","path":"/shops","c":"#0E6B57"},{"name":"Forum","text":"Ask a question or start a thread","path":"/forum","c":"#6B2338"},{"name":"Master Angler","text":"Track your fish toward the state patches","path":"/tennessee-master-angler","c":"#9C421A"},{"name":"Trout map","text":"Your life list of every native trout","path":"/trout","tab":"trout","c":"#2B4C86"},{"name":"News","text":"Fly fishing headlines and columns","path":"/news","c":"#4A5A2A"}], COVERAGE = "<a class=\"cover\" href=\"/shops\"><picture><source media=\"(max-width:640px)\" srcset=\"/coverage-phone.svg\" width=\"357\" height=\"181\"><img src=\"/coverage-wide.svg\" width=\"973\" height=\"368\" alt=\"Map of the area we cover: Nashville and Middle Tennessee, Chattanooga, Knoxville, western North Carolina and North Georgia. Opens the shops and guides map.\"></picture></a>";
 function topTools() {
   return `<ul class="top-grid" id="tools">${TOP.map((x) => {
     const inner = `<span class="top-t">${esc(x.name)}</span><span class="top-d">${esc(x.text)}</span>`;
@@ -2649,11 +2650,12 @@ function toolsSection() {
   const card = (x) => {
     const inner = `<span class="tool-t">${esc(x.name)}</span><span class="tool-d">${esc(x.text)}</span><span class="tool-tag">${esc(x.tag)}</span>`;
     const st = `style="--tc:${x.c};--tci:${x.ink}"`;
+    if (x.group === "soon") return `<li><div class="tool soon-card"><span class="tool-t">${esc(x.name)}</span><span class="tool-d">${esc(x.text)}</span></div></li>`;   // nothing to open yet
     if (x.href) return `<li><a class="tool" ${st} href="${x.href}">${inner}</a></li>`;
     if (x.act) return `<li><button class="tool" ${st} type="button" data-act="${x.act}">${inner}</button></li>`;
     return `<li><button class="tool" ${st} type="button" data-tool="${x.tab}">${inner}</button></li>`;
   };
-  return (only) => TOOL_GROUPS.filter(([g]) => (g === "soon") === !!only).map(([g, title, hint]) => `<section class="home-sec"><div class="sec-h"><h2 class="home-h">${esc(title)}</h2><p class="hint">${esc(hint)}</p></div><ul class="tools-grid">${TOOLS.filter((x) => x.group === g && !shown.has(x.tab || x.href)).map(card).join("")}</ul></section>`).join("");
+  return (only) => TOOL_GROUPS.filter(([g]) => (g === "soon") === !!only).map(([g, title, hint]) => [g, title, hint, TOOLS.filter((x) => x.group === g && !shown.has(x.tab || x.href))]).filter(([, , , list]) => list.length).map(([, title, hint, list]) => `<section class="home-sec"><div class="sec-h"><h2 class="home-h">${esc(title)}</h2><p class="hint">${esc(hint)}</p></div><ul class="tools-grid">${list.map(card).join("")}</ul></section>`).join("");
 }
 function openTool(tab) {
   if (PUBLIC_TABS.includes(tab)) { enterClub(null, { tab, pub: true }); return; }   // open to everyone
@@ -2668,7 +2670,7 @@ function renderHome() {
   const mine = [...S.mine.keys()].map((id) => S.clubs.get(id)).filter(Boolean);
   const others = [...S.clubs.values()].filter((c) => !S.mine.has(c.id) && !S.removed.has(c.id))
     .sort((a, b) => (a.state + a.city + a.name).localeCompare(b.state + b.city + b.name));
-  let html = `<section class="hero"><h2>Modern tools for the Southeast angler</h2><p>Find stocked water, pick a fly and show off your fish.</p></section>` + COVERAGE + topTools();
+  let html = `<section class="hero"><h2>Tools for Southern Appalachian anglers</h2><p>Find stocked water, pick a fly and show off your fish.</p></section>` + COVERAGE + topTools();
   if (mine.length) html += `<section class="home-sec"><h2 class="home-h">Your clubs</h2><ul class="rows">${mine.map((c) => clubRow(c, "Open")).join("")}</ul></section>`;
   const sections = toolsSection();
   html += sections();
@@ -3907,7 +3909,7 @@ function tpExamples() {
     `Anything stocked within an hour in the next 10 days?`,
   ];
 }
-const AVATAR = `<span class="ch-avatar" aria-hidden="true">F</span>`;
+const AVATAR = `<span class="ch-avatar" aria-hidden="true">T</span>`;
 // One exchange: the question as a bubble on the right, the answer on the left with its sources and small actions.
 function tpCard(it) {
   const src = (it.cites || []).length ? `<div class="tp-src"><h4>Sources</h4><ol>${it.cites.map((c) => `<li><a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.title || hostOf(c.url))}</a> <span>${esc(hostOf(c.url))}</span></li>`).join("")}</ol></div>` : "";
@@ -3954,7 +3956,7 @@ function renderPlanner() {
   setHTML($("#tp-ex"), tpExamples().map((x) => `<button type="button" data-tpx="${esc(x)}">${esc(x)}</button>`).join(""));
   $("#tp-go").disabled = TP.busy;
   setHTML(log, tpWelcome(open) + TP.items.slice().reverse().map(tpCard).join(""));
-  tpGrow(); tpScroll();
+  tpGrow(); if (TP.items.length) tpScroll();
 }
 // While an answer streams, repaint just its turn, at most once a frame.
 function tpPaint(it) {
@@ -4373,7 +4375,7 @@ function renderTabs() {
   $("#t-calendar").hidden = pub;
   $("#t-flies").hidden = !fishOk;
   $("#t-trout").hidden = !fishOk;
-  $("#t-planner").hidden = !fishOk;
+  $("#t-planner").hidden = !fishOk || (pub && S.tab !== "planner");   // still being built: open to clubs and by its own link
   if (!fishOk && S.tab === "planner") S.tab = "calendar";
   if (!stockShown && S.tab === "stocking") S.tab = "calendar";
   $("#t-stocking").hidden = !stockShown;
@@ -4871,6 +4873,7 @@ document.addEventListener("click", async (e) => {
   if (e.target.closest("#post-btn")) { if (await ensureIdentity("Add your name to post a trip. It's saved on this device.")) openSheet("form", {}); return; }
   if (e.target.closest("#start-btn")) { if (await ensureIdentity("Add your name to start a club. You'll be its organizer.")) openSheet("new"); return; }
   if (e.target.closest("#home-btn")) { enterClub(null); return; }
+  if (e.target.closest(".wordmark a") && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); enterClub(null); return; }
   if (e.target.closest("#invite-btn")) { openSheet("invite"); return; }
   if (e.target.closest("#me-btn")) { openSheet("club"); return; }
   if (e.target.closest("#cal-prev")) { calShift(-1); return; }

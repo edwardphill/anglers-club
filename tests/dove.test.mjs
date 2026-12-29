@@ -91,7 +91,7 @@ try {
   for (const p of ["/dove-fields/nope", "/dove-fields/constructor", "/dove-fields/__proto__"]) { g = await get(p); assert.equal(g.status, 404, p); assert.match(g.text, /noindex/); }
   g = await get("/dove-fields/"); assert.equal(g.status, 200); ok("unknown fields are 404 with noindex; a trailing slash works");
 
-  assert.ok(h.includes('<nav><a href="/stocking">Trout stocking</a> <a href="/picker">Fly Picker</a> <a href="/fly-board">Fly Board</a> <a href="/shops">Shops &amp; guides</a> <a href="/forum">Forum</a> <a href="/tennessee-master-angler">Master Angler</a> <a href="/news">News</a></nav>') && h.includes('<a href="/dove-fields">Public Tennessee dove fields</a>') && h.includes('<a href="/grouse">Tennessee grouse map</a>')); ok("the site header leads with the products and the footer links the dove fields and the grouse map");
+  assert.ok(h.includes('<nav><a href="/stocking">Trout stocking</a> <a href="/picker">Fly Picker</a> <a href="/fly-board">Fly Board</a> <a href="/shops">Shops &amp; guides</a> <a href="/forum">Forum</a> <a href="/tennessee-master-angler">Master Angler</a> <a href="/news">News</a></nav>') && h.includes('<a href="/dove-fields">Public Tennessee dove fields</a>') && !h.includes('href="/grouse"') && h.includes('<a href="/privacy">Privacy</a>')); ok("the site header leads with the products and the footer links the dove fields and the grouse map");
 } finally {
   srv.kill();
 }

@@ -36,7 +36,7 @@ for (const [kind, path, h1] of pages) {
   for (const q of faq.mainEntity) assert.ok(h.includes(`<h3>${q.name.replace(/&/g, "&amp;").replace(/'/g, "&#39;")}</h3>`), "every FAQ in the JSON-LD is on the page as text: " + q.name);
   assert.ok(!/<[a-z]/i.test(faq.mainEntity.map((q) => q.acceptedAnswer.text).join("")), "FAQ answers in JSON-LD are plain text");
   assert.ok(!/\bundefined\b|\[object/.test(h), "no template leftovers");
-  assert.ok(PRODUCTS.every((p) => h.includes(`href="${p.path}"`)), "every product page links to every product page (footer)");
+  assert.ok(PRODUCTS.filter((p) => !p.quiet).every((p) => h.includes(`href="${p.path}"`)), "every product page links to every product page (footer)");
 }
 ok("each product page has one h1 in the searched words, a canonical, a title and description of sane length, Open Graph and Twitter cards, a favicon, and Organization, WebSite, WebPage and FAQPage data that matches the text");
 
@@ -106,7 +106,7 @@ assert.equal((home.match(/rel="canonical"/g) || []).length, 1);
 assert.ok(/<link rel="canonical" href="https:\/\/[^"]+\/">/.test(home));
 assert.ok(home.includes('<meta property="og:image" content="https://') && home.includes('rel="apple-touch-icon"'));
 const hg = ld(home)["@graph"]; assert.ok(hg.some((x) => x["@type"] === "WebApplication" && x.featureList.includes("AI fly fishing picker")));
-assert.ok(home.includes('<section id="seo-static"') && PRODUCTS.every((p) => home.includes(`<a class="tool" href="${p.path}">`)), "crawlable copy of the home page, with links to each product page");
+assert.ok(home.includes('<section id="seo-static"') && PRODUCTS.filter((p) => !p.quiet).every((p) => home.includes(`<a class="tool" href="${p.path}">`)), "crawlable copy of the home page, with links to each product page");
 assert.ok(home.includes('$("#seo-static")') && home.includes("s.remove()"), "the app removes the static copy once it has drawn");
 assert.ok(!/SEO_HEAD|SEO_STATIC|Cinzel|Garamond/.test(home));
 ok("the home page has the title, one description, a canonical, Open Graph image, WebApplication data, and a crawlable list of the products that the app removes on boot");
@@ -127,7 +127,7 @@ assert.ok(JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "u
 ok("the home page splits the tools into fishing and hunting (dove and grouse under hunting), lists the stocking calendar ahead of the river report tool and the Logbook last among the fishing tools, and fills a selected card with its own color");
 
 const { HIGHLIGHTS } = await import("../lib/brand.js");
-assert.deepEqual(HIGHLIGHTS.map((x) => x.name), ["Trout stocking", "Fly Picker", "Fly Board", "Shops & guides", "Forum", "Master Angler"]);
+assert.deepEqual(HIGHLIGHTS.map((x) => x.name), ["Trout stocking", "Fly Picker", "Fly Board", "Shops & guides", "Forum", "Master Angler", "Trout map", "News"]);
 assert.ok(HIGHLIGHTS.every((x) => home.includes(`href="${x.path}"><span class="top-t">${x.name.replace("&", "&amp;")}<`)) && home.includes("const TOP = [{"), "the static copy and the app both lead with the most useful tools: run npm run build");
 ok("the home page leads with the six most useful tools");
 
