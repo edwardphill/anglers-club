@@ -620,12 +620,7 @@ header.club.home .ridge{display:block;width:100%;height:clamp(96px,11vw,150px);o
 .home .home-h{font-size:1.6rem;font-weight:700;letter-spacing:-.04em}
 .home .top{position:relative;min-height:142px;padding-right:18px}.home .top-t{font-weight:700;font-size:1.22rem;letter-spacing:-.03em}.home .top-d{max-width:22ch;padding-bottom:26px}
 .top-i{position:absolute;right:14px;bottom:14px;width:34px;height:34px;fill:currentColor;opacity:.9}
-.mapbox{display:grid}.mapbox .cover:not(:last-child){border-radius:12px 12px 0 0;border-bottom:0}
-.next{display:grid;grid-template-columns:1.5fr 1fr 1fr;width:100%;border:0;padding:0;border-radius:0 0 12px 12px;overflow:hidden;background:#0F3D2E;color:#fff;text-align:left;cursor:pointer}
-.next span{display:grid;gap:4px;align-content:start;padding:14px 18px;font:500 .84rem/1.35 var(--sans)}.next span:nth-child(2){background:#A8321F}.next span:nth-child(3){background:#1D5C63}
-.next b{font:700 1.5rem/1.1 var(--sans);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.next:focus-visible{outline:3px solid var(--ink);outline-offset:2px}@media(hover:hover){.next:hover{filter:brightness(1.12)}}
-@media(max-width:640px){header.club.home .club-in{padding-bottom:12px}header.club.home .ridge{margin-top:0}.next{grid-template-columns:1fr 1fr}.next span{padding:12px 14px}.next span:first-child{grid-column:1/-1}}
+@media(max-width:640px){header.club.home .club-in{padding-bottom:12px}header.club.home .ridge{margin-top:0}}
 </style>
 </head>
 <body>
@@ -2720,20 +2715,6 @@ const TOOL_GROUPS = [
   ["soon", "Coming soon", "Still being built."],
 ];
 const TOP = [{"name":"Trout stocking","text":"Maps and dates for TN, NC and GA","path":"/stocking","tab":"stocking","c":"#1F5F8B","icon":"<svg class=\"top-i\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path fill-rule=\"evenodd\" d=\"M3 24c8-11 23-12 32-4l10-8v24l-10-8c-9 8-24 7-32-4zm10-4a2.6 2.6 0 1 0 .01 0z\"/></svg>"},{"name":"Fly Picker","text":"What to tie on for your river and date","path":"/picker","tab":"flies","c":"#0F3D2E","icon":"<svg class=\"top-i\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path d=\"M6 20h26a9 9 0 1 1-9 9v-2M12 8v24M18 8v24M24 8v12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4\"/></svg>"},{"name":"Fly Board","text":"Pin your best fish. See local classifieds","path":"/fly-board","c":"#80501F","icon":"<svg class=\"top-i\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path d=\"M16 4h16v5l-3 2v10l7 6v4H12v-4l7-6V11l-3-2zM22.5 31h3v14h-3z\"/></svg>"},{"name":"Shops & guides","text":"Find a fly shop or guide near you","path":"/shops","c":"#0E6B57","icon":"<svg class=\"top-i\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path fill-rule=\"evenodd\" d=\"M24 3a16 16 0 0 1 16 16c0 11-16 26-16 26S8 30 8 19A16 16 0 0 1 24 3zm0 10a6 6 0 1 0 .01 0z\"/></svg>"},{"name":"Forum","text":"Ask a question or start a thread","path":"/forum","c":"#6B2338","icon":"<svg class=\"top-i\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path d=\"M4 6h40v28H24L13 44V34H4z\"/></svg>"},{"name":"Master Angler","text":"Track your fish toward the state patches","path":"/tennessee-master-angler","c":"#9C421A","icon":"<svg class=\"top-i\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path d=\"M6 4h36v10L24 24 6 14zM6 19l18 10 18-10v8L24 37 6 27zM6 32l18 10 18-10v6L24 47 6 38z\"/></svg>"},{"name":"Trout map","text":"Your life list of every native trout","path":"/trout","tab":"trout","c":"#2B4C86","icon":"<svg class=\"top-i\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path d=\"M24 5a19 19 0 1 0 .01 0zM5 24h38M24 5c-12 12-12 26 0 38M24 5c12 12 12 26 0 38\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.6\"/></svg>"},{"name":"News","text":"Fly fishing headlines and columns","path":"/news","c":"#4A5A2A","icon":"<svg class=\"top-i\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path fill-rule=\"evenodd\" d=\"M5 6h38v36H5zm5 6v8h28v-8zm0 13v3h12v-3zm0 7v3h12v-3zm16-7v10h12V25z\"/></svg>"}], COVERAGE = "<a class=\"cover\" href=\"/shops\"><picture><source media=\"(max-width:640px)\" srcset=\"/coverage-phone.svg\" width=\"357\" height=\"181\"><img src=\"/coverage-wide.svg\" width=\"973\" height=\"368\" alt=\"Map of the area we cover: Nashville and Middle Tennessee, Chattanooga, Knoxville, western North Carolina and North Georgia. Opens the shops and guides map.\"></picture></a>";
-// The strip under the map: the next Tennessee stocking and how many are coming, from the same schedule as the Stocking tab.
-let NEXT = null;
-function nextStrip() {
-  const cell = (a, b, d) => `<span>${a}<b>${b}</b>${d}</span>`;
-  let cells = ["Next Tennessee trout stocking", "In the next 7 days", "On the schedule"].map((t) => cell(t, "&nbsp;", "&nbsp;"));
-  if (NEXT) {
-    const t0 = todayStr(), left = NEXT.ev.filter((e) => evEnd(e) >= t0), first = left[0], n = left.filter((e) => e[0] <= addDays(t0, 7)).length;
-    if (!first) return "";   // the season's dates have all passed
-    const same = left.filter((e) => e[0] === first[0] && e[1] === first[1]).length - 1;
-    cells = [cell("Next Tennessee trout stocking", evLabel(first), esc(first[2]) + (same ? ` and ${same} more` : "")), cell("In the next 7 days", n, n === 1 ? "stocking" : "stockings"), cell("On the schedule", NEXT.waters, "waters")];
-  }
-  return `<button class="next" id="next-strip" type="button" data-tool="stocking">${cells.join("")}</button>`;
-}
-fetch("/stocking-next.json").then((r) => r.json()).then((d) => { NEXT = d; }, () => { NEXT = { ev: [] }; }).then(() => { const el = $("#next-strip"); if (el) el.outerHTML = nextStrip(); });
 function topTools() {
   return `<ul class="top-grid" id="tools">${TOP.map((x) => {
     const inner = `<span class="top-t">${esc(x.name)}</span><span class="top-d">${esc(x.text)}</span>${x.icon}`;
@@ -2766,7 +2747,7 @@ function renderHome() {
   const mine = [...S.mine.keys()].map((id) => S.clubs.get(id)).filter(Boolean);
   const others = [...S.clubs.values()].filter((c) => !S.mine.has(c.id) && !S.removed.has(c.id))
     .sort((a, b) => (a.state + a.city + a.name).localeCompare(b.state + b.city + b.name));
-  let html = `<section class="hero"><h2>Tools for Southern Appalachian anglers</h2><p>A hub for water, stocking, guides, shops, flies and news, with links to the major thinkers and doers in Southern fly fishing.</p></section><div class="mapbox">${COVERAGE}${nextStrip()}</div>` + topTools();
+  let html = `<section class="hero"><h2>Tools for Southern Appalachian anglers</h2><p>A hub for water, stocking, guides, shops, flies and news, with links to the major thinkers and doers in Southern fly fishing.</p></section>` + COVERAGE + topTools();
   if (mine.length) html += `<section class="home-sec"><h2 class="home-h">Your clubs</h2><ul class="rows">${mine.map((c) => clubRow(c, "Open")).join("")}</ul></section>`;
   const sections = toolsSection();
   html += sections();

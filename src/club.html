@@ -604,12 +604,7 @@ header.club.home .ridge{display:block;width:100%;height:clamp(96px,11vw,150px);o
 .home .home-h{font-size:1.6rem;font-weight:700;letter-spacing:-.04em}
 .home .top{position:relative;min-height:142px;padding-right:18px}.home .top-t{font-weight:700;font-size:1.22rem;letter-spacing:-.03em}.home .top-d{max-width:22ch;padding-bottom:26px}
 .top-i{position:absolute;right:14px;bottom:14px;width:34px;height:34px;fill:currentColor;opacity:.9}
-.mapbox{display:grid}.mapbox .cover:not(:last-child){border-radius:12px 12px 0 0;border-bottom:0}
-.next{display:grid;grid-template-columns:1.5fr 1fr 1fr;width:100%;border:0;padding:0;border-radius:0 0 12px 12px;overflow:hidden;background:#0F3D2E;color:#fff;text-align:left;cursor:pointer}
-.next span{display:grid;gap:4px;align-content:start;padding:14px 18px;font:500 .84rem/1.35 var(--sans)}.next span:nth-child(2){background:#A8321F}.next span:nth-child(3){background:#1D5C63}
-.next b{font:700 1.5rem/1.1 var(--sans);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.next:focus-visible{outline:3px solid var(--ink);outline-offset:2px}@media(hover:hover){.next:hover{filter:brightness(1.12)}}
-@media(max-width:640px){header.club.home .club-in{padding-bottom:12px}header.club.home .ridge{margin-top:0}.next{grid-template-columns:1fr 1fr}.next span{padding:12px 14px}.next span:first-child{grid-column:1/-1}}
+@media(max-width:640px){header.club.home .club-in{padding-bottom:12px}header.club.home .ridge{margin-top:0}}
 </style>
 <canvas id="topo" aria-hidden="true"></canvas>
 
@@ -1435,20 +1430,6 @@ const TOOL_GROUPS = [
   ["soon", "Coming soon", "Still being built."],
 ];
 const TOP = /*HIGHLIGHTS*/[], COVERAGE = /*COVERAGE*/"";
-// The strip under the map: the next Tennessee stocking and how many are coming, from the same schedule as the Stocking tab.
-let NEXT = null;
-function nextStrip() {
-  const cell = (a, b, d) => `<span>${a}<b>${b}</b>${d}</span>`;
-  let cells = ["Next Tennessee trout stocking", "In the next 7 days", "On the schedule"].map((t) => cell(t, "&nbsp;", "&nbsp;"));
-  if (NEXT) {
-    const t0 = todayStr(), left = NEXT.ev.filter((e) => evEnd(e) >= t0), first = left[0], n = left.filter((e) => e[0] <= addDays(t0, 7)).length;
-    if (!first) return "";   // the season's dates have all passed
-    const same = left.filter((e) => e[0] === first[0] && e[1] === first[1]).length - 1;
-    cells = [cell("Next Tennessee trout stocking", evLabel(first), esc(first[2]) + (same ? ` and ${same} more` : "")), cell("In the next 7 days", n, n === 1 ? "stocking" : "stockings"), cell("On the schedule", NEXT.waters, "waters")];
-  }
-  return `<button class="next" id="next-strip" type="button" data-tool="stocking">${cells.join("")}</button>`;
-}
-fetch("/stocking-next.json").then((r) => r.json()).then((d) => { NEXT = d; }, () => { NEXT = { ev: [] }; }).then(() => { const el = $("#next-strip"); if (el) el.outerHTML = nextStrip(); });
 function topTools() {
   return `<ul class="top-grid" id="tools">${TOP.map((x) => {
     const inner = `<span class="top-t">${esc(x.name)}</span><span class="top-d">${esc(x.text)}</span>${x.icon}`;
@@ -1481,7 +1462,7 @@ function renderHome() {
   const mine = [...S.mine.keys()].map((id) => S.clubs.get(id)).filter(Boolean);
   const others = [...S.clubs.values()].filter((c) => !S.mine.has(c.id) && !S.removed.has(c.id))
     .sort((a, b) => (a.state + a.city + a.name).localeCompare(b.state + b.city + b.name));
-  let html = `<section class="hero"><h2>Tools for Southern Appalachian anglers</h2><p>A hub for water, stocking, guides, shops, flies and news, with links to the major thinkers and doers in Southern fly fishing.</p></section><div class="mapbox">${COVERAGE}${nextStrip()}</div>` + topTools();
+  let html = `<section class="hero"><h2>Tools for Southern Appalachian anglers</h2><p>A hub for water, stocking, guides, shops, flies and news, with links to the major thinkers and doers in Southern fly fishing.</p></section>` + COVERAGE + topTools();
   if (mine.length) html += `<section class="home-sec"><h2 class="home-h">Your clubs</h2><ul class="rows">${mine.map((c) => clubRow(c, "Open")).join("")}</ul></section>`;
   const sections = toolsSection();
   html += sections();
