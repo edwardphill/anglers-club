@@ -5362,6 +5362,10 @@ async function boot() {
       $('#site-nav a[href="/fly-board"]').textContent = `Fly Board (${+a.asks} new)`;
       HOME_LINKS = HOME_LINKS.replace(">fly board<", `>fly board (${+a.asks} new)<`);
     }
+    if (a.claims) {   // the site admin's: someone asked for a shop or guide listing
+      const n = $('#site-nav a[href="/shops"]'); n.textContent = `Shops & guides (${+a.claims} to approve)`; n.href = "/my-shop";
+      HOME_LINKS = `<a href="/my-shop">${+a.claims} shop or guide claim${+a.claims === 1 ? "" : "s"} to approve</a>`;   // in place of the links, which fill the line on a phone
+    }
     if (S.auth && !a.user) { S.auth = null; saveAuth(); }
     else if (S.auth && a.user) { S.auth.user = a.user; saveAuth(); }
   } catch (e) { S.connected = false; }
@@ -5835,7 +5839,7 @@ async function gaShow(s) {
 
   // ---------- painting ----------
   function top() {
-    const hasShop = SH.mine && (SH.mine.shops.length || SH.mine.admin);
+    const hasShop = SH.mine && (SH.mine.shops.length || SH.mine.admin || (SH.mine.claims || []).length);
     const tab = (k, label, extra) => `<button class="sx-tab" type="button" role="tab" data-sx="tab" data-tab="${k}" aria-selected="${SH.tab === k}">${label}${extra || ""}</button>`;
     const hasGuide = SH.myGuide && SH.myGuide.guide;
     return `<div class="sh-top"><span class="lab">Messages</span><button class="icon-btn" type="button" data-sx="close" aria-label="Close">×</button></div>
@@ -5932,20 +5936,21 @@ async function gaShow(s) {
       return `<p class="hint">Guide pages need a Google sign-in. Your name stays the same.</p>
         <div id="gd-g" class="g-btn"></div>${S.gcid ? "" : `<p class="muted">Google sign-in isn't set up on this site yet.</p>`}`;
     }
-    const g = m.guide || { name: "", city: "", state: "", website: "", instagrams: [], about: "", rivers: [], waters: "", trips: [], years: null, credentials: "", shops: [], status: "active" };
+    const g = m.guide || { name: "", city: "", state: "", website: "", instagrams: [], about: "", rivers: [], waters: "", trips: [], years: null, credentials: "", phone: "", shops: [], status: "active" };
     const listed = new Set((g.shops || []).filter((x) => x.listed).map((x) => x.slug));
     const other = (g.shops || []).filter((x) => !x.listed).map((x) => [x.name, x.instagram ? "@" + x.instagram : ""].filter(Boolean).join(" | ")).join("\n");
     const status = g.status === "paused" ? `<p class="hint">Your page is paused: it's off the site and nobody can start a message.</p>` : g.status === "hidden" ? `<p class="err">The site admin has hidden your page.</p>` : "";
     let html = status;
     html += `<form class="f" data-sx-form="guide_save" autocomplete="off">
       <h2 style="font-size:1.4rem">${m.guide ? "Your guide page" : "Add yourself as a guide"}</h2>
-      ${m.guide ? `<p class="muted"><a href="/guides/${esc(g.slug)}">Public page</a></p>` : `<p class="hint">You get a page on the Guides list that search engines can read, and anglers can message you here. No email or phone number is shared.</p>`}
+      ${m.guide ? `<p class="muted"><a href="/guides/${esc(g.slug)}">Public page</a></p>` : `<p class="hint">You get a page on the Guides list that search engines can read, and anglers can message you here. Your email isn't shown, and a phone number only if you add one.</p>`}
       <label>Name or outfit<input name="name" maxlength="80" value="${esc(g.name)}" required></label>
       <div class="sx-grid"><label>City<input name="city" maxlength="60" value="${esc(g.city)}"></label><label>State<input name="state" maxlength="2" value="${esc(g.state)}" placeholder="TN"></label></div>
       <label>About your trips<span class="sub">A sentence or two: what you run, who it's for, what's included.</span><textarea name="about" rows="4" maxlength="700" required>${esc(g.about)}</textarea></label>
       <div class="lab-like"><span class="sub">Rivers you guide</span>${riverChecks(g.rivers)}</div>
       <label>Other waters<span class="sub">Anything not listed above.</span><input name="waters" maxlength="160" value="${esc(g.waters)}"></label>
       <div class="lab-like"><span class="sub">Trips</span><div class="sx-rivers">${Object.entries(TRIPS).map(([k, n]) => `<label><input type="checkbox" name="trips" value="${esc(k)}"${(g.trips || []).includes(k) ? " checked" : ""}> ${esc(n)}</label>`).join("")}</div></div>
+      <label>Phone<span class="sub">Optional. Shown on your page.</span><input name="phone" type="tel" maxlength="40" value="${esc(g.phone)}"></label>
       <div class="sx-grid"><label>Website<input name="website" maxlength="200" value="${esc(g.website)}" placeholder="https://"></label>
         <label>Instagram<span class="sub">Up to three, separated by commas. A profile link works.</span><input name="instagrams" value="${esc((g.instagrams || []).map((h) => "@" + h).join(", "))}"></label></div>
       <div class="sx-grid"><label>Years guiding<input name="years" inputmode="numeric" maxlength="2" value="${g.years == null ? "" : esc(g.years)}"></label>
@@ -5972,12 +5977,23 @@ async function gaShow(s) {
     if (!m) return `<p class="muted">Loading…</p>`;
     let html = "";
     if (m.invites.length) html += `<p class="hint">Invite waiting for ${esc(m.invites.map((i) => i.name).join(", "))}. Sign in with the Google address it was sent to.</p>`;
-    if (!m.shops.length && !m.admin) return html + `<p class="muted">You don't run a shop here yet. A shop is listed by the site admin, then claimed by signing in with the Google address on its invite.</p>`;
+    html += (m.claims || []).map((c) => `<p class="hint">${c.status === "declined" ? `Your request for ${esc(c.listing)} wasn't approved. If that's a mistake, email <a href="mailto:edward@tvangler.com">edward@tvangler.com</a>.` : `You asked for ${esc(c.listing)}. It's waiting to be approved.`}</p>`).join("");
+    if (!m.shops.length && !m.admin) return html + `<p class="muted">You don't run a shop here yet. Find it on the <a href="/shops">shops page</a> and tap "Is this your shop?". If the shop invited you, sign in with the Google address it used.</p>`;
     if (SH.draft) return html + draftView();
+    if (m.admin && m.waiting && m.waiting.length) html += claimsBlock(m.waiting);
     html += m.shops.map(shopBlock).join("");
     if (m.admin) html += adminBlock();
     return html;
   }
+
+  // Who is asking for which shop or guide. Only the site admin is sent this.
+  const claimsBlock = (rows) => `<section class="sx-card"><h2 style="font-size:1.35rem">Asking for a listing</h2>
+    <p class="hint">Call the number on the shop's own website before you approve. Approving lets them edit the page and answer its messages.</p>
+    ${rows.map((c) => `<div style="border-top:1px solid var(--hair);padding-top:12px"><h3 style="font-size:1.1rem">${c.page ? `<a href="/shops/${esc(c.page)}">${esc(c.listing)}</a>` : esc(c.listing)}</h3>
+      <p>${esc(c.name)}, ${esc(c.role)}<br><a href="tel:+1${esc(c.phone.replace(/\D/g, ""))}">${esc(c.phone)}</a><br><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></p>
+      <p class="muted">${c.kind === "guide" ? "Guide" : "Shop"} · asked ${esc(ago(c.at))}</p>
+      <div class="tool-row"><button class="btn primary small" type="button" data-sx="claim" data-op="claim_approve" data-id="${esc(c.id)}" data-who="${esc(c.name)}" data-what="${esc(c.listing)}">Approve</button>
+        <button class="btn ghost small" type="button" data-sx="claim" data-op="claim_decline" data-id="${esc(c.id)}" data-who="${esc(c.name)}" data-what="${esc(c.listing)}">Decline</button></div></div>`).join("")}</section>`;
 
   // A weekly whiteboard: nudge when the newest report is more than a week old.
   const stale = (s) => { const r = s.reports[0]; return !r ? "No report posted yet. " : r.age > 7 ? `Your last report is ${r.age} days old. ` : ""; };
@@ -6002,6 +6018,7 @@ async function gaShow(s) {
     return `<form class="f" data-sx-form="shop_update" data-shop="${esc(s.id)}" autocomplete="off">
       <label>Name<input name="name" maxlength="80" value="${esc(s.name)}" required></label>
       <div class="sx-grid"><label>City<input name="city" maxlength="60" value="${esc(s.city)}"></label><label>State<input name="state" maxlength="2" value="${esc(s.state)}"></label></div>
+      <div class="sx-grid"><label>Street address<input name="address" maxlength="120" value="${esc(s.address)}"></label><label>Phone<span class="sub">Shown on your page.</span><input name="phone" type="tel" maxlength="40" value="${esc(s.phone)}"></label></div>
       <label>About<textarea name="about" rows="3" maxlength="400">${esc(s.about)}</textarea></label>
       <div class="sx-grid"><label>Website<input name="website" maxlength="200" value="${esc(s.website)}" placeholder="https://"></label><label>Instagram<input name="instagram" maxlength="31" value="${esc(s.instagram)}"></label></div>
       <div class="lab-like"><span class="sub">Rivers you report on</span>${riverChecks(s.rivers)}</div>
@@ -6099,7 +6116,7 @@ async function gaShow(s) {
       temp_f: v("temp_f") === "" ? null : Number(v("temp_f")), hatches: csv(v("hatches")), flies: lines(v("flies")), tactics: v("tactics"), transcript: v("transcript") };
   }
 
-  const httpsUrl = (v) => { const u = String(v || "").trim().replace(/^http:\/\//i, "https://"); return u && !/^https:\/\//i.test(u) ? "https://" + u : u; };
+  const httpsUrl = (v) => { const u = String(v || "").trim(); return u && !/^https?:\/\//i.test(u) ? "https://" + u : u; };
   async function onSubmit(e) {
     const form = e.target.closest("form"); if (!form) return;
     e.preventDefault();
@@ -6118,14 +6135,14 @@ async function gaShow(s) {
       }
       if (kind === "shop_create" || kind === "shop_update") {
         const body = Object.fromEntries([...fd.entries()].filter(([k]) => k !== "rivers"));
-        body.rivers = fd.getAll("rivers"); if (form.dataset.shop) body.shop = form.dataset.shop;
+        body.website = httpsUrl(body.website); body.rivers = fd.getAll("rivers"); if (form.dataset.shop) body.shop = form.dataset.shop;
         if (body.lat === "") delete body.lat; if (body.lon === "") delete body.lon;
         await spost(kind, body);
         SH.note = kind === "shop_create" ? "Shop listed." : "Saved."; await load(); return;
       }
       if (kind === "guide_save") {
         const other = String(fd.get("other_shops") || "").split("\n").map((l) => l.trim()).filter(Boolean).map((l) => { const [name, instagram] = l.split("|").map((x) => (x || "").trim()); return { name, ...(instagram ? { instagram } : {}) }; });
-        const body = { name: fd.get("name"), city: fd.get("city"), state: fd.get("state"), about: fd.get("about"), rivers: fd.getAll("rivers"), waters: fd.get("waters"), trips: fd.getAll("trips"),
+        const body = { name: fd.get("name"), city: fd.get("city"), state: fd.get("state"), about: fd.get("about"), rivers: fd.getAll("rivers"), waters: fd.get("waters"), trips: fd.getAll("trips"), phone: fd.get("phone"),
           website: httpsUrl(fd.get("website")), instagrams: csvIg(fd.get("instagrams")), years: fd.get("years"), credentials: fd.get("credentials"),
           shops: [...fd.getAll("shop_slug").map((slug) => ({ slug })), ...other] };
         await spost("guide_save", body);
@@ -6192,6 +6209,13 @@ async function gaShow(s) {
       else if (a === "gstatus") { await spost("guide_status", { status: t.dataset.to }); SH.guides = null; SH.note = t.dataset.to === "paused" ? "Paused." : "Your page is back on the site."; await load(); }
       else if (a === "ghide") { await spost("guide_status", { guide: t.dataset.guide, status: t.dataset.to }); SH.guides = null; await load(); }
       else if (a === "gdelete") { if (confirm("Delete your guide page and its messages? This can't be undone.")) { await spost("guide_delete", {}); SH.guides = null; SH.note = "Deleted."; await load(); } }
+      else if (a === "claim") {
+        const yes = t.dataset.op === "claim_approve";
+        if (confirm(yes ? `Let ${t.dataset.who} run ${t.dataset.what}?` : `Decline ${t.dataset.who}'s request for ${t.dataset.what}? Their name and phone number are deleted.`)) {
+          t.disabled = true; try { await spost(t.dataset.op, { id: t.dataset.id }); } finally { t.disabled = false; }
+          SH.err = ""; SH.note = yes ? `Approved. The site can't email yet, so tell ${t.dataset.who} to sign in at tvangler.com/my-shop.` : "Declined."; await load();
+        }
+      }
       else if (a === "cancel-draft") { SH.draft = null; paint(); }
       else if (a === "edit-report") {
         const s = SH.mine.shops.find((x) => x.id === t.dataset.shop), r = s && s.reports.find((x) => x.id === t.dataset.id);

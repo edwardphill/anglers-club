@@ -15,6 +15,7 @@ import { riverPage, shopPage, riversIndex, ownShops, guidePage, ownGuides, sitem
 import { guideOut, resolveShops } from "../lib/guides.js";
 import { outfittersPage } from "../lib/outfitters.js";
 import { changes } from "../lib/listings.js";
+import { paged } from "../lib/claims.js";
 import { newsPage, headlines } from "../lib/news.js";
 import { doveIndex, doveFieldPage } from "../lib/dove.js";
 import { doveField } from "../lib/dovedata.js";
@@ -105,7 +106,7 @@ async function build(req) {
   if (kind === "shops" || kind === "guides") {
     const shops = await activeShops(), guides = await guidesWhere();
     const ld = (kind === "shops" ? shops : guides).map((x) => ({ url: `${base}/${kind}/${x.slug}`, name: x.name }));
-    return forumHtml(outfittersPage({ base, rows: await changes(), tab: kind, ownShops: ownShops(shops), ownGuides: ownGuides(guides), ld, pages: guides, shopPages: shops }));
+    return forumHtml(outfittersPage({ base, rows: await changes(), paged: await paged(), tab: kind, ownShops: ownShops(shops), ownGuides: ownGuides(guides), ld, pages: guides, shopPages: shops }));
   }
   if (kind === "news") {
     const added = (await changes()).filter((r) => r.kind === "news" && !r.hidden).slice(0, 12).map((r) => ({ name: r.name, ...r.data }));
