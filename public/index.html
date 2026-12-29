@@ -2649,7 +2649,7 @@ function currentView() {
   if (!S.loaded.members) return "boot";
   return "club";
 }
-const HOME_LINKS = $("#hd-kicker").innerHTML;   // the section links above the logo, as written in the page
+let HOME_LINKS = $("#hd-kicker").innerHTML;   // the section links above the logo, as written in the page
 function renderHeader(v) {
   const c = club(), inClub = (v === "club" || v === "gate") && c;
   const patch = $("#hd-patch");
@@ -5334,6 +5334,10 @@ async function boot() {
   try {
     const a = await api("auth");
     S.gcid = a.googleClientId || ""; S.connected = true;
+    if (a.asks) {   // unread messages about their Fly Board flyers
+      $('#site-nav a[href="/fly-board"]').textContent = `Fly Board (${+a.asks} new)`;
+      HOME_LINKS = HOME_LINKS.replace(">fly board<", `>fly board (${+a.asks} new)<`);
+    }
     if (S.auth && !a.user) { S.auth = null; saveAuth(); }
     else if (S.auth && a.user) { S.auth.user = a.user; saveAuth(); }
   } catch (e) { S.connected = false; }

@@ -72,6 +72,7 @@
   header();
   var ready = fetch("/api/auth", { headers: mem ? { Authorization: "Bearer " + mem.token } : {} }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
     if (!j) return; gcid = j.googleClientId || "";
+    var fb = j.asks && document.querySelector('header.site a[href="/fly-board"]'); if (fb) fb.textContent = "Fly Board (" + j.asks + " new)";   // messages about their flyers
     if (mem) { if (!j.user) set(null); else { mem.user = j.user; try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} header(); } }
   }).catch(function () {});
   window.FlyAuth = { get: function () { return mem; }, set: set, post: post, enter: enter, ask: ask, google: google, known: known, ready: ready, hasGoogle: function () { return !!gcid; }, on: function (f) { subs.push(f); }, NONAME: NONAME };

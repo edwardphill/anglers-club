@@ -16,6 +16,7 @@
       });
     });
   }
+  window.FlyBoard = { call: call, toJpeg: function (f) { return toJpeg(f); }, refresh: function () { mine(); } };   // for public/flyers.js
   function today() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
 
   // Redrawn on a canvas, which turns it upright, shrinks it and leaves the location and camera details behind.
@@ -122,14 +123,14 @@
     var ul = document.createElement("ul"); box.appendChild(ul);
     rows.forEach(function (p) {
       var li = document.createElement("li"), im = document.createElement("img"), t = document.createElement("div");
-      im.alt = p.fish || "Waiting photo"; t.textContent = [p.name, p.fish, p.river, p.fly].filter(Boolean).join(", ") || "No caption";
+      im.alt = p.fish || p.title || "Waiting photo"; im.hidden = !p.w; t.textContent = (p.kind === "photo" ? [p.name, p.fish, p.river, p.fly] : [p.kind === "sale" ? "For sale" : "Event", p.title, p.price, p.starts, p.ends, p.time, p.place, p.body, p.name]).filter(Boolean).join(", ") || "No caption";
       // A waiting photo is private, so it is fetched with the sign-in and not by its address alone.
-      fetch("/api/board?photo=" + p.id, { headers: { Authorization: "Bearer " + mem.token } }).then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) { if (b) im.src = URL.createObjectURL(b); });
+      if (p.w) fetch("/api/board?photo=" + p.id, { headers: { Authorization: "Bearer " + mem.token } }).then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) { if (b) im.src = URL.createObjectURL(b); });
       li.appendChild(im); li.appendChild(t);
       (j.admin ? [["approve", "Put it up"], ["remove", "Delete"]] : [["remove", "Take down"]]).forEach(function (a) {
         var b = document.createElement("button"); b.type = "button"; b.textContent = a[1];
         b.onclick = function () {
-          if (a[0] === "remove" && !window.confirm("Delete this photo for good?")) return;
+          if (a[0] === "remove" && !window.confirm("Delete this for good?")) return;
           b.disabled = true; call("/api/board", "POST", { op: a[0], id: p.id }).then(function () { li.remove(); }).catch(function (e) { b.disabled = false; window.alert(e.message); });
         };
         li.appendChild(b);
@@ -144,23 +145,25 @@
     var id = t.closest("[data-pin]").getAttribute("data-pin");
     if (t.hasAttribute("data-share")) {
       var u = location.origin + "/fly-board/" + id;
-      flyTrack("share", { content_type: "board_photo", method: navigator.share ? "share_sheet" : "copy" });
+      flyTrack("share", { content_type: t.closest("[data-kind]") ? "board_flyer" : "board_photo", method: navigator.share ? "share_sheet" : "copy" });
       if (navigator.share) navigator.share({ title: document.title, url: u }).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { t.textContent = "Link copied"; }, function () { window.prompt("Copy this link", u); });
       else window.prompt("Copy this link", u);
     } else if (t.hasAttribute("data-report")) {
-      if (!window.confirm("Report this photo?")) return;
-      A.ask("Sign in to report a photo.").then(function (ok) { if (ok) return call("/api/board", "POST", { op: "report", id: id }).then(function () { t.textContent = "Reported"; t.disabled = true; }); }).catch(function (e) { window.alert(e.message); });
+      if (!window.confirm("Report this to the site?")) return;
+      A.ask("Sign in to report this.").then(function (ok) { if (ok) return call("/api/board", "POST", { op: "report", id: id }).then(function () { t.textContent = "Reported"; t.disabled = true; }); }).catch(function (e) { window.alert(e.message); });
     } else {
-      if (!window.confirm("Delete this photo for good?")) return;
+      if (!window.confirm("Delete this for good?")) return;
       call("/api/board", "POST", { op: "remove", id: id }).then(function () { location.href = "/fly-board?n=" + Date.now(); }).catch(function (e) { window.alert(e.message); });
     }
   });
   // What this person can do here: take down their own photos, and for the admin, approve the ones waiting.
   function mine() {
     var box = $("#fb-held"), a = $("[data-pin]"); if (box) { box.textContent = ""; box.className = ""; } if (a) $("[data-remove]", a).hidden = true;
+    if (!mem && window.FlyBoard.me) window.FlyBoard.me({ own: [], asks: [] });
     if (mem) call("/api/board?op=me", "GET").then(function (j) {
       if (box) { box.textContent = ""; box.className = ""; } heldBox(j);
+      if (window.FlyBoard.me) window.FlyBoard.me(j);
       if (a && (j.admin || j.own.some(function (p) { return p.id === a.getAttribute("data-pin"); }))) $("[data-remove]", a).hidden = false;
     }).catch(function () {});
   }
