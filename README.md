@@ -80,7 +80,7 @@ The home page has a 1970s public-works look: the skyline of Mount Le Conte in fl
 - The header links go straight to the tools (`/picker`, `/plan`); the explainer pages are in the footer, the sitemap and `llms.txt`, and each opens with a launch card that goes to its tool. The River report tool's card goes to `/my-shop`, which opens the shop panel (a name first, then Google for a shop owner).
 - `/sitemap.xml`, `/robots.txt` (names the search and AI crawlers; remove a name to opt it out) and `/llms.txt` are generated. Bump `LANDING_UPDATED` in `lib/brand.js` when a product page changes.
 - The site lives at `https://tvangler.com`. `vercel.json` sends every page on `flyfisher.ai` and `www.flyfisher.ai` to the same path there; `/api/` is left alone so tabs already open on the old address keep working. `SITE_URL` in Vercel (Production) holds the address. It sets every canonical link, the sitemap and the JSON-LD. Without it the build falls back to Vercel's production address, then to `https://angler-club.vercel.app`.
-- `public/og.png` (share image) and `public/apple-touch-icon.png` come from `python3 scripts/make_brand_images.py`.
+- `public/og.png` (share image) and `public/apple-touch-icon.png` come from `node scripts/make-brand-images.mjs`.
 - After deploying, submit `/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
 
 ## Analytics

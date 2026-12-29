@@ -43,7 +43,8 @@ a{color:var(--green)}
 .brand{display:flex;flex-direction:column;align-items:center;gap:14px;min-width:0}
 .brand-t{min-width:0}
 @font-face{font-family:"Anton TV";src:url(/fonts/anton-tv.woff2) format("woff2");font-display:swap}
-.brand h1.wordmark{display:grid;gap:8px;font:400 1rem/1 "Anton TV",Impact,sans-serif;text-transform:uppercase;color:#A8321F}.wordmark b{font-weight:400;font-size:clamp(4.6rem,20vw,6.6rem);letter-spacing:.04em}.wordmark span{font-size:clamp(1.25rem,5.4vw,1.75rem);letter-spacing:.05em}
+/* The logo: two lines set to the same width (the same in lib/pages.js). Never the three initials; those are the agency's mark. */
+.brand h1.wordmark{display:grid;font:400 clamp(2rem,10.4vw,2.75rem)/1 "Anton TV",Impact,sans-serif;text-transform:uppercase;color:#A8321F}.wordmark b{font-weight:400;font-size:2.5em;line-height:.92}.wordmark b,.wordmark span{letter-spacing:.04em;margin-right:-.04em;white-space:nowrap}
 .kicker{font:500 .74rem/1.5 var(--caps);letter-spacing:.01em;color:var(--brass-ink);margin-bottom:4px}
 .brand h1{font-size:clamp(2.2rem,6.5vw,3.5rem);line-height:1.05;letter-spacing:.01em;overflow-wrap:anywhere}
 .club-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
@@ -543,7 +544,7 @@ header.club .club-in{padding-block:30px 24px}
 header.club .club-in::after{display:none}
 header.club .kicker{color:var(--green)}
 /* The logo letters have a tall invisible text box; keep the links above it or it takes their clicks. */
-header.club .kicker{position:relative;z-index:1}
+header.club .kicker{position:relative;z-index:1}header.club.home .kicker{margin-bottom:10px}
 .kicker a{color:inherit;text-decoration:none;padding:10px 0}.kicker a:hover,.kicker a:focus-visible{text-decoration:underline;text-underline-offset:4px}
 /* Thin lines: each section opens with a rule, cards are outlined, not shadowed */
 .home-sec{border-top:1px solid var(--hair);padding-top:22px;margin-top:30px}
@@ -554,13 +555,13 @@ header.club .kicker{position:relative;z-index:1}
 .hero p{color:var(--muted)}
 /* The most useful tools, up top in their own colors */
 .cover{display:block;border:1px solid #C9C4AE;border-radius:12px;overflow:hidden;background:#E9E4D2}.cover img{display:block;width:100%;height:auto}.cover:hover{border-color:var(--green)}.cover:focus-visible{outline:3px solid #1F5F8B;outline-offset:2px}
-.wordmark a{color:inherit;text-decoration:none;display:grid;gap:8px}
+.wordmark a{color:inherit;text-decoration:none;display:grid;gap:.1em}
 .tool.soon-card,.tool.soon-card:hover,.tool.soon-card:active{background:#ECEEEB;border-color:#DDE1DC;color:#5A635D;cursor:default;transform:none}.tool.soon-card::before{background:#C5CBC5!important}.tool.soon-card .tool-d,.tool.soon-card:hover .tool-d,.tool.soon-card:active .tool-d{color:#5A635D}
 @media(max-width:400px){.tablist{gap:4px 12px}.tab{font-size:.84rem}.tabs-in{gap:10px}}
 @media(max-width:640px){header.club .kicker{font-size:min(.66rem,2.85vw);white-space:nowrap}.wrap .chip,.wrap .btn.small,.wrap .linkbtn.req,.tp-ex button{min-height:40px}.club-acts .btn,.club-acts .sx-btn,.tm-ctl .icon-btn{min-height:40px}.tm-ctl .icon-btn{min-width:40px}#tp-state,#tp-city{font-size:16px;min-height:42px}.pubnav a{display:inline-block;padding:8px 2px;border-bottom:0}}
 #site-nav{display:none}
 header.club.tools .club-in{width:100%;box-sizing:border-box;flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 24px;padding-block:18px 14px;text-align:left}
-header.club.tools .wordmark a{gap:4px}header.club.tools .wordmark b{font-size:2.1rem}header.club.tools .wordmark span{font-size:.82rem;letter-spacing:.06em}
+header.club.tools h1.wordmark{font-size:1rem}
 header.club.tools .club-acts .btn{min-height:40px;border-color:#B9C7BF;background:var(--paper);max-width:50vw;overflow:hidden;text-overflow:ellipsis}
 header.club.tools #site-nav{display:flex;flex-wrap:wrap;gap:4px 16px;order:3;width:100%}#site-nav a{font:500 .85rem/1.4 var(--sans);color:var(--muted);text-decoration:none}#site-nav a:hover,#site-nav a[aria-current]{color:var(--ink)}#site-nav a[aria-current]{text-decoration:underline;text-decoration-color:var(--green);text-decoration-thickness:2px;text-underline-offset:6px}
 @media(max-width:640px){header.club.tools #site-nav{gap:0 16px}#site-nav a{padding:5px 0}}
@@ -621,7 +622,7 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
       <span class="patch lg" id="hd-patch" hidden></span>
       <div class="brand-t">
         <p class="kicker" id="hd-kicker"><a href="/stocking">Trout stocking</a> · <a href="/picker">fly picker</a> · <a href="/fly-board">fly board</a> · <a href="/forum">forum</a> · <a href="/news">news</a></p>
-        <h1 id="hd-title" class="wordmark"><a href="/"><b>TVA</b><span>Tennessee Valley Angler</span></a></h1>
+        <h1 id="hd-title" class="wordmark"><a href="/"><span>Tennessee Valley</span> <b>Angler</b></a></h1>
       </div>
     </div>
     <div class="club-acts">
@@ -1396,7 +1397,7 @@ function renderHeader(v) {
   setHTML($("#hd-kicker"), inClub ? esc([KINDS_LABEL[c.kinds], c.city && c.state ? c.city + ", " + c.state : c.city].filter(Boolean).join(" · ")) : v === "tools" ? "" : HOME_LINKS);
   $("#hd-kicker").hidden = !$("#hd-kicker").textContent;
   $("#hd-title").classList.toggle("wordmark", !inClub);
-  if (inClub) $("#hd-title").textContent = c.name; else setHTML($("#hd-title"), '<a href="/"><b>TVA</b><span>Tennessee Valley Angler</span></a>');
+  if (inClub) $("#hd-title").textContent = c.name; else setHTML($("#hd-title"), '<a href="/"><span>Tennessee Valley</span> <b>Angler</b></a>');
   if (inClub) $("#hd-title")._html = null;
   // The open tools wear the same small header and menu as the site's other pages.
   document.querySelector("header.club").classList.toggle("tools", v === "tools");
