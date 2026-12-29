@@ -63,6 +63,7 @@ assert.deepEqual((await q("select name, role, phone, status from shop_claims whe
 assert.deepEqual((await mine(pat)).claims, [{ kind: "shop", listing: "Fly South", status: "declined" }]); assert.equal((await mine(pat)).shops.length, 0);
 assert.equal((await P("claim", ask, pat)).status, 404); assert.equal((await P("listing_add", { kind: "shop", name: "FLY SOUTH", city: "Nashville", state: "TN", phone: "615-555-0100" }, pat)).status, 409);
 assert.equal((await P("shop_update", { shop: s.id, phone: "615 555 0177", about: "Open daily." }, sam)).body.shop.phone, "615-555-0177"); assert.equal((await P("shop_update", { shop: s.id, about: "x" }, pat)).status, 403);
+for (const t of [sam, pat, guest]) { assert.equal((await P("shop_status", { shop: s.id, status: "hidden" }, t)).status, 403); assert.equal((await P("listing_remove", { kind: "shop", name: "Fly South" }, t)).status, 403); }
 ok("a declined claim gets nothing and its details are deleted; the owner can edit the page and others can't");
 
 // ---- a page the admin made ----

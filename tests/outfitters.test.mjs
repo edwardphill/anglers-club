@@ -66,13 +66,13 @@ if (conn.length) {
   const who = async (sub) => (await call(auth, { method: "POST", body: { type: "google", credential: G.mint({ sub, email: sub + "@example.com", name: sub }) } })).body.token;
   const admin = await who("admin"), other = await who("someone"), P = (op, b, token = admin) => call(api, { method: "POST", body: { op, ...b }, token }), guides = async () => (await call(page, { query: { kind: "guides" } })).body;
   const g = { kind: "guide", name: "Test Guide", city: "Mt. Juliet", state: "TN", phone: "(615) 555-0101", website: "testguide.com" };
-  // anyone signed in with Google adds a shop or a guide and removes their own; nothing else
+  // anyone signed in with Google adds a shop or a guide; nothing else
   const guest = (await call(auth, { method: "POST", body: { type: "guest", name: "Guest" } })).body.token, mineOf = async (t) => (await call(api, { query: { op: "listings" }, token: t })).body;
   const sh = { kind: "shop", name: "Test Fly Shop", city: "Knoxville", state: "TN", website: "testshop.com" }, shops = async () => (await call(page, { query: { kind: "shops" } })).body;
   assert.equal((await P("listing_add", sh, guest)).status, 403); assert.equal((await P("listing_add", { kind: "news", name: "X", website: "https://x.com" }, other)).status, 403);
-  assert.equal((await P("listing_add", sh, other)).status, 200); assert.ok((await shops()).includes(">Test Fly Shop<")); assert.deepEqual(await mineOf(other), { admin: false, mine: [{ kind: "shop", name: "Test Fly Shop" }] });
+  assert.equal((await P("listing_add", sh, other)).status, 200); assert.ok((await shops()).includes(">Test Fly Shop<")); assert.deepEqual(await mineOf(other), { admin: false });
   assert.equal((await P("listing_remove", { kind: "guide", name: "Music City Anglers" }, other)).status, 403); assert.equal((await P("listing_restore", { kind: "shop", name: "Test Fly Shop" }, other)).status, 403);
-  assert.equal((await P("listing_remove", { kind: "shop", name: "Test Fly Shop" }, other)).status, 200); assert.ok(!(await shops()).includes("Test Fly Shop")); assert.equal((await P("listing_add", sh, other)).status, 200);
+  for (const [t, code] of [[other, 403], [guest, 403], [undefined, 401]]) assert.equal((await P("listing_remove", { kind: "shop", name: "Test Fly Shop" }, t === undefined ? "" : t)).status, code, "only the admin removes, even what someone else added"); assert.ok((await shops()).includes("Test Fly Shop"));
   await P("listing_remove", { kind: "shop", name: "Test Fly Shop" }); assert.equal((await P("listing_add", sh, other)).status, 409, "what the admin takes down stays down"); await q("delete from listings");
   let h;
   // a guide saved while lists were stored as strings: the page has to open, and the repair turns them back into lists

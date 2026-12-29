@@ -1,11 +1,11 @@
-// Add and remove, above the shops, guides or news list. Anyone can add a shop or a guide (with a Google sign-in) and remove
-// their own; the rest is for the site's admin. The server checks again on every change. Pages mark each entry with data-listing="its name".
+// Add and remove, above the shops, guides or news list. Anyone can add a shop or a guide (with a Google sign-in).
+// Removing one, and the news list, is for the site's admin. The server checks again on every change. Pages mark each entry with data-listing="its name".
 (() => {
   const el = (t, text, props) => Object.assign(document.createElement(t), text != null ? { textContent: text } : {}, props || {});
   const fixed = document.currentScript.dataset.kind;
   const kind = () => fixed || (document.querySelector(".of-tabs [aria-current]").dataset.tab === "guides" ? "guide" : "shop");
   const NAME = { shop: "shop", guide: "guide", news: "headline" };
-  let bar = null, removed = [], mine = [], admin = false;
+  let bar = null, removed = [], admin = false;
   async function call(body) {
     const a = window.FlyAuth.get(), h = { "Content-Type": "application/json" }; if (a) h.Authorization = "Bearer " + a.token;
     const r = await fetch("/api/shops" + (body ? "" : "?op=listings"), body ? { method: "POST", headers: h, body: JSON.stringify(body) } : { headers: h });
@@ -16,7 +16,7 @@
   // page: the slug of a shop or guide with its own page here. Only the admin removes those, and the page comes down with it.
   const status = (page, to) => (kind() === "guide" ? { op: "guide_status", guide: page, status: to } : { op: "shop_status", shop: page, status: to });
   window.FlyListings = {
-    on: (name, page) => admin || (!page && mine.some((x) => x.kind === kind() && x.name === name)),
+    on: () => admin,
     remove(name, btn, page) {
       if (confirm(page ? `Remove ${name}? Its page comes down too. You can put it back from the Removed list.` : `Remove ${name}? You can add it back later.`)) act(page ? status(page, "hidden") : { op: "listing_remove", kind: kind(), name }, btn);
     },
@@ -27,7 +27,7 @@
     if (!admin && !(await window.FlyAuth.ask(`Sign in with Google to add a ${NAME[k]} to the map. It keeps the list free of junk.`, true))) return;
     flyTrack("form_open", { form: "listing_" + k });
     const d = el("dialog", null, { className: "ad-d" }), f = el("form"), field = (label, name, props) => { const l = el("label", label), i = el("input", null, { name, maxLength: 160, ...props }); l.append(i); f.append(l); };
-    f.append(el("h2", "Add a " + NAME[k])); if (k !== "news" && !admin) f.append(el("p", "It goes on the map right away, and you can remove it later."));
+    f.append(el("h2", "Add a " + NAME[k])); if (k !== "news" && !admin) f.append(el("p", "It goes on the map right away. Check the spelling first."));
     if (k === "news") { field("Headline", "name", { required: true }); field("Link", "website", { required: true, inputMode: "url", autocapitalize: "none" }); } else {
       field("Name", "name", { required: true, maxLength: 80 }); if (k === "shop") field("Street address (optional)", "address");
       field("Town", "city", { required: true });
@@ -60,7 +60,7 @@
     (document.querySelector(".of-st") || document.querySelector(".nw-top")).before(bar);
     document.querySelectorAll("[data-listing]").forEach((x) => { const page = x.dataset.page; if (!window.FlyListings.on(x.dataset.listing, page)) return; const b = el("button", "Remove", { type: "button", className: "ad-x" }); b.setAttribute("aria-label", "Remove " + x.dataset.listing); b.onclick = () => window.FlyListings.remove(x.dataset.listing, b, page); x.append(b); });
   }
-  async function check() { try { const j = window.FlyAuth.get() ? await call() : {}; admin = !!j.admin; removed = j.removed || []; mine = j.mine || []; } catch { admin = false; } draw(); }
+  async function check() { try { const j = window.FlyAuth.get() ? await call() : {}; admin = !!j.admin; removed = j.removed || []; } catch { admin = false; } draw(); }
   document.addEventListener("outfitters:tab", draw);
   window.FlyAuth.ready.then(check); window.FlyAuth.on(check);
 })();

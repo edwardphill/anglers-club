@@ -26,7 +26,7 @@ import {
   goodSite, RIVERS, LIVE_DAYS, DAY, ymd, ageDays, isLive, slugify, isAdmin, clean, oneLine,
   reportFields, checkReport, draftFromPhoto, drafting, DRAFT_MODEL, photoDescription, shopOut, reportOut, REPORT_COLS,
 } from "../lib/shops.js";
-import { KINDS, changes, listingFields, addListing, removeListing, restoreListing, ownListings, phone } from "../lib/listings.js";
+import { KINDS, changes, listingFields, addListing, removeListing, restoreListing, phone } from "../lib/listings.js";
 import { askClaim, approveClaim, declineClaim, myClaims, waiting, openListing } from "../lib/claims.js";
 import { guideFields, guideSlug, guideOut, resolveShops } from "../lib/guides.js";
 
@@ -234,7 +234,7 @@ async function read(req, op) {
     return { admin, shops, invites, drafting: drafting(), claims: await myClaims(user), ...(admin ? { waiting: await waiting() } : {}) };
   }
   if (op === "listings") {   // who may add or remove what on /shops, /guides and /news
-    if (!isAdmin(user)) return { admin: false, mine: user.g ? await ownListings(user) : [] };
+    if (!isAdmin(user)) return { admin: false };
     const pages = [...(await q("select 'shop' as kind, name, slug as page from fly_shops where status = 'hidden' order by name limit 100")), ...(await q("select 'guide' as kind, name, slug as page from guides where status = 'hidden' order by name limit 100"))];
     return { admin: true, removed: [...(await changes()).filter((r) => r.hidden).map((r) => ({ kind: r.kind, name: r.name })), ...pages] };
   }
@@ -260,12 +260,11 @@ async function write(req, op) {
   if (op === "listing_add" || op === "listing_remove" || op === "listing_restore") {
     const admin = isAdmin(user), kind = str(b.kind, 10);
     if (!Object.hasOwn(KINDS, kind)) throw new HttpError(400, "That isn't a list on this site.");
-    // Anyone signed in with Google can add a shop or a guide and take their own back off. The rest is the admin's.
+    // Anyone signed in with Google can add a shop or a guide. Taking one off, whoever added it, is the admin's.
     if (!admin) {
-      if (kind === "news" || op === "listing_restore") throw new HttpError(403, "Only the site admin can change this list.");
+      if (kind === "news" || op !== "listing_add") throw new HttpError(403, "Only the site admin can change this list.");
       if (!user.g) throw new HttpError(403, "Sign in with Google to add to the map.");
-      if (op === "listing_remove" && !(await ownListings(user)).some((x) => x.kind === kind && x.name.toLowerCase() === oneLine(b.name, 160).toLowerCase())) throw new HttpError(403, "You can only remove what you added.");
-      if (op === "listing_add") { listingFields(kind, b); await limit(`listing:${user.id}`, 5, DAY, "That's a lot for one day. Add more tomorrow."); await limit(`listingip:${ip}`, 15, DAY, "Too many from here today. Try again tomorrow."); }
+      listingFields(kind, b); await limit(`listing:${user.id}`, 5, DAY, "That's a lot for one day. Add more tomorrow."); await limit(`listingip:${ip}`, 15, DAY, "Too many from here today. Try again tomorrow.");
     }
     if (op === "listing_add") await addListing(user, kind, b, admin);
     else if (op === "listing_remove") await removeListing(user, kind, oneLine(b.name, 160));
