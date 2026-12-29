@@ -76,7 +76,8 @@ assert.ok(rb.includes("User-agent: *\nAllow: /\nDisallow: /api/") && rb.includes
 ok("robots.txt names the search and AI crawlers, each with the /api/ rule repeated (a named group ignores the * group), and points at the sitemap");
 
 const sm = sitemap({ base, shops: [], guides: [], riverDates: {} });
-for (const p of ["/", "/picker", "/trip-planner", "/river-report-tool", "/for-shops"]) assert.ok(sm.includes(`<loc>${base}${p}</loc>`), p);
+for (const p of ["/", "/picker", "/trip-planner"]) assert.ok(sm.includes(`<loc>${base}${p}</loc>`), p);
+for (const p of ["/river-report-tool", "/for-shops"]) assert.ok(!sm.includes(`<loc>${base}${p}</loc>`), p + " is hidden");
 assert.ok(/<loc>https:\/\/test\.example\/picker<\/loc><lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/.test(sm));
 ok("the sitemap lists the home page and the product pages with a lastmod");
 
@@ -84,7 +85,7 @@ const lt = llms({ base, latest: {}, shops: [], guides: [] });
 assert.ok(lt.startsWith("# Tennessee Valley Angler\n\n> ") && lt.includes(HOME_DESC));
 for (const p of PRODUCTS) assert.ok(lt.includes(`[${p.name}](${base}${p.path})`), p.name);
 assert.ok(/The fly picker is a rules engine/.test(lt) && /Nothing on this site is a guarantee/.test(lt));
-assert.ok(lt.includes("## Fishing tools") && lt.includes("## Hunting") && /transcribes it into a written report for each river/.test(lt));
+assert.ok(lt.includes("## Fishing tools") && lt.includes("## Hunting") && !/river report/i.test(lt), "the River report tool is hidden (RIVER_REPORTS in lib/brand.js)");
 ok("llms.txt leads with the one-line description, lists the products with links under fishing and hunting, and says what is and isn't a language model");
 
 assert.deepEqual(NAV.slice(0, 3).map((x) => x[0]), ["/stocking", "/picker", "/fly-board"]);   // the header opens the tools themselves
@@ -115,7 +116,15 @@ assert.equal(toolGroup("Forum"), "community"); assert.equal(toolGroup("Club cale
 assert.ok(home.includes('"Clubs"') && !/group: "clubs"/.test(TOOLS_SRC) && home.indexOf('["hunting", "Hunting"') < home.indexOf('["community", "Clubs"'), "Forum and Club calendar share the third section");
 assert.ok(JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8")).redirects.some((r) => r.source === "/fly-picker" && r.destination === "/picker"));
 assert.ok(JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8")).redirects.some((r) => r.source === "/ai-fly-guide" && r.destination === "/trip-planner" && r.permanent), "the old trip planner address redirects for good");
-ok("the home page splits the tools into fishing and hunting (dove and grouse under hunting), puts the river report tool under Shop tools, and fills a selected card with its own color");
+ok("the home page splits the tools into fishing and hunting (dove and grouse under hunting), and fills a selected card with its own color");
+
+const VJ = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
+for (const p of ["/river-report-tool", "/for-shops", "/my-shop"]) {
+  assert.ok(VJ.redirects.some((r) => r.source === p && r.destination === "/shops" && !r.permanent), p);
+  assert.ok(!(await call({ kind: "tripplanner" })).body.includes(`href="${p}"`) && !/seo-static[\s\S]*?<\/section>/.exec(home)[0].includes(`href="${p}"`), "nothing links to " + p);
+}
+assert.ok(home.includes("const RIVER_REPORTS = false;") && home.includes("(RIVER_REPORTS || !x.report)"));
+ok("the River report tool is hidden: no card, no links, and its addresses go to the shops page");
 
 const { HIGHLIGHTS } = await import("../lib/brand.js");
 assert.deepEqual(HIGHLIGHTS.map((x) => x.name), ["Trout stocking", "Fly Picker", "Fly Board", "Shops & guides", "Forum", "Master Angler", "Trout map", "News"]);

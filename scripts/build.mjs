@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 import { homeMaps } from "./home-map.mjs";
 import { applyLocal } from "./fp-local.mjs";
 import { ANALYTICS_TAG } from "../lib/analytics.js";
-import { BRAND, HOME_TITLE, HOME_DESC, PRODUCTS, OTHER, HIGHLIGHTS, COVERAGE, iconSvg, NAV, INDEPENDENT, orgLd, siteLd } from "../lib/brand.js";
+import { RIVER_REPORTS, BRAND, HOME_TITLE, HOME_DESC, PRODUCTS, OTHER, HIGHLIGHTS, COVERAGE, iconSvg, NAV, INDEPENDENT, orgLd, siteLd } from "../lib/brand.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(root, p), "utf8");
@@ -77,6 +77,7 @@ if (existsSync(artDir)) {
 swap("/*PAN_ZOOM*/", read("src/pan-zoom.js").trimEnd());
 swap("/*STOCKING_GA*/", read("src/stocking-ga.js").trimEnd());
 swap("/*SHOPS_UI*/", read("src/shops-ui.js").trimEnd());
+swap("/*RIVER_REPORTS*/false", String(RIVER_REPORTS));
 swap("/*WAITLIST_UI*/", read("src/waitlist-ui.js").trimEnd());
 swap("<!--TROUT_SPECIES-->", "<script>\n" + read("src/trout-species.js").trimEnd() +
   "\nwindow.TROUT_ART = " + JSON.stringify(art) + ";\nwindow.GENERATION = " +
