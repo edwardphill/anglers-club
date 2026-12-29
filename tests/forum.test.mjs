@@ -190,7 +190,7 @@ ok("category pages paginate (later pages are noindex), and the sitemap and llms.
 
 // ---- the home page's footer and the database ----
 assert.match((await PAGE("forum")).body, /<a href="\/forum">Forum<\/a>/);
-assert.equal(psql("select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relname like 'forum_%' and c.relkind = 'r' and c.relrowsecurity"), "3");
+assert.equal(psql("select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relname like 'forum_%' and c.relkind = 'r' and c.relrowsecurity"), "4");
 ok("every forum table has row-level security");
 
 // ---- an address can't post forever ----

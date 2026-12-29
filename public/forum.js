@@ -49,13 +49,36 @@
 
   /* ---------- forms ---------- */
   function field(label, node) { return el("label", {}, [label, node]); }
+  // Up to four photos (public/photo.js), each small enough that four fit in one request.
+  var MAX = 4;
+  function photos(msg) {
+    var input = el("input", { type: "file", accept: "image/*", multiple: "", hidden: "" }), add = el("button", { type: "button", text: "Add photos" });
+    var node = el("div", { "class": "fx-add" }, [input, add]), items = [], waiting = 0;
+    var api = { node: node, changed: function () {}, busy: function () { return waiting > 0; }, list: function () { return items.map(function (x) { return x.url.split(",")[1]; }); } };
+    function sync() { if (items.length >= MAX) node.setAttribute("data-full", ""); else node.removeAttribute("data-full"); add.textContent = items.length ? "Add another" : "Add photos"; api.changed(items.length); }
+    add.onclick = function () { input.value = ""; input.click(); };
+    input.onchange = function () {
+      msg.textContent = "";
+      var files = [].slice.call(input.files), room = MAX - items.length - waiting;
+      if (files.length > room) msg.textContent = "A post can hold up to " + MAX + " photos.";
+      files.slice(0, Math.max(0, room)).forEach(function (f) {
+        waiting++;
+        FlyPhoto.shrink(f, 900000).then(function (url) {
+          var x = el("button", { type: "button", "aria-label": "Remove this photo", text: "×" }), th = el("div", { "class": "fx-th" }, [el("img", { src: url, alt: "Your photo" }), x]), item = { url: url };
+          x.onclick = function () { items.splice(items.indexOf(item), 1); th.remove(); sync(); };
+          items.push(item); node.insertBefore(th, add);
+        }).catch(function (e) { msg.textContent = e.message; }).then(function () { waiting--; sync(); });
+      });
+    };
+    return api;
+  }
   function form(kind, mount) {
     var msg = el("div", { "class": "fx-msg", role: "status" });
     var body = el("textarea", { rows: kind === "thread" ? "7" : "4", maxlength: kind === "thread" ? "6000" : "4000", required: "" });
     var name = el("input", { type: "text", maxlength: "30", autocomplete: "nickname", placeholder: "Your name" });
     var trap = el("input", { type: "text", name: "website", tabindex: "-1", autocomplete: "off", "aria-hidden": "true" });
     var btn = el("button", { type: "submit", "class": "cta", text: kind === "thread" ? "Post thread" : "Post reply" });
-    var parts = [];
+    var parts = [], pics = photos(msg);
     var title, cat;
     if (kind === "thread") {
       cat = el("select", { required: "" });
@@ -65,7 +88,8 @@
       title = el("input", { type: "text", maxlength: "120", required: "", placeholder: "What's your question or topic?" });
       parts.push(field("Category", cat), field("Title", title));
     }
-    parts.push(field(kind === "thread" ? "Your post" : "Your reply", body));
+    parts.push(field(kind === "thread" ? "Your post" : "Your reply", body), pics.node);
+    pics.changed = function (n) { body.required = !n; };
     var nameRow = field("Your name", name);
     parts.push(nameRow); nameRow.hidden = !!auth(); A.on(function (a) { nameRow.hidden = !!a; });
     parts.push(el("div", { "class": "hp", "aria-hidden": "true" }, [field("Leave this empty", trap)]), msg, btn);
@@ -73,18 +97,19 @@
     f.onsubmit = function (ev) {
       ev.preventDefault();
       msg.textContent = "";
-      btn.disabled = true;
+      if (pics.busy()) { msg.textContent = "Your photos are still getting ready. Try again in a moment."; return; }
+      btn.disabled = true; var label = btn.textContent; btn.textContent = "Posting…";
       var ready = auth() ? Promise.resolve() : (name.value.trim() ? enter(name.value) : Promise.reject(new Error("Add your name first.")));
       ready.then(function () {
         var payload = kind === "thread"
-          ? { op: "thread", category: cat.value, title: title.value, body: body.value, website: trap.value }
-          : { op: "reply", thread: mount.getAttribute("data-thread"), body: body.value, website: trap.value };
+          ? { op: "thread", category: cat.value, title: title.value, body: body.value, photos: pics.list(), website: trap.value }
+          : { op: "reply", thread: mount.getAttribute("data-thread"), body: body.value, photos: pics.list(), website: trap.value };
         return call("/api/forum", "POST", payload);
       }).then(function (j) {
         // The page is cached for a few seconds; the extra query makes the new post show at once.
         var u = String(j.url || "/forum"), at = u.indexOf("#"), hash = at < 0 ? "" : u.slice(at), path = at < 0 ? u : u.slice(0, at);
-        location.href = path + (path.indexOf("?") < 0 ? "?" : "&") + "n=" + Date.now() + hash;
-      }).catch(function (e) { msg.textContent = e.message; btn.disabled = false; });
+        location.href = path + (path.indexOf("?") < 0 ? "?" : "&") + "n=" + Date.now() + (j.held ? "&held=" + j.held : "") + hash;
+      }).catch(function (e) { msg.textContent = e.message; btn.disabled = false; btn.textContent = label; });
     };
     mount.appendChild(f);
   }
@@ -128,7 +153,12 @@
           var list = document.getElementById("fx-mod-list");
           var rows = [].concat(j.threads.map(function (t) { return { kind: "thread", id: t.id, text: t.title + ": " + t.body, by: t.by, hidden: t.hidden, reports: t.reports, author: t.author }; }),
             j.posts.map(function (p) { return { kind: "post", id: p.id, text: p.body, by: p.by, hidden: p.hidden, reports: p.reports, author: p.author }; }));
-          if (!rows.length) { list.textContent = "Nothing hidden or reported."; panel.hidden = false; return; }
+          (j.photos || []).forEach(function (p) {
+            var im = el("img", { alt: "Photo waiting for review", style: "display:block;max-width:220px;max-height:220px;border-radius:8px;margin:6px 0" });
+            fetch("/forum/photo/" + p.id + ".jpg", { headers: { Authorization: "Bearer " + auth().token } }).then(function (r) { return r.blob(); }).then(function (b) { im.src = URL.createObjectURL(b); });
+            list.appendChild(el("div", {}, [el("b", { text: p.author + "'s photo is waiting" }), im, el("span", { "data-mod": "photo", "data-id": p.id }, [el("button", { type: "button", "data-act": "approve", text: "Show it" }), " ", el("button", { type: "button", "data-act": "delete", text: "Delete" })])]));
+          });
+          if (!rows.length) { if (!(j.photos || []).length) list.textContent = "Nothing hidden or reported."; panel.hidden = false; return; }
           var ul = el("ul");
           rows.forEach(function (r) {
             var li = el("li", {}, [el("b", { text: r.author + ": " }), r.text.slice(0, 160), " ", el("span", { "class": "muted", text: "(" + r.reports + " reports" + (r.hidden ? ", hidden" + (r.by ? " by " + r.by : "") : "") + ") " })]);
@@ -149,6 +179,8 @@
     if (!document.querySelector("[data-fx]") && !document.querySelector("[data-report]")) return;
     who = el("div", { "class": "fx-who" });
     main.insertBefore(who, main.firstChild);
+    var held = /[?&]held=(\d)/.exec(location.search);
+    if (held) main.insertBefore(el("p", { "class": "fx-note", role: "status", text: (held[1] === "1" ? "Your photo is" : held[1] + " of your photos are") + " waiting for a quick review before showing here." }), main.firstChild);
     renderWho();
     [].forEach.call(document.querySelectorAll("[data-fx]"), function (m) { m.textContent = ""; form(m.getAttribute("data-fx"), m); });
     actions();

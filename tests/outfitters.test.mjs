@@ -35,10 +35,11 @@ const now = Date.parse("2026-12-28T12:00:00Z");
 const xml = `<rss><channel><title>X</title><item><title><![CDATA[Trout &amp; <b>Dams</b>]]></title><link>https://a.example/1?utm_source=rss&#038;utm_medium=rss</link><pubDate>Wed, 09 Dec 2026 17:08:04 +0000</pubDate></item>
 <item><title>Old</title><link>https://a.example/2</link><pubDate>Wed, 09 Dec 2020 17:08:04 +0000</pubDate></item><item><title>Bad</title><link>javascript:alert(1)</link><pubDate>Wed, 09 Dec 2026 17:08:04 +0000</pubDate></item></channel></rss>`;
 assert.deepEqual(parseFeed(xml, "A", now).map((x) => [x.title, x.url]), [["Trout & Dams", "https://a.example/1"]]);
+assert.equal(parseFeed(xml.replace("Trout &amp; <b>Dams</b>", "Georgia Fishing Report: December 18, 2026"), "A", now).length, 0);
 const got = await headlines(now, async (u) => { if (/drake/.test(u)) return { ok: true, text: async () => xml }; throw new Error("down"); });
 assert.equal(got.length, 1);
 let np = newsPage({ base: "https://t.example", added: [], feed: got });
-assert.ok(/nw-top"[^>]*><a href="https:\/\/www\.timesfreepress\.com[^>]*>Shoulder season/.test(np) && np.includes("Trout &amp; Dams") && np.includes("@FifthDayFlyFishing"));
+assert.ok(/nw-top"[^>]*><a href="https:\/\/www\.hatchmag\.com[^>]*>Prestigious Traver/.test(np) && np.includes("Edward Hill in the Times Free Press") && np.includes("Shoulder season") && !/fishing report</i.test(np) && np.includes("Trout &amp; Dams") && np.includes("@FifthDayFlyFishing"));
 np = newsPage({ base: "https://t.example", added: [{ name: "Big <news>", website: "https://b.example/" }], feed: got }); assert.ok(np.includes('data-listing="Big &lt;news&gt;"'));
 ok("the news page shows titles and links only, drops old and unsafe items, survives a feed being down, and puts an added headline on top");
 

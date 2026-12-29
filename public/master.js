@@ -60,7 +60,7 @@
     });
     list.textContent = ""; $("#ma-mine").hidden = !(state && state.catches.length);
     (state ? state.catches : []).forEach(function (c) {
-      var li = el("li"), d = el("div"); d.appendChild(el("strong", c.name + ", " + c.inches + " in."));
+      var li = el("li"), d = el("div", null, "d"); li.appendChild(thumb(c)); d.appendChild(el("strong", c.name + ", " + c.inches + " in."));
       d.appendChild(el("small", nice(c.date) + (c.water ? ", " + c.water : "")));
       if (c.status === "caught") {
         var left = Math.round((Date.parse(c.by + "T12:00:00Z") - Date.parse(today() + "T12:00:00Z")) / 864e5);
@@ -75,30 +75,72 @@
     });
   }
 
+  /* photos: private, so they are fetched with the session and shown from memory */
+  var pics = {}, pick, picked;
+  function choose(then) {
+    if (!pick) { pick = el("input"); pick.type = "file"; pick.accept = "image/*"; pick.id = "ma-file"; pick.hidden = true; document.body.appendChild(pick); pick.onchange = function () { if (pick.files[0]) picked(pick.files[0]); }; }
+    picked = then; pick.value = ""; pick.click();
+  }
+  function photoUrl(id) {
+    return pics[id] = pics[id] || fetch("/api/master?photo=" + encodeURIComponent(id), { headers: { Authorization: "Bearer " + mem.token } }).then(function (r) { if (!r.ok) throw new Error(); return r.blob(); }).then(function (b) { return URL.createObjectURL(b); });
+  }
+  function attach(c, b) {
+    choose(function (file) {
+      b.disabled = true; if (!c.photo) b.textContent = "Saving…";
+      FlyPhoto.shrink(file).then(function (u) { return call("/api/master", "POST", { op: "photo", id: c.id, photo: u.split(",")[1] }); }).then(function (j) { delete pics[c.id]; show(j); }).catch(function (e) { window.alert(e.message); paint(); });
+    });
+  }
+  function thumb(c) {
+    var b = el("button", c.photo ? null : "Add photo", "ma-th"); b.type = "button";
+    if (!c.photo) { b.onclick = function () { attach(c, b); }; return b; }
+    var im = el("img"); im.alt = ""; b.setAttribute("aria-label", "Open the photo of this " + c.name.toLowerCase()); b.appendChild(im);
+    photoUrl(c.id).then(function (u) { im.src = u; }, function () { delete pics[c.id]; });
+    b.onclick = function () {
+      photoUrl(c.id).then(function (u) {
+        var d = el("dialog", null, "ma-big"), big = el("img"), row = el("div", null, "row"), x = el("button", "Close"), s = el("button", "Change photo"); d.setAttribute("aria-label", c.name + " photo");
+        big.src = u; big.alt = "Your " + c.name.toLowerCase(); x.type = s.type = "button"; x.onclick = function () { d.close(); }; s.onclick = function () { d.close(); attach(c, b); };
+        d.onclick = function (ev) { if (ev.target === d) d.close(); }; d.onclose = function () { d.remove(); };
+        row.appendChild(x); row.appendChild(s); d.appendChild(big); d.appendChild(row); document.body.appendChild(d); d.showModal(); x.focus();
+      }, function () {});
+    };
+    return b;
+  }
+
   /* logging one */
+  var shot = null, dated = false;
   function min(k) { var li = $('[data-sp="' + k + '"] .in'); return li ? parseFloat(li.textContent) : 0; }
   function open(sp) {
     if (!mem) { pending = sp || "any"; A.ask("Sign in to save your fish.").then(function (ok) { if (!ok) pending = null; }); return; }
     if (sp === "any") sp = "";
     if (!dlg) {
       dlg = el("dialog", null, "ma"); dlg.setAttribute("aria-labelledby", "ma-t");
-      dlg.innerHTML = '<form novalidate><h2 id="ma-t">Log a fish</h2><label>Species<select name="species"><option value="">Pick one</option></select></label>' +
+      dlg.innerHTML = '<form novalidate><h2 id="ma-t">Log a fish</h2><button type="button" class="ma-pic"></button><label>Species<select name="species"><option value="">Pick one</option></select></label>' +
         '<div class="two"><label>Length in inches<input name="inches" inputmode="decimal" maxlength="6"></label><label>Date caught<input name="date" type="date"></label></div><p class="hint" id="ma-min"></p>' +
-        '<label>Water (optional)<input name="water" maxlength="60" placeholder="Caney Fork"></label><label>Application<select name="status"></select></label>' +
+        '<label>Water (optional)<input name="water" maxlength="60" placeholder="Caney Fork"></label>' +
         '<p class="ma-err" role="status"></p><div class="row"><button class="cta" type="submit">Save</button><button class="cta ghost" type="button">Cancel</button></div></form>';
       document.body.appendChild(dlg);
       var f = $("form", dlg);
       all("[data-sp]").forEach(function (li) { var o = el("option", $(".n", li).firstChild.textContent); o.value = li.getAttribute("data-sp"); f.species.appendChild(o); });
-      Object.keys(STATUS).forEach(function (k) { var o = el("option", STATUS[k]); o.value = k; f.status.appendChild(o); });
       $(".ghost", dlg).onclick = function () { dlg.close(); };
-      f.species.onchange = tell;
+      f.species.onchange = tell; f.date.addEventListener("input", function () { dated = true; });
+      $(".ma-pic", dlg).onclick = function () {
+        choose(function (file) {
+          var err = $(".ma-err", dlg); err.textContent = "";
+          Promise.all([FlyPhoto.shrink(file), FlyPhoto.takenOn(file)]).then(function (r) { shot = r[0]; if (r[1] && !dated) f.date.value = r[1]; drawShot(); }).catch(function (e) { err.textContent = e.message; });
+        });
+      };
       f.onsubmit = function (ev) {
-        ev.preventDefault(); var err = $(".ma-err", dlg), go = $('[type="submit"]', f); err.textContent = ""; go.disabled = true;
-        call("/api/master", "POST", { op: "add", species: f.species.value, inches: f.inches.value, date: f.date.value, water: f.water.value, status: f.status.value })
-          .then(function (j) { dlg.close(); show(j); }).catch(function (e) { err.textContent = e.message; }).then(function () { go.disabled = false; });
+        ev.preventDefault(); var err = $(".ma-err", dlg), go = $('[type="submit"]', f); err.textContent = ""; go.disabled = true; go.textContent = "Saving…";
+        call("/api/master", "POST", { op: "add", species: f.species.value, inches: f.inches.value, date: f.date.value, water: f.water.value, photo: shot ? shot.split(",")[1] : undefined })
+          .then(function (j) { dlg.close(); show(j); }).catch(function (e) { err.textContent = e.message; }).then(function () { go.disabled = false; go.textContent = "Save"; });
       };
     }
-    var fm = $("form", dlg); fm.reset(); fm.species.value = sp || ""; fm.date.value = fm.date.max = today(); $(".ma-err", dlg).textContent = ""; tell(); dlg.showModal();
+    var fm = $("form", dlg); fm.reset(); shot = null; dated = false; drawShot(); fm.species.value = sp || ""; fm.date.value = fm.date.max = today(); $(".ma-err", dlg).textContent = ""; tell(); dlg.showModal();
+  }
+  function drawShot() {
+    var b = $(".ma-pic", dlg); b.textContent = ""; b.classList.toggle("has", !!shot);
+    if (!shot) { b.appendChild(el("span", "Add a photo")); b.appendChild(el("small", "On the ruler if you're applying")); b.removeAttribute("aria-label"); return; }
+    var im = el("img"); im.src = shot; im.alt = "Your photo"; b.appendChild(im); b.setAttribute("aria-label", "Change the photo");
   }
   function tell() { var k = $("form", dlg).species.value; $("#ma-min").textContent = k ? "Has to be " + min(k) + " inches or longer." : ""; }
   document.addEventListener("click", function (ev) { var t = ev.target.closest && ev.target.closest("[data-log]"); if (t) open(t.getAttribute("data-log")); });

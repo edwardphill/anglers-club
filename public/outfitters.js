@@ -15,7 +15,7 @@
     frame = DrawnMap.frame({ x0: -87.35, x1: -81.15, y0: 34.1, y1: 36.95 }, 1000, (1000 * H) / W);
     box.insertAdjacentHTML("afterbegin", DrawnMap.markup("of-svg", frame, ["TN", "NC", "GA"], "Drawn map of Tennessee, western North Carolina and North Georgia"));
     map = DrawnMap.start($("#of-svg"), frame, {
-      maxK: 16, focus: true, labelPins: true, gap: 0.035,
+      maxK: 16, focus: true, labelPins: true, group: false, gap: 0.004,
       onPin: (id, m) => show(m), onMiss: close, onHover: (m) => { clearTimeout(timer); if (m) timer = setTimeout(() => show(m), card ? 90 : 30); else later(); },
     });
     pins(); map.pz.set(home());
@@ -29,12 +29,8 @@
   const tel = (p) => `<a href="tel:+1${p.replace(/\D/g, "")}">${esc(p)}</a>`;
   function show(m) {
     close(); card = document.createElement("div"); card.className = "of-card";
-    const rows = m.ids.map((i) => DATA[tab][i]);
-    if (rows.length > 1) card.innerHTML = `<b>${rows.length} ${tab}</b>` + rows.slice(0, 7).map((x) => `<p>${x.u ? `<a href="${esc(x.u)}" rel="nofollow noopener" target="_blank">${esc(x.n)}</a>` : esc(x.n)}</p>`).join("") + `<p class="muted">${rows.length > 7 ? `And ${rows.length - 7} more. ` : ""}Click to zoom in.</p>`;
-    else {
-      const x = rows[0];
-      card.innerHTML = `<b>${esc(x.n)}</b><p>${x.d ? `<a href="${esc(x.d)}" rel="nofollow noopener" target="_blank">${esc([x.r, x.w].filter(Boolean).join(", "))}</a>` : esc(x.w)}</p>${x.t ? `<p class="muted">${esc(x.t)}</p>` : ""}<p class="c">${x.p ? tel(x.p) : ""}${x.u ? `<a href="${esc(x.u)}" rel="nofollow noopener" target="_blank">${esc(x.u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a>` : ""}</p>${window.FlyListings && FlyListings.on() ? `<button type="button" class="ad-x" data-rm="${esc(x.n)}">Remove</button>` : ""}`;
-    }
+    const x = DATA[tab][m.ids[0]];
+    card.innerHTML = `<b>${esc(x.n)}</b><p>${x.d ? `<a href="${esc(x.d)}" rel="nofollow noopener" target="_blank">${esc([x.r, x.w].filter(Boolean).join(", "))}</a>` : esc(x.w)}</p>${x.t ? `<p class="muted">${esc(x.t)}</p>` : ""}<p class="c">${x.p ? tel(x.p) : ""}${x.u ? `<a href="${esc(x.u)}" rel="nofollow noopener" target="_blank">${esc(x.u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a>` : ""}</p>${window.FlyListings && FlyListings.on() ? `<button type="button" class="ad-x" data-rm="${esc(x.n)}">Remove</button>` : ""}`;
     card.addEventListener("pointerenter", () => clearTimeout(timer)); card.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") later(); });
     box.append(card);
     const r = box.getBoundingClientRect(), [sx, sy] = map.pz.screenOf(m.x, m.y), px = sx - r.left, py = sy - r.top, cw = card.offsetWidth, ch = card.offsetHeight, up = py - ch - m.r - 8;

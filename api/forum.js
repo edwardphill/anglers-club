@@ -1,16 +1,19 @@
 // The forum's API. Reading is open (the pages are server-rendered in api/page.js); posting needs a name.
 //   GET  /api/forum?op=me                        what the caller may do (admin buttons, which posts are theirs)
 //   GET  /api/forum?op=reported                  admin: hidden and reported posts
-//   POST /api/forum { op: "thread", category, title, body, website }
-//   POST /api/forum { op: "reply", thread, body, website }
+//   POST /api/forum { op: "thread", category, title, body, photos, website }     photos: up to four JPEGs, base64
+//   POST /api/forum { op: "reply", thread, body, photos, website }               with a photo, the words are optional
 //   POST /api/forum { op: "report", kind, id, reason }
 //   POST /api/forum { op: "remove", kind, id }   the author hides their own post (an admin may too)
 //   POST /api/forum { op: "mod", kind, id, action: hide|unhide|delete|pin|unpin|lock|unlock }   admin only
+//   POST /api/forum { op: "mod", kind: "photo", id, action: approve|delete }   admin only
+//   GET  /forum/photo/<id>.jpg                   a photo (?on=forumphoto)
 //   anything with ?on=board is the Fly Board's (lib/board-api.js), which shares this function; ?on=master is the Master Angler tracker's
 // "website" is a field people never see: anything written in it is a bot, and the post is dropped without an error.
 import { boardApi } from "../lib/board-api.js";
 import { masterApi } from "../lib/master-api.js";
 import { troutApi } from "../lib/trout.js";
+import { photosInput, screen, savePhotos, heldPhotos, judge, photoResponse } from "../lib/forum-photos.js";
 import { route, readBody, str, clientIp, HttpError } from "../lib/http.js";
 import { ensureSchema, q } from "../lib/db.js";
 import { requireUser, currentUser, limit } from "../lib/auth.js";
@@ -31,7 +34,7 @@ const forumApi = route(["GET", "POST"], async (req) => {
     }
     if (op === "reported") {
       if (!isAdmin(user)) throw new HttpError(403, "Only the site admin can see that.");
-      return await reported();
+      return { ...(await reported()), photos: await heldPhotos() };
     }
     throw new HttpError(400, "That isn't something the forum does.");
   }
@@ -44,22 +47,30 @@ const forumApi = route(["GET", "POST"], async (req) => {
     // New names are free, so the address is limited too.
     await limit(`forum-ip:${op}:${clientIp(req)}`, op === "thread" ? 10 : 80, 24 * 3600e3, "That's a lot of posts from this connection today. Try again tomorrow.");
     if (op === "thread") {
-      const t = await createThread(user, threadInput(b));
-      return { ok: true, url: threadPath(t) };
+      const photos = photosInput(b), t = await createThread(user, threadInput(b, photos.length), () => screen(user, photos));
+      return { ok: true, url: threadPath(t), held: await savePhotos(user, "thread", t.id, t.photos) };
     }
     const id = str(b.thread, 40);
-    const input = replyInput(b);
-    const r = await createReply(user, id, input);
+    const photos = photosInput(b), input = replyInput(b, photos.length);
+    const r = await createReply(user, id, input, () => screen(user, photos)), held = await savePhotos(user, "post", r.id, r.photos);
     const [t] = await q("select id, title from forum_threads where id = $1", [id]);
-    return { ok: true, url: threadPath(t) + "#" + r.id };
+    return { ok: true, url: threadPath(t) + "#" + r.id, held };
   }
   if (op === "report") return await report(user, str(b.kind, 10), str(b.id, 40), b.reason);
   if (op === "remove") return await removeOwn(user, str(b.kind, 10), str(b.id, 40));
+  if (op === "mod" && b.kind === "photo") {
+    if (!isAdmin(user)) throw new HttpError(403, "Only the site admin can do that.");
+    return await judge(str(b.id, 40), str(b.action, 20));
+  }
   if (op === "mod") return await moderate(user, b);
   throw new HttpError(400, "That isn't something the forum does.");
 });
 
+async function forumPhoto(req, res) {
+  try { await ensureSchema(); await photoResponse(req, res); } catch (e) { console.error(e); res.statusCode = 500; res.end("Something went wrong."); }
+}
+
 export default (req, res) => {
   const on = req.query && req.query.on;
-  return (on === "board" ? boardApi : on === "master" ? masterApi : on === "trout" ? troutApi : forumApi)(req, res);
+  return (on === "board" ? boardApi : on === "master" ? masterApi : on === "trout" ? troutApi : on === "forumphoto" ? forumPhoto : forumApi)(req, res);
 };
