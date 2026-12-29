@@ -121,6 +121,10 @@ const { HIGHLIGHTS } = await import("../lib/brand.js");
 assert.deepEqual(HIGHLIGHTS.map((x) => x.name), ["Trout stocking", "Fly Picker", "Fly Board", "Shops & guides", "Forum", "Master Angler", "Trout map", "News"]);
 assert.ok(HIGHLIGHTS.every((x) => home.includes(`href="${x.path}"><span class="top-t">${x.name.replace("&", "&amp;")}<`)) && home.includes("const TOP = [{"), "the static copy and the app both lead with the most useful tools: run npm run build");
 ok("the home page leads with the six most useful tools");
+const nx = JSON.parse(readFileSync(new URL("../public/stocking-next.json", import.meta.url), "utf8")), tn = JSON.parse(readFileSync(new URL("../data/stocking-tn.json", import.meta.url), "utf8"));
+assert.equal(nx.waters, tn.waters.length); assert.equal(nx.ev.length, tn.waters.reduce((n, w) => n + w.ev.length, 0)); assert.ok(nx.ev.every((e, i) => !i || nx.ev[i - 1][0] <= e[0]));
+assert.ok(home.includes('src="/ridge.svg"') && readFileSync(new URL("../public/ridge.svg", import.meta.url), "utf8").startsWith("<svg"));
+ok("the strip under the map has every date on the Tennessee schedule, soonest first");
 
 const png = readFileSync(new URL("../public/og.png", import.meta.url));
 assert.equal(png.readUInt32BE(16), 1200); assert.equal(png.readUInt32BE(20), 630);
