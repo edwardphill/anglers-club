@@ -22,7 +22,7 @@
 
   /* signing in */
   function signedOut() {
-    document.body.classList.remove("has-me"); $("#ma-mine").hidden = true;
+    $("#ma-mine").hidden = true;
     var box = $("#ma-me"); box.textContent = "";
     box.appendChild(el("h2", "Keep your list")); box.appendChild(el("p", A.hasGoogle() ? "Sign in with Google and your fish are saved on every device you use." : "Add your name and your fish are saved on this device."));
     var s = el("div", null, "ma-sign"), g = el("div"), b = el("button", A.hasGoogle() ? "Use just a name on this device" : "Add your name", "ma-link"); b.type = "button"; b.onclick = guest;
@@ -34,7 +34,7 @@
 
   /* what the list adds up to */
   function show(j) {
-    state = j; document.body.classList.add("has-me");
+    state = j;
     var box = $("#ma-me"), o = j.official, l = j.logged; box.textContent = "";
     box.appendChild(el("h2", o.level ? "You're a Master Angler " + ROMAN[o.level] : l.fish ? "You're on your way" : "Log your first fish"));
     if (l.fish) box.appendChild(el("p", l.fish + (l.fish === 1 ? " trophy fish" : " trophy fish") + ", " + l.species + " species. TWRA has certified " + (o.fish || "none") + (o.fish ? "" : " yet") + "."));
