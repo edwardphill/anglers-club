@@ -49,23 +49,8 @@
 
   /* ---------- forms ---------- */
   function field(label, node) { return el("label", {}, [label, node]); }
-  // Up to four photos. Each is redrawn on a canvas, which turns it upright, shrinks it and leaves the location behind.
+  // Up to four photos (public/photo.js), each small enough that four fit in one request.
   var MAX = 4;
-  function shrink(file) {
-    return new Promise(function (ok, no) {
-      var i = new Image(), u = URL.createObjectURL(file);
-      i.onerror = function () { URL.revokeObjectURL(u); no(new Error("This browser can't open that photo. Try a JPEG, or post it from your phone.")); };
-      i.onload = function () {
-        var k = Math.min(1, 1200 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement("canvas"), url;
-        c.width = Math.max(1, Math.round(i.naturalWidth * k)); c.height = Math.max(1, Math.round(i.naturalHeight * k));
-        c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
-        // Four of these have to fit in one request.
-        [0.82, 0.7, 0.55, 0.4].some(function (q) { url = c.toDataURL("image/jpeg", q); return url.length < 900000; });
-        ok(url);
-      };
-      i.src = u;
-    });
-  }
   function photos(msg) {
     var input = el("input", { type: "file", accept: "image/*", multiple: "", hidden: "" }), add = el("button", { type: "button", text: "Add photos" });
     var node = el("div", { "class": "fx-add" }, [input, add]), items = [], waiting = 0;
@@ -78,7 +63,7 @@
       if (files.length > room) msg.textContent = "A post can hold up to " + MAX + " photos.";
       files.slice(0, Math.max(0, room)).forEach(function (f) {
         waiting++;
-        shrink(f).then(function (url) {
+        FlyPhoto.shrink(f, 900000).then(function (url) {
           var x = el("button", { type: "button", "aria-label": "Remove this photo", text: "×" }), th = el("div", { "class": "fx-th" }, [el("img", { src: url, alt: "Your photo" }), x]), item = { url: url };
           x.onclick = function () { items.splice(items.indexOf(item), 1); th.remove(); sync(); };
           items.push(item); node.insertBefore(th, add);

@@ -56,7 +56,7 @@ const DrawnMap = (() => {
 
   // opts: maxK, onPin(id, el), onHover(mark | null, el), focus (pins can be tabbed to), labelPins; a map with marks of its own
   // (Georgia) takes the raw events with onHoverAt and onTapAt, and keeps names off them with blocks(u)
-  // A pin is { id, lon, lat, color, ring, label, on }. A mark is what's drawn: { ids, x, y, r, color, ring }.
+  // group: false keeps every pin separate. A pin is { id, lon, lat, color, ring, label, hollow }. A mark is what's drawn: { ids, x, y, r, color, ring }.
   function start(svg, f, opts) {
     const z = svg.querySelector(".z"), names = svg.querySelector(".names"), marksG = svg.querySelector(".marks");
     let pins = [], marks = [], level = NaN, timer = 0, sel = null;
@@ -88,7 +88,21 @@ const DrawnMap = (() => {
       marks.forEach((m) => { const [sx, sy] = pz.screenOf(m.x, m.y), d = Math.hypot(sx - cx, sy - cy) - m.r; if (d < tol && d < bd) { bd = d; best = m; } });
       return best;
     }
+    // group: false keeps every pin on the map. Ones that would cover each other are eased apart by a few pixels.
+    function ease() {
+      const u = px(), r = f.perDeg / u < 70 ? 4.6 : f.perDeg / u < 130 ? 6 : 7, gap = (2 * r + 2.5) * u, p = pins.map((q) => ({ x: q.x, y: q.y }));
+      for (let n = 0, moved = true; n < 160 && moved; n++) {
+        moved = false;
+        for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) {
+          let dx = p[j].x - p[i].x, dy = p[j].y - p[i].y; const d = Math.hypot(dx, dy) || 1e-9; if (d >= gap) continue;
+          const s = (gap - d) / 2 / d; p[i].x -= dx * s; p[i].y -= dy * s; p[j].x += dx * s; p[j].y += dy * s; moved = true;
+        }
+        if (n < 120) p.forEach((q, i) => { q.x += (pins[i].x - q.x) * .03; q.y += (pins[i].y - q.y) * .03; });
+      }
+      return { r, out: pins.map((q, i) => ({ pins: [q], ids: [q.id], x: p[i].x, y: p[i].y })) };
+    }
     function gather() {
+      if (opts.group === false) { const e = ease(); place(e.out, e.r); return; }
       const u = px(), R = 21 * u, out = [];
       const order = [...pins].sort((a, b) => (b.id === sel) - (a.id === sel) || a.x - b.x);
       order.forEach((p) => {
@@ -101,15 +115,18 @@ const DrawnMap = (() => {
         const a = out[i], b = out[j]; if (a.ids[0] === sel || b.ids[0] === sel || Math.hypot(a.x - b.x, a.y - b.y) > (a.pins.length > 1 && b.pins.length > 1 ? R * 1.5 : R * 1.1)) continue;
         const n = a.pins.length, k = b.pins.length; a.x = (a.x * n + b.x * k) / (n + k); a.y = (a.y * n + b.y * k) / (n + k); a.pins.push(...b.pins); a.ids.push(...b.ids); out.splice(j, 1); i = -1; break;
       }
+      place(out, 7);
+    }
+    function place(out, small) {
       marks = out.map((m) => {
         const n = m.ids.length, one = m.pins[0], same = m.pins.every((p) => p.color === one.color);
-        return { ...m, r: n === 1 ? (one.id === sel ? 9 : 7) : 11 + Math.min(6, Math.sqrt(n)), color: same ? one.color : "#33463B", ring: m.pins.some((p) => p.ring) };
+        return { ...m, r: n === 1 ? (one.id === sel ? small + 2.5 : small) : 11 + Math.min(6, Math.sqrt(n)), color: same ? one.color : "#33463B", ring: m.pins.some((p) => p.ring) };
       });
       over = null;
       marksG.textContent = "";
       marks.forEach((m) => {
         const n = m.ids.length;
-        m.el = el(`${n > 1 ? `<circle class="halo" r="${m.r + 4}" fill="${m.color}"/>` : `<circle class="hit" r="14"/>`}${m.ring ? `<circle class="ring" r="${m.r + 4}"/>` : ""}<circle class="dot" r="${m.r}" fill="${m.color}"/>${n > 1 ? `<text class="num" dy=".35em">${n}</text>` : ""}`);
+        m.el = el(`${n > 1 ? `<circle class="halo" r="${m.r + 4}" fill="${m.color}"/>` : `<circle class="hit" r="${opts.group === false ? m.r + 2 : 14}"/>`}${m.ring ? `<circle class="ring" r="${m.r + 4}"/>` : ""}${n === 1 && m.pins[0].hollow ? `<circle class="dot" r="${m.r - .6}" fill="#fff" style="stroke:${m.color};stroke-width:2.2"/>` : `<circle class="dot" r="${m.r}" fill="${m.color}"${small < 5 ? ` style="stroke-width:1.2"` : ""}/>`}${n > 1 ? `<text class="num" dy=".35em">${n}</text>` : ""}`);
         m.el.setAttribute("class", "mk" + (m.ids[0] === sel ? " on" : ""));
         if (opts.focus) {
           m.el.setAttribute("tabindex", "0"); m.el.setAttribute("role", "button"); m.el.setAttribute("aria-label", n > 1 ? `${n} here. Zoom in.` : m.pins[0].label);

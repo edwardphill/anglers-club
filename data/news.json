@@ -1,21 +1,71 @@
 {
- "_about": "The news page (/news, lib/news.js). 'feeds' are read about once an hour for headlines, newest first; one that stops answering is skipped. 'columns' and 'links' are fixed. Headlines an admin adds on the page are kept in the database (listings, kind news) and go on top.",
+ "_about": "The news page (/news, lib/news.js). 'feeds' are read about once an hour: [name, address, 'local' or '', words]. 'local' ones go in the Tennessee, Carolina and Georgia list; with words, only headlines that contain one of them count. A feed that stops answering is skipped. 'stories' are picked by hand: [headline, address, source, day to sort by] and drop off after four months. 'columns' and 'links' are fixed. Headlines an admin adds on the page are kept in the database (listings, kind news) and go on top.",
  "feeds": [
   [
-   "The Drake",
-   "https://drakemag.com/feed/"
+   "Georgia Wildlife",
+   "https://georgiawildlife.blog/category/fishing/feed/",
+   "local",
+   ""
   ],
   [
-   "Southern Culture on the Fly",
-   "https://www.southerncultureonthefly.com/blog?format=rss"
-  ],
-  [
-   "Hatch Magazine",
-   "https://www.hatchmag.com/rss.xml"
+   "Carolina Sportsman",
+   "https://www.carolinasportsman.com/category/fishing/freshwater-fishing/mountain-trout/feed/",
+   "local",
+   ""
   ],
   [
    "Trout Zone Anglers",
-   "https://troutzoneanglers.com/feed/"
+   "https://troutzoneanglers.com/feed/",
+   "local",
+   ""
+  ],
+  [
+   "Coastal Angler",
+   "https://coastalanglermag.com/feed/",
+   "local",
+   "tennessee|carolina|georgia|smok|appalach|trout"
+  ],
+  [
+   "Southern Culture on the Fly",
+   "https://www.southerncultureonthefly.com/blog?format=rss",
+   "local",
+   ""
+  ],
+  [
+   "Wild Fly on YouTube",
+   "https://www.youtube.com/feeds/videos.xml?channel_id=UCWI2X4kFDtW7qGaUN7cW7KA",
+   "",
+   ""
+  ],
+  [
+   "The Drake",
+   "https://drakemag.com/feed/",
+   "",
+   ""
+  ],
+  [
+   "Hatch Magazine",
+   "https://www.hatchmag.com/rss.xml",
+   "",
+   ""
+  ],
+  [
+   "Flylords",
+   "https://flylordsmag.com/feed/",
+   "",
+   ""
+  ],
+  [
+   "Moldy Chum",
+   "https://www.moldychum.com/feed/",
+   "",
+   ""
+  ],
+  [
+   "Trout Unlimited",
+   "https://www.tu.org/feed/",
+   "",
+   ""
   ]
  ],
  "columns": [
@@ -31,6 +81,32 @@
   ]
  ],
  "links": {
+  "Fishing reports": [
+   [
+    "TWRA fishing reports",
+    "https://www.tn.gov/twra/fishing/weekly-fishing-report.html"
+   ],
+   [
+    "TWRA trout stocking",
+    "https://www.tn.gov/twra/fishing/trout-information-stockings.html"
+   ],
+   [
+    "Georgia Wildlife weekly report",
+    "https://georgiawildlife.blog/category/fishing"
+   ],
+   [
+    "South Holston and Watauga, South Holston Angler",
+    "https://www.southholstonangler.com/south-holston-and-watauga-river-reports"
+   ],
+   [
+    "Toccoa River, Float North Georgia",
+    "https://www.floatnorthgeorgia.com/toccoa-river-fishing-report/december-2026"
+   ],
+   [
+    "Smokies, Little River Outfitters",
+    "https://littleriveroutfitters.com/"
+   ]
+  ],
   "Read": [
    [
     "Southern Culture on the Fly",
@@ -41,8 +117,76 @@
     "https://drakemag.com/"
    ],
    [
+    "MidCurrent",
+    "https://midcurrent.com/"
+   ],
+   [
+    "Smoky Mountain News Outdoors",
+    "https://smokymountainnews.com/outdoors"
+   ],
+   [
+    "Flylords",
+    "https://flylordsmag.com/"
+   ],
+   [
+    "Carolina Sportsman, western NC",
+    "https://www.carolinasportsman.com/tag/western-nc/"
+   ],
+   [
     "Times Free Press Outdoors",
     "https://www.timesfreepress.com/categories/news-sports/outdoors/"
+   ],
+   [
+    "Garden & Gun: The Other Montana, on the South Holston",
+    "https://gardenandgun.com/feature/the-other-montana/"
+   ]
+  ],
+  "YouTube": [
+   [
+    "Fifth Day Fly Fishing",
+    "https://www.youtube.com/@FifthDayFlyFishing"
+   ],
+   [
+    "Rockhopper Fly Fishing, Smokies guide",
+    "https://www.youtube.com/@RockhopperFlyFishing"
+   ],
+   [
+    "Wild Fly Productions",
+    "https://www.youtube.com/channel/UCWI2X4kFDtW7qGaUN7cW7KA/videos"
+   ],
+   [
+    "Mad River Outfitters",
+    "https://www.youtube.com/c/Madriveroutfitters"
+   ],
+   [
+    "Flylords",
+    "https://www.youtube.com/c/FlylordsMedia"
+   ],
+   [
+    "Southeast Fly Shop Tour",
+    "https://flylordsmag.com/southeast-fly-shop-tour-all-episodes-live-on-youtube/"
+   ],
+   [
+    "Goth Babe and Wild Fly on the Oregon coast",
+    "https://venturingangler.com/2023/10/15/video-fly-fishing-and-surfing-the-oregon-coast/"
+   ]
+  ],
+  "Podcasts": [
+   [
+    "Southeastern Fly, David Perry",
+    "https://podcasts.apple.com/podcast/id1436771795"
+   ],
+   [
+    "Tailer Trash Fly Fishing",
+    "https://podcasts.apple.com/podcast/id1353250679"
+   ],
+   [
+    "Trout Wrangler, North Carolina",
+    "https://directory.libsyn.com/shows/view/id/a7a39daa-4996-4b86-8372-b2c98a85de4b"
+   ],
+   [
+    "The Wild Fly Podcast",
+    "https://buzzsprout.com/1471006/episodes"
    ]
   ],
   "Guides": [
@@ -57,21 +201,39 @@
    [
     "Bristol Anglers, Matt Guinn",
     "https://bristolanglers.com/"
-   ],
-   [
-    "South Holston Angler reports",
-    "https://www.southholstonangler.com/south-holston-and-watauga-river-reports"
-   ]
-  ],
-  "Watch and listen": [
-   [
-    "Fifth Day Fly Fishing",
-    "https://www.youtube.com/@FifthDayFlyFishing"
-   ],
-   [
-    "Tailer Trash Fly Fishing",
-    "https://podcasts.apple.com/podcast/id1353250679"
    ]
   ]
- }
+ },
+ "stories": [
+  [
+   "Georgia Fishing Report: December 18, 2026",
+   "https://georgiawildlife.blog/2026/12/18/georgia-fishing-report-december-18-2026/",
+   "Georgia Wildlife",
+   "2026-12-18"
+  ],
+  [
+   "TWRA previews 2027-28 trout rules for the Hiwassee and other East Tennessee waters",
+   "https://www.chattanoogan.com/2026/12/4/526932/TWRA-News-Preview-Of-Fishing.aspx",
+   "Chattanoogan",
+   "2026-12-04"
+  ],
+  [
+   "Toccoa River fishing report for December",
+   "https://www.floatnorthgeorgia.com/toccoa-river-fishing-report/december-2026",
+   "Float North Georgia",
+   "2026-12-09"
+  ],
+  [
+   "TWRA stocks 75,000 trout this winter",
+   "https://thelynchburgtimes.com/twra-stocks-75000-trout-this-winter/",
+   "The Lynchburg Times",
+   "2026-11-25"
+  ],
+  [
+   "Western North Carolina delayed harvest season",
+   "https://coastalanglermag.com/come-back-to-the-streams-western-north-carolina-invites-anglers-to-the-delayed-harvest-season/",
+   "Coastal Angler",
+   "2026-11-03"
+  ]
+ ]
 }

@@ -51,13 +51,13 @@ try {
   assert.ok(h.includes(`<link rel="canonical" href="${base}/dove-fields">`));
   for (const f of F) assert.ok(h.includes(f.name.replace("&", "&amp;")) && h.includes(`href="/dove-fields/${f.slug}"`), f.slug);
   assert.ok(h.includes('id="dmap"') && h.includes("data-filter=\"wma\"") && h.includes("data-filter=\"leased\""));
-  assert.ok(h.includes("leaflet@1.9.4/dist/leaflet.js") && h.includes('integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="') && h.includes('integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="'));
+  assert.ok(h.includes('src="/drawn-map.js"') && h.includes('src="/dove.js"') && !/leaflet|unpkg|tile\.openstreetmap/.test(h), "the map is the site's own drawing");
   assert.ok(h.includes("Checked against TWRA on November 11, 2026") && h.includes("page updated October 6, 2026") && h.includes("crop status as of August 31, 2026"));
   assert.ok(h.includes("page updated August 27, 2026"), "Region 4's older page date is shown");
   for (const r of Object.values(data.regions)) assert.ok(h.includes(`href="${r.source}"`), "source link for " + r.name);
   assert.ok(h.includes("<strong>2026 hunt days:</strong> Closed September 1."), "Haley Jaqueth's days are on the card");
   assert.ok(h.includes('data-group="region" data-filter="4"') && h.includes('data-region-section="3"') && h.includes("West Tennessee: TWRA Region 1 (26 fields)"));
-  ok("the map page lists all 82 fields by region with their 2026 hunt days, a map, region and kind filters, TWRA's dates and pinned Leaflet files");
+  ok("the map page lists all 82 fields by region with their 2026 hunt days, a map, region and kind filters, TWRA's dates and the drawn map");
 
   const emb = embedded(h);
   assert.equal(emb.fields.length, 82); assert.equal(emb.focus, ""); assert.equal(emb.fields.filter((f) => f.approx).length, F.filter((f) => f.coordNote).length); assert.ok(emb.fields.every((f) => f.region));
