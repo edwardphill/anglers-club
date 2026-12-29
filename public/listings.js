@@ -41,6 +41,26 @@
     f.onsubmit = async (e) => { e.preventDefault(); ok.disabled = true; err.textContent = ""; try { await call({ op: "listing_add", kind: k, ...Object.fromEntries(new FormData(f)) }); flyTrack("listing_added", { kind: k }); reload(); } catch (x) { ok.disabled = false; err.textContent = x.message; } };
     d.showModal();
   }
+  // Give a claimed shop to its owner: makes the shop's page and an invite for one Google address. Nothing is emailed from
+  // here, so the last step offers the reply to send.
+  function owner(li) {
+    const name = li.dataset.listing, d = el("dialog", null, { className: "ad-d" }), f = el("form"), l = el("label", "Owner's Google email"), i = el("input", null, { name: "email", type: "email", required: true, maxLength: 120, autocapitalize: "none" });
+    l.append(i); f.append(el("h2", "Set the owner of " + name), el("p", "They get a page for the shop and can post river reports. Check they work there first."), l);
+    const err = el("p", "", { className: "ad-e" }); err.setAttribute("role", "alert");
+    const row = el("div", null, { className: "ad-r" }), ok = el("button", "Set owner", { type: "submit", className: "cta" });
+    row.append(ok, el("button", "Cancel", { type: "button", className: "cta ghost", onclick: () => d.close() })); f.append(err, row); d.append(f); document.body.append(d); d.onclose = () => d.remove();
+    f.onsubmit = async (e) => {
+      e.preventDefault(); ok.disabled = true; err.textContent = ""; const to = i.value.trim();
+      try {
+        await call({ op: "shop_create", name, city: li.dataset.city, state: li.dataset.st, owner_email: to });
+        const site = location.origin + "/my-shop", text = `${name} is yours on Tennessee Valley Angler.\r\n\r\nSign in with ${to} at ${site} to edit your page and post river reports.`;
+        f.replaceChildren(el("h2", "Owner set"), el("p", `${to} can now sign in at ${site}. They don't get an email from the site, so send them this.`),
+          (() => { const r = el("div", null, { className: "ad-r" }); r.append(el("a", "Write the email", { className: "cta", href: `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(name + " on Tennessee Valley Angler")}&body=${encodeURIComponent(text)}` }), el("button", "Done", { type: "button", className: "cta ghost", onclick: reload })); return r; })());
+        d.onclose = reload;
+      } catch (x) { ok.disabled = false; err.textContent = x.message; }
+    };
+    d.showModal();
+  }
   function draw() {
     document.querySelectorAll(".ad-x").forEach((x) => x.remove()); if (bar) bar.remove(); bar = null;
     if (!admin && fixed) return;
@@ -53,7 +73,7 @@
       bar.append(d);
     }
     (document.querySelector(".of-st") || document.querySelector(".nw-top")).before(bar);
-    document.querySelectorAll("[data-listing]").forEach((x) => { const page = x.dataset.page; if (!window.FlyListings.on(x.dataset.listing, page)) return; const b = el("button", "Remove", { type: "button", className: "ad-x" }); b.setAttribute("aria-label", "Remove " + x.dataset.listing); b.onclick = () => window.FlyListings.remove(x.dataset.listing, b, page); x.append(b); });
+    document.querySelectorAll("[data-listing]").forEach((x) => { const page = x.dataset.page; if (!window.FlyListings.on(x.dataset.listing, page)) return; const b = el("button", "Remove", { type: "button", className: "ad-x" }); b.setAttribute("aria-label", "Remove " + x.dataset.listing); b.onclick = () => window.FlyListings.remove(x.dataset.listing, b, page); x.append(b); if (admin && x.dataset.city) { const o = el("button", "Set owner", { type: "button", className: "ad-x ad-o", onclick: () => owner(x) }); o.setAttribute("aria-label", "Set the owner of " + x.dataset.listing); x.append(o); } });
   }
   async function check() { try { const j = window.FlyAuth.get() ? await call() : {}; admin = !!j.admin; removed = j.removed || []; mine = j.mine || []; } catch { admin = false; } draw(); }
   document.addEventListener("outfitters:tab", draw);

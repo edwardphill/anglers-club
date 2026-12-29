@@ -225,7 +225,7 @@
     if (!m) return `<p class="muted">Loading…</p>`;
     let html = "";
     if (m.invites.length) html += `<p class="hint">Invite waiting for ${esc(m.invites.map((i) => i.name).join(", "))}. Sign in with the Google address it was sent to.</p>`;
-    if (!m.shops.length && !m.admin) return html + `<p class="muted">You don't run a shop here yet. A shop is listed by the site admin, then claimed by signing in with the Google address on its invite.</p>`;
+    if (!m.shops.length && !m.admin) return html + `<p class="muted">You don't run a shop here yet. Find yours on the <a href="/shops">shops map</a> and tap Claim this shop. Once it's approved, sign in with the Google address you gave.</p>`;
     if (SH.draft) return html + draftView();
     html += m.shops.map(shopBlock).join("");
     if (m.admin) html += adminBlock();

@@ -91,6 +91,14 @@ if (conn.length) {
   assert.ok(!(await shops()).includes("Page Fly Shop") && !(await guides()).includes("Old Row Guide"));
   assert.deepEqual((await mineOf(admin)).removed, [{ kind: "shop", name: "Page Fly Shop", page: "page-fly-shop" }, { kind: "guide", name: "Old Row Guide", page: "old-row" }]);
   await P("shop_status", { shop: "page-fly-shop", status: "active" }); assert.ok((await shops()).includes("Page Fly Shop"));
+  // claiming: an email to the admin from any shop nobody runs yet, then Set owner makes the page and the invite
+  const claimOf = (x, n) => new RegExp(`data-listing="${n}"[^]*?</li>`).exec(x)[0];
+  let li = claimOf(await shops(), "Fly South"); assert.ok(li.includes('href="mailto:edward@tvangler.com?subject=Claim%3A%20Fly%20South%20(Nashville%2C%20TN)&amp;body=') && li.includes(">Claim this shop<"));
+  assert.equal((await P("shop_create", { name: "Fly South", city: "Nashville", state: "TN", owner_email: "not an email" })).status, 400); assert.equal((await q("select 1 as x from fly_shops where name = 'Fly South'")).length, 0, "a bad address leaves nothing behind");
+  assert.equal((await P("shop_create", { name: "Fly South", city: "Nashville", state: "TN", owner_email: "someone@example.com" })).status, 200);
+  const both = await shops(); li = claimOf(both.slice(both.indexOf("<h2>Tennessee</h2>")), "Fly South"); assert.ok(!li.includes("Claim this shop") && li.includes('href="/shops/fly-south"'), "a shop with a page can't be claimed again");
+  assert.equal(pins(both, "shops").filter((x) => x.n === "Fly South").length, 1, "one pin, not two");
+  assert.deepEqual((await call(api, { query: { op: "mine" }, token: other })).body.shops.map((x) => [x.name, x.role]), [["Fly South", "owner"]], "the owner has it on signing in");
   assert.equal((await P("listing_add", { ...sh, name: "Far Shop", city: "Memphis" })).status, 400, "a town the map doesn't show is turned down"); await q("delete from fly_shops");
   await q("delete from guides where id = 'gdx'");
   assert.equal((await P("listing_add", { ...g, city: "Nowhereville" })).status, 400); assert.equal((await P("listing_add", { ...g, phone: "123" })).status, 400); assert.equal((await P("listing_add", { ...g, phone: "", website: "" })).status, 400);

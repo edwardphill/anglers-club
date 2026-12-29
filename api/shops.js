@@ -274,6 +274,8 @@ async function write(req, op) {
     if (!isAdmin(user)) throw new HttpError(403, "Only the site admin can list a shop.");
     const f = shopFields(b);
     if (f.name.length < 2) throw new HttpError(400, "Add the shop's name.");
+    const email = str(b.owner_email, 120).toLowerCase();
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new HttpError(400, "That email address doesn't look right.");
     let slug = slugify(f.name) || "shop";
     if (slug.length < 3) slug += "-fly-shop";
     const [taken] = await q("select 1 as x from fly_shops where slug = $1", [slug]);
@@ -284,9 +286,7 @@ async function write(req, op) {
        values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb, true, $12, $13)`,
       [id, slug, f.name, f.city, f.state, f.lat, f.lon, f.website, f.instagram, f.about, JSON.stringify(f.rivers), user.id, now],
     );
-    const email = str(b.owner_email, 120).toLowerCase();
     if (email) {
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new HttpError(400, "That email address doesn't look right.");
       await q("insert into shop_invites (id, shop_id, email, role, at) values ($1, $2, $3, 'owner', $4)", [newId("inv"), id, email, now]);
     }
     const [s] = await q("select * from fly_shops where id = $1", [id]);
