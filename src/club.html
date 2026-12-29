@@ -1348,7 +1348,8 @@ function renderHeader(v) {
   const patch = $("#hd-patch");
   patch.hidden = !inClub;
   if (inClub) { patch.className = "patch lg " + c.kinds; patch.innerHTML = `<span>${esc(crestOf(c.name))}</span>${c.at ? `<span class="yr">${new Date(c.at).getFullYear()}</span>` : ""}`; }
-  $("#hd-kicker").textContent = inClub ? [KINDS_LABEL[c.kinds], c.city && c.state ? c.city + ", " + c.state : c.city].filter(Boolean).join(" · ") : v === "tools" ? "Free for everyone" : "Trout stocking · fly picker · fly board";
+  $("#hd-kicker").textContent = inClub ? [KINDS_LABEL[c.kinds], c.city && c.state ? c.city + ", " + c.state : c.city].filter(Boolean).join(" · ") : v === "tools" ? "" : "Trout stocking · fly picker · fly board";
+  $("#hd-kicker").hidden = !$("#hd-kicker").textContent;
   $("#hd-title").classList.toggle("wordmark", !inClub);
   if (inClub) $("#hd-title").textContent = c.name; else setHTML($("#hd-title"), "<b>TVA</b><span>Tennessee Valley Angler</span>");
   if (inClub) $("#hd-title")._html = null;
