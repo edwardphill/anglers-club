@@ -136,10 +136,10 @@ try {
 
   // a river with no report
   g = await get("/rivers/elk");
-  assert.equal(g.status, 200); assert.ok(g.text.includes("No shop has posted a report for the Elk River in the last 10 days")); assert.ok(!g.text.includes("Earlier reports"));
+  assert.equal(g.status, 200); assert.ok(g.text.includes("<h1>Elk River</h1>") && !/Shop reports, last|has posted a report|weekly reports/i.test(g.text)); assert.ok(!g.text.includes("Earlier reports"));
   assert.ok(g.text.includes(`What to fish on the Elk River in ${monthName}`));
   g = await get("/rivers/watauga");
-  assert.ok(g.text.includes('<a href="/shops/cumberland-fly-shop">Cumberland Fly Shop</a>'), "a shop that covers the river is linked when it has no report"); ok("a river with no live report says so and lists the shops that cover it");
+  assert.ok(g.text.includes('<a href="/shops/cumberland-fly-shop">Cumberland Fly Shop</a>'), "a shop that covers the river is linked when it has no report"); ok("a river with no report leaves reports out and lists the shops that cover it");
 
   // unknown things
   for (const p of ["/rivers/atlantis", "/rivers/constructor", "/rivers/__proto__", "/shops/nope"]) {
@@ -172,7 +172,7 @@ try {
   assert.equal(g.status, 200); assert.match(g.type, /application\/xml/);
   const locs = [...g.text.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   for (const p of ["/", "/rivers", "/shops", "/rivers/south-holston", "/rivers/elk", "/shops/cumberland-fly-shop"]) assert.ok(locs.includes(base + p), p);
-  assert.equal(locs.length, 5 + 5 + 13 + 1 + 1 + 1 + 1 + 82 + 6); assert.ok(locs.includes(base + "/guides") && !locs.includes(base + "/grouse") && locs.includes(base + "/forum")); assert.ok(locs.includes(base + "/dove-fields") && locs.includes(base + "/dove-fields/bark-camp-barrens-wma"));
+  assert.equal(locs.length, 3 + 5 + 13 + 1 + 1 + 1 + 1 + 82 + 6); assert.ok(locs.includes(base + "/guides") && !locs.includes(base + "/grouse") && locs.includes(base + "/forum")); assert.ok(locs.includes(base + "/dove-fields") && locs.includes(base + "/dove-fields/bark-camp-barrens-wma"));
   assert.ok(g.text.includes(`<loc>${base}/rivers/south-holston</loc><lastmod>${today}</lastmod>`));
   assert.ok(g.text.includes(`<loc>${base}/shops/cumberland-fly-shop</loc><lastmod>${today}</lastmod>`));
   assert.ok(!locs.some((l) => l.includes("_")));
@@ -181,7 +181,7 @@ try {
   g = await get("/llms.txt");
   assert.match(g.type, /text\/plain/); assert.ok(g.text.startsWith("# Tennessee Valley Angler"));
   assert.ok(g.text.includes(`[South Holston River](${base}/rivers/south-holston): latest shop report ${today} from Cumberland Fly Shop`));
-  assert.ok(g.text.includes(`[Elk River](${base}/rivers/elk): no shop report in the last 10 days`) && g.text.includes(`[Cumberland Fly Shop](${base}/shops/cumberland-fly-shop): Bristol, TN`)); ok("sitemap.xml, robots.txt and llms.txt list the real pages and nothing hidden");
+  assert.ok(g.text.includes(`[Elk River](${base}/rivers/elk): the page lists what`) && g.text.includes(`[Cumberland Fly Shop](${base}/shops/cumberland-fly-shop): Bristol, TN`)); ok("sitemap.xml, robots.txt and llms.txt list the real pages and nothing hidden");
 
   // SITE_URL decides the canonical host
   process.env.SITE_URL = "https://angler-club.example/";
