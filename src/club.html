@@ -550,6 +550,7 @@ header.club .kicker{color:var(--green)}
 .hero h2{font-size:1.6rem;font-weight:700;letter-spacing:-.025em}
 .hero p{color:var(--muted)}
 /* The most useful tools, up top in their own colors */
+.cover{display:block;border:1px solid #C9C4AE;border-radius:12px;overflow:hidden;background:#E9E4D2}.cover img{display:block;width:100%;height:auto}.cover:hover{border-color:var(--green)}.cover:focus-visible{outline:3px solid #1F5F8B;outline-offset:2px}
 .top-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .top-grid>li{display:flex}
 .top{display:flex;flex-direction:column;gap:5px;width:100%;min-height:128px;text-align:left;background:var(--tc);color:#fff;border:0;border-radius:12px;padding:16px;text-decoration:none;cursor:pointer;font:inherit}
@@ -1385,7 +1386,7 @@ const TOOL_GROUPS = [
   ["community", "Clubs", "A shared calendar for your own crew."],
   ["soon", "Coming soon", "Still being built."],
 ];
-const TOP = /*HIGHLIGHTS*/[];
+const TOP = /*HIGHLIGHTS*/[], COVERAGE = /*COVERAGE*/"";
 function topTools() {
   return `<ul class="top-grid" id="tools">${TOP.map((x) => {
     const inner = `<span class="top-t">${esc(x.name)}</span><span class="top-d">${esc(x.text)}</span>`;
@@ -1417,7 +1418,7 @@ function renderHome() {
   const mine = [...S.mine.keys()].map((id) => S.clubs.get(id)).filter(Boolean);
   const others = [...S.clubs.values()].filter((c) => !S.mine.has(c.id) && !S.removed.has(c.id))
     .sort((a, b) => (a.state + a.city + a.name).localeCompare(b.state + b.city + b.name));
-  let html = `<section class="hero"><h2>Modern tools for the Southeast angler</h2><p>Find stocked water, pick a fly and show off your fish.</p></section>` + topTools();
+  let html = `<section class="hero"><h2>Modern tools for the Southeast angler</h2><p>Find stocked water, pick a fly and show off your fish.</p></section>` + COVERAGE + topTools();
   if (mine.length) html += `<section class="home-sec"><h2 class="home-h">Your clubs</h2><ul class="rows">${mine.map((c) => clubRow(c, "Open")).join("")}</ul></section>`;
   const sections = toolsSection();
   html += sections();
