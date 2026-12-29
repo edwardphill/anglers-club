@@ -1,7 +1,7 @@
 // Signing in, once, for every public page: a button in the header and one dialog, with Google or just a name. The session
 // is the same one the Tennessee Valley Angler app uses (localStorage "nac-auth", from /api/auth). Pages use window.FlyAuth:
 //   get()          { token, user } or null         ready        resolves when the saved session has been checked
-//   ask(why)       opens the dialog if nobody is signed in; resolves true once someone is
+//   ask(why, g)    opens the dialog if nobody is signed in (g: with Google); resolves true once someone is
 //   google(box)    draws Google's button in box    on(fn)       runs fn(get()) after every change
 //   post(body)     POST /api/auth                  set(auth)    saves or clears the session
 (function () {
@@ -40,7 +40,7 @@
   function finish(ok) { var w = waiting; waiting = null; if (dlg && dlg.open) dlg.close(); if (w) w(ok); }
   function known() { return mem && mem.user && mem.user.name && mem.user.name !== NONAME ? mem.user.name : ""; }
 
-  function open(why) {
+  function open(why, onlyG) {
     if (!dlg) {
       dlg = el("dialog", null, "si"); dlg.setAttribute("aria-labelledby", "si-t"); document.body.appendChild(dlg);
       dlg.addEventListener("close", function () { finish(false); });
@@ -49,9 +49,9 @@
     dlg.textContent = ""; dlg.appendChild(box); box.appendChild(t);
     box.appendChild(el("p", why || (isG ? "Signed in with Google. What you save follows you to any device." : mem ? "You're " + (known() || "using this device without a name") + ", on this device only. Sign in with Google and everything you've saved comes with you." : "One sign-in for the whole site. What you save follows you to any device."), "muted"));
     if (!isG && gcid) { var g = el("div", null, "si-g"); box.appendChild(g); google(g); }
-    var f = el("form"), l = el("label", isG || mem ? "Name on your posts" : gcid ? "Or use just a name, on this device" : "Your name"), i = el("input"), b = el("button", "Save name", "cta" + (gcid && !isG ? " ghost" : "")), x = el("button", mem ? "Close" : "Not now", "si-x");
+    var f = el("form"), l = el("label", isG || mem ? "Name on your posts" : gcid ? "Or use just a name, on this device" : "Your name"), i = el("input"), b = el("button", "Save name", "cta" + (gcid && !isG ? " ghost" : "")), x = el("button", mem || onlyG ? "Close" : "Not now", "si-x");
     i.maxLength = 30; i.autocomplete = "nickname"; i.value = known(); l.appendChild(i); b.type = "submit"; x.type = "button"; x.onclick = function () { dlg.close(); };
-    f.appendChild(l); f.appendChild(b); box.appendChild(f); var err = el("p", "", "si-err"); err.setAttribute("role", "status"); box.appendChild(err);
+    f.appendChild(l); f.appendChild(b); if (!onlyG) box.appendChild(f); var err = el("p", "", "si-err"); err.setAttribute("role", "status"); box.appendChild(err);
     f.onsubmit = function (ev) {
       ev.preventDefault(); var n = i.value.trim(); if (!n) { $err("Enter a name."); return; } b.disabled = true;
       (mem ? post({ type: "rename", name: n }).then(function (j) { set({ token: mem.token, user: j.user }); }) : enter({ type: "guest", name: n })).then(function () { finish(true); }).catch(function (e) { $err(e.message); b.disabled = false; });
@@ -63,7 +63,7 @@
     }
     box.appendChild(row); if (!dlg.open) dlg.showModal();
   }
-  function ask(why) { return ready.then(function () { if (mem) return true; return new Promise(function (r) { waiting = r; open(why); }); }); }
+  function ask(why, g) { return ready.then(function () { if (mem && (!g || (mem.user && mem.user.google))) return true; return new Promise(function (r) { waiting = r; open(why, g && !!gcid); }); }); }
 
   var btn = document.getElementById("fly-me");
   function header() { if (btn) { btn.hidden = false; btn.textContent = known() || (mem ? "Your account" : "Sign in"); btn.setAttribute("aria-label", mem ? "Your account" : "Sign in"); } }

@@ -25,7 +25,7 @@ import {
   RIVERS, LIVE_DAYS, DAY, ymd, ageDays, isLive, slugify, isAdmin, clean, oneLine,
   reportFields, checkReport, draftFromPhoto, drafting, DRAFT_MODEL, photoDescription, shopOut, reportOut, REPORT_COLS,
 } from "../lib/shops.js";
-import { KINDS, changes, addListing, removeListing, restoreListing } from "../lib/listings.js";
+import { KINDS, changes, listingFields, addListing, removeListing, restoreListing, ownListings } from "../lib/listings.js";
 import { guideFields, guideSlug, guideOut, resolveShops } from "../lib/guides.js";
 
 const MAX_B64 = 2400000;
@@ -231,8 +231,8 @@ async function read(req, op) {
       : [];
     return { admin, shops, invites, drafting: drafting() };
   }
-  if (op === "listings") {   // the admin's tools on /shops, /guides and /news
-    if (!isAdmin(user)) return { admin: false };
+  if (op === "listings") {   // who may add or remove what on /shops, /guides and /news
+    if (!isAdmin(user)) return { admin: false, mine: user.g ? await ownListings(user) : [] };
     return { admin: true, removed: (await changes()).filter((r) => r.hidden).map((r) => ({ kind: r.kind, name: r.name })) };
   }
   if (op === "unread") return { unread: await unreadCount(user) };
@@ -255,10 +255,16 @@ async function write(req, op) {
   const ip = clientIp(req);
 
   if (op === "listing_add" || op === "listing_remove" || op === "listing_restore") {
-    if (!isAdmin(user)) throw new HttpError(403, "Only the site admin can change this list.");
-    const kind = str(b.kind, 10);
+    const admin = isAdmin(user), kind = str(b.kind, 10);
     if (!Object.hasOwn(KINDS, kind)) throw new HttpError(400, "That isn't a list on this site.");
-    if (op === "listing_add") await addListing(user, kind, b);
+    // Anyone signed in with Google can add a shop or a guide and take their own back off. The rest is the admin's.
+    if (!admin) {
+      if (kind === "news" || op === "listing_restore") throw new HttpError(403, "Only the site admin can change this list.");
+      if (!user.g) throw new HttpError(403, "Sign in with Google to add to the map.");
+      if (op === "listing_remove" && !(await ownListings(user)).some((x) => x.kind === kind && x.name.toLowerCase() === oneLine(b.name, 160).toLowerCase())) throw new HttpError(403, "You can only remove what you added.");
+      if (op === "listing_add") { listingFields(kind, b); await limit(`listing:${user.id}`, 5, DAY, "That's a lot for one day. Add more tomorrow."); await limit(`listingip:${ip}`, 15, DAY, "Too many from here today. Try again tomorrow."); }
+    }
+    if (op === "listing_add") await addListing(user, kind, b, admin);
     else if (op === "listing_remove") await removeListing(user, kind, oneLine(b.name, 160));
     else await restoreListing(kind, oneLine(b.name, 160));
     return { ok: true };
@@ -386,7 +392,7 @@ async function write(req, op) {
     if (!user.g) throw new HttpError(403, "Sign in with Google to list yourself as a guide. It keeps a profile tied to a real account you can get back into.");
     const f = guideFields(b);
     if (f.name.length < 2) throw new HttpError(400, "Add your name or your outfit's name.");
-    if (f.about.length < 20) throw new HttpError(400, "Add a few sentences about the trips you run.");
+    if (f.about.length < 20) throw new HttpError(400, "Say a little more about your trips: at least 20 letters.");
     if (!f.rivers.length && !f.waters) throw new HttpError(400, "Say where you guide: pick a river, or list your waters.");
     const [mine] = await q("select * from guides where user_id = $1", [user.id]);
     if (!mine) {
