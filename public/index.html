@@ -361,15 +361,12 @@ details.adv[open]>div{display:grid;gap:12px;margin-top:12px}
 .tm-box{width:16px;height:16px;border:1.4px solid var(--brass);margin-top:5px;display:grid;place-items:center}
 .tm-row.caught .tm-box{background:var(--green);border-color:var(--green)}
 .tm-row.caught .tm-box::after{content:"";width:8px;height:4px;border-left:1.6px solid var(--green-ink);border-bottom:1.6px solid var(--green-ink);transform:translateY(-1px) rotate(-45deg)}
-.tm-row.extinct .tm-box{border-style:dashed;border-color:var(--muted)}
 .tm-row.form .tm-box{width:12px;height:12px;margin:7px 0 0 2px}
 .tm-nm{font:600 0.968rem/1.25 var(--serif);overflow-wrap:anywhere}
-.tm-row.extinct .tm-nm{color:var(--muted)}
 .tm-meta{color:var(--muted);font-size:.95rem;overflow-wrap:anywhere}
 .tm-meta i{color:var(--ink)}
 .tm-flag{font:500 .6rem/1 var(--caps);letter-spacing:.01em;padding:3px 6px 2px;margin-left:8px;vertical-align:2px;white-space:nowrap}
 .tm-flag.form{color:var(--green);border:1px solid var(--green)}
-.tm-flag.extinct{color:var(--oxblood);border:1px solid var(--oxblood)}
 .tm-flag.optional{color:var(--brass-ink);border:1px solid var(--brass)}
 .tm-when{font-size:.95rem;color:var(--green);white-space:nowrap;padding-top:3px}
 .tm-fish{display:block;width:100%;max-width:400px;height:auto;margin:-4px 0 2px}
@@ -838,7 +835,6 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
                 <span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#0F6B4F" stroke="#FFFFFF" stroke-width="1.5"/></svg>Caught</span>
                 <span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4.5" fill="#FFFFFF" stroke="#8DA096" stroke-width="1.6"/></svg>Still to catch</span>
                 <span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.8" fill="#FFFFFF" stroke="#8DA096" stroke-width="1.3"/></svg>Form</span>
-                <span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4.5" fill="#FFFFFF" stroke="#55655C" stroke-width="1.2" stroke-dasharray="2 1.6"/></svg>Extinct</span>
               </div>
               <div class="tm-share">
                 <button class="btn ghost small" type="button" data-act="tm-share" data-size="post">Share post</button>
@@ -1974,8 +1970,7 @@ function startFlyPicker(FP_ROOT, FP_OPTS) {
 // The Trout Species Map checklist (README v2, Appendix A, 27 September 2026).
 // [id, common name, scientific name, range, tier, group, lat, lon, flags, board, radius]
 // group: the checklist table it sits in. board: the regional board it counts toward.
-// flags: "f" a form (a sub-entry: logged, not counted), "x" extinct (shown, not countable),
-// "o" optional (logged, not counted).
+// flags: "f" a form (a sub-entry: logged, not counted), "o" optional (logged, not counted).
 // lat/lon and radius (degrees) draw an approximate circle over each listed native range,
 // a stand-in until the dataset's range polygons are loaded.
 window.TROUT_TIERS = {
@@ -2027,8 +2022,6 @@ window.TROUT_SPECIES = [
   ["colorado-river-cutthroat", "Colorado River cutthroat", "O. c. pleuriticus", "Upper Colorado basin", 1, "cutthroat", 39.6, -107.6, "", "southwest", 3],
   ["greenback-cutthroat", "Greenback cutthroat", "O. c. stomias", "Bear Creek / South Platte, Colorado", 1, "cutthroat", 39.2, -105.3, "", "southwest", 1],
   ["rio-grande-cutthroat", "Rio Grande cutthroat", "O. c. virginalis", "New Mexico, Colorado", 1, "cutthroat", 36.5, -105.8, "", "southwest", 2.5],
-  ["alvord-cutthroat", "Alvord cutthroat", "O. c. alvordensis", "Alvord basin, OR/NV", 1, "cutthroat", 42.2, -118.6, "x", "greatbasin", 0.9],
-  ["yellowfin-cutthroat", "Yellowfin cutthroat", "O. c. macdonaldi", "Twin Lakes, Colorado", 1, "cutthroat", 39.08, -106.35, "x", "southwest", 0.5],
 
   ["coastal-rainbow", "Coastal rainbow", "O. m. irideus", "Pacific slope", 1, "rainbow", 44.0, -122.8, "", "pnw", 5],
   ["steelhead", "Steelhead", "anadromous rainbow", "Pacific coast", 1, "rainbow", 46.3, -123.6, "f", "pnw", 4],
@@ -2083,7 +2076,6 @@ window.TROUT_SPECIES = [
   ["lake-ifni-trout", "Lake Ifni trout", "S. akairos", "High Atlas, Morocco", 2, "brown", 31.0, -7.95, "", "nafrica", 0.5],
   ["atlas-trout", "Atlas trout", "S. trutta Atlas lineage", "Morocco (native Africa)", 2, "brown", 33.0, -5.3, "", "nafrica", 2],
   ["algerian-trout", "Algerian trout", "N. African lineage", "Algeria (native Africa)", 2, "brown", 36.6, 6.0, "", "nafrica", 1.5],
-  ["sidi-ali-trout", "Sidi Ali trout", "S. pallaryi", "Lake Sidi Ali, Morocco", 2, "brown", 33.07, -5.0, "x", "nafrica", 0.5],
   ["atlantic-salmon", "Atlantic salmon", "S. salar", "North Atlantic", 2, "brown", 64.5, -19.0, "o", "atlantic", 10],
 
   ["yamame", "Yamame", "O. m. masou", "Japan, Korea, Russian Far East", 3, "masu", 37.5, 139.6, "", "japan", 4.5],
@@ -2107,7 +2099,6 @@ window.TROUT_SPECIES = [
   ["coaster-brook-trout", "Coaster brook trout", "brook form", "Lake Superior", 4, "nachar", 47.5, -88.0, "f", "east", 3],
   ["salter-brook-trout", "Salter brook trout", "brook form", "New England, Maritimes", 4, "nachar", 45.5, -63.5, "f", "east", 3],
   ["aurora-trout", "Aurora trout", "brook form", "Ontario", 4, "nachar", 47.5, -80.5, "f", "east", 0.6],
-  ["silver-trout", "Silver trout", "S. agassizii", "New Hampshire", 4, "nachar", 42.9, -72.1, "x", "east", 0.6],
   ["lake-trout", "Lake trout", "S. namaycush", "Canada, Great Lakes", 4, "nachar", 54.0, -102.0, "", "east", 12],
   ["siscowet-humper", "Siscowet and humper", "lake trout forms", "Lake Superior", 4, "nachar", 47.8, -86.5, "f", "east", 2],
   ["bull-trout", "Bull trout", "S. confluentus", "Pacific Northwest, Rockies", 4, "nachar", 48.5, -115.0, "", "pnw", 4.5],
@@ -2120,7 +2111,6 @@ window.TROUT_SPECIES = [
   ["alpine-char", "Alpine char", "S. umbla", "Alpine lakes", 4, "euchar", 46.8, 9.5, "", "alps", 3],
   ["torgoch", "Torgoch (Welsh char)", "char form", "Wales", 4, "euchar", 53.1, -4.1, "f", "atlantic", 0.6],
   ["irish-scottish-char", "Irish and Scottish char", "char forms", "Ireland, Scotland", 4, "euchar", 56.3, -5.2, "f", "atlantic", 2.5],
-  ["lake-constance-char", "Lake Constance char", "S. profundus", "Lake Constance", 4, "euchar", 47.6, 9.4, "x", "alps", 0.6],
   ["siberian-char", "Siberian char lineages", "grouped", "Taimyr and Siberia", 4, "euchar", 69.0, 92.0, "", "siberia", 8],
   ["boganida-char", "Boganida char", "S. boganidae", "Taimyr", 4, "euchar", 72.0, 99.0, "", "siberia", 2],
   ["long-finned-char", "Long-finned char", "S. svetovidovi", "Chukotka", 4, "euchar", 67.5, 172.1, "", "siberia", 1],
@@ -3004,7 +2994,7 @@ const SP = (window.TROUT_SPECIES || []).map((r, i) => ({
 }));
 const SPM = new Map(SP.map((x) => [x.id, x]));
 const BOARDS = window.TROUT_BOARDS || {}, GROUPS = window.TROUT_GROUPS || {}, TIERS = window.TROUT_TIERS || {};
-const isForm = (x) => x.flag === "f", isExtinct = (x) => x.flag === "x", isOptional = (x) => x.flag === "o";
+const isForm = (x) => x.flag === "f", isOptional = (x) => x.flag === "o";
 const counts = (x) => !x.flag;                             // full entries make the life list
 const slot = (x) => x.flag === "" || x.flag === "f";      // board slots: anything catchable, forms too
 const tierName = (t) => String(TIERS[t] || "").split(" · ")[0];
@@ -3029,13 +3019,12 @@ const washOf = (x, st) => {   // broad ranges sit back; the region or species yo
   const picked = typeof TM !== "undefined" && (TM.sel === x.id || (TM.focus && TM.focus === x.board && x.rad < 6));
   return +Math.min(0.6, st.tfo * (x.rad >= 6 && !picked ? 0.55 : 1) * (picked ? (st === TM_STYLE.caught ? 1.25 : 2.1) : 1)).toFixed(3);
 };
-const spState = (x, idx) => (idx.has(x.id) ? "caught" : isExtinct(x) ? "extinct" : isOptional(x) ? "optional" : "todo");
+const spState = (x, idx) => (idx.has(x.id) ? "caught" : isOptional(x) ? "optional" : "todo");
 // One palette for the chart and the saved image.
 const TM_STYLE = {
   caught: { tf: "#0F6B4F", tfo: 0.42, ts: "#0B5640", tso: 0.95, dash: "", df: "#0F6B4F", ds: "#FFFFFF", dsw: 1.3 },
   todo: { tf: "#8A7B52", tfo: 0.13, ts: "#7C7048", tso: 0.6, dash: "", df: "#FFFFFF", ds: "#8DA096", dsw: 1.5 },
   optional: { tf: "#8DA096", tfo: 0.05, ts: "#8DA096", tso: 0.45, dash: "3 2", df: "#FFFFFF", ds: "#8DA096", dsw: 1.2 },
-  extinct: { tf: "#55655C", tfo: 0.04, ts: "#55655C", tso: 0.5, dash: "3 2", df: "#FFFFFF", ds: "#55655C", dsw: 1.1 },
 };
 
 /* Projection: Natural Earth 1, constants from the generated land file. */
@@ -3252,7 +3241,7 @@ function hoverTip(e) {
   const id = hitTest(e.clientX, e.clientY, 12), tip = $("#tm-tip");
   if (!id) { hideTip(); return; }
   const x = SPM.get(id), st = spState(x, catchIdx()), box = $("#tm-map").getBoundingClientRect();
-  tip.textContent = x.name + (st === "caught" ? " · caught" : st === "extinct" ? " · extinct" : "");
+  tip.textContent = x.name + (st === "caught" ? " · caught" : "");
   tip.style.left = (e.clientX - box.left) + "px"; tip.style.top = (e.clientY - box.top) + "px";
   tip.hidden = false; TM.svg.style.cursor = "pointer";
 }
@@ -3296,7 +3285,7 @@ function renderTroutTab() {
   setHTML($("#tm-score"), `<div class="tm-big">${got}<small>of ${full.length}</small></div>
     <div class="tm-score-r"><span class="tm-cap">${name ? esc(name) + "'s life list" : "Your life list"}</span>
       <div class="tm-bar" role="progressbar" aria-label="Species on your life list" aria-valuemin="0" aria-valuemax="${full.length}" aria-valuenow="${got}"><i style="width:${pct}%"></i></div>
-      <span class="tm-sub">${pct}% of the species that count. Forms ${gotF} of ${forms.length}. The five extinct entries stay on the chart but don't count.</span></div>
+      <span class="tm-sub">${pct}% of the species that count. Forms ${gotF} of ${forms.length}.</span></div>
     <div class="tm-tiers">${tiers}</div>`);
 
   setHTML($("#tm-boards"), Object.entries(BOARDS).map(([k, nm]) => {
@@ -3319,7 +3308,7 @@ function renderChecklist() {
     if (TM.focus && x.board !== TM.focus) return false;
     const got = idx.has(x.id);
     if (TM.filter === "caught" && !got) return false;
-    if (TM.filter === "todo" && (got || isExtinct(x))) return false;
+    if (TM.filter === "todo" && got) return false;
     if (q && !(x.name + " " + x.sci + " " + x.range + " " + BOARDS[x.board] + " " + GROUPS[x.group]).toLowerCase().includes(q)) return false;
     return true;
   });
@@ -3342,9 +3331,9 @@ function renderChecklist() {
       html += `<h4 class="tm-group-h">${esc(GROUPS[group] || "")}</h4><ul class="rows">`;
     }
     const list = idx.get(x.id) || [], got = list.length > 0, first = firstCaught(list);
-  const flag = isForm(x) ? `<span class="tm-flag form">Form</span>` : isExtinct(x) ? `<span class="tm-flag extinct">Extinct</span>` : isOptional(x) ? `<span class="tm-flag optional">Optional</span>` : "";
+  const flag = isForm(x) ? `<span class="tm-flag form">Form</span>` : isOptional(x) ? `<span class="tm-flag optional">Optional</span>` : "";
     const when = got ? (first ? fmtD(first, { month: "short", day: "numeric", year: "numeric" }) : "Caught") : "";
-    html += `<li><button class="tm-row ${got ? "caught" : ""} ${isForm(x) ? "form" : ""} ${isExtinct(x) ? "extinct" : ""}" type="button" data-sp="${x.id}" aria-label="${esc(x.name + (got ? ", caught" : isExtinct(x) ? ", extinct" : ", not yet"))}">
+    html += `<li><button class="tm-row ${got ? "caught" : ""} ${isForm(x) ? "form" : ""}" type="button" data-sp="${x.id}" aria-label="${esc(x.name + (got ? ", caught" : ", not yet"))}">
       <span class="tm-box" aria-hidden="true"></span>
       <span class="tmain"><span class="tm-nm">${esc(x.name)}${flag}</span><span class="tm-meta"><i>${esc(x.sci)}</i> · ${esc(x.range)}</span></span>
       <span class="tm-when">${esc(when)}</span></button></li>`;
@@ -3428,7 +3417,7 @@ function logSheetMarkup() {
 }
 function renderLogList() {
   const q = $("#lg-q").value.trim().toLowerCase(), idx = catchIdx();
-  const hit = q ? SP.filter((x) => !isExtinct(x) && (x.name + " " + x.sci + " " + x.range + " " + GROUPS[x.group]).toLowerCase().includes(q)).sort((a, b) => b.name.toLowerCase().includes(q) - a.name.toLowerCase().includes(q)) : COMMON_FISH.map((k) => SPM.get(k)).filter(Boolean);
+  const hit = q ? SP.filter((x) => (x.name + " " + x.sci + " " + x.range + " " + GROUPS[x.group]).toLowerCase().includes(q)).sort((a, b) => b.name.toLowerCase().includes(q) - a.name.toLowerCase().includes(q)) : COMMON_FISH.map((k) => SPM.get(k)).filter(Boolean);
   $("#lg-list").innerHTML = hit.map((x) => `<li><button class="tm-row ${idx.has(x.id) ? "caught" : ""}" type="button" data-sp="${x.id}"><span class="tm-box" aria-hidden="true"></span><span class="tmain"><span class="tm-nm">${esc(x.name)}</span><span class="tm-meta">${esc(x.range)}</span></span><span class="tm-when">${idx.has(x.id) ? "Caught" : ""}</span></button></li>`).join("") || `<li class="tm-empty">No fish by that name. Try a shorter word.</li>`;
 }
 
@@ -3442,7 +3431,7 @@ function speciesSheetMarkup(id) {
     <div id="sp-catches"></div>
     <details class="sp-more"><summary>About this fish</summary><div id="sp-facts" style="display:grid;gap:14px"></div></details>
   </div>
-  ${isExtinct(x) ? "" : `<div class="lg-bar"><p class="err" id="lg-err" role="alert"></p><button class="btn ghost" type="button" data-act="tm-photo">Add photo</button><button class="btn primary" type="button" data-act="tm-got" id="lg-go"></button></div>`}`;
+  <div class="lg-bar"><p class="err" id="lg-err" role="alert"></p><button class="btn ghost" type="button" data-act="tm-photo">Add photo</button><button class="btn primary" type="button" data-act="tm-got" id="lg-go"></button></div>`;
 }
 function updateSpeciesSheet() {
   const id = S.sheet && S.sheet.mode === "species" && S.sheet.sp, x = SPM.get(id), head = $("#sp-head");
@@ -3453,12 +3442,12 @@ function updateSpeciesSheet() {
     + (pics.length ? `<div class="sp-pics" role="group" aria-label="Photo to show">${pics.map((c) => `<button type="button" data-act="tm-hero" data-k="${esc(c.id)}" aria-pressed="${!!own && own.id === c.id}" aria-label="Show this photo"><img data-ph="${esc(c.id)}" alt=""></button>`).join("")}<button type="button" data-act="tm-hero" data-k="" aria-pressed="${!own}">Example photo</button></div>` : ""));
   fillPhotos(hero);
   if (!own) showPhoto(x);
-  const flag = isForm(x) ? `<span class="tm-flag form">Form</span>` : isExtinct(x) ? `<span class="tm-flag extinct">Extinct</span>` : isOptional(x) ? `<span class="tm-flag optional">Optional</span>` : "";
+  const flag = isForm(x) ? `<span class="tm-flag form">Form</span>` : isOptional(x) ? `<span class="tm-flag optional">Optional</span>` : "";
   setHTML(head, `<h2 class="tv-title">${esc(x.name)} ${flag}</h2><p class="tv-when">${esc(x.sci)} · ${esc(x.range)}</p>`);
   const go = $("#lg-go"); if (go && !TM.busy) go.textContent = got ? "Log another" : "I caught one";
   // The open form isn't redrawn while someone types in it: its markup only changes when the saved fish does.
-  setHTML($("#sp-catches"), got ? `<ul class="tm-catches">${list.map(catchRow).join("")}</ul>` : isExtinct(x) ? `<p class="muted">Extinct. It stays on the chart, but there's nothing left to catch.</p>` : "");
-  const counts_ = isExtinct(x) ? "Shown, not countable" : isForm(x) ? "A form: logged, but not in the total" : isOptional(x) ? "Optional: logged, but not in the total" : "Counts toward your life list";
+  setHTML($("#sp-catches"), got ? `<ul class="tm-catches">${list.map(catchRow).join("")}</ul>` : "");
+  const counts_ = isForm(x) ? "A form: logged, but not in the total" : isOptional(x) ? "Optional: logged, but not in the total" : "Counts toward your life list";
   const onChart = !window.TROUT_LAND ? "" : hasShape(x)
     ? "Shaded along the edges of the watersheds or lake it's native to. The range is approximate. The fish hold in the cold water inside it."
     : x.rad <= 1 ? "A small circle: this species lives in a single lake, stream or small drainage." : "A rough circle. This range isn't drawn as a shape yet.";
@@ -3564,7 +3553,6 @@ const SCI_FULL = {
   "humboldt-cutthroat": "Oncorhynchus clarkii henshawi", "willow-whitehorse-cutthroat": "Oncorhynchus clarkii henshawi",
   "paiute-cutthroat": "Oncorhynchus clarkii seleniris", "colorado-river-cutthroat": "Oncorhynchus clarkii pleuriticus",
   "greenback-cutthroat": "Oncorhynchus clarkii stomias", "rio-grande-cutthroat": "Oncorhynchus clarkii virginalis",
-  "alvord-cutthroat": "Oncorhynchus clarkii alvordensis", "yellowfin-cutthroat": "Oncorhynchus clarkii macdonaldi",
   "coastal-rainbow": "Oncorhynchus mykiss irideus", "steelhead": "Oncorhynchus mykiss", "kamchatka-steelhead": "Oncorhynchus mykiss mykiss",
   "columbia-redband": "Oncorhynchus mykiss gairdneri", "great-basin-redband": "Oncorhynchus mykiss newberrii",
   "mccloud-redband": "Oncorhynchus mykiss stonei", "sheepheaven-redband": "Oncorhynchus mykiss stonei",
@@ -3583,7 +3571,7 @@ const SCI_FULL = {
   "dinaric-trout": "Salmo farioides", "pelagonian-trout": "Salmo pelagonicus", "aral-trout": "Salmo oxianus",
   "caspian-trout": "Salmo caspius", "black-sea-trout": "Salmo labrax", "sevan-trout": "Salmo ischchan",
   "flathead-trout": "Salmo platycephalus", "anatolian-trouts": "Salmo abanticus", "tigris-trout": "Salmo tigridis",
-  "lake-ifni-trout": "Salmo akairos", "sidi-ali-trout": "Salmo pallaryi", "atlantic-salmon": "Salmo salar",
+  "lake-ifni-trout": "Salmo akairos", "atlantic-salmon": "Salmo salar",
   "yamame": "Oncorhynchus masou masou", "sakuramasu": "Oncorhynchus masou masou", "amago": "Oncorhynchus masou ishikawae",
   "satsukimasu": "Oncorhynchus masou ishikawae", "biwamasu": "Oncorhynchus masou", "formosan-landlocked-salmon": "Oncorhynchus masou formosanus",
   "korean-masu": "Oncorhynchus masou",
@@ -3591,11 +3579,11 @@ const SCI_FULL = {
   "ezo-iwana": "Salvelinus leucomaenis leucomaenis", "kirikuchi-char": "Salvelinus leucomaenis japonicus",
   "miyabe-char": "Salvelinus malma miyabei", "oshorokoma": "Salvelinus malma krascheninnikovi", "kundzha": "Salvelinus leucomaenis",
   "brook-trout": "Salvelinus fontinalis", "coaster-brook-trout": "Salvelinus fontinalis", "salter-brook-trout": "Salvelinus fontinalis",
-  "aurora-trout": "Salvelinus fontinalis timagamiensis", "silver-trout": "Salvelinus agassizii", "lake-trout": "Salvelinus namaycush",
+  "aurora-trout": "Salvelinus fontinalis timagamiensis", "lake-trout": "Salvelinus namaycush",
   "siscowet-humper": "Salvelinus namaycush", "bull-trout": "Salvelinus confluentus", "dolly-varden": "Salvelinus malma",
   "arctic-char": "Salvelinus alpinus", "sunapee-trout": "Salvelinus alpinus oquassa", "blueback-trout": "Salvelinus alpinus oquassa",
   "quebec-red-trout": "Salvelinus marstoni", "alpine-char": "Salvelinus umbla", "torgoch": "Salvelinus alpinus",
-  "irish-scottish-char": "Salvelinus alpinus", "lake-constance-char": "Salvelinus profundus", "siberian-char": "Salvelinus alpinus",
+  "irish-scottish-char": "Salvelinus alpinus", "siberian-char": "Salvelinus alpinus",
   "boganida-char": "Salvelinus boganidae", "long-finned-char": "Salvelinus svetovidovi", "white-char": "Salvelinus albus",
   "kronotsky-chars": "", "levanidovs-char": "Salvelinus levanidovi",
   "siberian-taimen": "Hucho taimen", "danube-huchen": "Hucho hucho", "sichuan-taimen": "Hucho bleekeri", "korean-taimen": "Hucho ishikawae",
