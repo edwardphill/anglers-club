@@ -152,6 +152,8 @@ const ENGINE = String.raw`
 
 /* ---------- 3. page ---------- */
 const CSS = `
+/* A slimmer form in the site's 760px column, so the picks keep the room */
+@media (min-width:761px){.layout{grid-template-columns:clamp(270px,33%,320px) minmax(0,1fr)}}
 /* What to fish: 2 or 3 flies and a dries call, above the long list */
 .pick{gap:12px}
 .pick-head{display:grid;gap:4px}
