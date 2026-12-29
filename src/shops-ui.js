@@ -113,7 +113,7 @@
 
   function messagesView() {
     if (!signedIn()) return `<p class="muted">Add your name to message a shop or guide.</p>`;
-    if (!SH.threads.length) return `<p class="muted">No conversations yet. ${RIVER_REPORTS ? "Ask a shop about its river report" : "Message a shop"} from the <button class="linkish" type="button" data-sx="tab" data-tab="shops">Shops</button> tab${RIVER_REPORTS ? " or the Fly Picker" : ""}, or message a guide from the <button class="linkish" type="button" data-sx="tab" data-tab="guides">Guides</button> tab.</p>`;
+    if (!SH.threads.length) return `<p class="muted">No conversations yet. Ask a shop about its river report from the <button class="linkish" type="button" data-sx="tab" data-tab="shops">Shops</button> tab or the Fly Picker, or message a guide from the <button class="linkish" type="button" data-sx="tab" data-tab="guides">Guides</button> tab.</p>`;
     return `<div>${SH.threads.map((t) => `<button class="sx-row" type="button" data-sx="thread" data-id="${esc(t.id)}">
       <span class="t">${esc(t.side === "shop" ? t.from + " → " + t.shop.name : t.shop.name)}${t.unread ? ` <span class="sx-dot" aria-label="unread">•</span>` : ""}</span>
       <span class="w">${esc(ago(t.last))}</span><span class="s">${esc(t.subject)}${t.kind === "guide" ? " · guide" : ""}${t.status === "closed" ? " · closed" : ""}</span></button>`).join("")}</div>`;
@@ -146,7 +146,7 @@
   function shopsView() {
     if (!SH.shops) return `<p class="muted">Loading shops…</p>`;
     if (!SH.shops.length) return `<p class="muted">No shops are listed yet.</p>`;
-    return `<p class="hint">${RIVER_REPORTS ? "Fly shops post a photo of their river report each week. " : ""}Message a shop to ask what's working.</p>
+    return `<p class="hint">Fly shops post a photo of their river report each week. Message one to ask what's working.</p>
       <div>${SH.shops.map((s) => `<div class="sx-card" style="margin-bottom:10px"><div><h3 style="font-size:1.2rem"><a href="/shops/${esc(s.slug)}">${esc(s.name)}</a></h3>
         <p class="muted">${esc(where(s))}${s.lastReport ? " · report " + esc(fmtD(s.lastReport, { month: "short", day: "numeric" })) : ""}</p></div>
         ${s.about ? `<p>${esc(s.about)}</p>` : ""}
@@ -241,9 +241,9 @@
         <span class="s">${esc(r.riverName)} · ${r.live ? "live in results" : "archived"} · <button class="linkish" type="button" data-sx="edit-report" data-shop="${esc(s.id)}" data-id="${esc(r.id)}">Edit</button> · <button class="linkish" type="button" data-sx="rm-report" data-id="${esc(r.id)}">Remove</button></span></div>`).join("");
     return `<section class="sx-card"><div><h2 style="font-size:1.35rem">${esc(s.name)}</h2>
         <p class="muted">${esc(where(s))} · ${s.role === "admin" ? "listed by you, not claimed yet" : esc(s.role)}${s.status === "hidden" ? " · hidden from the site" : ""} · <a href="/shops/${esc(s.slug)}">public page</a></p></div>
-      ${RIVER_REPORTS ? `<div class="tool-row"><label class="btn primary small" style="cursor:pointer">Photograph this week's whiteboard<input type="file" accept="image/*" hidden data-sx="photo" data-shop="${esc(s.id)}"></label></div>
-      <p class="hint">${stale(s)}Tennessee Valley Angler writes a report for each river on the board. You check the text before it goes live.${SH.mine.drafting ? "" : " Drafting is off here, so you'll type it in."}</p>` : ""}
-      ${reports ? `<div>${reports}</div>` : RIVER_REPORTS ? `<p class="muted">No reports yet.</p>` : ""}
+      <div class="tool-row"><label class="btn primary small" style="cursor:pointer">Photograph this week's whiteboard<input type="file" accept="image/*" hidden data-sx="photo" data-shop="${esc(s.id)}"></label></div>
+      <p class="hint">${stale(s)}Tennessee Valley Angler writes a report for each river on the board. You check the text before it goes live.${SH.mine.drafting ? "" : " Drafting is off here, so you'll type it in."}</p>
+      ${reports ? `<div>${reports}</div>` : `<p class="muted">No reports yet.</p>`}
       ${owner ? `<details><summary>Shop details and people</summary>${detailsForm(s)}</details>` : ""}
       ${SH.mine.admin ? `<div class="tool-row"><button class="btn ghost small" type="button" data-sx="hide" data-shop="${esc(s.id)}" data-to="${s.status === "hidden" ? "active" : "hidden"}">${s.status === "hidden" ? "Show on the site" : "Hide from the site"}</button></div>` : ""}
     </section>`;
@@ -257,7 +257,7 @@
       <div class="sx-grid"><label>City<input name="city" maxlength="60" value="${esc(s.city)}"></label><label>State<input name="state" maxlength="2" value="${esc(s.state)}"></label></div>
       <label>About<textarea name="about" rows="3" maxlength="400">${esc(s.about)}</textarea></label>
       <div class="sx-grid"><label>Website<input name="website" maxlength="200" value="${esc(s.website)}" placeholder="https://"></label><label>Instagram<input name="instagram" maxlength="31" value="${esc(s.instagram)}"></label></div>
-      <div class="lab-like"><span class="sub">Rivers you cover</span>${riverChecks(s.rivers)}</div>
+      <div class="lab-like"><span class="sub">Rivers you report on</span>${riverChecks(s.rivers)}</div>
       <div class="form-acts"><button class="btn primary small" type="submit">Save details</button></div></form>
       <form class="f" data-sx-form="invite" data-shop="${esc(s.id)}" autocomplete="off"><label>Invite someone from the shop<span class="sub">They sign in with this Google address to join.</span><input name="email" type="email" maxlength="120" required></label>
       <div class="form-acts"><button class="btn ghost small" type="submit">Send invite</button></div></form>`;
@@ -265,14 +265,14 @@
 
   function adminBlock() {
     return `<section class="sx-card"><h2 style="font-size:1.35rem">List a shop</h2>
-      <p class="hint">The owner claims it by signing in with Google using the email below.${RIVER_REPORTS ? " Until then you can post for them." : ""} The town and state put it on the map.</p>
+      <p class="hint">The owner claims it by signing in with Google using the email below. Until then you can post for them. The town and state put it on the map.</p>
       <form class="f" data-sx-form="shop_create" autocomplete="off">
       <label>Shop name<input name="name" maxlength="80" required></label>
       <div class="sx-grid"><label>City<input name="city" maxlength="60"></label><label>State<input name="state" maxlength="2" placeholder="TN"></label></div>
       <div class="sx-grid"><label>Latitude<input name="lat" inputmode="decimal"></label><label>Longitude<input name="lon" inputmode="decimal"></label></div>
       <div class="sx-grid"><label>Website<input name="website" maxlength="200" placeholder="https://"></label><label>Instagram<input name="instagram" maxlength="31"></label></div>
       <label>About<textarea name="about" rows="2" maxlength="400"></textarea></label>
-      <div class="lab-like"><span class="sub">Rivers they cover</span>${riverChecks([])}</div>
+      <div class="lab-like"><span class="sub">Rivers they report on</span>${riverChecks([])}</div>
       <label>Owner's Google email<input name="owner_email" type="email" maxlength="120"></label>
       <div class="form-acts"><button class="btn primary small" type="submit">List the shop</button></div></form></section>`;
   }
