@@ -1,12 +1,74 @@
 {
- "_about": "The news page (/news, lib/news.js). 'feeds' are read about once an hour: [name, address, 'local' or '', words]. 'local' ones go in the Tennessee, Carolina and Georgia list; with words, only headlines that contain one of them count. A feed that stops answering is skipped. 'stories' are picked by hand: [headline, address, source, day to sort by] and drop off after four months. 'columns' and 'links' are fixed. Headlines an admin adds on the page are kept in the database (listings, kind news) and go on top.",
- "feeds": [
+ "_about": "The news page (/news, lib/news.js). 'top' is the lead story and 'crossover' is fly fishing in national news, politics and essays, both picked by hand: [headline, address, source, day, or just the month if the day isn't known]. They stay until replaced. 'columns' is Edward's own section and always shows. 'feeds' are read about once an hour: [name, address, 'local' or '', words]; with words, only headlines containing one of them count, and river and fishing reports are always left out. A Google Alerts feed goes in the same list with 'press' in place of 'local', and joins the crossover section. 'stories' are regional picks and drop off after four months. Headlines an admin adds on the page are kept in the database (listings, kind news) and go on top.",
+ "top": [
+  "Prestigious Traver Award nearly hijacked by AI",
+  "https://www.hatchmag.com/articles/prestigious-traver-award-nearly-hijacked-ai/7716344",
+  "Hatch Magazine",
+  "2026-11-10"
+ ],
+ "crossover": [
   [
-   "Georgia Wildlife",
-   "https://georgiawildlife.blog/category/fishing/feed/",
-   "local",
-   ""
+   "Congress sends America the Beautiful Act to president's desk",
+   "https://www.trcp.org/2026/12/17/congress-sends-bipartisan-america-the-beautiful-act-to-presidents-desk/",
+   "Theodore Roosevelt Conservation Partnership",
+   "2026-12-17"
   ],
+  [
+   "Misreading America",
+   "https://drakemag.com/misreading-america/",
+   "The Drake",
+   "2026-11-15"
+  ],
+  [
+   "A.I. wins fly fishing writing contest",
+   "https://www.thewaterwire.com/features/2026/11/ai-wins-fly-fishing-writing-contest/",
+   "Water Wire",
+   "2026-11"
+  ],
+  [
+   "Fly Fishing and Your Uncles, John",
+   "https://www.harvardadvocate.org/content/fly-fishing-and-your-uncles-john",
+   "The Harvard Advocate",
+   "2026-10"
+  ],
+  [
+   "Trump signs orders expanding American hunting, fishing opportunities",
+   "https://www.deseret.com/environment/2026/09/18/trump-expands-american-hunting-and-fishing/",
+   "Deseret News",
+   "2026-09-18"
+  ],
+  [
+   "Learning to Fly",
+   "https://www.magzter.com/stories/newspaper/The-Wall-Street-Journal/LEARNING-TO-FLY",
+   "The Wall Street Journal",
+   "2026-07-11"
+  ],
+  [
+   "Maine fly-fishing-only lawsuit heads to state Supreme Court",
+   "https://www.flyfisherman.com/editorial/fly-fisherman-news-briefs-050126/550250",
+   "Fly Fisherman",
+   "2026-05-01"
+  ],
+  [
+   "The Filthy Rich Love to Fish",
+   "https://airmail.news/issues/2026-4-25/the-filthy-rich-love-to-fish",
+   "Air Mail",
+   "2026-04-25"
+  ]
+ ],
+ "columns": [
+  [
+   "Shoulder season brings tough decisions, but going fishing is a good call",
+   "https://www.timesfreepress.com/news/2026/dec/13/hill-shoulder-season-brings-tough-decisions-but-going-fishing-is-a-good-call/",
+   "2026-12-13"
+  ],
+  [
+   "Let’s cast some ‘Tight Lines’ for fishing in East Tennessee",
+   "https://www.timesfreepress.com/news/2026/nov/08/hill-lets-cast-some-tight-lines-for-fishing-in-east-tennessee/",
+   "2026-11-08"
+  ]
+ ],
+ "feeds": [
   [
    "Carolina Sportsman",
    "https://www.carolinasportsman.com/category/fishing/freshwater-fishing/mountain-trout/feed/",
@@ -68,45 +130,27 @@
    ""
   ]
  ],
- "columns": [
+ "stories": [
   [
-   "Shoulder season brings tough decisions, but going fishing is a good call",
-   "https://www.timesfreepress.com/news/2026/dec/13/hill-shoulder-season-brings-tough-decisions-but-going-fishing-is-a-good-call/",
-   "2026-12-13"
+   "TWRA previews 2027-28 trout rules for the Hiwassee and other East Tennessee waters",
+   "https://www.chattanoogan.com/2026/12/4/526932/TWRA-News-Preview-Of-Fishing.aspx",
+   "Chattanoogan",
+   "2026-12-04"
   ],
   [
-   "Let’s cast some ‘Tight Lines’ for fishing in East Tennessee",
-   "https://www.timesfreepress.com/news/2026/nov/08/hill-lets-cast-some-tight-lines-for-fishing-in-east-tennessee/",
-   "2026-11-08"
+   "TWRA stocks 75,000 trout this winter",
+   "https://thelynchburgtimes.com/twra-stocks-75000-trout-this-winter/",
+   "The Lynchburg Times",
+   "2026-11-25"
+  ],
+  [
+   "Western North Carolina delayed harvest season",
+   "https://coastalanglermag.com/come-back-to-the-streams-western-north-carolina-invites-anglers-to-the-delayed-harvest-season/",
+   "Coastal Angler",
+   "2026-11-03"
   ]
  ],
  "links": {
-  "Fishing reports": [
-   [
-    "TWRA fishing reports",
-    "https://www.tn.gov/twra/fishing/weekly-fishing-report.html"
-   ],
-   [
-    "TWRA trout stocking",
-    "https://www.tn.gov/twra/fishing/trout-information-stockings.html"
-   ],
-   [
-    "Georgia Wildlife weekly report",
-    "https://georgiawildlife.blog/category/fishing"
-   ],
-   [
-    "South Holston and Watauga, South Holston Angler",
-    "https://www.southholstonangler.com/south-holston-and-watauga-river-reports"
-   ],
-   [
-    "Toccoa River, Float North Georgia",
-    "https://www.floatnorthgeorgia.com/toccoa-river-fishing-report/december-2026"
-   ],
-   [
-    "Smokies, Little River Outfitters",
-    "https://littleriveroutfitters.com/"
-   ]
-  ],
   "Read": [
    [
     "Southern Culture on the Fly",
@@ -203,37 +247,5 @@
     "https://bristolanglers.com/"
    ]
   ]
- },
- "stories": [
-  [
-   "Georgia Fishing Report: December 18, 2026",
-   "https://georgiawildlife.blog/2026/12/18/georgia-fishing-report-december-18-2026/",
-   "Georgia Wildlife",
-   "2026-12-18"
-  ],
-  [
-   "TWRA previews 2027-28 trout rules for the Hiwassee and other East Tennessee waters",
-   "https://www.chattanoogan.com/2026/12/4/526932/TWRA-News-Preview-Of-Fishing.aspx",
-   "Chattanoogan",
-   "2026-12-04"
-  ],
-  [
-   "Toccoa River fishing report for December",
-   "https://www.floatnorthgeorgia.com/toccoa-river-fishing-report/december-2026",
-   "Float North Georgia",
-   "2026-12-09"
-  ],
-  [
-   "TWRA stocks 75,000 trout this winter",
-   "https://thelynchburgtimes.com/twra-stocks-75000-trout-this-winter/",
-   "The Lynchburg Times",
-   "2026-11-25"
-  ],
-  [
-   "Western North Carolina delayed harvest season",
-   "https://coastalanglermag.com/come-back-to-the-streams-western-north-carolina-invites-anglers-to-the-delayed-harvest-season/",
-   "Coastal Angler",
-   "2026-11-03"
-  ]
- ]
+ }
 }
