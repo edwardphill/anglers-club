@@ -1,4 +1,5 @@
-// GET /api/auth: the Google client ID (empty when Google is off) and who this device is.
+// GET /api/auth: the Google client ID (empty when Google is off) and who this device is, with the
+//   count of unread messages about their Fly Board flyers.
 // POST /api/auth { type: "guest", name, link }: gives this device a saved name and a session.
 //   `link` carries club tokens from the password days, which are attached to the new name.
 // POST /api/auth { type: "rename", name }: changes the name this device posts under.
@@ -7,7 +8,7 @@
 // POST /api/auth { type: "signout" }: ends this device's session.
 import { route, readBody, clientIp, str, HttpError } from "../lib/http.js";
 import { q, ensureSchema } from "../lib/db.js";
-import { currentUser, newId, newToken, sha, limit, userOut, cleanName, linkLegacy } from "../lib/auth.js";
+import { currentUser, newId, newToken, sha, limit, userOut, cleanName, linkLegacy, newAsks } from "../lib/auth.js";
 import { verifyGoogleIdToken } from "../lib/google.js";
 
 const bearer = (req) => String(req.headers?.authorization || "").replace(/^Bearer\s+/i, "").trim();
@@ -22,7 +23,7 @@ export default route(["GET", "POST"], async (req) => {
   await ensureSchema();
   if (req.method === "GET") {
     const u = await currentUser(req);
-    return { googleClientId: process.env.GOOGLE_CLIENT_ID || "", user: u ? userOut(u) : null };
+    return { googleClientId: process.env.GOOGLE_CLIENT_ID || "", user: u ? userOut(u) : null, asks: u ? await newAsks(u) : 0 };
   }
 
   const b = readBody(req);

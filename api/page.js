@@ -118,13 +118,13 @@ async function build(req) {
   if (kind === "grouse") return grouse(req, base, str(req.query.file, 60));
   if (kind === "master") return forumHtml(masterPage({ base }));
   if (kind === "board") {
-    const sort = str(req.query.sort, 5) === "big" ? "big" : "new";
+    const want = str(req.query.sort, 5), sort = ["big", "sale", "event"].includes(want) ? want : "new";
     const page = Math.min(500, Math.max(1, parseInt(str(req.query.page, 4), 10) || 1));
     return forumHtml(boardPage({ base, ...(await listPins({ sort, page })), sort, flies: FLY_NAMES }));
   }
   if (kind === "boardpin") {
     const pin = await getPin(str(req.query.id, 40));
-    return pin ? forumHtml(pinPage({ base, pin })) : notFound("That photo");
+    return pin ? forumHtml(pinPage({ base, pin })) : notFound("That");
   }
   if (kind === "forum") {
     const counts = await categoryCounts();

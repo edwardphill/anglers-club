@@ -65,4 +65,32 @@ await B({ op: "approve", id }, admin.token); assert.equal((await B({ op: "remove
 says = "OK"; for (let i = 0; i < 7; i++) assert.equal((await B({ ...good, inches: String(10 + i) }, ann.token)).status, 200, String(i)); assert.equal((await B(good, ann.token)).status, 429); ok("eight photos a day for each name");
 r = await PAGE("board", { sort: "big" }); assert.ok(r.body.indexOf('16&quot;') < r.body.indexOf('10&quot;') && /noindex/.test(r.body)); ok("Biggest sorts by length");
 assert.equal(psql("select relrowsecurity from pg_class where relname='board_pins'"), "t"); ok("the table has row-level security");
+
+// Flyers: things for sale and events among the photos, and the messages about them.
+const { scatter, today } = await import("../lib/flyers.js");
+const day = (n) => new Date(Date.parse(today()) + n * 86400e3).toISOString().slice(0, 10), google = async (sub) => (await call(auth, { method: "POST", ip: "10.8.0." + sub.length, body: { type: "google", credential: G.mint({ sub, email: sub + "@example.com", name: sub }) } })).body;
+const sale = { op: "flyer", kind: "sale", title: "Drift boat, 16 ft", price: "$4,500 OBO", place: "Chattanooga", body: "Oars and trailer.\nNo leaks." }, event = { op: "flyer", kind: "event", title: "Fly tying night", starts: day(3), time: "6 pm" };
+const seller = await google("seller"), buyer = await guest("Buyer77"), idOf = (r) => r.body.url.split("/").pop();
+assert.equal((await B(sale)).status, 401); assert.equal((await B(sale, ann.token)).status, 403); ok("a flyer needs a Google account");
+for (const bad of [{ kind: "x" }, { title: "" }, { body: "see www.spam.com" }, { body: "me@example.com" }, { photo: "bm90IGEganBlZw==" }]) assert.equal(Math.floor((await B({ ...sale, ...bad }, seller.token)).status / 100), 4, JSON.stringify(bad));
+for (const bad of [{ starts: "2026-02-31" }, { starts: day(-3) }, { ends: day(1) }, { starts: "", ends: day(1) }]) assert.equal((await B({ ...event, ...bad }, seller.token)).status, 400, JSON.stringify(bad));
+says = "OK"; r = await B(sale, seller.token); assert.equal(r.body.status, "live"); const boat = idOf(r); r = await B({ ...event, photo, title: "<b>Tying</b> night" }, seller.token); const night = idOf(r);
+r = await PAGE("board"); for (const s of ["Drift boat, 16 ft", "$4,500 OBO", "&lt;b&gt;Tying", "/fly-board/" + boat]) assert.ok(r.body.includes(s), s); assert.ok(!r.body.includes("photo/" + boat));
+r = await PAGE("board", { sort: "sale" }); assert.ok(r.body.includes(boat) && !r.body.includes(night) && !/class="ink/.test(r.body)); r = await PAGE("board", { sort: "big" }); assert.ok(!r.body.includes(boat));
+r = await PAGE("boardpin", { id: boat }); assert.ok(r.body.includes("Inquire about buying") && r.body.includes("Oars and trailer.\nNo leaks.") && !r.body.includes("seller@example.com")); r = await PAGE("boardpin", { id: night }); assert.ok(r.body.includes("Ask about this event") && r.body.includes('"startDate":"' + day(3))); assert.equal((await PIC(boat)).status, 404); assert.equal((await PIC(night)).status, 200); assert.ok((await PAGE("sitemap")).body.includes(boat)); ok("flyers hang with the photos, have their own page, and never show the poster's email");
+says = "HOLD"; r = await B(sale, seller.token); assert.equal(r.body.status, "held"); assert.ok(!(await PAGE("board")).body.includes(idOf(r))); const n0 = asked; r = await B(sale, admin.token, "10.0.0.2"); assert.equal(r.body.status, "live"); assert.equal(asked, n0); says = "OK"; ok("a flyer the check doubts waits, and the admin's own goes straight up");
+const q1 = { op: "ask", id: boat, name: "Buyer", contact: "423-555-0100", message: "Still have it?" };
+for (const bad of [{ name: "" }, { contact: "call me" }, { contact: "555" }, { message: "" }]) assert.equal((await B({ ...q1, ...bad }, buyer.token)).status, 400, JSON.stringify(bad));
+assert.equal((await B(q1, seller.token)).status, 400); assert.equal((await B({ ...q1, id: bare }, buyer.token)).status, 404); assert.equal((await B(q1, buyer.token)).status, 200);
+r = await ME(seller.token); assert.equal(r.body.asks.length, 1); assert.equal(r.body.asks[0].contact, "423-555-0100"); for (const t of [buyer.token, admin.token, undefined]) assert.equal((await ME(t)).body.asks.length, 0); assert.ok(!(await PAGE("boardpin", { id: boat })).body.includes("555-0100"));
+const askId = r.body.asks[0].id, count = async (t) => (await call(auth, { token: t })).body.asks; assert.equal(await count(seller.token), 1); await B({ op: "seen", ids: [askId] }, buyer.token); assert.equal(await count(seller.token), 1); await B({ op: "seen", ids: [askId] }, seller.token); assert.equal(await count(seller.token), 0);
+assert.equal((await B({ op: "ask-remove", id: askId }, buyer.token)).status, 404); await B({ op: "remove", id: boat }, seller.token); assert.equal(psql("select count(*) from board_inquiries"), "0"); ok("an inquiry reaches only whoever posted the flyer, and goes when the flyer does");
+psql(`update board_pins set starts_on = '${day(-4)}' where id = '${night}'`); assert.ok(!(await PAGE("board")).body.includes(night)); r = await PAGE("boardpin", { id: night }); assert.ok(r.body.includes("This event is over") && !r.body.includes("<form novalidate>")); assert.equal((await B({ ...q1, id: night }, buyer.token)).status, 404); ok("an event comes off the board after its last day");
+for (const [ph, fl] of [[40, 8], [23, 5], [9, 3], [3, 3], [0, 4], [5, 0], [1, 1]]) for (let d = 0; d < 20; d++) {
+  const P = Array.from({ length: ph }, (_, i) => "p" + i), F = Array.from({ length: fl }, (_, i) => "f" + i), o = scatter(P, F, "d" + d);
+  assert.equal(new Set(o).size, ph + fl); assert.ok(!o.includes(undefined)); assert.deepEqual(o.filter((x) => x[0] === "p"), P); assert.deepEqual(o, scatter(P, F, "d" + d));
+  if (ph >= fl * 2) o.forEach((x, i) => assert.ok(!(x[0] === "f" && o[i + 1]?.[0] === "f"), o.join()));
+}
+ok("flyers are scattered evenly, never side by side while there are photos enough");
+assert.equal(psql("select relrowsecurity from pg_class where relname='board_inquiries'"), "t");
 console.log("all board checks passed");
