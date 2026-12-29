@@ -81,9 +81,13 @@ Off-white ground, thin lines, Inter. Dark green (`--deep`, `--green`) is the acc
 
 ## Analytics
 
-Google Analytics (GA4) loads on every page from `public/analytics.js`, built from `src/analytics.js`. Set `GA_MEASUREMENT_ID` (`G-...`) in Vercel for Production and redeploy; without it, and on previews, nothing is loaded or sent. Events: `page_view`, `stocking_water`, `photo_submit`, `catch_logged`, `forum_post`, `club_action`, `planner_question`. Add one with `flyTrack(name, params)`. Don't send names, emails, club IDs, typed text or locations. The Content-Security-Policy in `vercel.json` has to allow Google's addresses.
+Google Analytics (GA4) loads on every page from `public/analytics.js`, built from `src/analytics.js`. Set `GA_MEASUREMENT_ID` (`G-...`) in Vercel for Production and redeploy; without it, and on previews, nothing is loaded or sent. Every event carries `site` (`flyfisher` or `river_watch`). Events: `page_view`, `stocking_water`, `stocking_filter`, `stocking_map`, `dam_schedule`, `to_flyfisher`, `partner_click`, `subscribe_click`, `column_click`, `photo_submit`, `catch_logged`, `forum_post`, `club_action`, `planner_question`. Add one with `flyTrack(name, params)`. Don't send names, emails, club IDs, typed text or locations. The Content-Security-Policy in `vercel.json` has to allow Google's addresses.
 
-In GA4, turn off "Page changes based on browser history events" under Enhanced measurement: the app reports its own screens, without club IDs.
+In GA4: turn off "Page changes based on browser history events" under Enhanced measurement (the app reports its own screens, without club IDs), and register `site`, `county`, `water`, `link` and `action` as event-scoped custom dimensions.
+
+## River Watch
+
+`/river-watch/<edition>` is a partner-ready local page from the same stocking and dam data as the rest of the site. An edition is an entry in `data/river-watch.json`: counties, days ahead, partner links and which modules are on. `draft: true` marks the page as a draft and keeps it out of search engines; it isn't in the menus or the sitemap. Column needs a link to show; photos and catches are reserved names, not built yet.
 
 ## Deploy on Vercel
 
