@@ -46,7 +46,7 @@ const seoHead = `<meta name="description" content="${E(HOME_DESC)}">
 const seoStatic = `<section id="seo-static" class="home">
     <section class="hero"><h2>Tools for Southern Appalachian anglers</h2><p>A hub for water, stocking, guides, shops, flies and news, with links to the major thinkers and doers in Southern fly fishing.</p></section>
     ${COVERAGE}
-    <ul class="top-grid">${HIGHLIGHTS.map((h) => `<li><a class="top" style="--tc:${h.c}" href="${h.path}"><span class="top-t">${E(h.name)}</span><span class="top-d">${E(h.text)}</span>${iconSvg(h.path)}</a></li>`).join("")}</ul>
+    <ul class="top-grid">${HIGHLIGHTS.map((h) => `<li><a class="top" style="--tc:${h.c}${h.ink ? ";--ti:" + h.ink : ""}" href="${h.path}"><span class="top-t">${E(h.name)}</span><span class="top-d">${E(h.text)}</span>${iconSvg(h.path)}</a></li>`).join("")}</ul>
     <section class="home-sec"><h2 class="home-h">More about the tools</h2>
       <ul class="tools-grid">${PRODUCTS.filter((p) => !p.quiet).map((p, i) => `<li><a class="tool" href="${p.path}"><span class="tool-n">${String(i + 1).padStart(2, "0")}</span><span class="tool-t">${E(p.name)}</span><span class="tool-d">${E(p.text)}</span></a></li>`).join("")}</ul>
       <p class="hint">Also: ${OTHER.filter((o) => !o.quiet).map((o) => `<a href="${o.path}">${E(o.name)}</a>`).join(" · ")}</p>
