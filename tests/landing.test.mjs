@@ -56,10 +56,11 @@ ok("every explainer page opens with a launch card that goes to the tool itself (
 h = (await call({ kind: "rivertool" })).body;
 assert.ok(/photograph/i.test(h) && /read writing in a photo/.test(h) && /up to six/.test(h) && /checks every report before it goes live/.test(h), "says what it does, why words matter and who checks");
 assert.ok(/misread a number/.test(h) && /by invitation/.test(h) && h.includes("10 days"), "states its limits");
-assert.ok(h.includes('href="/for-shops"') && h.includes('href="/shops"') && h.includes('href="/rivers/south-holston"'));
+assert.ok(!h.includes("Rivers it covers") && !h.includes("Androscoggin"), "no list of rivers");
+assert.ok(h.includes('href="/for-shops"') && h.includes('href="/shops"'));
 assert.ok(ld(h)["@graph"].some((x) => x["@type"] === "SoftwareApplication" && x.featureList.length >= 4));
 assert.ok(!/Claude|Anthropic|OpenAI|GPT/.test(h), "names no model vendor");
-ok("the river report tool page says what the tool does and why the photo is turned into words, says the shop checks every report and that it can misread a number, and links the shop pages and rivers");
+ok("the river report tool page says what the tool does and why the photo is turned into words, says the shop checks every report and that it can misread a number, and links the shop pages");
 
 h = (await call({ kind: "forshops" })).body;
 assert.ok(h.includes('href="/river-report-tool"'), "the discoverability page links to the tool");
