@@ -7,7 +7,7 @@ const curve = (p) => p.map((b, i) => {
   return `${i ? "" : `M${b}`}C${f(b[0] + (c[0] - a[0]) / 6)},${f(b[1] + (c[1] - a[1]) / 6)} ${f(c[0] - (d[0] - b[0]) / 6)},${f(c[1] - (d[1] - b[1]) / 6)} ${c}`;
 }).join("") + "Z";
 // Drops the pieces of a path that lie wholly outside the picture. Pieces start with an absolute M and run on in relative steps.
-function near(path, [x, y, w, h]) {
+export function near(path, [x, y, w, h]) {
   return path.split(/(?=M)/).filter((s) => {
     const m = /^M(-?[\d.]+),(-?[\d.]+)/.exec(s); if (!m) return true;
     let px = +m[1], py = +m[2], a = px, b = px, c = py, d = py;
