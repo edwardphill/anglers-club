@@ -580,6 +580,9 @@ header.club.tools .wordmark a{gap:4px}header.club.tools .wordmark b{font-size:2.
 header.club.tools .club-acts .btn{min-height:40px;border-color:#B9C7BF;background:var(--paper);max-width:50vw;overflow:hidden;text-overflow:ellipsis}
 header.club.tools #site-nav{display:flex;flex-wrap:wrap;gap:4px 16px;order:3;width:100%}#site-nav a{font:500 .85rem/1.4 var(--sans);color:var(--muted);text-decoration:none}#site-nav a:hover,#site-nav a[aria-current]{color:var(--ink)}#site-nav a[aria-current]{text-decoration:underline;text-decoration-color:var(--green);text-decoration-thickness:2px;text-underline-offset:6px}
 @media(max-width:640px){header.club.tools #site-nav{gap:0 16px}#site-nav a{padding:5px 0}}
+/* The open tools share the column of the site's other pages (main and header.site in lib/pages.js), so nothing shifts between tabs. */
+body.in-tools .wrap,body.in-tools .pubnav{max-width:760px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+body.in-tools header.club{border-bottom:0}body.in-tools header.club .club-in{border-bottom:1px solid var(--hair)}
 /* Home on a wider screen: the logo stays centered and the account button sits in the top right corner, as on the other pages. */
 @media(min-width:641px){header.club.home .club-in{position:relative;width:100%;box-sizing:border-box}header.club.home .club-acts{position:absolute;top:18px;right:max(16px,env(safe-area-inset-right,0px))}header.club.home .club-acts .btn{min-height:40px;border-color:#B9C7BF;background:var(--paper)}}
 .top-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
@@ -1015,6 +1018,8 @@ dialog{border:1px solid var(--line);border-radius:12px}
 @media (min-width:761px){#f{top:calc(env(safe-area-inset-top,0px) + 62px)}}
 .filterbar{scroll-margin-top:62px}
 
+/* A slimmer form in the site's 760px column, so the picks keep the room */
+@media (min-width:761px){.layout{grid-template-columns:clamp(270px,33%,320px) minmax(0,1fr)}}
 /* What to fish: 2 or 3 flies and a dries call, above the long list */
 .pick{gap:12px}
 .pick-head{display:grid;gap:4px}
@@ -2662,6 +2667,7 @@ function renderHeader(v) {
   if (inClub) $("#hd-title")._html = null;
   // The open tools wear the same small header and menu as the site's other pages.
   document.querySelector("header.club").classList.toggle("tools", v === "tools");
+  document.body.classList.toggle("in-tools", v === "tools");
   document.querySelector("header.club").classList.toggle("home", !inClub && v !== "tools");
   $("#site-nav").hidden = v !== "tools";
   document.querySelectorAll("#site-nav a").forEach((a) => (a.getAttribute("href") === "/" + TOOL_PATH[S.tab] ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
