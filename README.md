@@ -70,6 +70,8 @@ A fly shop's whole job is a photo of its weekly whiteboard (`report_photo` in `a
 
 Off-white ground, thin lines, Inter. Dark green (`--deep`, `--green`) is the accent for buttons, links and kickers; mint is a small highlight. The home page lists the tools in three sections, Fishing, Hunting, and Forums and clubs (the forum and the club calendar), and each tool has its own color (`TOOLS` in `src/club.html`) that fills the card when it is selected.
 
+The home page has a 1970s public-works look: the skyline of Mount Le Conte in flat color bands under the logo (`public/ridge.svg`, drawn from USGS elevations by `scripts/make_ridge.py`), bold tight headings, and a one-color sign on each card (`ICONS` in `lib/brand.js`). The strip under the map gives the next Tennessee stocking from `public/stocking-next.json`, which the build cuts from `data/stocking-tn.json`; it goes away once the season's dates have passed.
+
 ## Discoverability (SEO and GEO)
 
 - `lib/brand.js` holds the product name, home title and description, and the product list. Change words there, not in five places.
