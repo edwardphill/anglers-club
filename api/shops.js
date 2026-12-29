@@ -12,6 +12,7 @@
 // GET  /api/shops?op=guides[&river=]   active guides; ?op=guide&slug= one guide; ?op=myguide the signed-in person's own profile
 // POST /api/shops {op, ...}            shop_create (admin), shop_update, invite, report_photo, report_save,
 //                                      shop_status (admin), report_remove, guide_save, guide_status, guide_delete,
+//                                      claim ("Is this your shop?"), claim_approve, claim_decline (admin; lib/claims.js),
 //                                      thread_start (a shop or a guide), thread_send, thread_read, thread_status
 //
 // The River report tool: a shop's whole job is the photo. Claude transcribes the whiteboard into a written report for
@@ -22,10 +23,11 @@ import { q, ensureSchema } from "../lib/db.js";
 import { requireUser, newId, limit } from "../lib/auth.js";
 import { stripJpeg } from "../lib/jpeg.js";
 import {
-  RIVERS, LIVE_DAYS, DAY, ymd, ageDays, isLive, slugify, isAdmin, clean, oneLine,
+  goodSite, RIVERS, LIVE_DAYS, DAY, ymd, ageDays, isLive, slugify, isAdmin, clean, oneLine,
   reportFields, checkReport, draftFromPhoto, drafting, DRAFT_MODEL, photoDescription, shopOut, reportOut, REPORT_COLS,
 } from "../lib/shops.js";
-import { KINDS, changes, listingFields, addListing, removeListing, restoreListing, ownListings } from "../lib/listings.js";
+import { KINDS, changes, listingFields, addListing, removeListing, restoreListing, ownListings, phone } from "../lib/listings.js";
+import { askClaim, approveClaim, declineClaim, myClaims, waiting, openListing } from "../lib/claims.js";
 import { guideFields, guideSlug, guideOut, resolveShops } from "../lib/guides.js";
 
 const MAX_B64 = 2400000;
@@ -75,7 +77,7 @@ async function claimInvites(user) {
 
 function shopFields(b) {
   const website = str(b.website, 200);
-  if (website && !/^https:\/\/[^\s]+$/.test(website)) throw new HttpError(400, "A website starts with https://");
+  if (!goodSite(website)) throw new HttpError(400, "A website starts with https://");
   const instagram = str(b.instagram, 31).replace(/^@/, "");
   if (instagram && !/^[A-Za-z0-9._]{1,30}$/.test(instagram)) throw new HttpError(400, "An Instagram name is letters, numbers, dots and underscores.");
   const num = (v, lo, hi) => (v === null || v === undefined || v === "" ? null : Number.isFinite(Number(v)) && Number(v) >= lo && Number(v) <= hi ? Number(v) : undefined);
@@ -86,7 +88,7 @@ function shopFields(b) {
   if (state && !/^[A-Z]{2}$/.test(state)) throw new HttpError(400, "Use the two-letter state.");
   return {
     name: oneLine(b.name, 80), city: oneLine(b.city, 60), state, lat, lon, website, instagram,
-    about: clean(b.about, 400), rivers,
+    phone: phone(b.phone), address: oneLine(b.address, 120), about: clean(b.about, 400), rivers,
   };
 }
 
@@ -229,7 +231,7 @@ async function read(req, op) {
     const invites = user.g && user.email
       ? await q("select i.id, s.name from shop_invites i join fly_shops s on s.id = i.shop_id where lower(i.email) = lower($1) and i.accepted_at is null", [user.email])
       : [];
-    return { admin, shops, invites, drafting: drafting() };
+    return { admin, shops, invites, drafting: drafting(), claims: await myClaims(user), ...(admin ? { waiting: await waiting() } : {}) };
   }
   if (op === "listings") {   // who may add or remove what on /shops, /guides and /news
     if (!isAdmin(user)) return { admin: false, mine: user.g ? await ownListings(user) : [] };
@@ -270,6 +272,11 @@ async function write(req, op) {
     else await restoreListing(kind, oneLine(b.name, 160));
     return { ok: true };
   }
+  if (op === "claim") return askClaim(user, ip, b);
+  if (op === "claim_approve" || op === "claim_decline") {
+    if (!isAdmin(user)) throw new HttpError(403, "Only the site admin can do that.");
+    return (op === "claim_approve" ? approveClaim : declineClaim)(str(b.id, 80));
+  }
   if (op === "shop_create") {
     if (!isAdmin(user)) throw new HttpError(403, "Only the site admin can list a shop.");
     const f = shopFields(b);
@@ -278,11 +285,11 @@ async function write(req, op) {
     if (slug.length < 3) slug += "-fly-shop";
     const [taken] = await q("select 1 as x from fly_shops where slug = $1", [slug]);
     if (taken) slug = `${slug.slice(0, 35)}-${newId("", 2)}`;
-    const id = newId("shp");
+    const id = newId("shp"), line = await openListing("shop", f.name);   // already in the directory: the page takes that line's place
     await q(
-      `insert into fly_shops (id, slug, name, city, state, lat, lon, website, instagram, about, rivers, managed, created_by, at)
-       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb, true, $12, $13)`,
-      [id, slug, f.name, f.city, f.state, f.lat, f.lon, f.website, f.instagram, f.about, JSON.stringify(f.rivers), user.id, now],
+      `insert into fly_shops (id, slug, name, city, state, lat, lon, website, instagram, about, rivers, managed, created_by, at, phone, address, listing)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb, true, $12, $13, $14, $15, $16)`,
+      [id, slug, f.name, f.city, f.state, f.lat, f.lon, f.website, f.instagram, f.about, JSON.stringify(f.rivers), user.id, now, f.phone || (line && line.phone) || "", f.address || (line && [line.address, line.zip].filter(Boolean).join(", ")) || "", line ? line.name : ""],
     );
     const email = str(b.owner_email, 120).toLowerCase();
     if (email) {
@@ -299,8 +306,8 @@ async function write(req, op) {
     const f = shopFields({ ...shop, ...b });
     if (f.name.length < 2) throw new HttpError(400, "Add the shop's name.");
     await q(
-      `update fly_shops set name = $2, city = $3, state = $4, lat = $5, lon = $6, website = $7, instagram = $8, about = $9, rivers = $10::jsonb where id = $1`,
-      [shop.id, f.name, f.city, f.state, f.lat, f.lon, f.website, f.instagram, f.about, JSON.stringify(f.rivers)],
+      `update fly_shops set name = $2, city = $3, state = $4, lat = $5, lon = $6, website = $7, instagram = $8, about = $9, rivers = $10::jsonb, phone = $11, address = $12 where id = $1`,
+      [shop.id, f.name, f.city, f.state, f.lat, f.lon, f.website, f.instagram, f.about, JSON.stringify(f.rivers), f.phone, f.address],
     );
     const [s] = await q("select * from fly_shops where id = $1", [shop.id]);
     return { shop: shopOut(s) };
@@ -391,7 +398,7 @@ async function write(req, op) {
   // ---------- guides: they add themselves ----------
   if (op === "guide_save") {
     if (!user.g) throw new HttpError(403, "Sign in with Google to list yourself as a guide. It keeps a profile tied to a real account you can get back into.");
-    const f = guideFields(b);
+    const f = guideFields(b), tel = b.phone === undefined ? null : phone(b.phone);
     if (f.name.length < 2) throw new HttpError(400, "Add your name or your outfit's name.");
     if (f.about.length < 20) throw new HttpError(400, "Say a little more about your trips: at least 20 letters.");
     if (!f.rivers.length && !f.waters) throw new HttpError(400, "Say where you guide: pick a river, or list your waters.");
@@ -405,17 +412,17 @@ async function write(req, op) {
     if (mine) {
       await q(
         `update guides set name = $2, city = $3, state = $4, lat = $5, lon = $6, website = $7, instagrams = $8::jsonb, about = $9,
-                rivers = $10::jsonb, waters = $11, trips = $12::jsonb, years = $13, credentials = $14, shops = $15::jsonb, updated = $16 where id = $1`,
-        [mine.id, f.name, f.city, f.state, f.lat, f.lon, f.website, JSON.stringify(f.instagrams), f.about, JSON.stringify(f.rivers), f.waters, JSON.stringify(f.trips), f.years, f.credentials, shopsJson, now],
+                rivers = $10::jsonb, waters = $11, trips = $12::jsonb, years = $13, credentials = $14, shops = $15::jsonb, updated = $16, phone = coalesce($17, phone) where id = $1`,
+        [mine.id, f.name, f.city, f.state, f.lat, f.lon, f.website, JSON.stringify(f.instagrams), f.about, JSON.stringify(f.rivers), f.waters, JSON.stringify(f.trips), f.years, f.credentials, shopsJson, now, tel],
       );
     } else {
       let slug = guideSlug(f.name);
       const [taken] = await q("select 1 as x from guides where slug = $1", [slug]);
       if (taken) slug = `${slug.slice(0, 35)}-${newId("", 2)}`;
       await q(
-        `insert into guides (id, slug, user_id, name, city, state, lat, lon, website, instagrams, about, rivers, waters, trips, years, credentials, shops, status, at, updated)
-         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11, $12::jsonb, $13, $14::jsonb, $15, $16, $17::jsonb, 'active', $18, $18)`,
-        [newId("gd"), slug, user.id, f.name, f.city, f.state, f.lat, f.lon, f.website, JSON.stringify(f.instagrams), f.about, JSON.stringify(f.rivers), f.waters, JSON.stringify(f.trips), f.years, f.credentials, shopsJson, now],
+        `insert into guides (id, slug, user_id, name, city, state, lat, lon, website, instagrams, about, rivers, waters, trips, years, credentials, shops, status, at, updated, phone)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11, $12::jsonb, $13, $14::jsonb, $15, $16, $17::jsonb, 'active', $18, $18, $19)`,
+        [newId("gd"), slug, user.id, f.name, f.city, f.state, f.lat, f.lon, f.website, JSON.stringify(f.instagrams), f.about, JSON.stringify(f.rivers), f.waters, JSON.stringify(f.trips), f.years, f.credentials, shopsJson, now, tel || ""],
       );
     }
     const [g] = await q("select * from guides where user_id = $1", [user.id]);

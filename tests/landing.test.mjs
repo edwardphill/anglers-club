@@ -64,7 +64,7 @@ ok("the river report tool page says what the tool does and why the photo is turn
 
 h = (await call({ kind: "forshops" })).body;
 assert.ok(h.includes('href="/river-report-tool"'), "the discoverability page links to the tool");
-assert.ok(/guarantee/i.test(h) && /by invitation/i.test(h) && h.includes('href="/llms.txt"') && h.includes('href="/shops"'));
+assert.ok(/guarantee/i.test(h) && /Is this your shop\?/i.test(h) && h.includes('href="/llms.txt"') && h.includes('href="/shops"'));
 assert.ok(h.includes("10 days"), "the 10-day window matches LIVE_DAYS");
 assert.ok(ld(h)["@graph"].some((x) => x["@type"] === "Service"));
 ok("the shop page promises no AI recommendations, says shops join by invitation, states the 10-day window, and carries Service data");

@@ -9,7 +9,7 @@
   async function call(body) {
     const a = window.FlyAuth.get(), h = { "Content-Type": "application/json" }; if (a) h.Authorization = "Bearer " + a.token;
     const r = await fetch("/api/shops" + (body ? "" : "?op=listings"), body ? { method: "POST", headers: h, body: JSON.stringify(body) } : { headers: h });
-    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Something went wrong. Try again."); return j;
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || "Something went wrong. Try again."), { status: r.status }); return j;
   }
   const reload = () => { const u = new URL(location.href); u.hash = ""; u.searchParams.set("v", Date.now()); location.replace(u); };
   async function act(body, btn) { btn.disabled = true; try { await call(body); reload(); } catch (e) { btn.disabled = false; alert(e.message); } }
@@ -38,7 +38,12 @@
     const err = el("p", "", { className: "ad-e" }); err.setAttribute("role", "alert");
     const row = el("div", null, { className: "ad-r" }), ok = el("button", "Add " + NAME[k], { type: "submit", className: "cta" }), no = el("button", "Cancel", { type: "button", className: "cta ghost", onclick: () => d.close() });
     row.append(ok, no); f.append(err, row); d.append(f); document.body.append(d); d.onclose = () => d.remove();
-    f.onsubmit = async (e) => { e.preventDefault(); ok.disabled = true; err.textContent = ""; try { await call({ op: "listing_add", kind: k, ...Object.fromEntries(new FormData(f)) }); flyTrack("listing_added", { kind: k }); reload(); } catch (x) { ok.disabled = false; err.textContent = x.message; } };
+    f.onsubmit = async (e) => { e.preventDefault(); ok.disabled = true; err.textContent = ""; try { await call({ op: "listing_add", kind: k, ...Object.fromEntries(new FormData(f)) }); flyTrack("listing_added", { kind: k }); reload(); } catch (x) {
+      ok.disabled = false; err.textContent = x.message;
+      // Already on the map: the owner goes on from here to asking for it.
+      const want = f.elements.name.value.trim().toLowerCase(), b = x.status === 409 && [...document.querySelectorAll("li [data-claim]")].find((n) => n.dataset.kind === k && n.dataset.claim.toLowerCase() === want);
+      if (b) err.append(" ", el("button", b.textContent, { type: "button", className: "cl", onclick: () => { d.close(); b.click(); } }));
+    } };
     d.showModal();
   }
   function draw() {
