@@ -48,6 +48,7 @@
     { "source": "/fly-board/:id", "destination": "/api/page?kind=boardpin&id=:id" },
     { "source": "/forum", "destination": "/api/page?kind=forum" },
     { "source": "/forum/c/:key", "destination": "/api/page?kind=forumcat&key=:key" },
+    { "source": "/forum/photo/:id", "destination": "/api/forum?on=forumphoto&photo=:id" },
     { "source": "/forum/t/:key", "destination": "/api/page?kind=forumthread&key=:key" },
     { "source": "/guides", "destination": "/api/page?kind=guides" },
     { "source": "/guides/:slug", "destination": "/api/page?kind=guide&slug=:slug" },
