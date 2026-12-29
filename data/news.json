@@ -1,5 +1,5 @@
 {
- "_about": "The news page (/news, lib/news.js). 'top' is the lead story and 'crossover' is fly fishing in national news, politics and essays, both picked by hand: [headline, address, source, day, or just the month if the day isn't known]. They stay until replaced. 'columns' is Edward's own section and always shows. 'feeds' are read about once an hour: [name, address, 'local' or '', words]; with words, only headlines containing one of them count, and river and fishing reports are always left out. A Google Alerts feed goes in the same list with 'press' in place of 'local', and joins the crossover section. 'stories' are regional picks and drop off after four months. Headlines an admin adds on the page are kept in the database (listings, kind news) and go on top.",
+ "_about": "The news page (/news, lib/news.js). 'top' is the lead story and 'crossover' is fly fishing in national news, politics and essays, both picked by hand: [headline, address, source, day, or just the month if the day isn't known]. 'crossover' stories drop off after five weeks; the lead stays 60 days, then the newest wider story takes over. 'columns' is Edward's own section and always shows. 'feeds' are read about once an hour: [name, address, 'local' or '', words]; with words, only headlines containing one of them count, and river and fishing reports are always left out. A Google Alerts feed goes in the same list with 'press' in place of 'local', and joins the crossover section. 'stories' are regional picks and drop off after five weeks. Headlines an admin adds on the page are kept in the database (listings, kind news) and go on top.",
  "top": [
   "Prestigious Traver Award nearly hijacked by AI",
   "https://www.hatchmag.com/articles/prestigious-traver-award-nearly-hijacked-ai/7716344",
@@ -8,52 +8,28 @@
  ],
  "crossover": [
   [
+   "US Supreme Court Denies Landowner Challenge to Popular New Mexico Stream Access Law",
+   "https://fieldandstream.com/stories/conservation/fishing-conservation/new-mexico-stream-access",
+   "Field & Stream",
+   "2026-12-15"
+  ],
+  [
    "Congress sends America the Beautiful Act to president's desk",
    "https://www.trcp.org/2026/12/17/congress-sends-bipartisan-america-the-beautiful-act-to-presidents-desk/",
-   "Theodore Roosevelt Conservation Partnership",
+   "TRCP",
    "2026-12-17"
   ],
   [
-   "Misreading America",
-   "https://drakemag.com/misreading-america/",
-   "The Drake",
-   "2026-11-15"
+   "Federal Judge Blocks Pebble Mine, Another Win for Alaska's Bristol Bay",
+   "https://flylordsmag.com/federal-judge-blocks-pebble-mine-another-win-for-alaskas-bristol-bay/",
+   "Flylords",
+   "2026-12-15"
   ],
   [
-   "A.I. wins fly fishing writing contest",
-   "https://www.thewaterwire.com/features/2026/11/ai-wins-fly-fishing-writing-contest/",
-   "Water Wire",
-   "2026-11"
-  ],
-  [
-   "Fly Fishing and Your Uncles, John",
-   "https://www.harvardadvocate.org/content/fly-fishing-and-your-uncles-john",
-   "The Harvard Advocate",
-   "2026-10"
-  ],
-  [
-   "Trump signs orders expanding American hunting, fishing opportunities",
-   "https://www.deseret.com/environment/2026/09/18/trump-expands-american-hunting-and-fishing/",
-   "Deseret News",
-   "2026-09-18"
-  ],
-  [
-   "Learning to Fly",
-   "https://www.magzter.com/stories/newspaper/The-Wall-Street-Journal/LEARNING-TO-FLY",
-   "The Wall Street Journal",
-   "2026-07-11"
-  ],
-  [
-   "Maine fly-fishing-only lawsuit heads to state Supreme Court",
-   "https://www.flyfisherman.com/editorial/fly-fisherman-news-briefs-050126/550250",
-   "Fly Fisherman",
-   "2026-05-01"
-  ],
-  [
-   "The Filthy Rich Love to Fish",
-   "https://airmail.news/issues/2026-4-25/the-filthy-rich-love-to-fish",
-   "Air Mail",
-   "2026-04-25"
+   "AI in fly fishing media is part of the enshittification of absolutely everything",
+   "https://www.hatchmag.com/articles/ai-fly-fishing-media-part-enshittification-absolutely/7716352",
+   "Hatch Magazine",
+   "2026-12-09"
   ]
  ],
  "columns": [
@@ -136,18 +112,6 @@
    "https://www.chattanoogan.com/2026/12/4/526932/TWRA-News-Preview-Of-Fishing.aspx",
    "Chattanoogan",
    "2026-12-04"
-  ],
-  [
-   "TWRA stocks 75,000 trout this winter",
-   "https://thelynchburgtimes.com/twra-stocks-75000-trout-this-winter/",
-   "The Lynchburg Times",
-   "2026-11-25"
-  ],
-  [
-   "Western North Carolina delayed harvest season",
-   "https://coastalanglermag.com/come-back-to-the-streams-western-north-carolina-invites-anglers-to-the-delayed-harvest-season/",
-   "Coastal Angler",
-   "2026-11-03"
   ]
  ],
  "links": {
@@ -161,28 +125,8 @@
     "https://drakemag.com/"
    ],
    [
-    "MidCurrent",
-    "https://midcurrent.com/"
-   ],
-   [
-    "Smoky Mountain News Outdoors",
-    "https://smokymountainnews.com/outdoors"
-   ],
-   [
-    "Flylords",
-    "https://flylordsmag.com/"
-   ],
-   [
-    "Carolina Sportsman, western NC",
-    "https://www.carolinasportsman.com/tag/western-nc/"
-   ],
-   [
     "Times Free Press Outdoors",
     "https://www.timesfreepress.com/categories/news-sports/outdoors/"
-   ],
-   [
-    "Garden & Gun: The Other Montana, on the South Holston",
-    "https://gardenandgun.com/feature/the-other-montana/"
    ]
   ],
   "YouTube": [
@@ -201,18 +145,6 @@
    [
     "Mad River Outfitters",
     "https://www.youtube.com/c/Madriveroutfitters"
-   ],
-   [
-    "Flylords",
-    "https://www.youtube.com/c/FlylordsMedia"
-   ],
-   [
-    "Southeast Fly Shop Tour",
-    "https://flylordsmag.com/southeast-fly-shop-tour-all-episodes-live-on-youtube/"
-   ],
-   [
-    "Goth Babe and Wild Fly on the Oregon coast",
-    "https://venturingangler.com/2023/10/15/video-fly-fishing-and-surfing-the-oregon-coast/"
    ]
   ],
   "Podcasts": [
@@ -227,10 +159,6 @@
    [
     "Trout Wrangler, North Carolina",
     "https://directory.libsyn.com/shows/view/id/a7a39daa-4996-4b86-8372-b2c98a85de4b"
-   ],
-   [
-    "The Wild Fly Podcast",
-    "https://buzzsprout.com/1471006/episodes"
    ]
   ],
   "Guides": [

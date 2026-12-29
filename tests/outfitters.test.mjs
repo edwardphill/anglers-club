@@ -38,9 +38,10 @@ assert.deepEqual(parseFeed(xml, "A", now).map((x) => [x.title, x.url]), [["Trout
 assert.equal(parseFeed(xml.replace("Trout &amp; <b>Dams</b>", "Georgia Fishing Report: December 18, 2026"), "A", now).length, 0);
 const got = await headlines(now, async (u) => { if (/drake/.test(u)) return { ok: true, text: async () => xml }; throw new Error("down"); });
 assert.equal(got.length, 1);
-let np = newsPage({ base: "https://t.example", added: [], feed: got });
+let np = newsPage({ base: "https://t.example", added: [], feed: got, now });
 assert.ok(/nw-top"[^>]*><a href="https:\/\/www\.hatchmag\.com[^>]*>Prestigious Traver/.test(np) && np.includes("Edward Hill in the Times Free Press") && np.includes("Shoulder season") && !/fishing report</i.test(np) && np.includes("Trout &amp; Dams") && np.includes("@FifthDayFlyFishing"));
-np = newsPage({ base: "https://t.example", added: [{ name: "Big <news>", website: "https://b.example/" }], feed: got }); assert.ok(np.includes('data-listing="Big &lt;news&gt;"'));
+np = newsPage({ base: "https://t.example", added: [{ name: "Big <news>", website: "https://b.example/" }], feed: got, now }); assert.ok(np.includes('data-listing="Big &lt;news&gt;"'));
+np = newsPage({ base: "https://t.example", feed: [], now: now + 90 * 864e5 }); assert.ok(!np.includes("Traver") && !np.includes("wider news") && np.includes("Shoulder season"));
 ok("the news page shows titles and links only, drops old and unsafe items, survives a feed being down, and puts an added headline on top");
 
 // ---- adding and removing, against a real database ----
