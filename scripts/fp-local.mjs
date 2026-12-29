@@ -52,6 +52,9 @@ function mergeData(DATA, local) {
     for (const k of ["name", "label", "region", "water_type", "place", "lat", "lon"]) if (r[k] !== undefined) rec[k] = r[k];
     const notes = (r.hatch_notes || []).concat(r.hatch_notes_add || []).map((n) => note(n, where));
     rec.hatch_notes = (base.hatch_notes || []).concat(notes);
+    // A river whose own sourced notes give a hatch a different season from the regional chart.
+    if (r.season) for (const [food, spec] of Object.entries(r.season)) if (!DATA.foods[food] || !(spec.peak || []).concat(spec.on || []).every((m) => m >= 1 && m <= 12)) throw new Error(`fp-local: bad season for ${food} in ${where}`);
+    if (r.season) rec.season = r.season;
     if (r.facts) rec.facts = r.facts.map((f) => { const x = ref(f.ref, where); return { text: f.text, source: x.site, url: x.url }; });
     if (r.plan) { rec.plan = plan(r.plan, where); covers(rec.plan, where); }
     DATA.rivers[id] = rec;
@@ -97,7 +100,7 @@ const ENGINE = String.raw`
     const top = surfaceFoods(foods), month = MONTHS[cond.month - 1];
     const solid = top.filter(f => !NARROW_WINDOW.includes(f.id)), narrow = top.filter(f => NARROW_WINDOW.includes(f.id));
     const s = solid.length ? solid[0].a : 0, n = narrow.length ? narrow[0].a : 0, best = Math.max(s, n);
-    const names = top.slice(0, 2).map(f => f.name.toLowerCase()).join(" and ");
+    const names = top.filter((f, i) => !i || f.a >= DRY_MAYBE).slice(0, 2).map(f => f.name.toLowerCase()).join(" and ");
     if (s >= DRY_YES) return { verdict: "yes", text: names.charAt(0).toUpperCase() + names.slice(1) + " are on the surface in " + month + ".", a: s };
     if (best >= DRY_MAYBE) return { verdict: "hatch-only", text: "Surface food is only partly on in " + month + " (" + names + "). Tie on a dry only when you see fish rising; otherwise fish under the surface.", a: best };
     return { verdict: "no", text: "Nothing on the hatch chart is reliably on the surface in " + month + " at this water temperature. Fish under the surface and leave the dries in the box.", a: best };
@@ -205,6 +208,41 @@ const BORROWED = String.raw`  function citeBlock(f) {
     return '<p class="cites-borrowed">No ' + esc(r.name) + ' reports are in the Fly Picker yet. These come from ' + esc(places.join(" and ")) + ', other waters in the same region.</p>' + html;
   }`;
 
+/* ---------- 2a. a river's own reports move the ranking ---------- */
+// The hatch chart is regional, so without this every southern river got the same list. Reports from the river
+// itself, within a month of the date, add to the foods they name and lift the flies they name. Same month counts
+// more than the month either side, newer more than older, and a few reports count less than many.
+// The weights were picked by predicting each dated report from the ones before it (scripts/fp-check.mjs).
+const EVIDENCE = `
+  const EV = { food: 0.8, fly: 4, thin: 2, near: 0.6, halfLife: 4 };
+  function riverEvidence(cond) {
+    const none = { total: 0, foods: {}, flies: {}, counts: {}, n: 0 };
+    if (!cond.river) return none;
+    const at = Date.parse(cond.date || new Date().toISOString().slice(0, 10)), found = [];
+    for (const s of DATA.sources.sources) {
+      if (s.place !== cond.river || (cond.before && s.date >= cond.before)) continue;
+      const d = Math.abs(Number(s.date.slice(5, 7)) - cond.month) % 12, away = Math.min(d, 12 - d);
+      if (away > 1) continue;
+      const years = Math.max(0, (at - Date.parse(s.date)) / 31557600000);
+      found.push([s, (away ? EV.near : 1) * Math.pow(0.5, years / EV.halfLife)]);
+    }
+    if (!found.length) return none;
+    const total = found.reduce((t, f) => t + f[1], 0) + EV.thin, foods = {}, flies = {}, counts = {};
+    for (const [s, w] of found) {
+      const f = {}, y = {};
+      for (const p of s.picks) for (const t of p.match) {
+        if (DATA.flies[t]) {
+          y[t] = 1;
+          for (const [food, m] of DATA.flies[t].imitates) if (m >= 0.8) f[food] = Math.max(f[food] || 0, m / p.match.length);
+        } else for (const term of t.split(" ")) if (term.startsWith("food:")) f[term.slice(5)] = 1;
+      }
+      for (const k of Object.keys(f)) foods[k] = (foods[k] || 0) + w * f[k] / total;
+      for (const k of Object.keys(y)) { flies[k] = (flies[k] || 0) + w / total; counts[k] = (counts[k] || 0) + 1; }
+    }
+    return { foods, flies, counts, n: found.length };
+  }
+`;
+
 function patchScripts(text, local) {
   // data
   const lines = text.split("\n");
@@ -215,6 +253,24 @@ function patchScripts(text, local) {
   let out = lines.join("\n");
 
   // engine
+  // a river can carry its own season for a hatch (rivers.<id>.season in fp-local.json)
+  const own = "((DATA.rivers[RIVER] || {}).season || {})[food.id] || ";
+  out = swap(out, "  function seasonLevel(food, region, month) {\n    const spec = seasonSpec(food, region);", "  function seasonLevel(food, region, month, river) {\n    const spec = " + own.replace("RIVER", "river") + "seasonSpec(food, region);", "seasonLevel()");
+  out = swap(out, "seasonLevel(food, cond.region, cond.month)", "seasonLevel(food, cond.region, cond.month, cond.river)", "seasonLevel call");
+  out = swap(out, "      const spec = seasonSpec(food, cond.region);", "      const spec = " + own.replace("RIVER", "cond.river") + "seasonSpec(food, cond.region);", "hatching() season");
+  out = swap(out, "  function hatchChart(region, waterType) {", "  function hatchChart(region, waterType, river) {", "hatchChart()");
+  out = swap(out, "      const spec = seasonSpec(food, region);\n      if", "      const spec = " + own.replace("RIVER", "river") + "seasonSpec(food, region);\n      if", "hatchChart() season");
+  out = swap(out, "FP.hatchChart(cond.region, cond.water_type)", "FP.hatchChart(cond.region, cond.water_type, cond.river)", "hatchChart call");
+  out = swap(out, "  function activeFoods(cond) {", EVIDENCE + "\n  function activeFoods(cond) {", "activeFoods()");
+  out = swap(out, "      if (act > 0) out[fid] = [act, notes];\n    }\n    return out;",
+    "      const said = food.water[cond.water_type] > 0 ? ev.foods[fid] || 0 : 0;\n" +
+    "      if (said >= 0.15 && !(act > 0)) notes.push(\"on this river's own reports at this time of year\");\n" +
+    "      if (act + EV.food * said > 0) out[fid] = [act + EV.food * said, notes];\n    }\n    return out;", "activeFoods() body");
+  out = swap(out, "    const temp = resolvedTemp(cond);\n    const out = {};", "    const temp = resolvedTemp(cond), ev = riverEvidence(cond);\n    const out = {};", "activeFoods() start");
+  out = swap(out, "  function scoreFlies(cond, foods) {\n    const results = [];", "  function scoreFlies(cond, foods) {\n    const results = [], ev = riverEvidence(cond);", "scoreFlies()");
+  out = swap(out, "      score *= boost;\n", "      score *= boost * (1 + EV.fly * (ev.flies[fly.id] || 0));\n", "fly boost");
+  out = swap(out, "      results.push({\n        _raw: score,", "      if (ev.counts[fly.id]) reason += `; named in ${ev.counts[fly.id]} of ${ev.n} ${DATA.rivers[cond.river].name} report${ev.n === 1 ? \"\" : \"s\"} from this time of year`;\n      results.push({\n        _raw: score,", "results.push");
+  out = swap(out, "      month: d.getMonth() + 1,\n", "      month: d.getMonth() + 1, river: river ? req.river : null, date: req.date || null, before: req.before || null,\n", "conditions()");
   out = swap(out, "  return { recommend, citations, conditions, scoreFlies, activeFoods, foodShares, resolvedTemp, hatching, hatchChart, MONTHS };",
     ENGINE + "\n  return { recommend, citations, conditions, scoreFlies, activeFoods, foodShares, resolvedTemp, hatching, hatchChart, advise, driesCall, MONTHS };", "engine return");
 

@@ -4,6 +4,641 @@
   {
    "place": "south_holston",
    "region": "south",
+   "date": "2026-12-13",
+   "kind": "report",
+   "site": "southholstonangler.com",
+   "url": "https://www.southholstonangler.com/december-2026-south-holston-and-watauga-river-fishing-report",
+   "picks": [
+    {
+     "said": "glo bug",
+     "match": [
+      "glo_bug"
+     ],
+     "named": true
+    },
+    {
+     "said": "sucker spawn",
+     "match": [
+      "sucker_spawn"
+     ],
+     "named": true
+    },
+    {
+     "said": "zebra midge",
+     "match": [
+      "zebra_midge"
+     ],
+     "named": true
+    },
+    {
+     "said": "mayhem midge",
+     "match": [
+      "food:midge family:nymph"
+     ],
+     "named": false
+    },
+    {
+     "said": "bwo split case",
+     "match": [
+      "split_case_bwo"
+     ],
+     "named": true
+    },
+    {
+     "said": "sulphur comparadun",
+     "match": [
+      "sulfur_comparadun"
+     ],
+     "named": true
+    },
+    {
+     "said": "bwo comparadun",
+     "match": [
+      "bwo_comparadun"
+     ],
+     "named": true
+    }
+   ]
+  },
+  {
+   "place": "watauga",
+   "region": "south",
+   "date": "2026-12-13",
+   "kind": "report",
+   "site": "southholstonangler.com",
+   "url": "https://www.southholstonangler.com/december-2026-south-holston-and-watauga-river-fishing-report",
+   "picks": [
+    {
+     "said": "glo bug",
+     "match": [
+      "glo_bug"
+     ],
+     "named": true
+    },
+    {
+     "said": "sucker spawn",
+     "match": [
+      "sucker_spawn"
+     ],
+     "named": true
+    },
+    {
+     "said": "zebra midge",
+     "match": [
+      "zebra_midge"
+     ],
+     "named": true
+    },
+    {
+     "said": "bwo split case",
+     "match": [
+      "split_case_bwo"
+     ],
+     "named": true
+    },
+    {
+     "said": "rainbow warrior",
+     "match": [
+      "rainbow_warrior"
+     ],
+     "named": true
+    },
+    {
+     "said": "perdigon",
+     "match": [
+      "perdigon"
+     ],
+     "named": true
+    }
+   ]
+  },
+  {
+   "place": "toccoa",
+   "region": "south",
+   "date": "2026-12-07",
+   "kind": "report",
+   "site": "cohuttafishingco.com",
+   "url": "https://cohuttafishingco.com/toccoa-river-fishing-report-upper-delayed-harvest-and-lower-toccoa-fly-picks/",
+   "picks": [
+    {
+     "said": "pat's rubber legs",
+     "match": [
+      "pats_rubber_legs"
+     ],
+     "named": true
+    },
+    {
+     "said": "eggs",
+     "match": [
+      "food:egg"
+     ],
+     "named": false
+    },
+    {
+     "said": "flashback pheasant tail",
+     "match": [
+      "flashback_pheasant_tail"
+     ],
+     "named": true
+    },
+    {
+     "said": "parachute adams",
+     "match": [
+      "parachute_adams"
+     ],
+     "named": true
+    },
+    {
+     "said": "yellow dungeon",
+     "match": [
+      "sex_dungeon",
+      "mini_dungeon"
+     ],
+     "named": true
+    },
+    {
+     "said": "sparkle minnow",
+     "match": [
+      "sparkle_minnow"
+     ],
+     "named": true
+    }
+   ]
+  },
+  {
+   "place": "south_holston",
+   "region": "south",
+   "date": "2026-11-19",
+   "kind": "report",
+   "site": "duesouthoutfitters.com",
+   "url": "https://duesouthoutfitters.com/western-north-carolina-east-tennessee-fly-fishing-report-november/",
+   "picks": [
+    {
+     "said": "egg pattern",
+     "match": [
+      "food:egg"
+     ],
+     "named": false
+    },
+    {
+     "said": "zebra midge",
+     "match": [
+      "zebra_midge"
+     ],
+     "named": true
+    },
+    {
+     "said": "scuds",
+     "match": [
+      "food:scud"
+     ],
+     "named": false
+    },
+    {
+     "said": "perdigon",
+     "match": [
+      "perdigon"
+     ],
+     "named": true
+    },
+    {
+     "said": "sulphur dry",
+     "match": [
+      "food:sulfur family:dry"
+     ],
+     "named": false
+    },
+    {
+     "said": "bwo dry",
+     "match": [
+      "food:bwo family:dry"
+     ],
+     "named": false
+    },
+    {
+     "said": "frenchie",
+     "match": [
+      "frenchie"
+     ],
+     "named": true
+    }
+   ]
+  },
+  {
+   "place": "watauga",
+   "region": "south",
+   "date": "2026-11-19",
+   "kind": "report",
+   "site": "duesouthoutfitters.com",
+   "url": "https://duesouthoutfitters.com/western-north-carolina-east-tennessee-fly-fishing-report-november/",
+   "picks": [
+    {
+     "said": "egg pattern",
+     "match": [
+      "food:egg"
+     ],
+     "named": false
+    },
+    {
+     "said": "zebra midge",
+     "match": [
+      "zebra_midge"
+     ],
+     "named": true
+    },
+    {
+     "said": "scuds",
+     "match": [
+      "food:scud"
+     ],
+     "named": false
+    },
+    {
+     "said": "perdigon",
+     "match": [
+      "perdigon"
+     ],
+     "named": true
+    },
+    {
+     "said": "sulphur dry",
+     "match": [
+      "food:sulfur family:dry"
+     ],
+     "named": false
+    },
+    {
+     "said": "bwo dry",
+     "match": [
+      "food:bwo family:dry"
+     ],
+     "named": false
+    },
+    {
+     "said": "frenchie",
+     "match": [
+      "frenchie"
+     ],
+     "named": true
+    }
+   ]
+  },
+  {
+   "place": "south_holston",
+   "region": "south",
+   "date": "2026-11-04",
+   "kind": "report",
+   "site": "theflyboxtn.com",
+   "url": "https://www.theflyboxtn.com/riverreports/october-south-holston-watauga-fishing-report",
+   "picks": [
+    {
+     "said": "donnie's quill body",
+     "match": [
+      "sulfur_nymph"
+     ],
+     "named": true
+    },
+    {
+     "said": "donnie's soho midge",
+     "match": [
+      "food:midge family:nymph"
+     ],
+     "named": false
+    },
+    {
+     "said": "weiss dark",
+     "match": [
+      "family:nymph !food:midge !food:worm !food:egg"
+     ],
+     "named": false
+    },
+    {
+     "said": "gut sack sow bug",
+     "match": [
+      "food:sowbug"
+     ],
+     "named": false
+    },
+    {
+     "said": "cdc pheasant tail",
+     "match": [
+      "pheasant_tail"
+     ],
+     "named": true
+    },
+    {
+     "said": "split case",
+     "match": [
+      "split_case_pmd",
+      "split_case_bwo"
+     ],
+     "named": true
+    },
+    {
+     "said": "olive midge",
+     "match": [
+      "food:midge family:nymph"
+     ],
+     "named": false
+    },
+    {
+     "said": "birchell's hatch midge",
+     "match": [
+      "food:midge family:dry",
+      "food:midge family:emerger"
+     ],
+     "named": false
+    },
+    {
+     "said": "sulphur cdc comparadun",
+     "match": [
+      "sulfur_comparadun"
+     ],
+     "named": true
+    },
+    {
+     "said": "sulphur deer hair comparadun",
+     "match": [
+      "sulfur_comparadun"
+     ],
+     "named": true
+    },
+    {
+     "said": "sulphur puff daddy",
+     "match": [
+      "food:sulfur family:dry"
+     ],
+     "named": false
+    }
+   ]
+  },
+  {
+   "place": "watauga",
+   "region": "south",
+   "date": "2026-11-04",
+   "kind": "report",
+   "site": "theflyboxtn.com",
+   "url": "https://www.theflyboxtn.com/riverreports/october-south-holston-watauga-fishing-report",
+   "picks": [
+    {
+     "said": "taco egg",
+     "match": [
+      "food:egg"
+     ],
+     "named": false
+    },
+    {
+     "said": "pt frenchie",
+     "match": [
+      "frenchie"
+     ],
+     "named": true
+    },
+    {
+     "said": "weiss dark",
+     "match": [
+      "family:nymph !food:midge !food:worm !food:egg"
+     ],
+     "named": false
+    },
+    {
+     "said": "weiss light",
+     "match": [
+      "family:nymph !food:midge !food:worm !food:egg"
+     ],
+     "named": false
+    },
+    {
+     "said": "caddis pupa",
+     "match": [
+      "food:caddis family:nymph"
+     ],
+     "named": false
+    },
+    {
+     "said": "chubby chernobyl",
+     "match": [
+      "chubby_chernobyl"
+     ],
+     "named": true
+    },
+    {
+     "said": "sulphur sparkle dun",
+     "match": [
+      "sulfur_sparkle_dun"
+     ],
+     "named": true
+    },
+    {
+     "said": "sulphur puff daddy",
+     "match": [
+      "food:sulfur family:dry"
+     ],
+     "named": false
+    }
+   ]
+  },
+  {
+   "place": "toccoa",
+   "region": "south",
+   "date": "2026-11-02",
+   "kind": "report",
+   "site": "cohuttafishingco.com",
+   "url": "https://cohuttafishingco.com/blue-ridge-fly-fishing-report-toccoa-tailwater-improving-fall-caddis-hatches-cooler-creek-conditions/",
+   "picks": [
+    {
+     "said": "holy grail",
+     "match": [
+      "holy_grail"
+     ],
+     "named": true
+    },
+    {
+     "said": "swing caddis",
+     "match": [
+      "food:caddis"
+     ],
+     "named": false
+    },
+    {
+     "said": "soft hackles",
+     "match": [
+      "family:wet"
+     ],
+     "named": false
+    },
+    {
+     "said": "pheasant tail",
+     "match": [
+      "pheasant_tail"
+     ],
+     "named": true
+    },
+    {
+     "said": "hare's ear",
+     "match": [
+      "hares_ear"
+     ],
+     "named": true
+    },
+    {
+     "said": "blowtorch",
+     "match": [
+      "blowtorch"
+     ],
+     "named": true
+    },
+    {
+     "said": "pt soft hackle",
+     "match": [
+      "pt_soft_hackle"
+     ],
+     "named": true
+    }
+   ]
+  },
+  {
+   "place": "south_holston",
+   "region": "south",
+   "date": "2026-10-17",
+   "kind": "report",
+   "site": "southholstonangler.com",
+   "url": "https://www.southholstonangler.com/october-2026-south-holston-and-watauga-river-fishing-report",
+   "picks": [
+    {
+     "said": "zebra midge",
+     "match": [
+      "zebra_midge"
+     ],
+     "named": true
+    },
+    {
+     "said": "rod's bwo nymph",
+     "match": [
+      "food:bwo family:nymph"
+     ],
+     "named": false
+    },
+    {
+     "said": "bwo split case",
+     "match": [
+      "split_case_bwo"
+     ],
+     "named": true
+    },
+    {
+     "said": "weiss perdigon",
+     "match": [
+      "perdigon"
+     ],
+     "named": true
+    },
+    {
+     "said": "tailwater scud",
+     "match": [
+      "food:scud"
+     ],
+     "named": false
+    },
+    {
+     "said": "sulphur split case",
+     "match": [
+      "food:sulfur family:nymph"
+     ],
+     "named": false
+    },
+    {
+     "said": "sulphur comparadun",
+     "match": [
+      "sulfur_comparadun"
+     ],
+     "named": true
+    },
+    {
+     "said": "bwo comparadun",
+     "match": [
+      "bwo_comparadun"
+     ],
+     "named": true
+    },
+    {
+     "said": "sulphur puff daddy",
+     "match": [
+      "food:sulfur family:dry"
+     ],
+     "named": false
+    }
+   ]
+  },
+  {
+   "place": "watauga",
+   "region": "south",
+   "date": "2026-10-17",
+   "kind": "report",
+   "site": "southholstonangler.com",
+   "url": "https://www.southholstonangler.com/october-2026-south-holston-and-watauga-river-fishing-report",
+   "picks": [
+    {
+     "said": "zebra midge",
+     "match": [
+      "zebra_midge"
+     ],
+     "named": true
+    },
+    {
+     "said": "mayhem midge",
+     "match": [
+      "food:midge family:nymph"
+     ],
+     "named": false
+    },
+    {
+     "said": "rod's bwo nymph",
+     "match": [
+      "food:bwo family:nymph"
+     ],
+     "named": false
+    },
+    {
+     "said": "bwo split case",
+     "match": [
+      "split_case_bwo"
+     ],
+     "named": true
+    },
+    {
+     "said": "weiss perdigon",
+     "match": [
+      "perdigon"
+     ],
+     "named": true
+    },
+    {
+     "said": "elk hair caddis",
+     "match": [
+      "elk_hair_caddis"
+     ],
+     "named": true
+    },
+    {
+     "said": "chubby chernobyl",
+     "match": [
+      "chubby_chernobyl"
+     ],
+     "named": true
+    },
+    {
+     "said": "glo bug",
+     "match": [
+      "glo_bug"
+     ],
+     "named": true
+    }
+   ]
+  },
+  {
+   "place": "south_holston",
+   "region": "south",
    "date": "2026-10-07",
    "kind": "report",
    "site": "theflyboxtn.com",
@@ -171,6 +806,82 @@
      "said": "sulphur puff daddy",
      "match": [
       "food:sulfur family:dry"
+     ],
+     "named": false
+    }
+   ]
+  },
+  {
+   "place": "south_holston",
+   "region": "south",
+   "date": "2026-09-18",
+   "kind": "report",
+   "site": "southholstonangler.com",
+   "url": "https://www.southholstonangler.com/september-2026-south-holston-and-watauga-river-fishing-report",
+   "picks": [
+    {
+     "said": "zebra midge",
+     "match": [
+      "zebra_midge"
+     ],
+     "named": true
+    },
+    {
+     "said": "bwo split case nymph",
+     "match": [
+      "split_case_bwo"
+     ],
+     "named": true
+    },
+    {
+     "said": "skinny nelson",
+     "match": [
+      "family:nymph !food:midge !food:worm !food:egg"
+     ],
+     "named": false
+    },
+    {
+     "said": "sulphur comparadun",
+     "match": [
+      "sulfur_comparadun"
+     ],
+     "named": true
+    },
+    {
+     "said": "sulphur puff daddy",
+     "match": [
+      "food:sulfur family:dry"
+     ],
+     "named": false
+    }
+   ]
+  },
+  {
+   "place": "watauga",
+   "region": "south",
+   "date": "2026-09-18",
+   "kind": "report",
+   "site": "southholstonangler.com",
+   "url": "https://www.southholstonangler.com/september-2026-south-holston-and-watauga-river-fishing-report",
+   "picks": [
+    {
+     "said": "zebra midge",
+     "match": [
+      "zebra_midge"
+     ],
+     "named": true
+    },
+    {
+     "said": "bwo nymphs",
+     "match": [
+      "food:bwo family:nymph"
+     ],
+     "named": false
+    },
+    {
+     "said": "caddis pupa",
+     "match": [
+      "food:caddis family:nymph"
      ],
      "named": false
     }
@@ -701,6 +1412,30 @@
      "said": "chubby chernobyl",
      "match": [
       "chubby_chernobyl"
+     ],
+     "named": true
+    }
+   ]
+  },
+  {
+   "place": "toccoa",
+   "region": "south",
+   "date": "2026-07-31",
+   "kind": "report",
+   "site": "cohuttafishingco.com",
+   "url": "https://cohuttafishingco.com/blue-ridge-ga-fly-fishing-report-dry-fly-action-on-the-toccoa-and-summer-creek-tactics/",
+   "picks": [
+    {
+     "said": "elk hair caddis",
+     "match": [
+      "elk_hair_caddis"
+     ],
+     "named": true
+    },
+    {
+     "said": "sulphur comparadun",
+     "match": [
+      "sulfur_comparadun"
      ],
      "named": true
     }
@@ -1722,6 +2457,44 @@
       "food:leech"
      ],
      "named": false
+    }
+   ]
+  },
+  {
+   "place": "toccoa",
+   "region": "south",
+   "date": "2026-02-02",
+   "kind": "report",
+   "site": "cohuttafishingco.com",
+   "url": "https://cohuttafishingco.com/best-flies-right-now-on-the-toccoa-river-fishing-report/",
+   "picks": [
+    {
+     "said": "eggs",
+     "match": [
+      "food:egg"
+     ],
+     "named": false
+    },
+    {
+     "said": "flashback hare's ear",
+     "match": [
+      "flashback_hare_s_ear"
+     ],
+     "named": true
+    },
+    {
+     "said": "flashback pheasant tail",
+     "match": [
+      "flashback_pheasant_tail"
+     ],
+     "named": true
+    },
+    {
+     "said": "pat's rubber legs",
+     "match": [
+      "pats_rubber_legs"
+     ],
+     "named": true
     }
    ]
   },

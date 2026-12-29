@@ -16,7 +16,7 @@ const read = (p) => readFileSync(join(root, p), "utf8");
 // applied here so a resync does not drop them. Everything below uses the patched text.
 const FP = applyLocal({ scripts: read("src/flypicker/scripts.html"), template: read("src/flypicker/template.html") });
 
-for (const [from, to] of [['"Demo · hatch-chart rules"', '"Hatch charts and reports"'], ["This demo runs the hatch-chart rules in your browser: ", "Picks come from hatch charts and dated reports: "]]) {
+for (const [from, to] of [['"Demo · hatch-chart rules"', '"Hatch charts and reports"'], ["Report links cover Tennessee tailwaters and Maine so far, so this water has none yet.", "We have no dated reports for this water yet."], ["This demo runs the hatch-chart rules in your browser: ", "Picks come from hatch charts and dated reports: "]]) {
   if (FP.scripts.split(from).length !== 2) throw new Error("Fly Picker text changed: " + from);
   FP.scripts = FP.scripts.replace(from, () => to);
 }

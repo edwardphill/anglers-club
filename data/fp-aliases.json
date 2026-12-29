@@ -60,6 +60,9 @@
   "bwo puff daddy": [
    "food:bwo family:dry"
   ],
+  "bwo split case": [
+   "split_case_bwo"
+  ],
   "bwo split case nymph": [
    "split_case_bwo"
   ],
@@ -69,8 +72,14 @@
   "caddis nymph": [
    "food:caddis family:nymph"
   ],
+  "caddis pupa": [
+   "food:caddis family:nymph"
+  ],
   "cdc emerger": [
    "family:emerger"
+  ],
+  "cdc pheasant tail": [
+   "pheasant_tail"
   ],
   "cdc pheasant tail jig": [
    "jig_pheasant_tail"
@@ -109,9 +118,15 @@
   "donnie's quill body": [
    "sulfur_nymph"
   ],
+  "donnie's soho midge": [
+   "food:midge family:nymph"
+  ],
   "dungeon": [
    "sex_dungeon",
    "mini_dungeon"
+  ],
+  "egg pattern": [
+   "food:egg"
   ],
   "eggs": [
    "food:egg"
@@ -127,6 +142,9 @@
   ],
   "gold kreelex": [
    "kreelex"
+  ],
+  "gut sack sow bug": [
+   "food:sowbug"
   ],
   "hair-winged drake": [
    "family:dry"
@@ -169,6 +187,9 @@
   ],
   "mayfly dries": [
    "family:dry"
+  ],
+  "mayhem midge": [
+   "food:midge family:nymph"
   ],
   "micro eggs": [
    "food:egg"
@@ -287,7 +308,16 @@
   "rosa's pt": [
    "pheasant_tail"
   ],
+  "scuds": [
+   "food:scud"
+  ],
+  "skinny nelson": [
+   "nymphs"
+  ],
   "soft hackle baetis": [
+   "family:wet"
+  ],
+  "soft hackles": [
    "family:wet"
   ],
   "solitude baetis nymph": [
@@ -339,8 +369,20 @@
   "sulphur sparkle dun": [
    "sulfur_sparkle_dun"
   ],
+  "sulphur split case": [
+   "food:sulfur family:nymph"
+  ],
+  "swing caddis": [
+   "food:caddis"
+  ],
   "swisher's caddis": [
    "family:dry food:caddis"
+  ],
+  "taco egg": [
+   "food:egg"
+  ],
+  "tailwater scud": [
+   "food:scud"
   ],
   "trude": [
    "lime_trude",
@@ -361,7 +403,14 @@
   "weiss light": [
    "nymphs"
   ],
+  "weiss perdigon": [
+   "perdigon"
+  ],
   "white dungeon": [
+   "sex_dungeon",
+   "mini_dungeon"
+  ],
+  "yellow dungeon": [
    "sex_dungeon",
    "mini_dungeon"
   ],
