@@ -32,7 +32,7 @@ ${homes.map((d) => `<path d="${d}" style="fill:#FCFAF2;stroke:#3F5247;stroke-wid
 ${homes.map((d) => `<path d="${d}" style="stroke:#3F5247;stroke-width:${n(1.3)}"/>`).join("")}
 ${M.peaks.map(([a, b]) => `<path d="${a}" style="fill:#F6F2E4;stroke:#6E7C66;stroke-width:${n(1)}"/><path d="${b}" style="stroke:#93A088;stroke-width:${n(.8)}"/>`).join("")}
 <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#EBE6D6" fill-opacity=".72" mask="url(#m)"/>
-<path d="${area}" style="stroke:#1F5B45;stroke-width:${n(2.2)}"/>
+<path d="${area}" style="stroke:#1F5B45;stroke-width:${n(1.2)}"/>
 ${regions.map(([t, a, b, s]) => `<text x="${a}" y="${b}" text-anchor="middle" style="font-size:${n(s)}px;font-style:italic;fill:#1F5B45">${t}</text>`).join("")}
 ${names.map(([t, dx, dy, anchor, s]) => { const [a, b] = town[t]; return `<circle cx="${a}" cy="${b}" r="${n(3)}" fill="#26332B"/><text x="${a + n(dx)}" y="${b + n(dy)}" text-anchor="${anchor}" style="font-size:${n(s)}px">${t}</text>`; }).join("")}
 </svg>\n`;

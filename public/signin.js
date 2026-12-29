@@ -16,7 +16,7 @@
   }
   function post(body) {
     var h = { "Content-Type": "application/json" }; if (mem) h.Authorization = "Bearer " + mem.token;
-    return fetch("/api/auth", { method: "POST", headers: h, body: JSON.stringify(body) }).then(function (r) {
+    return fetch("/api/auth", { method: "POST", headers: h, body: JSON.stringify(body) }).catch(function () { throw new Error("The connection dropped. Try again."); }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || "Something went wrong. Try again."); return j; });
     });
   }

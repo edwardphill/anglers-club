@@ -15,7 +15,7 @@
   function call(url, method, body) {
     var a = auth(), headers = { "Content-Type": "application/json" };
     if (a) headers.Authorization = "Bearer " + a.token;
-    return fetch(url, { method: method, headers: headers, body: body ? JSON.stringify(body) : undefined }).then(function (r) {
+    return fetch(url, { method: method, headers: headers, body: body ? JSON.stringify(body) : undefined }).catch(function () { throw new Error("The connection dropped. Nothing you typed was lost. Try again."); }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
         if (r.status === 401) A.set(null);
         if (!r.ok) throw new Error(j.error || "Something went wrong. Try again.");

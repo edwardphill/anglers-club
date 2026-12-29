@@ -16,6 +16,11 @@ const read = (p) => readFileSync(join(root, p), "utf8");
 // applied here so a resync does not drop them. Everything below uses the patched text.
 const FP = applyLocal({ scripts: read("src/flypicker/scripts.html"), template: read("src/flypicker/template.html") });
 
+for (const [from, to] of [['"Demo · hatch-chart rules"', '"Hatch charts and reports"'], ["This demo runs the hatch-chart rules in your browser: ", "Picks come from hatch charts and dated reports: "]]) {
+  if (FP.scripts.split(from).length !== 2) throw new Error("Fly Picker text changed: " + from);
+  FP.scripts = FP.scripts.replace(from, () => to);
+}
+
 let page = read("src/club.html");
 const swap = (marker, text) => {
   if (page.split(marker).length !== 2) throw new Error(`Expected exactly one ${marker} in src/club.html`);
@@ -38,12 +43,12 @@ const seoHead = `<meta name="description" content="${E(HOME_DESC)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${E(HOME_TITLE)}"><meta name="twitter:description" content="${E(HOME_DESC)}">
 <script type="application/ld+json">${JSON.stringify(homeLd).replace(/</g, "\\u003c")}</script>`;
 const seoStatic = `<section id="seo-static" class="home">
-    <section class="hero"><h2>Modern tools for the Southeast angler</h2><p>Find stocked water, pick a fly and show off your fish.</p></section>
+    <section class="hero"><h2>Tools for Southern Appalachian anglers</h2><p>Find stocked water, pick a fly and show off your fish.</p></section>
     ${COVERAGE}
     <ul class="top-grid">${HIGHLIGHTS.map((h) => `<li><a class="top" style="--tc:${h.c}" href="${h.path}"><span class="top-t">${E(h.name)}</span><span class="top-d">${E(h.text)}</span></a></li>`).join("")}</ul>
     <section class="home-sec"><h2 class="home-h">More about the tools</h2>
-      <ul class="tools-grid">${PRODUCTS.map((p, i) => `<li><a class="tool" href="${p.path}"><span class="tool-n">${String(i + 1).padStart(2, "0")}</span><span class="tool-t">${E(p.name)}</span><span class="tool-d">${E(p.text)}</span></a></li>`).join("")}</ul>
-      <p class="hint">Also: ${OTHER.map((o) => `<a href="${o.path}">${E(o.name)}</a>`).join(" · ")}</p>
+      <ul class="tools-grid">${PRODUCTS.filter((p) => !p.quiet).map((p, i) => `<li><a class="tool" href="${p.path}"><span class="tool-n">${String(i + 1).padStart(2, "0")}</span><span class="tool-t">${E(p.name)}</span><span class="tool-d">${E(p.text)}</span></a></li>`).join("")}</ul>
+      <p class="hint">Also: ${OTHER.filter((o) => !o.quiet).map((o) => `<a href="${o.path}">${E(o.name)}</a>`).join(" · ")}</p>
     </section>
   </section>`;
 swap("/*HIGHLIGHTS*/[]", JSON.stringify(HIGHLIGHTS));
@@ -131,4 +136,10 @@ if (e0 < 0 || e1 < 0) throw new Error("Fly Picker engine not found in src/flypic
 writeFileSync(join(root, "lib/fp-engine.cjs"),
   "// The Fly Picker's engine, copied from src/flypicker/scripts.html by npm run build. Do not edit.\n" +
   "/* eslint-disable */\nconst DATA = require(\"../data/flypicker.json\");\n" + fp.slice(e0, e1) + "module.exports = FP;\n");
+// The privacy page and the "page not found" page wear the same header and footer as the rest of the site.
+const { layout } = await import("../lib/pages.js");
+writeFileSync(join(root, "public/privacy.html"), layout({ base: SITE, path: "/privacy", title: "Privacy | Tennessee Valley Angler", description: "What Tennessee Valley Angler, Roadkill and Tremor collect, why, and how to have it deleted.",
+  body: read("src/privacy.html"), note: "", head: "<style>main{max-width:680px}main h2{margin-top:28px}main li{margin:0 0 10px}</style>" }));
+writeFileSync(join(root, "public/404.html"), layout({ base: SITE, path: "/", noindex: true, title: "Page not found | Tennessee Valley Angler", description: "That page isn't here.", note: "",
+  body: `<h1>That page isn't here</h1><p class="muted">The link may be old, or the post may have been taken down.</p><p><a class="cta" href="/">Go to the home page</a></p>` }));
 console.log(`public/index.html: ${(html.length / 1024).toFixed(0)} KB`);
