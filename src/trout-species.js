@@ -1,8 +1,7 @@
 // The Trout Species Map checklist (README v2, Appendix A, 27 September 2026).
 // [id, common name, scientific name, range, tier, group, lat, lon, flags, board, radius]
 // group: the checklist table it sits in. board: the regional board it counts toward.
-// flags: "f" a form (a sub-entry: logged, not counted), "x" extinct (shown, not countable),
-// "o" optional (logged, not counted).
+// flags: "f" a form (a sub-entry: logged, not counted), "o" optional (logged, not counted).
 // lat/lon and radius (degrees) draw an approximate circle over each listed native range,
 // a stand-in until the dataset's range polygons are loaded.
 window.TROUT_TIERS = {
@@ -54,8 +53,6 @@ window.TROUT_SPECIES = [
   ["colorado-river-cutthroat", "Colorado River cutthroat", "O. c. pleuriticus", "Upper Colorado basin", 1, "cutthroat", 39.6, -107.6, "", "southwest", 3],
   ["greenback-cutthroat", "Greenback cutthroat", "O. c. stomias", "Bear Creek / South Platte, Colorado", 1, "cutthroat", 39.2, -105.3, "", "southwest", 1],
   ["rio-grande-cutthroat", "Rio Grande cutthroat", "O. c. virginalis", "New Mexico, Colorado", 1, "cutthroat", 36.5, -105.8, "", "southwest", 2.5],
-  ["alvord-cutthroat", "Alvord cutthroat", "O. c. alvordensis", "Alvord basin, OR/NV", 1, "cutthroat", 42.2, -118.6, "x", "greatbasin", 0.9],
-  ["yellowfin-cutthroat", "Yellowfin cutthroat", "O. c. macdonaldi", "Twin Lakes, Colorado", 1, "cutthroat", 39.08, -106.35, "x", "southwest", 0.5],
 
   ["coastal-rainbow", "Coastal rainbow", "O. m. irideus", "Pacific slope", 1, "rainbow", 44.0, -122.8, "", "pnw", 5],
   ["steelhead", "Steelhead", "anadromous rainbow", "Pacific coast", 1, "rainbow", 46.3, -123.6, "f", "pnw", 4],
@@ -110,7 +107,6 @@ window.TROUT_SPECIES = [
   ["lake-ifni-trout", "Lake Ifni trout", "S. akairos", "High Atlas, Morocco", 2, "brown", 31.0, -7.95, "", "nafrica", 0.5],
   ["atlas-trout", "Atlas trout", "S. trutta Atlas lineage", "Morocco (native Africa)", 2, "brown", 33.0, -5.3, "", "nafrica", 2],
   ["algerian-trout", "Algerian trout", "N. African lineage", "Algeria (native Africa)", 2, "brown", 36.6, 6.0, "", "nafrica", 1.5],
-  ["sidi-ali-trout", "Sidi Ali trout", "S. pallaryi", "Lake Sidi Ali, Morocco", 2, "brown", 33.07, -5.0, "x", "nafrica", 0.5],
   ["atlantic-salmon", "Atlantic salmon", "S. salar", "North Atlantic", 2, "brown", 64.5, -19.0, "o", "atlantic", 10],
 
   ["yamame", "Yamame", "O. m. masou", "Japan, Korea, Russian Far East", 3, "masu", 37.5, 139.6, "", "japan", 4.5],
@@ -134,7 +130,6 @@ window.TROUT_SPECIES = [
   ["coaster-brook-trout", "Coaster brook trout", "brook form", "Lake Superior", 4, "nachar", 47.5, -88.0, "f", "east", 3],
   ["salter-brook-trout", "Salter brook trout", "brook form", "New England, Maritimes", 4, "nachar", 45.5, -63.5, "f", "east", 3],
   ["aurora-trout", "Aurora trout", "brook form", "Ontario", 4, "nachar", 47.5, -80.5, "f", "east", 0.6],
-  ["silver-trout", "Silver trout", "S. agassizii", "New Hampshire", 4, "nachar", 42.9, -72.1, "x", "east", 0.6],
   ["lake-trout", "Lake trout", "S. namaycush", "Canada, Great Lakes", 4, "nachar", 54.0, -102.0, "", "east", 12],
   ["siscowet-humper", "Siscowet and humper", "lake trout forms", "Lake Superior", 4, "nachar", 47.8, -86.5, "f", "east", 2],
   ["bull-trout", "Bull trout", "S. confluentus", "Pacific Northwest, Rockies", 4, "nachar", 48.5, -115.0, "", "pnw", 4.5],
@@ -147,7 +142,6 @@ window.TROUT_SPECIES = [
   ["alpine-char", "Alpine char", "S. umbla", "Alpine lakes", 4, "euchar", 46.8, 9.5, "", "alps", 3],
   ["torgoch", "Torgoch (Welsh char)", "char form", "Wales", 4, "euchar", 53.1, -4.1, "f", "atlantic", 0.6],
   ["irish-scottish-char", "Irish and Scottish char", "char forms", "Ireland, Scotland", 4, "euchar", 56.3, -5.2, "f", "atlantic", 2.5],
-  ["lake-constance-char", "Lake Constance char", "S. profundus", "Lake Constance", 4, "euchar", 47.6, 9.4, "x", "alps", 0.6],
   ["siberian-char", "Siberian char lineages", "grouped", "Taimyr and Siberia", 4, "euchar", 69.0, 92.0, "", "siberia", 8],
   ["boganida-char", "Boganida char", "S. boganidae", "Taimyr", 4, "euchar", 72.0, 99.0, "", "siberia", 2],
   ["long-finned-char", "Long-finned char", "S. svetovidovi", "Chukotka", 4, "euchar", 67.5, 172.1, "", "siberia", 1],
