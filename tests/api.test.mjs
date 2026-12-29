@@ -102,7 +102,7 @@ assert.deepEqual(r.body.club.waters, ["Caney Fork", "Elk River"]);
 assert.equal(r.body.club.pw_hash, undefined); ok("create club without a password");
 
 r = await state(null, club);
-assert.equal(r.status, 200); assert.equal(r.body.me, null); assert.deepEqual(r.body.catches, []);
+assert.equal(r.status, 200); assert.equal(r.body.me, null);
 assert.equal(r.body.members.length, 1); assert.equal(r.body.members[0].role, "owner");
 assert.ok(!JSON.stringify(r.body).includes("@")); ok("anyone can read a club; no emails, no me");
 r = await act(null, club, "trip.save", { kind: "fish", water: "Caney Fork", date: "2026-10-27" });
@@ -138,8 +138,6 @@ r = await act(sam, club, "comment.delete", { id: cid });
 assert.equal(r.status, 403); ok("can't delete someone else's comment");
 r = await act(sam, club, "report.save", { tripId, worked: "Zebra Midge #20", count: "7", cond: "", notes: "" });
 assert.equal(r.status, 200); ok("report saved");
-r = await act(sam, club, "catch.add", { speciesId: "westslope-cutthroat", caughtOn: "2026-08-14", water: "Middle Fork", note: "Hopper" });
-assert.equal(r.status, 200);
 
 r = await call("auth", { method: "POST", token: sam.token, body: { type: "rename", name: "Sammy" } });
 assert.equal(r.body.user.name, "Sammy");
@@ -154,11 +152,11 @@ const s = r.body;
 assert.equal(s.me.id, samId); assert.equal(s.members.length, 3);
 assert.equal(s.members.find((m) => m.id === samId).handle, "Sammy");
 assert.equal(s.members.find((m) => m.role === "owner").handle, "Hutch");
-assert.equal(s.trips.length, 1); assert.equal(s.catches.length, 1); assert.equal(s.reports[0].count, 7);
+assert.equal(s.trips.length, 1); assert.equal(s.reports[0].count, 7);
 r = await state(jo, club);
-assert.equal(r.body.catches.length, 0);
+assert.equal(r.status, 200);
 r = await state(null, club);
-assert.equal(r.body.catches.length, 0); assert.equal(r.body.trips.length, 1); ok("the life list stays private; the calendar is open");
+assert.equal(r.body.trips.length, 1); ok("the calendar is open");
 
 r = await act(ed, club, "club.password", { password: "x" });
 assert.equal(r.status, 400); ok("club passwords are gone");

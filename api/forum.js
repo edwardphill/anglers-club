@@ -10,6 +10,7 @@
 // "website" is a field people never see: anything written in it is a bot, and the post is dropped without an error.
 import { boardApi } from "../lib/board-api.js";
 import { masterApi } from "../lib/master-api.js";
+import { troutApi } from "../lib/trout.js";
 import { route, readBody, str, clientIp, HttpError } from "../lib/http.js";
 import { ensureSchema, q } from "../lib/db.js";
 import { requireUser, currentUser, limit } from "../lib/auth.js";
@@ -60,5 +61,5 @@ const forumApi = route(["GET", "POST"], async (req) => {
 
 export default (req, res) => {
   const on = req.query && req.query.on;
-  return (on === "board" ? boardApi : on === "master" ? masterApi : forumApi)(req, res);
+  return (on === "board" ? boardApi : on === "master" ? masterApi : on === "trout" ? troutApi : forumApi)(req, res);
 };

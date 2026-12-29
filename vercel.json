@@ -4,7 +4,8 @@
   "buildCommand": "npm run build",
   "outputDirectory": "public",
   "redirects": [
-    { "source": "/ai-fly-guide", "destination": "/trip-planner", "permanent": true }
+    { "source": "/ai-fly-guide", "destination": "/trip-planner", "permanent": true },
+    { "source": "/forum/c/:old(general|hunting|clubs)", "destination": "/forum", "permanent": false }
   ],
   "rewrites": [
     {
@@ -39,6 +40,7 @@
     { "source": "/shops/:slug", "destination": "/api/page?kind=shop&slug=:slug" },
     { "source": "/tennessee-master-angler", "destination": "/api/page?kind=master" },
     { "source": "/api/master", "destination": "/api/forum?on=master" },
+    { "source": "/api/trout", "destination": "/api/forum?on=trout" },
     { "source": "/api/board", "destination": "/api/forum?on=board" },
     { "source": "/news", "destination": "/api/page?kind=news" },
     { "source": "/fly-board", "destination": "/api/page?kind=board" },

@@ -22,7 +22,7 @@ function gaLoad() {
 }
 async function ensureGA() {
   if (GA.data) return true;
-  try { await gaLoad(); }
+  try { await Promise.all([gaLoad(), loadDrawnMap()]); }
   catch (e) {
     const m = $("#ga-map-msg");
     if (m) m.innerHTML = `The schedule didn't load. <button class="linkbtn" type="button" data-act="ga-retry">Try again</button>`;
@@ -178,56 +178,41 @@ function gaRow(w) {
   </button></li>`;
 }
 
-/* The map: north Georgia on a plain projection, a numbered circle per county. On phones it opens
+/* The map: north Georgia on the site's drawn map (public/drawn-map.js), a numbered circle per county. On phones it opens
    zoomed in on the mountains, where nearly every water is, so the circles are big enough to tap. */
 function gaBuild() {
-  const D = GA.data, host = $("#ga-map");
-  const narrow = host.clientWidth < 640;
-  const B = { x0: -85.65, x1: -82.0, y0: 33.5, y1: 35.05 }, K = Math.cos(34.3 * RAD);
-  const W = 960, sc = W / ((B.x1 - B.x0) * K), Hc = (B.y1 - B.y0) * sc;
-  const VH = narrow ? Math.round(W * 0.78) : Math.round(Hc), oy = (VH - Hc) / 2;
-  GA.proj = (lon, lat) => [(lon - B.x0) * K * sc, oy + (B.y1 - lat) * sc];
-  const line = (pts) => "M" + pts.map(([lon, lat]) => GA.proj(lon, lat).map((v) => v.toFixed(1)).join(",")).join("L");
-  const outline = line(D.outline) + "Z";
-  let grat = "";
-  for (let lon = -85; lon <= -82; lon++) grat += line([[lon, B.y0], [lon, B.y1]]);
-  for (let lat = 34; lat <= 35; lat += 0.5) grat += line([[B.x0, lat], [B.x1, lat]]);
+  const host = $("#ga-map"), narrow = host.clientWidth < 640;
+  const f = DrawnMap.frame({ x0: -85.75, x1: -82.35, y0: 33.6, y1: 35.12 }, 960, narrow ? 860 : 540);
+  GA.proj = f.proj;
   const marks = Object.entries(GA.cc).map(([c, [lat, lon]]) => {
-    const [x, y] = GA.proj(lon, lat);
-    return `<g class="ga-mk" data-c="${esc(c)}" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}"><circle class="ga-c" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" fill="#2E6B45" stroke="#FFFFFF" stroke-width="1.5" vector-effect="non-scaling-stroke"/><circle class="ga-ring" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="14" fill="none" stroke="#B3382C" stroke-width="1.6" vector-effect="non-scaling-stroke" display="none" pointer-events="none"/><text x="${x.toFixed(1)}" y="${y.toFixed(1)}" dy=".35em" text-anchor="middle" fill="#FFFFFF" font-family="Inter, system-ui, sans-serif" font-weight="600" pointer-events="none"></text><text class="ga-nm" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" fill="#55655C" stroke="#F4F5F1" paint-order="stroke" stroke-linejoin="round" font-family="Inter, system-ui, sans-serif" font-weight="500" pointer-events="none">${esc(c)}</text></g>`;
+    const [x, y] = GA.proj(lon, lat), at = `cx="${x.toFixed(1)}" cy="${y.toFixed(1)}"`, xy = `x="${x.toFixed(1)}" y="${y.toFixed(1)}"`;
+    return `<g class="ga-mk" data-c="${esc(c)}" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}"><circle class="ga-c" ${at} r="12" fill="#2E6B45" stroke="#FFFFFF" stroke-width="2" vector-effect="non-scaling-stroke"/><circle class="ga-ring" ${at} r="14" fill="none" stroke="#B3382C" stroke-width="2" vector-effect="non-scaling-stroke" display="none" pointer-events="none"/><text ${xy} dy=".35em" style="fill:#fff;stroke:none;font-family:Inter,system-ui,sans-serif;font-weight:600"></text><text class="ga-nm" ${xy}>${esc(c)}</text></g>`;
   }).join("");
-  const cities = D.cities.map(([n, lat, lon]) => { const [x, y] = GA.proj(lon, lat); return `<g class="ga-city" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2" fill="#0C1A14"/><text x="${x.toFixed(1)}" y="${y.toFixed(1)}">${esc(n)}</text></g>`; }).join("");
   const old = $("#ga-svg"); if (old) old.remove();
-  host.insertAdjacentHTML("afterbegin", `<svg id="ga-svg" viewBox="0 0 ${W} ${VH}" role="img" aria-label="Map of north Georgia with a circle for each county that has stocked trout waters, ringed in red where a stocking was reported in the last 7 days. The lists below have every water.">
-    <defs><clipPath id="ga-clip"><path d="${outline}"/></clipPath></defs>
-    <rect width="${W}" height="${VH}" fill="#E6EDF0"/>
-    <g id="ga-z">
-      <path d="${outline}" fill="#F4F5F1" stroke="#0F6B4F" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
-      <path d="${grat}" fill="none" stroke="#D3DCE0" stroke-width="0.6" stroke-dasharray="2 3" vector-effect="non-scaling-stroke" clip-path="url(#ga-clip)"/>
-      <g id="ga-cities" font-family="Inter, system-ui, sans-serif" fill="#55655C" stroke="#F4F5F1" paint-order="stroke" stroke-linejoin="round" pointer-events="none">${cities}</g>
-      <g id="ga-marks">${marks}</g>
-    </g>
-  </svg>`);
+  host.insertAdjacentHTML("afterbegin", DrawnMap.markup("ga-svg", f, ["GA"], "Drawn map of north Georgia with a circle for each county that has stocked trout waters, ringed in red where a stocking was reported in the last 7 days. The lists below have every water.", `<g id="ga-marks">${marks}</g>`));
   const m = $("#ga-map-msg"); if (m) m.remove();
   $("#ga-ctl").hidden = false;
-  GA.svg = $("#ga-svg"); GA.narrow = narrow; GA.built = true; GA.H = VH;
+  GA.svg = $("#ga-svg"); GA.narrow = narrow; GA.built = true; GA.H = f.H;
   GA.mk = [...GA.svg.querySelectorAll(".ga-mk")];
-  GA.pz = makePanZoom(GA.svg, $("#ga-z"), W, VH, {
-    maxK: 12, onZoom: gaZoomed, onHover: gaHover, onLeave: gaHideTip,
-    onTap: (e) => { const c = gaHit(e.clientX, e.clientY, e.pointerType === "mouse" ? 4 : 12); if (c) { gaHideTip(); gaPickCounty(c); } },
+  const hit = (e, pad) => gaHit(e.clientX, e.clientY, pad);
+  GA.map = DrawnMap.start(GA.svg, f, {
+    maxK: 12, onDraw: gaZoomed,
+    // The county circles and names are this map's own: town and river names keep clear of them.
+    blocks: (u) => GA.mk.map((g) => { const r = (+g.dataset.n ? gaRad(+g.dataset.n) : 5) + 3, x = +g.dataset.x, y = +g.dataset.y, w = Math.max(r, g.dataset.c.length * 3.6), named = g.querySelector(".ga-nm").getAttribute("display") !== "none"; return [x - (named ? w : r) * u, y - r * u, x + (named ? w : r) * u, y + (r + (named ? 15 : 0)) * u]; }),
+    onHoverAt: (e) => gaHover(e), onLeave: gaHideTip, onTapAt: (e) => { const c = hit(e, e.pointerType === "mouse" ? 4 : 12); if (c) { gaHideTip(); gaPickCounty(c); } },
   });
+  GA.pz = GA.map.pz;
   gaHome(false);
 }
 // The opening view: all of north Georgia on wide screens; on phones, filled to height around the mountain counties.
 function gaHome(animate) {
   if (!GA.pz) return;
   let z = { k: 1, x: 0, y: 0 };
-  if (GA.narrow) { const k = 2.1, [cx, cy] = GA.proj(-83.9, 34.68); z = { k, x: 480 - cx * k, y: GA.H / 2 - cy * k }; }
+  if (GA.narrow) { const k = 1.75, [cx, cy] = GA.proj(-83.95, 34.68); z = { k, x: 480 - cx * k, y: GA.H / 2 - cy * k }; }
   if (animate) GA.pz.animateTo(z); else GA.pz.set(z);
 }
 const gaRad = (n) => (8 + 2.2 * Math.sqrt(Math.max(n, 1))) * (GA.narrow ? 1.1 : 1);   // screen pixels
-function gaZoomed(pz) {
-  const u = pz.unit(); if (!u) return;
+function gaZoomed(u, pz) {
   const picked = gaPicked();
   GA.mk.forEach((g) => {
     const n = +g.dataset.n || 0, r = n ? gaRad(n) * u : 5 * u;
@@ -239,14 +224,7 @@ function gaZoomed(pz) {
     nm.setAttribute("display", !GA.narrow || pz.Z.k >= 2.6 || on ? "inline" : "none");
     nm.setAttribute("font-size", (11.5 * u).toFixed(3)); nm.setAttribute("stroke-width", (3 * u).toFixed(3));
     nm.setAttribute("y", (+g.dataset.y + r + 12.5 * u).toFixed(2));
-    nm.setAttribute("fill", on ? "#0C1A14" : "#55655C"); nm.setAttribute("font-weight", on ? 700 : 500);
-  });
-  const cg = $("#ga-cities");
-  cg.setAttribute("font-size", (13 * u).toFixed(3)); cg.setAttribute("stroke-width", (3 * u).toFixed(3));
-  cg.querySelectorAll(".ga-city").forEach((g) => {
-    g.querySelector("circle").setAttribute("r", (2.4 * u).toFixed(3));
-    const t = g.querySelector("text");
-    t.setAttribute("x", (+g.dataset.x + 5 * u).toFixed(2)); t.setAttribute("y", (+g.dataset.y - 4 * u).toFixed(2));
+     nm.style.fontWeight = on ? 700 : 400;
   });
 }
 // The county of the picked water or the picked county is drawn dark and on top.

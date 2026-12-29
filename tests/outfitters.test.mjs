@@ -25,7 +25,9 @@ assert.ok(s.includes('href="tel:+16153410420"') && s.includes('class="of-list" d
 assert.ok(s.includes('canonical" href="https://t.example/shops"') && g.includes('canonical" href="https://t.example/guides"'));
 for (const p of [s, g]) { const ld = JSON.parse(/ld\+json">([\s\S]*?)<\/script>/.exec(p)[1]); assert.ok(ld.mainEntity.itemListElement.length >= 30); JSON.parse(/id="of-data">([\s\S]*?)<\/script>/.exec(p)[1]); }
 ok("both addresses open the same page on their own tab, with phone links, a canonical link and list data");
-for (const p of [s, g]) assert.ok(p.includes('id="of-svg"') && p.includes(">Caney Fork</text>") && p.includes('id="of-pins"') && !/leaflet|unpkg|nationalmap/i.test(p));
+const map = readFileSync(new URL("../public/drawn-map.js", import.meta.url), "utf8");
+for (const p of [s, g]) assert.ok(p.includes('src="/drawn-map.js"') && p.includes('data-z="all"') && !/leaflet|unpkg|nationalmap/i.test(p));
+assert.ok(map.includes('"Caney Fork"') && !/https?:\/\/(?!www\.w3\.org)/.test(map.replace(/^\/\/.*$/gm, "")), "the drawn map is built and asks no other site for anything");
 assert.ok(all.filter((x) => /Caney Fork/.test(x.waters || "")).length >= 8);
 ok("the map is the site's own drawing, with no outside map service, and the Caney Fork guides are listed");
 // ---- news ----

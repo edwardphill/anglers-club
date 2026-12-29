@@ -19,7 +19,7 @@
   const fliesText = (fl) => (fl || []).map((f) => f.name + (f.size ? " " + f.size : "")).join(", ");
 
   const css = `
-.sx-btn{font:500 .85rem/1 var(--caps);letter-spacing:0;background:var(--paper);border:1px solid var(--hair);border-radius:8px;color:var(--ink);padding:9px 12px;cursor:pointer;display:inline-flex;gap:8px;align-items:center;flex:none}
+.sx-btn{text-decoration:none;font:500 .85rem/1 var(--caps);letter-spacing:0;background:var(--paper);border:1px solid var(--hair);border-radius:8px;color:var(--ink);padding:9px 12px;cursor:pointer;display:inline-flex;gap:8px;align-items:center;flex:none}
 .sx-btn:hover{border-color:var(--green);color:var(--green)}
 .sx-dot{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--oxblood);color:#fff;font:600 .68rem/1 var(--body);letter-spacing:0}
 .sx-tabs{display:flex;gap:18px;border-bottom:1px solid var(--hair);padding:0 22px;flex:none}
@@ -91,8 +91,8 @@
     const hasShop = SH.mine && (SH.mine.shops.length || SH.mine.admin);
     const tab = (k, label, extra) => `<button class="sx-tab" type="button" role="tab" data-sx="tab" data-tab="${k}" aria-selected="${SH.tab === k}">${label}${extra || ""}</button>`;
     const hasGuide = SH.myGuide && SH.myGuide.guide;
-    return `<div class="sh-top"><span class="lab">Shops and guides</span><button class="icon-btn" type="button" data-sx="close" aria-label="Close">×</button></div>
-      <div class="sx-tabs" role="tablist">${tab("messages", "Messages", SH.unread ? ` <span class="sx-dot">${SH.unread}</span>` : "")}${tab("shops", "Shops")}${tab("guides", "Guides")}${hasShop ? tab("mine", "My shop") : ""}${tab("gprofile", hasGuide ? "My guide page" : "I'm a guide")}</div>`;
+    return `<div class="sh-top"><span class="lab">Messages</span><button class="icon-btn" type="button" data-sx="close" aria-label="Close">×</button></div>
+      <div class="sx-tabs" role="tablist">${tab("messages", "Messages", SH.unread ? ` <span class="sx-dot">${SH.unread}</span>` : "")}${hasShop ? tab("mine", "My shop") : ""}${tab("gprofile", hasGuide ? "My guide page" : "I'm a guide")}</div>`;
   }
 
   function paint() {
@@ -454,7 +454,8 @@
   // ---------- unread badge ----------
   function setBadge() {
     if (!btn) return;
-    btn.innerHTML = `Shops &amp; guides${SH.unread ? ` <span class="sx-dot" aria-label="${SH.unread} unread">${SH.unread}</span>` : ""}`;
+    // The button is a link to the shops and guides map. Unread messages take it over until they're read.
+    btn.innerHTML = SH.unread ? `Messages <span class="sx-dot" aria-label="${SH.unread} unread">${SH.unread}</span>` : "Shops &amp; guides";
   }
   async function refreshUnread() {
     if (!signedIn()) { SH.unread = 0; setBadge(); return; }
@@ -464,9 +465,9 @@
   function sync(view) {
     const show = view === "tools" || (view === "club" && typeof kinds === "function" && kinds() !== "hunt");   // also in the tools open to everyone
     if (!btn) {
-      btn = document.createElement("button");
-      btn.className = "sx-btn"; btn.type = "button"; btn.id = "shop-btn"; btn.textContent = "Shops & guides";
-      btn.addEventListener("click", () => open(SH.unread ? "messages" : "shops"));
+      btn = document.createElement("a");
+      btn.className = "sx-btn"; btn.href = "/shops"; btn.id = "shop-btn"; btn.textContent = "Shops & guides";
+      btn.addEventListener("click", (e) => { if (SH.unread) { e.preventDefault(); open("messages"); } });
       const me = document.getElementById("me-btn");
       if (me && me.parentNode) me.parentNode.insertBefore(btn, me);
       document.head.append(Object.assign(document.createElement("style"), { textContent: css }));
