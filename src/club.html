@@ -1100,6 +1100,7 @@ async function act(type, data, okMsg, retried) {
   if (!(await ensureIdentity())) return null;
   try {
     const out = await api("action", { method: "POST", body: { club: cid, type, data } });
+    flyTrack("club_action", { action: type });
     if (okMsg) toast(okMsg);
     await loadClub(cid);
     return out || {};
@@ -1254,6 +1255,7 @@ function toast(msg) {
 /* ---------- navigation ---------- */
 const TOOL_PATH = { flies: "picker", planner: "plan", stocking: "stocking", trout: "trout" };
 function setHash() {
+  flyTrack("view", { path: S.clubId ? "/club/" + S.tab : S.pub ? "/" + (TOOL_PATH[S.tab] || "") : "/" });   // never the club's ID
   if (S.pub && !S.clubId) { try { history.replaceState(null, "", "/" + (TOOL_PATH[S.tab] || "")); } catch (e) {} return; }
   let h = "home";
   if (S.clubId) h = "club-" + S.clubId + (S.tab !== "calendar" ? "." + S.tab : "");
@@ -2648,6 +2650,7 @@ async function tpAsk(question) {
       it.error = d.error || "Something went wrong. Try again.";
       if (res.status === 401 && cid) sessionEnded();
     } else {
+      flyTrack("planner_question");
       const reader = res.body.getReader(), dec = new TextDecoder();
       let buf = "";
       const take = (line) => {
@@ -2918,6 +2921,7 @@ function skHover(m) {
 }
 function openWater(id) {
   SK.sel = id;
+  { const w = SK.data.waters[id]; if (w) flyTrack("stocking_water", { water: w.name, county: w.county, state: SK.ds || "TN" }); }
   if (S.tab === "stocking") renderStockingTab();
   openSheet("water", { w: id });
 }
