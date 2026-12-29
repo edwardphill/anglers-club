@@ -4,6 +4,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "public",
   "redirects": [
+    { "source": "/fly-picker", "destination": "/picker", "permanent": true },
     { "source": "/ai-fly-guide", "destination": "/trip-planner", "permanent": true },
     { "source": "/forum/c/:old(general|hunting|clubs)", "destination": "/forum", "permanent": false }
   ],
@@ -39,7 +40,6 @@
       "destination": "/index.html"
     },
     { "source": "/privacy", "destination": "/privacy.html" },
-    { "source": "/fly-picker", "destination": "/api/page?kind=flypicker" },
     { "source": "/trip-planner", "destination": "/api/page?kind=tripplanner" },
     { "source": "/river-report-tool", "destination": "/api/page?kind=rivertool" },
     { "source": "/for-shops", "destination": "/api/page?kind=forshops" },

@@ -553,8 +553,14 @@ header.club .kicker{color:var(--green)}
 .cover{display:block;border:1px solid #C9C4AE;border-radius:12px;overflow:hidden;background:#E9E4D2}.cover img{display:block;width:100%;height:auto}.cover:hover{border-color:var(--green)}.cover:focus-visible{outline:3px solid #1F5F8B;outline-offset:2px}
 .wordmark a{color:inherit;text-decoration:none;display:grid;gap:8px}
 .tool.soon-card,.tool.soon-card:hover,.tool.soon-card:active{background:#ECEEEB;border-color:#DDE1DC;color:#5A635D;cursor:default;transform:none}.tool.soon-card::before{background:#C5CBC5!important}.tool.soon-card .tool-d,.tool.soon-card:hover .tool-d,.tool.soon-card:active .tool-d{color:#5A635D}
-@media(max-width:400px){.tablist{gap:4px 12px}.tab{font-size:.84rem}.tabs-in{gap:10px}.tabs .sx-btn{padding-inline:9px;font-size:.8rem}}
-@media(max-width:640px){header.club .kicker{font-size:min(.66rem,2.85vw);white-space:nowrap}.wrap .chip,.wrap .btn.small,.wrap .linkbtn.req,.tp-ex button{min-height:40px}.tabs .sx-btn,.club-acts .btn,.tm-ctl .icon-btn{min-height:40px}.tm-ctl .icon-btn{min-width:40px}#tp-state,#tp-city{font-size:16px;min-height:42px}.pubnav a{display:inline-block;padding:8px 2px;border-bottom:0}}
+@media(max-width:400px){.tablist{gap:4px 12px}.tab{font-size:.84rem}.tabs-in{gap:10px}}
+@media(max-width:640px){header.club .kicker{font-size:min(.66rem,2.85vw);white-space:nowrap}.wrap .chip,.wrap .btn.small,.wrap .linkbtn.req,.tp-ex button{min-height:40px}.club-acts .btn,.club-acts .sx-btn,.tm-ctl .icon-btn{min-height:40px}.tm-ctl .icon-btn{min-width:40px}#tp-state,#tp-city{font-size:16px;min-height:42px}.pubnav a{display:inline-block;padding:8px 2px;border-bottom:0}}
+#site-nav{display:none}
+header.club.tools .club-in{width:100%;box-sizing:border-box;flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 24px;padding-block:18px 14px;text-align:left}
+header.club.tools .wordmark a{gap:4px}header.club.tools .wordmark b{font-size:2.1rem}header.club.tools .wordmark span{font-size:.82rem;letter-spacing:.06em}
+header.club.tools .club-acts .btn{min-height:40px;border-color:#B9C7BF;background:var(--paper);max-width:50vw;overflow:hidden;text-overflow:ellipsis}
+header.club.tools #site-nav{display:flex;flex-wrap:wrap;gap:4px 16px;order:3;width:100%}#site-nav a{font:500 .85rem/1.4 var(--sans);color:var(--muted);text-decoration:none}#site-nav a:hover,#site-nav a[aria-current]{color:var(--ink)}#site-nav a[aria-current]{text-decoration:underline;text-decoration-color:var(--green);text-decoration-thickness:2px;text-underline-offset:6px}
+@media(max-width:640px){header.club.tools #site-nav{gap:0 16px}#site-nav a{padding:5px 0}}
 .top-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .top-grid>li{display:flex}
 .top{display:flex;flex-direction:column;gap:5px;width:100%;min-height:128px;text-align:left;background:var(--tc);color:#fff;border:0;border-radius:12px;padding:16px;text-decoration:none;cursor:pointer;font:inherit}
@@ -594,12 +600,14 @@ header.club .kicker{color:var(--green)}
       </div>
     </div>
     <div class="club-acts">
+      <button class="btn ghost" id="who-btn" type="button" data-act="rename" hidden></button>
       <button class="btn ghost" id="signin-btn" type="button" data-act="signin" hidden>Sign in</button>
       <button class="btn ghost" id="home-btn" type="button" hidden>All clubs</button>
       <button class="btn ghost" id="invite-btn" type="button" hidden>Invite</button>
       <button class="btn primary w" id="start-btn" type="button" hidden>Start a club</button>
       <button class="btn primary w" id="post-btn" type="button" hidden>Post a trip</button>
     </div>
+    <nav id="site-nav" aria-label="Site" hidden><!--NAV--></nav>
   </div>
 </header>
 
@@ -810,7 +818,7 @@ header.club .kicker{color:var(--green)}
     </div>
   </section>
 </main>
-<nav class="pubnav" aria-label="Public pages"><a href="/fly-picker">AI fly fishing picker</a> &middot; <a href="/clubs">Club calendar</a> &middot; <a href="/shops">Fly shops</a> &middot; <a href="/guides">Guides</a> &middot; <a href="/fly-board">Fly Board</a> &middot; <a href="/forum">Forum</a> &middot; <a href="/tennessee-master-angler">Master Angler</a> &middot; <a href="/news">News</a> &middot; <a href="/dove-fields">Dove fields</a> &middot; <a href="/privacy">Privacy</a><p><!--INDEPENDENT--></p></nav>
+<nav class="pubnav" aria-label="Public pages"><a href="/picker">Fly Picker</a> &middot; <a href="/clubs">Club calendar</a> &middot; <a href="/shops">Fly shops</a> &middot; <a href="/guides">Guides</a> &middot; <a href="/fly-board">Fly Board</a> &middot; <a href="/forum">Forum</a> &middot; <a href="/tennessee-master-angler">Master Angler</a> &middot; <a href="/news">News</a> &middot; <a href="/dove-fields">Dove fields</a> &middot; <a href="/privacy">Privacy</a><p><!--INDEPENDENT--></p></nav>
 
 <datalist id="waters"></datalist>
 <dialog class="sheet" id="sheet" aria-label="Details"><div class="sh" id="sheet-body"></div></dialog>
@@ -1355,8 +1363,13 @@ function renderHeader(v) {
   $("#hd-title").classList.toggle("wordmark", !inClub);
   if (inClub) $("#hd-title").textContent = c.name; else setHTML($("#hd-title"), '<a href="/"><b>TVA</b><span>Tennessee Valley Angler</span></a>');
   if (inClub) $("#hd-title")._html = null;
-  $("#home-btn").hidden = !inClub && v !== "tools";
-  $("#home-btn").textContent = v === "tools" ? "All tools" : "All clubs";
+  // The open tools wear the same small header and menu as the site's other pages.
+  document.querySelector("header.club").classList.toggle("tools", v === "tools");
+  $("#site-nav").hidden = v !== "tools";
+  document.querySelectorAll("#site-nav a").forEach((a) => (a.getAttribute("href") === "/" + TOOL_PATH[S.tab] ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+  const known = !!(S.auth && S.auth.user && S.auth.user.google);
+  $("#who-btn").hidden = !(v === "tools" && known); $("#who-btn").textContent = known ? myName() : "";
+  $("#home-btn").hidden = !inClub;
   $("#invite-btn").hidden = v !== "club";
   $("#start-btn").hidden = true;
   $("#signin-btn").hidden = !S.gcid || !!(S.auth && S.auth.user && S.auth.user.google) || (v !== "home" && v !== "tools");
@@ -1420,7 +1433,7 @@ function renderHome() {
   const mine = [...S.mine.keys()].map((id) => S.clubs.get(id)).filter(Boolean);
   const others = [...S.clubs.values()].filter((c) => !S.mine.has(c.id) && !S.removed.has(c.id))
     .sort((a, b) => (a.state + a.city + a.name).localeCompare(b.state + b.city + b.name));
-  let html = `<section class="hero"><h2>Tools for Southern Appalachian anglers</h2><p>Find stocked water, pick a fly and show off your fish.</p></section>` + COVERAGE + topTools();
+  let html = `<section class="hero"><h2>Tools for Southern Appalachian anglers</h2><p>A hub for water, stocking, guides, shops, flies and news, with links to the major thinkers and doers in Southern fly fishing.</p></section>` + COVERAGE + topTools();
   if (mine.length) html += `<section class="home-sec"><h2 class="home-h">Your clubs</h2><ul class="rows">${mine.map((c) => clubRow(c, "Open")).join("")}</ul></section>`;
   const sections = toolsSection();
   html += sections();
@@ -3022,7 +3035,7 @@ function renderTabs() {
   $("#t-calendar").hidden = pub;
   $("#t-flies").hidden = !fishOk;
   $("#t-trout").hidden = !fishOk;
-  $("#t-planner").hidden = !fishOk || (pub && S.tab !== "planner");   // still being built: open to clubs and by its own link
+  $("#t-planner").hidden = true;   // still being built: only its own link opens it
   if (!fishOk && S.tab === "planner") S.tab = "calendar";
   if (!stockShown && S.tab === "stocking") S.tab = "calendar";
   $("#t-stocking").hidden = !stockShown;
@@ -3056,7 +3069,7 @@ function renderAll() {
   $("#v-gate").hidden = v !== "gate";
   const inApp = v === "club" || v === "tools";
   $("#v-club").hidden = !inApp;
-  $("#tabsbar").hidden = !inApp;
+  $("#tabsbar").hidden = v !== "club";
   if (v === "home") renderHome();
   else if (v === "gate") renderGate();
   else if (inApp) {

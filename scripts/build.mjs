@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { homeMaps } from "./home-map.mjs";
 import { applyLocal } from "./fp-local.mjs";
-import { BRAND, HOME_TITLE, HOME_DESC, PRODUCTS, OTHER, HIGHLIGHTS, COVERAGE, INDEPENDENT, orgLd, siteLd } from "../lib/brand.js";
+import { BRAND, HOME_TITLE, HOME_DESC, PRODUCTS, OTHER, HIGHLIGHTS, COVERAGE, NAV, INDEPENDENT, orgLd, siteLd } from "../lib/brand.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(root, p), "utf8");
@@ -43,7 +43,7 @@ const seoHead = `<meta name="description" content="${E(HOME_DESC)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${E(HOME_TITLE)}"><meta name="twitter:description" content="${E(HOME_DESC)}">
 <script type="application/ld+json">${JSON.stringify(homeLd).replace(/</g, "\\u003c")}</script>`;
 const seoStatic = `<section id="seo-static" class="home">
-    <section class="hero"><h2>Tools for Southern Appalachian anglers</h2><p>Find stocked water, pick a fly and show off your fish.</p></section>
+    <section class="hero"><h2>Tools for Southern Appalachian anglers</h2><p>A hub for water, stocking, guides, shops, flies and news, with links to the major thinkers and doers in Southern fly fishing.</p></section>
     ${COVERAGE}
     <ul class="top-grid">${HIGHLIGHTS.map((h) => `<li><a class="top" style="--tc:${h.c}" href="${h.path}"><span class="top-t">${E(h.name)}</span><span class="top-d">${E(h.text)}</span></a></li>`).join("")}</ul>
     <section class="home-sec"><h2 class="home-h">More about the tools</h2>
@@ -54,6 +54,7 @@ const seoStatic = `<section id="seo-static" class="home">
 swap("/*HIGHLIGHTS*/[]", JSON.stringify(HIGHLIGHTS));
 swap("/*COVERAGE*/\"\"", JSON.stringify(COVERAGE));
 swap("<!--SEO_HEAD-->", seoHead);
+swap("<!--NAV-->", NAV.map(([h, t]) => `<a href="${h}">${E(t)}</a>`).join(" "));
 swap("<!--INDEPENDENT-->", E(INDEPENDENT));
 swap("<!--SEO_STATIC-->", seoStatic);
 swap("<!--FP_TEMPLATE-->", FP.template.trimEnd());

@@ -10,7 +10,7 @@ import { createRequire } from "node:module";
 import { q, ensureSchema } from "../lib/db.js";
 import { str, siteBase } from "../lib/http.js";
 import { LIVE_DAYS, DAY, ymd, shopOut, reportOut, REPORT_COLS } from "../lib/shops.js";
-import { flyPickerPage, tripPlannerPage, riverReportToolPage, forShopsPage, clubsPage } from "../lib/landing.js";
+import { tripPlannerPage, riverReportToolPage, forShopsPage, clubsPage } from "../lib/landing.js";
 import { riverPage, shopPage, riversIndex, ownShops, guidePage, ownGuides, sitemap, robots, llms, riverKey } from "../lib/pages.js";
 import { guideOut, resolveShops } from "../lib/guides.js";
 import { outfittersPage } from "../lib/outfitters.js";
@@ -64,7 +64,6 @@ async function build(req) {
 
   if (kind === "robots") return { status: 200, type: "text/plain; charset=utf-8", cache: "public, s-maxage=3600", body: robots(base) };
 
-  if (kind === "flypicker") return html(flyPickerPage({ base }));
   if (kind === "tripplanner") return html(tripPlannerPage({ base }));
   if (kind === "rivertool") return html(riverReportToolPage({ base }));
   if (kind === "clubs") return html(clubsPage({ base }));

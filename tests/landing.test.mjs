@@ -17,7 +17,7 @@ const base = "https://test.example";
 const ld = (html) => JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(html)[1]);
 let n = 0; const ok = (label) => { n++; console.log("ok", n, label); };
 
-const pages = [["flypicker", "/fly-picker", "AI fly fishing picker"], ["tripplanner", "/trip-planner", "Trip planner"], ["rivertool", "/river-report-tool", "River report tool"], ["forshops", "/for-shops", "Fly shop AI discoverability"]];
+const pages = [["tripplanner", "/trip-planner", "Trip planner"], ["rivertool", "/river-report-tool", "River report tool"], ["forshops", "/for-shops", "Fly shop AI discoverability"]];
 for (const [kind, path, h1] of pages) {
   const r = await call({ kind }); assert.equal(r.status, 200, kind);
   const h = r.body;
@@ -40,23 +40,14 @@ for (const [kind, path, h1] of pages) {
 }
 ok("each product page has one h1 in the searched words, a canonical, a title and description of sane length, Open Graph and Twitter cards, a favicon, and Organization, WebSite, WebPage and FAQPage data that matches the text");
 
-let h = (await call({ kind: "flypicker" })).body;
-const nSrc = FPD.sources.sources.length, nFlies = Object.keys(FPD.flies).length, nRivers = Object.keys(FPD.rivers).length;
-assert.ok(h.includes(`${nSrc} dated reports`) && h.includes(`${nFlies}-fly catalog`), "numbers come from the picker's own data");
-for (const r of Object.values(FPD.rivers)) assert.ok(h.includes(r.name), r.name);
-assert.ok(h.includes('href="/rivers/south-holston"'));
-assert.ok(/It is a rules engine/i.test(h) && /only part of [^.]* that uses a language model/.test(h), "says plainly that the picker isn't a language model");
-assert.ok(ld(h)["@graph"].some((x) => x["@type"] === "SoftwareApplication" && x.featureList.length >= 4));
-ok("the picker page states its real numbers from the data (reports, flies, rivers), links each river, and says it is a rules engine");
-
-h = (await call({ kind: "tripplanner" })).body;
+let h = (await call({ kind: "tripplanner" })).body;
 assert.ok(/Tennessee stocking comes from the state.s dated schedule/.test(h.replace(/&#39;/g, "'")) && /Dam generation covers Tennessee only/.test(h) && /Yes\. Check flows/.test(h), "states its limits");
-assert.ok(h.includes('href="/guides"') && h.includes('href="/fly-picker"'));
+assert.ok(h.includes('href="/guides"') && h.includes('href="/picker"'));
 assert.ok(!/Claude|Anthropic|OpenAI|GPT/.test(h), "doesn't name a model vendor");
 ok("the trip planner page states its limits (stocking in Tennessee and Georgia, generation in Tennessee, can be wrong), links guides and the picker, and names no model vendor");
 
 // The way into the tool comes first: a launch card right under each explainer page's title.
-for (const [kind, href] of [["flypicker", "/picker"], ["tripplanner", "/plan"], ["rivertool", "/my-shop"], ["clubs", "/#start"], ["forshops", "/my-shop"]]) {
+for (const [kind, href] of [["tripplanner", "/plan"], ["rivertool", "/my-shop"], ["clubs", "/#start"], ["forshops", "/my-shop"]]) {
   const hh = (await call({ kind })).body;
   assert.ok(new RegExp(`</h1>\\s*<div class="launch"><a class="cta" href="${href.replace(/[/#]/g, (c) => "\\" + c)}">Open|</h1>\\s*<div class="launch"><a class="cta" href="${href.replace(/[/#]/g, (c) => "\\" + c)}">Start`).test(hh), kind + " opens with the launch card for " + href);
 }
@@ -84,8 +75,8 @@ assert.ok(rb.includes("User-agent: *\nAllow: /\nDisallow: /api/") && rb.includes
 ok("robots.txt names the search and AI crawlers, each with the /api/ rule repeated (a named group ignores the * group), and points at the sitemap");
 
 const sm = sitemap({ base, shops: [], guides: [], riverDates: {} });
-for (const p of ["/", "/fly-picker", "/trip-planner", "/river-report-tool", "/for-shops"]) assert.ok(sm.includes(`<loc>${base}${p}</loc>`), p);
-assert.ok(/<loc>https:\/\/test\.example\/fly-picker<\/loc><lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/.test(sm));
+for (const p of ["/", "/picker", "/trip-planner", "/river-report-tool", "/for-shops"]) assert.ok(sm.includes(`<loc>${base}${p}</loc>`), p);
+assert.ok(/<loc>https:\/\/test\.example\/picker<\/loc><lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/.test(sm));
 ok("the sitemap lists the home page and the product pages with a lastmod");
 
 const lt = llms({ base, latest: {}, shops: [], guides: [] });
@@ -105,7 +96,7 @@ assert.equal((home.match(/<meta name="description"/g) || []).length, 1, "one des
 assert.equal((home.match(/rel="canonical"/g) || []).length, 1);
 assert.ok(/<link rel="canonical" href="https:\/\/[^"]+\/">/.test(home));
 assert.ok(home.includes('<meta property="og:image" content="https://') && home.includes('rel="apple-touch-icon"'));
-const hg = ld(home)["@graph"]; assert.ok(hg.some((x) => x["@type"] === "WebApplication" && x.featureList.includes("AI fly fishing picker")));
+const hg = ld(home)["@graph"]; assert.ok(hg.some((x) => x["@type"] === "WebApplication" && x.featureList.includes("Fly Picker")));
 assert.ok(home.includes('<section id="seo-static"') && PRODUCTS.filter((p) => !p.quiet).every((p) => home.includes(`<a class="tool" href="${p.path}">`)), "crawlable copy of the home page, with links to each product page");
 assert.ok(home.includes('$("#seo-static")') && home.includes("s.remove()"), "the app removes the static copy once it has drawn");
 assert.ok(!/SEO_HEAD|SEO_STATIC|Cinzel|Garamond/.test(home));
@@ -123,6 +114,7 @@ assert.ok(order.indexOf("Stocking calendar") < order.indexOf("River report tool"
 assert.ok(home.includes('"More for fishing"') && home.includes('"Hunting"') && /\.tool:hover\{background:var\(--tc\)/.test(home), "two sections, and a selected card fills with its own color");
 assert.equal(toolGroup("Forum"), "community"); assert.equal(toolGroup("Club calendar"), "community");
 assert.ok(home.includes('"Clubs"') && !/group: "clubs"/.test(TOOLS_SRC) && home.indexOf('["hunting", "Hunting"') < home.indexOf('["community", "Clubs"'), "Forum and Club calendar share the third section");
+assert.ok(JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8")).redirects.some((r) => r.source === "/fly-picker" && r.destination === "/picker"));
 assert.ok(JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8")).redirects.some((r) => r.source === "/ai-fly-guide" && r.destination === "/trip-planner" && r.permanent), "the old trip planner address redirects for good");
 ok("the home page splits the tools into fishing and hunting (dove and grouse under hunting), lists the stocking calendar ahead of the river report tool and the Logbook last among the fishing tools, and fills a selected card with its own color");
 
