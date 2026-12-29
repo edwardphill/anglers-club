@@ -123,6 +123,8 @@ assert.ok(HIGHLIGHTS.every((x) => home.includes(`href="${x.path}"><span class="t
 ok("the home page leads with the six most useful tools");
 assert.ok(home.includes('src="/ridge.svg"') && readFileSync(new URL("../public/ridge.svg", import.meta.url), "utf8").startsWith("<svg"));
 ok("the home page has the Le Conte skyline under the logo");
+assert.match(readFileSync(new URL("../public/privacy.html", import.meta.url), "utf8"), /<\/header>\n<img class="ridge" src="\/ridge\.svg"/);
+ok("the other pages carry the skyline under their header too");
 
 const png = readFileSync(new URL("../public/og.png", import.meta.url));
 assert.equal(png.readUInt32BE(16), 1200); assert.equal(png.readUInt32BE(20), 630);
