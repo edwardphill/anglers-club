@@ -80,7 +80,19 @@ if (conn.length) {
   h = "" + await guides(); assert.ok(h.includes("Old Row Guide") && /"n":"Old Row Guide"[^}]*"a":3\d/.test(h), "listed and on the map");
   const { SCHEMA } = await import("../lib/db.js"); for (const x of SCHEMA.filter((y) => /jsonb_typeof/.test(y))) await q(x);
   assert.deepEqual(await q("select jsonb_typeof(rivers) as r, jsonb_typeof(trips) as t from guides where id = 'gdx'"), [{ r: "array", t: "array" }]);
-  assert.ok((await call(page, { query: { kind: "river", key: "caney-fork" } })).body.includes("Old Row Guide")); await q("delete from guides where id = 'gdx'");
+  assert.ok((await call(page, { query: { kind: "river", key: "caney-fork" } })).body.includes("Old Row Guide"));
+  // a page here gets a pin, and the admin can take it down from the map page and put it back
+  const pins = (x, tab) => JSON.parse(/id="of-data">(.*?)<\/script>/s.exec(x)[1])[tab];
+  assert.equal((await P("shop_create", { name: "Page Fly Shop", city: "Franklin", state: "TN", rivers: ["caney_fork"] })).status, 200);
+  const sp = pins(await shops(), "shops").find((x) => x.n === "Page Fly Shop"); assert.ok(sp && sp.pg === "page-fly-shop" && Math.abs(sp.a - 35.925) < .01, "a listed shop is pinned at its town");
+  assert.ok((await shops()).includes('data-listing="Page Fly Shop" data-page="page-fly-shop"'));
+  assert.equal((await P("shop_status", { shop: "page-fly-shop", status: "hidden" }, other)).status, 403);
+  await P("shop_status", { shop: "page-fly-shop", status: "hidden" }); await P("guide_status", { guide: "old-row", status: "hidden" });
+  assert.ok(!(await shops()).includes("Page Fly Shop") && !(await guides()).includes("Old Row Guide"));
+  assert.deepEqual((await mineOf(admin)).removed, [{ kind: "shop", name: "Page Fly Shop", page: "page-fly-shop" }, { kind: "guide", name: "Old Row Guide", page: "old-row" }]);
+  await P("shop_status", { shop: "page-fly-shop", status: "active" }); assert.ok((await shops()).includes("Page Fly Shop"));
+  assert.equal((await P("listing_add", { ...sh, name: "Far Shop", city: "Memphis" })).status, 400, "a town the map doesn't show is turned down"); await q("delete from fly_shops");
+  await q("delete from guides where id = 'gdx'");
   assert.equal((await P("listing_add", { ...g, city: "Nowhereville" })).status, 400); assert.equal((await P("listing_add", { ...g, phone: "123" })).status, 400); assert.equal((await P("listing_add", { ...g, phone: "", website: "" })).status, 400);
   assert.equal((await P("listing_add", g)).status, 200); h = await guides(); assert.ok(h.includes(">Test Guide<") && h.includes("tel:+16155550101") && h.includes('href="https://testguide.com/"'));
   assert.equal((await P("listing_add", { ...g, name: "music city anglers" })).status, 409);
