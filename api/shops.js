@@ -233,7 +233,8 @@ async function read(req, op) {
   }
   if (op === "listings") {   // who may add or remove what on /shops, /guides and /news
     if (!isAdmin(user)) return { admin: false, mine: user.g ? await ownListings(user) : [] };
-    return { admin: true, removed: (await changes()).filter((r) => r.hidden).map((r) => ({ kind: r.kind, name: r.name })) };
+    const pages = [...(await q("select 'shop' as kind, name, slug as page from fly_shops where status = 'hidden' order by name limit 100")), ...(await q("select 'guide' as kind, name, slug as page from guides where status = 'hidden' order by name limit 100"))];
+    return { admin: true, removed: [...(await changes()).filter((r) => r.hidden).map((r) => ({ kind: r.kind, name: r.name })), ...pages] };
   }
   if (op === "unread") return { unread: await unreadCount(user) };
   if (op === "threads") return { threads: (await threadRows(user)).map(threadOut) };

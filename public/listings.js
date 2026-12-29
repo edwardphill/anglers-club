@@ -13,7 +13,14 @@
   }
   const reload = () => { const u = new URL(location.href); u.hash = ""; u.searchParams.set("v", Date.now()); location.replace(u); };
   async function act(body, btn) { btn.disabled = true; try { await call(body); reload(); } catch (e) { btn.disabled = false; alert(e.message); } }
-  window.FlyListings = { on: (name) => admin || mine.some((x) => x.kind === kind() && x.name === name), remove(name, btn) { if (confirm(`Remove ${name}? You can add it back later.`)) act({ op: "listing_remove", kind: kind(), name }, btn); } };
+  // page: the slug of a shop or guide with its own page here. Only the admin removes those, and the page comes down with it.
+  const status = (page, to) => (kind() === "guide" ? { op: "guide_status", guide: page, status: to } : { op: "shop_status", shop: page, status: to });
+  window.FlyListings = {
+    on: (name, page) => admin || (!page && mine.some((x) => x.kind === kind() && x.name === name)),
+    remove(name, btn, page) {
+      if (confirm(page ? `Remove ${name}? Its page comes down too. You can put it back from the Removed list.` : `Remove ${name}? You can add it back later.`)) act(page ? status(page, "hidden") : { op: "listing_remove", kind: kind(), name }, btn);
+    },
+  };
 
   async function form() {
     const k = kind();
@@ -41,11 +48,11 @@
     const gone = removed.filter((x) => x.kind === k);
     if (gone.length) {
       const d = el("details"), ul = el("ul"); d.append(el("summary", `Removed (${gone.length})`), ul);
-      gone.forEach((x) => { const li = el("li", x.name + " "), b = el("button", "Put back", { type: "button" }); b.onclick = () => act({ op: "listing_restore", kind: k, name: x.name }, b); li.append(b); ul.append(li); });
+      gone.forEach((x) => { const li = el("li", x.name + " "), b = el("button", "Put back", { type: "button" }); b.onclick = () => act(x.page ? status(x.page, "active") : { op: "listing_restore", kind: k, name: x.name }, b); li.append(b); ul.append(li); });
       bar.append(d);
     }
     (document.querySelector(".of-st") || document.querySelector(".nw-top")).before(bar);
-    document.querySelectorAll("[data-listing]").forEach((x) => { if (!window.FlyListings.on(x.dataset.listing)) return; const b = el("button", "Remove", { type: "button", className: "ad-x" }); b.setAttribute("aria-label", "Remove " + x.dataset.listing); b.onclick = () => window.FlyListings.remove(x.dataset.listing, b); x.append(b); });
+    document.querySelectorAll("[data-listing]").forEach((x) => { const page = x.dataset.page; if (!window.FlyListings.on(x.dataset.listing, page)) return; const b = el("button", "Remove", { type: "button", className: "ad-x" }); b.setAttribute("aria-label", "Remove " + x.dataset.listing); b.onclick = () => window.FlyListings.remove(x.dataset.listing, b, page); x.append(b); });
   }
   async function check() { try { const j = window.FlyAuth.get() ? await call() : {}; admin = !!j.admin; removed = j.removed || []; mine = j.mine || []; } catch { admin = false; } draw(); }
   document.addEventListener("outfitters:tab", draw);

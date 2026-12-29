@@ -12,7 +12,7 @@
     const W = box.clientWidth, H = box.clientHeight; if (!W) return;
     size = W + "x" + H; close();
     const old = $("#of-svg"); if (old) old.remove();
-    frame = DrawnMap.frame({ x0: -87.35, x1: -81.15, y0: 34.1, y1: 36.95 }, 1000, (1000 * H) / W);
+    frame = DrawnMap.frame({ x0: -87.5, x1: -81.15, y0: 34.1, y1: 36.95 }, 1000, (1000 * H) / W);
     box.insertAdjacentHTML("afterbegin", DrawnMap.markup("of-svg", frame, ["TN", "NC", "GA"], "Drawn map of Tennessee, western North Carolina and North Georgia"));
     map = DrawnMap.start($("#of-svg"), frame, {
       maxK: 16, focus: true, labelPins: true, group: false, gap: 0.004,
@@ -30,14 +30,14 @@
   function show(m) {
     close(); card = document.createElement("div"); card.className = "of-card";
     const x = DATA[tab][m.ids[0]];
-    card.innerHTML = `<b>${esc(x.n)}</b><p>${x.d ? `<a href="${esc(x.d)}" rel="nofollow noopener" target="_blank">${esc([x.r, x.w].filter(Boolean).join(", "))}</a>` : esc(x.w)}</p>${x.t ? `<p class="muted">${esc(x.t)}</p>` : ""}<p class="c">${x.p ? tel(x.p) : ""}${x.u ? `<a href="${esc(x.u)}" rel="nofollow noopener" target="_blank">${esc(x.u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a>` : ""}</p>${window.FlyListings && FlyListings.on(x.n) ? `<button type="button" class="ad-x" data-rm="${esc(x.n)}">Remove</button>` : ""}`;
+    card.innerHTML = `<b>${esc(x.n)}</b><p>${x.d ? `<a href="${esc(x.d)}" rel="nofollow noopener" target="_blank">${esc([x.r, x.w].filter(Boolean).join(", "))}</a>` : esc(x.w)}</p>${x.t ? `<p class="muted">${esc(x.t)}</p>` : ""}<p class="c">${x.p ? tel(x.p) : ""}${x.u ? `<a href="${esc(x.u)}" rel="nofollow noopener" target="_blank">${esc(x.u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a>` : ""}</p>${window.FlyListings && FlyListings.on(x.n, x.pg) ? `<button type="button" class="ad-x" data-rm="${esc(x.n)}" data-pg="${esc(x.pg || "")}">Remove</button>` : ""}`;
     card.addEventListener("pointerenter", () => clearTimeout(timer)); card.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") later(); });
     box.append(card);
     const r = box.getBoundingClientRect(), [sx, sy] = map.pz.screenOf(m.x, m.y), px = sx - r.left, py = sy - r.top, cw = card.offsetWidth, ch = card.offsetHeight, up = py - ch - m.r - 8;
     card.style.left = Math.max(8, Math.min(r.width - cw - 8, px - cw / 2)) + "px";
     card.style.top = (up >= 6 ? up : Math.min(r.height - ch - 6, py + m.r + 8)) + "px";
   }
-  document.addEventListener("click", (e) => { const rm = e.target.closest("[data-rm]"); if (rm) FlyListings.remove(rm.dataset.rm, rm); else if (card && !box.contains(e.target)) close(); });
+  document.addEventListener("click", (e) => { const rm = e.target.closest("[data-rm]"); if (rm) FlyListings.remove(rm.dataset.rm, rm, rm.dataset.pg); else if (card && !box.contains(e.target)) close(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
 
   function pick(next, push) {
