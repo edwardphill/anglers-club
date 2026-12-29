@@ -100,6 +100,10 @@ Google Analytics (GA4) loads on every page from `public/analytics.js`, built fro
 
 In GA4: turn off "Page changes based on browser history events" under Enhanced measurement (the app reports its own screens, without club IDs). A parameter shows in reports only after it is registered under Admin, Custom definitions (50 event-scoped dimensions at most), and only from that day on. Register as event-scoped dimensions: `site`, `tool`, `area`, `link`, `percent`, `results`, `match`, `water`, `county`, `state`, `filter`, `choice`, `action`, `field`, `river`, `water_type`, `food`, `fly`, `outcome`, `origin`, `species`, `topic`, `result`, `reason`, `form`, `kind`, `category`, `filled`, `method`, `listing`, `headline`, `content_type`, `endpoint`, `status`, `error`, `at`. As metrics: `seconds`, `source_count`. As a user-scoped dimension: `signed_in`. Mark as key events: `contact_click`, `login`, `planner_question`, `catch_logged`, `photo_submit`, `flyer_submit`, `inquiry_sent`, `forum_post`, `club_created`.
 
+## Admin page
+
+`/admin` (`lib/admin.js`, `public/admin.js`) shows daily visitors and signups for the last 30 days and lists everyone who has signed up. The page is an empty shell; `/api/admin` sends the numbers only to a Google sign-in listed in `ADMIN_EMAILS`, who also gets an Admin link in the menu. Visitors are counted by the site (`lib/visits.js`, `public/visit.js`), not read from Google Analytics: each device once a day, Central time, bots and the admin left out, and only the day's total is stored. The two won't match exactly, since Analytics also leaves out Edward's home internet and is blocked by some browsers.
+
 ## River Watch
 
 `/river-watch/<edition>` is a partner-ready local page from the same stocking and dam data as the rest of the site. An edition is an entry in `data/river-watch.json`: counties, days ahead, partner links and which modules are on. `draft: true` marks the page as a draft and keeps it out of search engines; it isn't in the menus or the sitemap. Column needs a link to show; photos and catches are reserved names, not built yet.
