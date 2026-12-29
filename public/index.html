@@ -2657,21 +2657,19 @@ function renderHeader(v) {
   $("#signin-btn").hidden = !S.gcid || !!(S.auth && S.auth.user && S.auth.user.google) || (v !== "home" && v !== "tools");
   $("#post-btn").hidden = v !== "club" || S.readOnly;
 }
-// Each tool has its own color: the card fills with it when selected. Fishing first, hunting second;
-// the Logbook is a small club feature, so it sits last.
+// Each tool has its own color: the card fills with it when selected. Fishing first, hunting second.
 const TOOLS = [
   { group: "fishing", name: "Fly Picker", text: "Ranks flies for your river and date using hatch charts and local reports.", tab: "flies", tag: "Open to everyone", c: "#3DDC97", ink: "#0A2A20" },
   { group: "fishing", name: "Stocking calendar", text: "See which waters get trout next and when.", tab: "stocking", tag: "Open to everyone", c: "#BFD8CB", ink: "#0C1A14" },
   { group: "fishing", name: "News", text: "Southeast fly fishing headlines, blogs and channels on one page.", href: "/news", tag: "New", c: "#6B2338", ink: "#FFFFFF" },
   { group: "soon", name: "Trip planner", text: "Ask where and when to go. Answers use hatches, stocking, flows and weather, and link to their sources.", tab: "planner", tag: "Work in progress", c: "#0F3D2E", ink: "#FFFFFF" },
-  { group: "soon", name: "River report tool", text: "Fly shops photograph the weekly whiteboard and publish it as a written river report.", href: "/river-report-tool", tag: "Coming soon", c: "#0E7C66", ink: "#FFFFFF" },
   { group: "fishing", name: "Trout map", text: "A personal life list of every native trout and char, drawn on a world chart.", tab: "trout", tag: "Open to everyone", c: "#1F5F8B", ink: "#FFFFFF" },
   { group: "fishing", name: "Tennessee Master Angler", text: "Log your trophy fish and see how close you are to the state's next patch. Covers 27 species.", href: "/tennessee-master-angler", tag: "Sign in to save", c: "#A6491F", ink: "#FFFFFF" },
   { group: "fishing", name: "Fly shops and guides", text: "Independent shops and guides from Nashville to Knoxville, western North Carolina and North Georgia.", href: "/shops", tag: "New", c: "#2F5FA8", ink: "#FFFFFF" },
   { group: "soon", name: "River reports", text: "Weekly reports, flies and hatches for each river.", href: "/rivers", tag: "Coming soon", c: "#2B4C86", ink: "#FFFFFF" },
-  { group: "soon", name: "Logbook", text: "Past trips keep their catch reports, flies and conditions on the calendar.", tab: "calendar", tag: "Coming soon", c: "#5B6B62", ink: "#FFFFFF" },
   { group: "hunting", name: "Public TN dove fields", text: "A map of TWRA's public dove fields in all four regions.", href: "/dove-fields", tag: "Public page", c: "#9A5B14", ink: "#FFFFFF" },
-  { group: "hunting", name: "TN grouse map", text: "Shared by request. DM @epassanohill on Instagram to get access.", href: "/grouse", tag: "Private", c: "#7A3B2E", ink: "#FFFFFF" },
+  { group: "hunting", name: "TN grouse map", text: "More than 740 ruffed grouse sightings on one map, with the public land to try first.", href: "/grouse", tag: "By request", c: "#7A3B2E", ink: "#FFFFFF" },
+  { group: "shops", name: "River report tool", text: "Photograph the weekly whiteboard and publish it as a written river report.", href: "/river-report-tool", tag: "By invitation", c: "#0E7C66", ink: "#FFFFFF" },
   { group: "community", name: "The Fly Board", text: "A cork board for your best fish. Fresh or salt. Add the water, the date and the fly if you like.", href: "/fly-board", tag: "Open to everyone", c: "#8A5A2E", ink: "#FFFFFF" },
   { group: "community", name: "Forum", text: "Freshwater, saltwater, gear, fly tying, shops and guides. Anyone can read. Add a name to post.", href: "/forum", tag: "Open to everyone", c: "#B4532A", ink: "#FFFFFF" },
   { group: "community", name: "Club calendar", text: "Start a shared trip calendar for your city. Friends can RSVP, talk about each trip and leave catch reports.", act: "new-club", tag: "Start a club", c: "#0F3D2E", ink: "#FFFFFF" },
@@ -2679,6 +2677,7 @@ const TOOLS = [
 const TOOL_GROUPS = [
   ["fishing", "More for fishing", "Open to anyone."],
   ["hunting", "Hunting", "Public land and field reports."],
+  ["shops", "Shop tools", "For fly shops."],
   ["community", "Clubs", "A shared calendar for your own crew."],
   ["soon", "Coming soon", "Still being built."],
 ];
