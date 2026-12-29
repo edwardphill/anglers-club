@@ -542,6 +542,7 @@ header.club{border-bottom:1px solid var(--hair);margin-bottom:8px}
 header.club .club-in{padding-block:30px 24px}
 header.club .club-in::after{display:none}
 header.club .kicker{color:var(--green)}
+.kicker a{color:inherit;text-decoration:none;padding:10px 0}.kicker a:hover,.kicker a:focus-visible{text-decoration:underline;text-underline-offset:4px}
 /* Thin lines: each section opens with a rule, cards are outlined, not shadowed */
 .home-sec{border-top:1px solid var(--hair);padding-top:22px;margin-top:30px}
 .home-sec:first-of-type{border-top:0}
@@ -561,6 +562,8 @@ header.club.tools .wordmark a{gap:4px}header.club.tools .wordmark b{font-size:2.
 header.club.tools .club-acts .btn{min-height:40px;border-color:#B9C7BF;background:var(--paper);max-width:50vw;overflow:hidden;text-overflow:ellipsis}
 header.club.tools #site-nav{display:flex;flex-wrap:wrap;gap:4px 16px;order:3;width:100%}#site-nav a{font:500 .85rem/1.4 var(--sans);color:var(--muted);text-decoration:none}#site-nav a:hover,#site-nav a[aria-current]{color:var(--ink)}#site-nav a[aria-current]{text-decoration:underline;text-decoration-color:var(--green);text-decoration-thickness:2px;text-underline-offset:6px}
 @media(max-width:640px){header.club.tools #site-nav{gap:0 16px}#site-nav a{padding:5px 0}}
+/* Home on a wider screen: the logo stays centered and the account button sits in the top right corner, as on the other pages. */
+@media(min-width:641px){header.club.home .club-in{position:relative;width:100%;box-sizing:border-box}header.club.home .club-acts{position:absolute;top:18px;right:max(16px,env(safe-area-inset-right,0px))}header.club.home .club-acts .btn{min-height:40px;border-color:#B9C7BF;background:var(--paper)}}
 .top-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .top-grid>li{display:flex}
 .top{display:flex;flex-direction:column;gap:5px;width:100%;min-height:128px;text-align:left;background:var(--tc);color:#fff;border:0;border-radius:12px;padding:16px;text-decoration:none;cursor:pointer;font:inherit}
@@ -590,12 +593,12 @@ header.club.tools #site-nav{display:flex;flex-wrap:wrap;gap:4px 16px;order:3;wid
 </style>
 <canvas id="topo" aria-hidden="true"></canvas>
 
-<header class="club">
+<header class="club home">
   <div class="wrap club-in">
     <div class="brand">
       <span class="patch lg" id="hd-patch" hidden></span>
       <div class="brand-t">
-        <p class="kicker" id="hd-kicker">Trout stocking · fly picker · fly board · forum · news</p>
+        <p class="kicker" id="hd-kicker"><a href="/stocking">Trout stocking</a> · <a href="/picker">fly picker</a> · <a href="/fly-board">fly board</a> · <a href="/forum">forum</a> · <a href="/news">news</a></p>
         <h1 id="hd-title" class="wordmark"><a href="/"><b>TVA</b><span>Tennessee Valley Angler</span></a></h1>
       </div>
     </div>
@@ -1355,18 +1358,20 @@ function currentView() {
   if (!S.loaded.members) return "boot";
   return "club";
 }
+const HOME_LINKS = $("#hd-kicker").innerHTML;   // the section links above the logo, as written in the page
 function renderHeader(v) {
   const c = club(), inClub = (v === "club" || v === "gate") && c;
   const patch = $("#hd-patch");
   patch.hidden = !inClub;
   if (inClub) { patch.className = "patch lg " + c.kinds; patch.innerHTML = `<span>${esc(crestOf(c.name))}</span>${c.at ? `<span class="yr">${new Date(c.at).getFullYear()}</span>` : ""}`; }
-  $("#hd-kicker").textContent = inClub ? [KINDS_LABEL[c.kinds], c.city && c.state ? c.city + ", " + c.state : c.city].filter(Boolean).join(" · ") : v === "tools" ? "" : "Trout stocking · fly picker · fly board · forum · news";
+  setHTML($("#hd-kicker"), inClub ? esc([KINDS_LABEL[c.kinds], c.city && c.state ? c.city + ", " + c.state : c.city].filter(Boolean).join(" · ")) : v === "tools" ? "" : HOME_LINKS);
   $("#hd-kicker").hidden = !$("#hd-kicker").textContent;
   $("#hd-title").classList.toggle("wordmark", !inClub);
   if (inClub) $("#hd-title").textContent = c.name; else setHTML($("#hd-title"), '<a href="/"><b>TVA</b><span>Tennessee Valley Angler</span></a>');
   if (inClub) $("#hd-title")._html = null;
   // The open tools wear the same small header and menu as the site's other pages.
   document.querySelector("header.club").classList.toggle("tools", v === "tools");
+  document.querySelector("header.club").classList.toggle("home", !inClub && v !== "tools");
   $("#site-nav").hidden = v !== "tools";
   document.querySelectorAll("#site-nav a").forEach((a) => (a.getAttribute("href") === "/" + TOOL_PATH[S.tab] ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
   const known = !!(S.auth && S.auth.user && S.auth.user.google);
