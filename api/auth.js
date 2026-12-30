@@ -69,7 +69,7 @@ export default route(["GET", "POST"], async (req) => {
     );
     const token = await startSession(user.id, now);
     const linked = await linkLegacy(user.id, links);
-    return { token, user: userOut(user), linked };
+    return { token, user: userOut(user), linked, created: true };
   }
 
   if (b.type !== "google") throw new HttpError(400, "That sign-in type isn't supported.");
@@ -81,7 +81,7 @@ export default route(["GET", "POST"], async (req) => {
   const current = await currentUser(req);
   const guest = current && !current.g ? current : null;
   const [known] = await q("select id from users where google_sub = $1", [sub]);
-  let userId;
+  let userId, created = false;
   if (known) {
     userId = known.id;
     await q("update users set email = $2, picture = $3, seen = $4, name = coalesce(nullif(name, ''), $5) where id = $1", [userId, email, picture, now, gname]);
@@ -105,7 +105,7 @@ export default route(["GET", "POST"], async (req) => {
       `insert into users (id, google_sub, email, name, picture, at, seen) values ($1, $2, $3, $4, $5, $6, $6) returning id`,
       [newId("u"), sub, email, gname, picture, now],
     );
-    userId = u.id;
+    userId = u.id; created = true;
   }
   if (guest && guest.id !== userId) {
     // Someone who took themselves off a leaderboard (Master Angler, Trout Map) stays off it after signing in to an older account.
@@ -116,5 +116,5 @@ export default route(["GET", "POST"], async (req) => {
   const token = await startSession(userId, now);
   const linked = await linkLegacy(userId, b.link);
   const [user] = await q("select id, email, name, picture, true as g from users where id = $1", [userId]);
-  return { token, user: userOut(user), linked };
+  return { token, user: userOut(user), linked, created };   // created: a new person, which the page reports to Analytics as sign_up
 });
