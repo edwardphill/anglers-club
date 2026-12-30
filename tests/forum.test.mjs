@@ -135,14 +135,17 @@ const rid = key1.split("-").pop();
 r = await F({ op: "report", kind: "thread", id: rid }, riley.token); assert.equal(r.status, 400); assert.match(r.body.error, /own/);
 r = await F({ op: "report", kind: "thread", id: rid }, pat.token); assert.equal(r.status, 200); assert.deepEqual([r.body.reports, r.body.hidden], [1, false]);
 r = await F({ op: "report", kind: "thread", id: rid }, pat.token); assert.equal(r.body.reports, 1);
-r = await F({ op: "report", kind: "thread", id: rid }, lee.token); assert.deepEqual([r.body.reports, r.body.hidden], [2, false]);
-r = await F({ op: "report", kind: "thread", id: rid }, sam.token); assert.deepEqual([r.body.reports, r.body.hidden], [3, true]);
+psql("update forum_reports set conn = ''");
+r = await F({ op: "report", kind: "thread", id: rid }, lee.token, "10.77.0.2"); assert.deepEqual([r.body.reports, r.body.hidden], [2, false]);
+r = await F({ op: "report", kind: "thread", id: rid }, sam.token, "10.77.0.2"); assert.deepEqual([r.body.reports, r.body.hidden], [2, false], "a second name on one connection doesn't add up");
+psql(`delete from forum_reports where reporter_id = (select reporter_id from forum_reports order by at desc limit 1)`);
+r = await F({ op: "report", kind: "thread", id: rid }, sam.token, "10.77.0.3"); assert.deepEqual([r.body.reports, r.body.hidden], [3, true]);
 assert.equal((await PAGE("forumthread", { key: key1 })).status, 404);
 assert.ok(!(await PAGE("forum")).body.includes("South Holston flows"));
 assert.ok(!(await PAGE("sitemap")).body.includes(key1)); assert.ok(!(await PAGE("llms")).body.includes(key1));
 r = await F({ op: "report", kind: "thread", id: "nothere" }, sam.token); assert.equal(r.status, 404);
 r = await F({ op: "report", kind: "user", id: rid }, sam.token); assert.equal(r.status, 400);
-ok("three different people reporting a thread hides it everywhere; reporting twice counts once; your own post can't be reported");
+ok("three different people on their own connections reporting a thread hides it everywhere; reporting twice counts once; your own post can't be reported");
 
 // ---- the admin ----
 r = await F({ op: "mod", kind: "thread", id: rid, action: "unhide" }, riley.token); assert.equal(r.status, 403);

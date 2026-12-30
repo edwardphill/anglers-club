@@ -45,4 +45,6 @@ s.on.error({ filename: "chrome-extension://x/a.js", lineno: 1 });
 assert.deepEqual(events(s).slice(2), [["site_error", { site: "flyfisher", error: "TypeError", at: "/forum.js:7" }]]);
 s.w.flyq.push(["x", { a: "to me@x.com now", n: 12, empty: "", none: undefined }]);
 assert.deepEqual(events(s)[3], ["x", { site: "flyfisher", a: "to (removed) now", n: 12 }]);
+const c = run("G-TEST123", "https://f.ai/news", [["photo_submit", {}, 1]]); c.on.click(go("", { protocol: "https:", origin: "https://www.p.test", hostname: "www.p.test", textContent: "Trout" })); c.w.flyq.push(["catch_logged", {}, 1]);
+assert.deepEqual(Array.from(c.w.flyC), ["news_click"]);   // flyTrack counts its own before they get here
 console.log("ok analytics");
