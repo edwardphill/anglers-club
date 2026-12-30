@@ -586,10 +586,10 @@ body.in-tools .wrap,body.in-tools .pubnav{max-width:760px;padding-left:max(18px,
 /* Home: what people are asking and catching, right under the map. The lists hold their height while they load. */
 .talk{display:grid;grid-template-columns:3fr 2fr;gap:18px 32px;padding:8px 2px 14px}.talk>div{display:flex;flex-direction:column;gap:10px;min-width:0}.talk .btn{align-self:flex-start;text-decoration:none;display:inline-flex;align-items:center;margin-top:auto}
 .talk-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.talk-h a{font-size:.9rem;color:var(--green)}.home .talk .home-h{font-size:1.35rem}
-.talk-list{min-height:264px}.talk-t{display:grid;gap:2px;padding:11px 0;border-top:1px solid var(--hair);color:var(--ink);text-decoration:none}.talk-t b{font-weight:600}.talk-t:hover b{text-decoration:underline;text-underline-offset:3px}
+.talk-list{min-height:200px}.talk-t{display:grid;gap:2px;padding:11px 0;border-top:1px solid var(--hair);color:var(--ink);text-decoration:none}.talk-t b{font-weight:600}.talk-t:hover b{text-decoration:underline;text-underline-offset:3px}
 .talk-q{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.95rem;line-height:1.45}.talk-m{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:.86rem;color:var(--muted)}.talk-m em{font-style:normal;font-weight:500;color:var(--green)}
-.talk-pins{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;min-height:264px;border-top:1px solid var(--hair);padding-top:12px}.talk-p{display:block;background:#FDFCF8;border:1px solid var(--hair);padding:7px 7px 9px;color:var(--ink);text-decoration:none;font-size:.84rem;line-height:1.35}.talk-p img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#D9D5CA;margin-bottom:7px}.talk-p span{display:block;overflow-wrap:anywhere}.talk-p span+span{color:var(--muted)}.talk-p:hover{border-color:var(--green)}
-@media(max-width:760px){.talk{grid-template-columns:1fr;gap:26px}.talk-pins{min-height:240px}.talk-list{min-height:310px}}
+.talk-pins{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;min-height:264px;border-top:1px solid var(--hair);padding-top:12px}.talk-p{display:block;background:#FDFCF8;border:1px solid var(--hair);padding:7px 7px 9px;color:var(--ink);text-decoration:none;font-size:.84rem;line-height:1.35}.talk-p img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#D9D5CA;margin-bottom:7px}.talk-p span{display:block;overflow-wrap:anywhere}.talk-p span+span{color:var(--muted)}.talk-p.sale{background:#F5D667}.talk-p.sale span+span{color:var(--ink)}.talk-p em{display:block;font-style:normal;font-weight:600}.talk-p:hover{border-color:var(--green)}
+@media(max-width:760px){.talk{grid-template-columns:1fr;gap:26px}.talk-pins{min-height:240px}.talk-list{min-height:205px}}
 .sk-say{margin:12px 0 10px;padding-inline:4px;font-size:.95rem}
 .top-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .top-grid>li{display:flex}
@@ -1531,7 +1531,7 @@ function renderHome() {
   el.innerHTML = html;
   fillTalk();
 }
-// The newest forum threads and Fly Board photos, read once a visit. If they can't be read, the headings and buttons still work.
+// The two threads last posted in, the newest Fly Board photo and the newest thing for sale, read once a visit. If they can't be read, the headings and buttons still work.
 let TALKED = null;
 function fillTalk() {
   if (!TALKED) TALKED = api("forum?op=latest").catch(() => ({ threads: [], pins: [] }));
@@ -1539,7 +1539,7 @@ function fillTalk() {
     const list = $("#v-home #talk-list"), pins = $("#v-home #talk-pins");
     if (!list || !pins) return;
     list.innerHTML = r.threads.map((t) => `<a class="talk-t" href="${esc(t.url)}"><b>${esc(t.title)}</b><span class="talk-q">${esc(t.text)}</span><span class="talk-m">${esc(t.author)}, ${esc(ago(t.at))}<em>${t.replies ? `${t.replies} ${t.replies === 1 ? "reply" : "replies"}` : "Be the first to reply"}</em></span></a>`).join("") || `<p class="muted">No threads yet. Start the first one.</p>`;
-    pins.innerHTML = r.pins.map((p) => `<a class="talk-p" href="${esc(p.url)}"><img src="${esc(p.photo)}" alt="${esc(p.alt)}" loading="lazy"><span>${esc(p.name || "Angler")}</span><span>${esc([p.fish, p.river].filter(Boolean).join(", "))}</span></a>`).join("") || `<p class="muted">No photos yet. Pin the first one.</p>`;
+    pins.innerHTML = r.pins.map((p) => `<a class="talk-p${p.sale ? " sale" : ""}" href="${esc(p.url)}">${p.photo ? `<img src="${esc(p.photo)}" alt="${esc(p.alt)}" loading="lazy">` : ""}<span>${p.sale ? "<em>For sale</em> " : ""}${esc(p.name || "Angler")}</span><span>${esc(p.text)}</span></a>`).join("") || `<p class="muted">No photos yet. Pin the first one.</p>`;
   });
 }
 function renderGate() {

@@ -196,7 +196,7 @@ ok("every forum table has row-level security");
 // ---- the home page's newest threads ----
 {
   psql("update forum_threads set hidden = true where id = (select id from forum_threads where not hidden order by last_at desc limit 1)");
-  const top = psql("select title from forum_threads where not hidden order by last_at desc limit 3").split("\n").filter(Boolean), r = await GET("latest");
+  const top = psql("select title from forum_threads where not hidden order by last_at desc limit 2").split("\n").filter(Boolean), r = await GET("latest");
   assert.equal(r.status, 200); assert.deepEqual(r.body.threads.map((t) => t.title), top);
   assert.ok(r.body.threads.every((t) => t.url.startsWith("/forum/t/") && !("author_id" in t)) && Array.isArray(r.body.pins));
   ok("anyone can read the newest threads for the home page, and a hidden one isn't among them");
