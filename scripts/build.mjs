@@ -10,7 +10,7 @@ import { homeMaps } from "./home-map.mjs";
 import { applyLocal } from "./fp-local.mjs";
 import { toolPages } from "./tool-pages.mjs";
 import { ANALYTICS_TAG } from "../lib/analytics.js";
-import { BRAND, HOME_TITLE, HOME_DESC, PRODUCTS, OTHER, HIGHLIGHTS, COVERAGE, iconSvg, NAV, INDEPENDENT, orgLd, siteLd, searchTitle } from "../lib/brand.js";
+import { BRAND, HOME_TITLE, HOME_DESC, PRODUCTS, OTHER, HIGHLIGHTS, COVERAGE, HERO, TALK, iconSvg, NAV, INDEPENDENT, orgLd, siteLd, searchTitle } from "../lib/brand.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(root, p), "utf8");
@@ -50,8 +50,9 @@ const seoHeadFor = (path, title, desc, data) => `<meta name="description" conten
 <script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
 const seoHead = seoHeadFor("/", HOME_TITLE, HOME_DESC, homeLd);
 const seoStatic = `<section id="seo-static" class="home">
-    <section class="hero"><h2>Tools for Southern Appalachian anglers</h2><p>A hub for water, stocking, guides, shops, flies and news, with links to the major thinkers and doers in Southern fly fishing.</p></section>
+    ${HERO}
     ${COVERAGE}
+    ${TALK}
     <ul class="top-grid">${HIGHLIGHTS.map((h) => `<li><a class="top" style="--tc:${h.c}${h.ink ? ";--ti:" + h.ink : ""}" href="${h.path}"><span class="top-t">${E(h.name)}</span><span class="top-d">${E(h.text)}</span>${iconSvg(h.path)}</a></li>`).join("")}</ul>
     <section class="home-sec"><h2 class="home-h">More about the tools</h2>
       <ul class="tools-grid">${PRODUCTS.filter((p) => !p.quiet).map((p, i) => `<li><a class="tool" href="${p.path}"><span class="tool-n">${String(i + 1).padStart(2, "0")}</span><span class="tool-t">${E(p.name)}</span><span class="tool-d">${E(p.text)}</span></a></li>`).join("")}</ul>
@@ -60,6 +61,8 @@ const seoStatic = `<section id="seo-static" class="home">
   </section>`;
 swap("/*HIGHLIGHTS*/[]", JSON.stringify(HIGHLIGHTS.map((h) => ({ ...h, icon: iconSvg(h.path) }))));
 swap("/*COVERAGE*/\"\"", JSON.stringify(COVERAGE));
+swap("/*HERO*/\"\"", JSON.stringify(HERO));
+swap("/*TALK*/\"\"", JSON.stringify(TALK));
 swap("<!--SEO_HEAD-->", seoHead);
 swap("<!--NAV-->", NAV.map(([h, t]) => `<a href="${h}">${E(t)}</a>`).join(" "));
 swap("<!--INDEPENDENT-->", E(INDEPENDENT));

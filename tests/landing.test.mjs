@@ -88,7 +88,7 @@ assert.ok(/The fly picker is a rules engine/.test(lt) && /Nothing on this site i
 assert.ok(lt.includes("## Fishing tools") && lt.includes("## Hunting") && /transcribes it into a written report for each river/.test(lt));
 ok("llms.txt leads with the one-line description, lists the products with links under fishing and hunting, and says what is and isn't a language model");
 
-assert.deepEqual(NAV.slice(0, 3).map((x) => x[0]), ["/stocking", "/picker", "/fly-board"]);   // the header opens the tools themselves
+assert.deepEqual(NAV.slice(0, 3).map((x) => x[0]), ["/forum", "/fly-board", "/stocking"]);   // the header opens the tools themselves
 ok("the site header leads with the three tools");
 
 // ---- the About page ----
@@ -124,16 +124,16 @@ assert.equal(toolGroup("Public TN dove fields"), "hunting"); assert.equal(toolGr
 for (const n of ["Fly Picker", "Trout map", "Fly shops and guides"]) assert.equal(toolGroup(n), "fishing", n);
 for (const n of ["Trip planner", "River reports"]) assert.equal(toolGroup(n), "soon", n);
 assert.equal(toolGroup("River report tool"), "shops"); assert.ok(!/logbook/i.test(TOOLS_SRC) && home.includes('["shops", "Shop tools"'));
-assert.ok(home.includes('["soon", "Coming soon"') && home.indexOf("html += sections(true)") > home.indexOf("Find your club"), "what isn't ready goes last on the home page");
+assert.ok(home.includes('["soon", "Coming soon"') && home.indexOf("html += sections(\"soon\")") > home.indexOf("Find your club"), "what isn't ready goes last on the home page");
 assert.ok(home.includes('"More for fishing"') && home.includes('"Hunting"') && /\.tool:hover\{background:var\(--tc\)/.test(home), "two sections, and a selected card fills with its own color");
 assert.equal(toolGroup("Forum"), "community"); assert.equal(toolGroup("Club calendar"), "community");
-assert.ok(home.includes('"Clubs"') && !/group: "clubs"/.test(TOOLS_SRC) && home.indexOf('["hunting", "Hunting"') < home.indexOf('["community", "Clubs"'), "Forum and Club calendar share the third section");
+assert.ok(home.includes('"Clubs"') && !/group: "clubs"/.test(TOOLS_SRC) && home.indexOf('["community", "Clubs"') < home.indexOf('["hunting", "Hunting"'), "clubs come before hunting");
 assert.ok(JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8")).redirects.some((r) => r.source === "/fly-picker" && r.destination === "/picker"));
 assert.ok(JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8")).redirects.some((r) => r.source === "/ai-fly-guide" && r.destination === "/trip-planner" && r.permanent), "the old trip planner address redirects for good");
 ok("the home page splits the tools into fishing and hunting (dove and grouse under hunting), puts the river report tool under Shop tools, and fills a selected card with its own color");
 
 const { HIGHLIGHTS } = await import("../lib/brand.js");
-assert.deepEqual(HIGHLIGHTS.map((x) => x.name), ["Trout stocking", "Fly Picker", "Fly Board", "Shops & guides", "Forum", "Master Angler", "Trout map", "News"]);
+assert.deepEqual(HIGHLIGHTS.map((x) => x.name), ["Forum", "Fly Board", "Trout stocking", "Fly Picker", "Shops & guides", "Trout map", "News", "Master Angler"]);
 assert.ok(HIGHLIGHTS.every((x) => home.includes(`href="${x.path}"><span class="top-t">${x.name.replace("&", "&amp;")}<`)) && home.includes("const TOP = [{"), "the static copy and the app both lead with the most useful tools: run npm run build");
 ok("the home page leads with the six most useful tools");
 assert.ok(home.includes('src="/ridge.svg"') && readFileSync(new URL("../public/ridge.svg", import.meta.url), "utf8").startsWith("<svg"));
