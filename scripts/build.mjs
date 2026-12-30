@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { homeMaps } from "./home-map.mjs";
 import { applyLocal } from "./fp-local.mjs";
+import { toolPages } from "./tool-pages.mjs";
 import { ANALYTICS_TAG } from "../lib/analytics.js";
 import { BRAND, HOME_TITLE, HOME_DESC, PRODUCTS, OTHER, HIGHLIGHTS, COVERAGE, iconSvg, NAV, INDEPENDENT, orgLd, siteLd } from "../lib/brand.js";
 
@@ -22,6 +23,8 @@ for (const [from, to] of [['"Demo · hatch-chart rules"', '"Hatch charts and rep
   FP.scripts = FP.scripts.replace(from, () => to);
 }
 
+const trout = {};
+new Function("window", read("src/trout-species.js"))(trout);
 let page = read("src/club.html");
 const swap = (marker, text) => {
   if (page.split(marker).length !== 2) throw new Error(`Expected exactly one ${marker} in src/club.html`);
@@ -36,13 +39,14 @@ const SITE = (process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL
 const homeLd = { "@context": "https://schema.org", "@graph": [orgLd(SITE), siteLd(SITE),
   { "@type": "WebApplication", "@id": SITE + "/#app", name: BRAND, url: SITE + "/", description: HOME_DESC, applicationCategory: "SportsApplication", operatingSystem: "Any (web browser)",
     featureList: [...PRODUCTS.map((p) => p.name), "Trip calendars for fishing and hunting clubs", "Trout stocking schedule map", "Trout species life list", "Public Tennessee dove field map"], publisher: { "@id": SITE + "/#org" } }] };
-const seoHead = `<meta name="description" content="${E(HOME_DESC)}">
-<link rel="canonical" href="${E(SITE)}/">
+const seoHeadFor = (path, title, desc, data) => `<meta name="description" content="${E(desc)}">
+<link rel="canonical" href="${E(SITE + path)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta property="og:type" content="website"><meta property="og:site_name" content="${E(BRAND)}"><meta property="og:locale" content="en_US"><meta property="og:title" content="${E(HOME_TITLE)}"><meta property="og:description" content="${E(HOME_DESC)}"><meta property="og:url" content="${E(SITE)}/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="${E(BRAND)}"><meta property="og:locale" content="en_US"><meta property="og:title" content="${E(title)}"><meta property="og:description" content="${E(desc)}"><meta property="og:url" content="${E(SITE + path)}">
 <meta property="og:image" content="${E(SITE)}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${E(BRAND)}">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${E(HOME_TITLE)}"><meta name="twitter:description" content="${E(HOME_DESC)}">
-<script type="application/ld+json">${JSON.stringify(homeLd).replace(/</g, "\\u003c")}</script>`;
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${E(title)}"><meta name="twitter:description" content="${E(desc)}">
+<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
+const seoHead = seoHeadFor("/", HOME_TITLE, HOME_DESC, homeLd);
 const seoStatic = `<section id="seo-static" class="home">
     <section class="hero"><h2>Tools for Southern Appalachian anglers</h2><p>A hub for water, stocking, guides, shops, flies and news, with links to the major thinkers and doers in Southern fly fishing.</p></section>
     ${COVERAGE}
@@ -107,6 +111,17 @@ ${body.trim()}
 
 mkdirSync(join(root, "public"), { recursive: true });
 writeFileSync(join(root, "public/index.html"), html);
+// /stocking, /picker and /trout are the same app, but each is its own page to a search engine: its own title, description,
+// canonical address and structured data, and its own words for a reader that doesn't run JavaScript. vercel.json sends each
+// address to its file. They are built on every deploy and not kept in git.
+for (const t of toolPages({ E, SITE, species: trout.TROUT_SPECIES })) {
+  let h = html;
+  for (const [from, to] of [[`<title>${E(HOME_TITLE)}</title>`, `<title>${E(t.title)}</title>`], [seoHead, seoHeadFor(t.path, t.title, t.desc, t.ld)], [seoStatic, t.html]]) {
+    if (h.split(from).length !== 2) throw new Error(`Couldn't make ${t.path}: expected one ${from.slice(0, 40)}`);
+    h = h.replace(from, () => to);
+  }
+  writeFileSync(join(root, `public${t.path}.html`), h);
+}
 // Google Analytics: only a production build carries the measurement ID, so previews and local runs don't count as visits.
 const gaId = process.env.VERCEL_ENV === "production" ? String(process.env.GA_MEASUREMENT_ID || "").trim() : "";
 if (gaId && !/^G-[A-Z0-9]+$/.test(gaId)) throw new Error("GA_MEASUREMENT_ID should look like G-XXXXXXXXXX");
@@ -133,8 +148,6 @@ writeFileSync(join(root, "public/stocking-ga.js"),
   "window.STOCKING_GA = " + JSON.stringify(JSON.parse(read("data/stocking-ga.json"))) + ";\n");
 
 // The Trout Map's leaderboard counts species on the server, so it needs to know which ones are on the checklist and which count.
-const trout = {};
-new Function("window", read("src/trout-species.js"))(trout);
 const ids = (rows) => "new Set(" + JSON.stringify(rows.map((r) => r[0])) + ")";
 writeFileSync(join(root, "lib/trout-ids.js"), "// Generated by npm run build from src/trout-species.js. SPECIES is every entry; COUNTED leaves out forms and optional ones.\n" +
   `export const SPECIES = ${ids(trout.TROUT_SPECIES)};\nexport const COUNTED = ${ids(trout.TROUT_SPECIES.filter((r) => !r[8]))};\n`);

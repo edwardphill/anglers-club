@@ -11,7 +11,7 @@ if (!conn.length) { console.log("Set PGTEST to psql connection flags to run thes
 usePsql(conn);
 spawnSync("psql", [...conn, "-q", "-c", "drop schema public cascade; create schema public;"], { encoding: "utf8" });
 const D = JSON.parse(readFileSync(new URL("../data/stocking-ga.json", import.meta.url), "utf8"));
-const { parseReport, matchWater, norm, isDH, isoDate, refresh, readEvents, PROMPT } = await import("../lib/gastock.js");
+const { reportLink, parseReport, matchWater, norm, isDH, isoDate, refresh, readEvents, PROMPT } = await import("../lib/gastock.js");
 const stocking = (await import("../api/stocking.js")).default;
 const { q, ensureSchema } = await import("../lib/db.js");
 await ensureSchema();
@@ -147,6 +147,20 @@ reply = "WEEK|11/3/2026|11/9/2026\n12/25/2026|Rabun|Lake Burton"; const every = 
 delete process.env.ANTHROPIC_API_KEY; assert.equal((await failed(24, "no key")).error, "no model key"); process.env.ANTHROPIC_API_KEY = "test-key";
 ev = await readEvents(); assert.equal(ev.run.ok, false); assert.ok(ev.run.okAt, "the last good read is kept");
 ok("a missing report, a model error, an unreadable or out-of-range transcription each leave the saved stockings alone and say why");
+
+// what the public sees names the step that failed, not what the other end said; a cut-off answer is not saved as a whole report
+modelStatus = 400; await failed(25, "model refused"); assert.equal((await readEvents()).run.why, "model 400"); modelStatus = 200;
+// the state's page says where the report is now, for the day it renames the file again
+assert.equal(reportLink('<a href="/sites/default/files/wrd/pdf/trout/Weekly_Stocking_Report.pdf">x</a>'), "https://georgiawildlife.com/sites/default/files/wrd/pdf/trout/Weekly_Stocking_Report.pdf");
+assert.equal(reportLink('<a href="https://elsewhere.example/Weekly_Stocking_Report.pdf">x</a>'), "", "only the state's own site is followed");
+assert.equal(reportLink("<p>nothing</p>"), "");
+{
+  const plain = globalThis.fetch, moved = "https://georgiawildlife.com/sites/default/files/Weekly-Trout-Stocking-Report-new.pdf"; let asked = [];
+  globalThis.fetch = async (url, init) => { asked.push(String(url)); return String(url) === D.weekly ? new Response("no", { status: 404 }) : String(url) === D.page ? new Response(`<a href="${moved}">Weekly report</a>`) : plain(url, init); };
+  reply = NOV; const x = await refresh({ now: T0 + 26 * 3600e3, force: true, today: "2026-11-14" });
+  assert.equal(x.ok, true); assert.ok(asked.includes(moved)); globalThis.fetch = plain;
+}
+ok("a failed read says which step failed, and a renamed report is found from the state's own page");
 
 // two reads at once make one call
 calls = []; reply = NOV;
