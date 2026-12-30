@@ -20,7 +20,7 @@
       return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || "Something went wrong. Try again."); return j; });
     });
   }
-  function enter(body) { return post(body).then(function (j) { asked = false; flyTrack("login", { method: body.type === "google" ? "google" : "name" }); set({ token: j.token, user: j.user }); return j; }); }
+  function enter(body) { return post(body).then(function (j) { asked = false; var how = body.type === "google" ? "google" : "name"; if (j.created) flyTrack("sign_up", { method: how }); flyTrack("login", { method: how }); set({ token: j.token, user: j.user }); return j; }); }
   function google(box) {
     if (!gcid) { box.hidden = true; return; }
     gsi = gsi || new Promise(function (ok, no) {
