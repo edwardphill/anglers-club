@@ -67,7 +67,7 @@
   function ask(why, g) { return ready.then(function () { if (mem && (!g || (mem.user && mem.user.google))) return true; return new Promise(function (r) { waiting = r; open(why, g && !!gcid); }); }); }
 
   var btn = document.getElementById("fly-me");
-  function header() { if (btn) { btn.hidden = false; btn.textContent = known() || (mem ? "Your account" : "Sign in"); btn.setAttribute("aria-label", mem ? "Your account" : "Sign in"); } }
+  function header() { if (btn) { btn.hidden = false; btn.textContent = known() || (mem ? "Your account" : "Join or sign in"); btn.setAttribute("aria-label", mem ? "Your account" : "Join or sign in"); } }
   if (btn) btn.onclick = function () { ready.then(function () { open(); }); };
   header();
   var ready = fetch("/api/auth", { headers: mem ? { Authorization: "Bearer " + mem.token } : {} }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {

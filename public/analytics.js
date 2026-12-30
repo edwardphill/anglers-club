@@ -56,8 +56,8 @@
   document.addEventListener("click", function (ev) {
     var t = (ev.composedPath && ev.composedPath()[0]) || ev.target;   // the Fly Picker lives in a shadow root
     if (!t.closest) return;
-    var tool = t.closest("[data-tool],.tab[data-tab],a.top,a.tool"), a = t.closest("a[href]");
-    if (tool) return send(["tool_open", { tool: tool.dataset.tool || tool.dataset.tab || tool.pathname, area: tool.matches(".top") ? "home_top" : tool.matches(".tool") ? "home_tools" : "tabs" }]);
+    var tool = t.closest("[data-tool],.tab[data-tab],a.top,a.tool"), a = t.closest("a[href]"), zone = t.closest("[data-area]"), named = zone && zone.dataset.area;   // data-area names a part of a page
+    if (tool) return send(["tool_open", { tool: tool.dataset.tool || tool.dataset.tab || tool.pathname, area: named || (tool.matches(".top") ? "home_top" : tool.matches(".tool") ? "home_tools" : "tabs") }]);
     if (!a) return;
     if (a.dataset.ev) return send([a.dataset.ev, { link: a.dataset.evLabel || a.textContent.trim() }]);
     if (site === "river_watch" && a.origin === location.origin && siteOf(a.pathname) === "flyfisher") return send(["to_flyfisher", { link: a.pathname }]);
@@ -71,7 +71,7 @@
       if (location.pathname === "/news") send(["news_click", { headline: a.textContent.trim(), origin: a.hostname.replace(/^www\./, "") }]);
       return;   // Analytics counts other outbound links itself
     }
-    if (a.origin === location.origin) send(["nav_click", { link: a.pathname, area: a.closest("header,#site-nav") ? "header" : a.closest("footer,.pubnav") ? "footer" : "page" }]);
+    if (a.origin === location.origin) send(["nav_click", { link: a.pathname, area: named || (a.closest("header,#site-nav") ? "header" : a.closest("footer,.pubnav") ? "footer" : "page") }]);
   });
 
   // How far down each screen people get, on screens long enough to scroll.
