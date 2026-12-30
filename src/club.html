@@ -2425,25 +2425,25 @@ function drawChart(g, ox, oy, sc, idx, view) {
   g.scale(sc, sc); g.translate(-v.x, -v.y);
   const outline = new Path2D(outlineD());
   g.save(); g.clip(outline);
-  g.fillStyle = "#E6EDF0"; g.fill(outline);
-  g.strokeStyle = "#D3DCE0"; g.lineWidth = 0.5; g.stroke(new Path2D(gratD()));
+  g.fillStyle = TVC.teal; g.fill(outline);
+  g.strokeStyle = "#2F6E74"; g.lineWidth = 0.5; g.stroke(new Path2D(gratD()));
   const land = new Path2D(L.land);
-  g.fillStyle = "#F4F5F1"; g.fill(land); g.strokeStyle = "#9AA39D"; g.lineWidth = 0.6; g.stroke(land);
-  g.setLineDash([2, 2]); g.strokeStyle = "#C9CFCA"; g.lineWidth = 0.4; g.stroke(new Path2D(L.borders)); g.setLineDash([]);
+  g.fillStyle = "#EFDDB8"; g.fill(land); g.strokeStyle = "#B99F6B"; g.lineWidth = 0.6; g.stroke(land);
+  g.setLineDash([2, 2]); g.strokeStyle = "#CDB585"; g.lineWidth = 0.4; g.stroke(new Path2D(L.borders)); g.setLineDash([]);
   const order = [...SP].sort((a, b) => b.rad - a.rad);
   order.forEach((x) => {
-    const st = TM_STYLE[spState(x, idx)], p = new Path2D(hasShape(x) ? L.ranges[x.id] : circleD(x.lat, x.lon, x.rad));
-    g.globalAlpha = washOf(x, st); g.fillStyle = st.tf; g.fill(p, "evenodd");
-    g.globalAlpha = st.tso; g.strokeStyle = st.ts; g.lineWidth = 0.6; g.lineJoin = "round"; g.setLineDash(st.dash ? [2, 1.5] : []); g.stroke(p);
+    const k = spState(x, idx), st = TM_STYLE[k], red = k === "caught", p = new Path2D(hasShape(x) ? L.ranges[x.id] : circleD(x.lat, x.lon, x.rad));
+    g.globalAlpha = red ? Math.min(0.8, washOf(x, st) * 1.7) : washOf(x, st); g.fillStyle = red ? TVC.red : st.tf; g.fill(p, "evenodd");
+    g.globalAlpha = st.tso; g.strokeStyle = red ? "#7E2114" : st.ts; g.lineWidth = 0.6; g.lineJoin = "round"; g.setLineDash(st.dash ? [2, 1.5] : []); g.stroke(p);
   });
   g.globalAlpha = 1; g.setLineDash([]);
   order.forEach((x) => {
-    const st = TM_STYLE[spState(x, idx)], [cx, cy] = TM.pts.get(x.id);
+    const red = spState(x, idx) === "caught", [cx, cy] = TM.pts.get(x.id);
     g.beginPath(); g.arc(cx, cy, isForm(x) ? 1.5 : 2.4, 0, Math.PI * 2);
-    g.fillStyle = st.df; g.fill(); g.strokeStyle = st.ds; g.lineWidth = 0.8; g.stroke();
+    g.fillStyle = red ? TVC.red : TVC.beige; g.fill(); g.strokeStyle = red ? TVC.beige : "#9A8450"; g.lineWidth = 0.8; g.stroke();
   });
   g.restore();
-  g.strokeStyle = "#8DA096"; g.lineWidth = 0.8; g.stroke(outline);
+  g.strokeStyle = "#2F6E74"; g.lineWidth = 0.8; g.stroke(outline);
   g.restore();
 }
 // The part of the chart a card shows: the ranges of what's been caught, padded, widened or heightened to the
@@ -2467,78 +2467,38 @@ function cardView(idx, boxW, boxH) {
   x0 = Math.max(0, Math.min(L.w - w, x0)); y0 = Math.max(0, Math.min(L.h - h, y0));
   return { x: x0, y: y0, w, h };
 }
-async function shareCard(kind) {
-  if (!TM.built) { toast("The chart is still loading."); return; }
-  const W = 1080, H = kind === "story" ? 1920 : 1350, L = window.TROUT_LAND;
-  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-  const g = cv.getContext("2d");
-  if (!g || !window.Path2D) { toast("This browser can't make the image."); return; }
-  toast("Making your card…");
-  try { await document.fonts.ready; } catch (e) {}
-  const idx = catchIdx(), full = SP.filter(counts), got = full.filter((x) => idx.has(x.id)).length;
-  const name = myName();
-  const ink = "#0C1A14", muted = "#55655C", green = "#0F6B4F";
-  g.fillStyle = "#F6F4EF"; g.fillRect(0, 0, W, H);
-  g.strokeStyle = "#8DA096"; g.lineWidth = 2; g.strokeRect(28, 28, W - 56, H - 56); g.lineWidth = 1; g.strokeRect(38, 38, W - 76, H - 76);
-  const story = kind === "story";
-  let y = story ? 170 : 120;
-  g.textAlign = "center";
-  g.fillStyle = muted; g.font = "600 26px ui-monospace, Menlo, monospace";
-  g.fillText("TROUT LIFE LIST", W / 2, y);
-  g.fillStyle = ink; g.font = `700 ${story ? 76 : 64}px Georgia, "Times New Roman", serif`;
-  g.fillText(fitText(g, name || "My life list", W - 160), W / 2, y += story ? 96 : 82);
-  g.fillStyle = green; g.font = `700 ${story ? 120 : 100}px Inter, system-ui, sans-serif`;
-  g.fillText(`${got} / ${full.length}`, W / 2, y += story ? 150 : 124);
-  g.fillStyle = muted; g.font = "30px Inter, system-ui, sans-serif";
-  g.fillText(`species caught · ${fmtD(todayStr(), { month: "long", day: "numeric", year: "numeric" })}`, W / 2, y += 50);
-  // the chart, zoomed to where the catches are
-  const mapW = W - 100, boxH = story ? (idx.size > 3 ? 500 : 820) : (idx.size ? 440 : 640);
-  const view = cardView(idx, mapW, boxH), sc = Math.min(mapW / view.w, boxH / view.h), mapH = view.h * sc, mx = (W - view.w * sc) / 2;
-  y += story ? 60 : 40;
-  drawChart(g, mx, y, sc, idx, view);
-  g.strokeStyle = "#C9CFCA"; g.lineWidth = 1; g.strokeRect(mx + 0.5, y + 0.5, view.w * sc - 1, mapH - 1);
-  y += mapH + (story ? 70 : 44);
-  // most recent catches, with photos
-  const recent = [...idx.entries()].map(([id, list]) => ({ x: SPM.get(id), when: firstCaught(list) || "" })).filter((r) => r.x)
-    .sort((a, b) => (b.when > a.when ? 1 : b.when < a.when ? -1 : 0)).slice(0, story ? 6 : 3);
-  const credits = [];
-  if (recent.length) {
-    {   // centre the catches between the chart and the footer
-      const cols0 = 3, cw0 = (W - 120 - 48) / cols0, block = 22 + Math.ceil(recent.length / cols0) * (cw0 * 0.66 + 96);
-      const room = H - 150 - (y - (story ? 70 : 44)) - block;
-      y = (y - (story ? 70 : 44)) + Math.max(story ? 70 : 44, room / 2);
-    }
-    g.textAlign = "left"; g.fillStyle = muted; g.font = "600 24px ui-monospace, Menlo, monospace";
-    g.fillText("LATEST ON THE LIST", 60, y); y += 22;
-    const cols = 3, gap = 24, cw = (W - 120 - gap * (cols - 1)) / cols, ch = cw * 0.66;
-    const photos = await Promise.all(recent.map(async (r) => { const own = heroOf(r.x.id), src = own && (await ownPhoto(own.id).catch(() => "")); if (src) return { p: null, im: await loadImg(src) }; const p = ART[r.x.id] ? null : await wpPhoto(r.x); return { p, im: await loadImg(ART[r.x.id] || (p && p.src)) }; }));
-    recent.forEach((r, i) => {
-      const cx = 60 + (i % cols) * (cw + gap), cy = y + Math.floor(i / cols) * (ch + 96);
-      const { p, im } = photos[i];
-      g.save(); g.beginPath(); g.rect(cx, cy, cw, ch); g.clip();
-      g.fillStyle = "#E6EDF0"; g.fillRect(cx, cy, cw, ch);
-      if (im) { const s = Math.max(cw / im.width, ch / im.height), iw = im.width * s, ih = im.height * s; g.drawImage(im, cx + (cw - iw) / 2, cy + (ch - ih) / 2, iw, ih); if (p) credits.push(photoCredit(p)); }
-      g.restore();
-      g.strokeStyle = "#C9CFCA"; g.lineWidth = 1; g.strokeRect(cx + 0.5, cy + 0.5, cw - 1, ch - 1);
-      g.fillStyle = ink; g.font = "600 26px Inter, system-ui, sans-serif";
-      g.fillText(fitText(g, r.x.name, cw), cx, cy + ch + 36);
-      g.fillStyle = muted; g.font = "22px Inter, system-ui, sans-serif";
-      g.fillText(r.when ? fmtD(r.when, { month: "short", day: "numeric", year: "numeric" }) : "Undated", cx, cy + ch + 66);
-    });
-  }
-  // footer: where it's from, and photo credits the licences require
-  g.textAlign = "center";
-  g.fillStyle = ink; g.font = "600 30px Inter, system-ui, sans-serif";
-  g.fillText("TVAngler.com/trout", W / 2, H - (credits.length ? 120 : 84));
-  g.fillStyle = muted; g.font = "17px Inter, system-ui, sans-serif";
-  g.fillText("Ranges: Natural Earth and traced basins.", W / 2, H - (credits.length ? 88 : 56));
-  if (credits.length) g.fillText(fitText(g, "Photos via Wikimedia Commons: " + [...new Set(credits)].join(" · "), W - 120), W / 2, H - 62);
+// The site's look on a canvas: the wordmark's red, the five ridge colors (public/ridge.svg) and a beige ground.
+const TVC = { red: "#A8321F", beige: "#F4E8D0", gold: "#EBC07A", orange: "#DB7B32", teal: "#1D5C63", green: "#0F3D2E", ink: "#0A2A20" };
+const tvFont = (px) => `400 ${px}px "Anton TV", Impact, sans-serif`;
+// Text with even letter spacing (canvas letterSpacing is missing in older Safari). align: 0 left, 0.5 center, 1 right.
+function spaced(g, text, x, y, sp, align) {
+  const t = String(text), w = g.measureText(t).width + sp * (t.length - 1), x0 = x - w * (align || 0);
+  g.textAlign = "left";
+  for (let i = 0; i < t.length; i++) g.fillText(t[i], x0 + g.measureText(t.slice(0, i + 1)).width - g.measureText(t[i]).width + sp * i, y);
+  return w;
+}
+// The two-line wordmark, as in the page header. s is the size of the top line; it stands 3.25 s tall and about 7.4 s wide.
+function drawWordmark(g, x, top, s, align) {
+  g.fillStyle = TVC.red;
+  g.font = tvFont(s); spaced(g, "TENNESSEE VALLEY", x, top + s * 0.867, s * 0.04, align);
+  g.font = tvFont(s * 2.5); spaced(g, "ANGLER", x, top + s * 3.245, s * 0.1, align);
+}
+// The ridgeline along the bottom, running into a green strip with the address and the credits.
+function drawFoot(g, W, H, ridge, ridgeH, strip, credits) {
+  g.fillStyle = TVC.green; g.fillRect(0, H - strip, W, strip);
+  if (ridge) g.drawImage(ridge, 0, H - strip - ridgeH, W, ridgeH + 1);
+  g.fillStyle = TVC.beige; g.font = tvFont(46);
+  spaced(g, "TVANGLER.COM/TROUT", W / 2, H - strip + 46, 3, 0.5);
+  g.textAlign = "center"; g.fillStyle = "#C9D3C4"; g.font = "17px Inter, system-ui, sans-serif";
+  g.fillText(fitText(g, ["Watersheds: HydroBASINS. Boundaries: Natural Earth", credits.length ? "Photos via Wikimedia Commons: " + [...new Set(credits)].join(", ") : ""].filter(Boolean).join(". "), W - 100), W / 2, H - strip + 80);
+}
+async function giveImage(cv, fileName, text) {
   let blob;
   try { blob = await new Promise((res) => cv.toBlob(res, "image/png")); } catch (e) { blob = null; }   // a photo without CORS taints the canvas
   if (!blob) { toast("Couldn't make the image."); return; }
-  const file = new File([blob], story ? "trout-life-list-story.png" : "trout-life-list.png", { type: "image/png" });
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: "My trout life list", text: `${got} of ${full.length} trout species · TVAngler.com/trout` }); } catch (e) { /* closed the share sheet */ }
+  const file = new File([blob], fileName, { type: "image/png" });
+  if (text && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: "My trout life list", text }); } catch (e) { /* closed the share sheet */ }
     return;
   }
   const a = document.createElement("a");
@@ -2547,61 +2507,86 @@ async function shareCard(kind) {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   toast("Saved " + file.name);
 }
-
-/* Saved image of the chart */
-async function saveMapImage() {
-  if (!TM.built) { toast("The chart is still loading."); return; }
-  const L = window.TROUT_LAND, sc = 2, pad = 36, top = 108, bottom = 44, W = L.w + pad * 2, H = L.h + top + bottom;
-  const cv = document.createElement("canvas");
-  cv.width = W * sc; cv.height = H * sc;
+// What every card needs before drawing: the canvas, the wordmark's font, the ridgeline and the tally.
+async function cardStart(W, H) {
+  if (!TM.built) { toast("The chart is still loading."); return null; }
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const g = cv.getContext("2d");
-  if (!g || !window.Path2D) { toast("This browser can't save the image."); return; }
-  try { await document.fonts.ready; } catch (e) {}
-  g.scale(sc, sc);
-  g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, W, H);
-  g.strokeStyle = "#8DA096"; g.lineWidth = 1; g.strokeRect(10.5, 10.5, W - 21, H - 21); g.strokeRect(14.5, 14.5, W - 29, H - 29);
+  if (!g || !window.Path2D) { toast("This browser can't make the image."); return null; }
+  toast("Making your card…");
+  try { await document.fonts.load('40px "Anton TV"'); await document.fonts.ready; } catch (e) {}
+  const ridge = await loadImg("/ridge.svg");
   const idx = catchIdx(), full = SP.filter(counts), got = full.filter((x) => idx.has(x.id)).length;
-  const name = S.members.get(S.me.id)?.handle;
-  g.textAlign = "center"; g.fillStyle = "#55655C"; g.font = "500 12px ui-monospace, Menlo, monospace";
-  g.fillText(((club() && club().name) || "Tennessee Valley Angler").toUpperCase(), W / 2, 44);
-  g.fillStyle = "#0C1A14"; g.font = "700 30px Inter, system-ui, sans-serif";
-  g.fillText((name ? name + "'s" : "My") + " trout life list", W / 2, 80);
-  g.fillStyle = "#55655C"; g.font = "16px Inter, system-ui, sans-serif";
-  g.fillText(`${got} of ${full.length} species · ${fmtD(todayStr(), { month: "long", day: "numeric", year: "numeric" })}`, W / 2, 101);
-  g.save(); g.translate(pad, top);
-  g.beginPath(); g.rect(0, 0, L.w, L.h); g.clip();         // the chart's crop, as on screen
-  const outline = new Path2D(outlineD());
-  g.save(); g.clip(outline);
-  g.fillStyle = "#E6EDF0"; g.fill(outline);
-  g.strokeStyle = "#D3DCE0"; g.lineWidth = 0.5; g.stroke(new Path2D(gratD()));
-  const land = new Path2D(L.land);
-  g.fillStyle = "#F4F5F1"; g.fill(land); g.strokeStyle = "#9AA39D"; g.lineWidth = 0.6; g.stroke(land);
-  g.setLineDash([2, 2]); g.strokeStyle = "#C9CFCA"; g.lineWidth = 0.4; g.stroke(new Path2D(L.borders)); g.setLineDash([]);
-  const order = [...SP].sort((a, b) => b.rad - a.rad);
-  order.forEach((x) => {
-    const st = TM_STYLE[spState(x, idx)], p = new Path2D(hasShape(x) ? L.ranges[x.id] : circleD(x.lat, x.lon, x.rad));
-    g.globalAlpha = washOf(x, st); g.fillStyle = st.tf; g.fill(p, "evenodd");
-    g.globalAlpha = st.tso; g.strokeStyle = st.ts; g.lineWidth = 0.6; g.lineJoin = "round"; g.setLineDash(st.dash ? [2, 1.5] : []); g.stroke(p);
-  });
-  g.globalAlpha = 1; g.setLineDash([]);
-  order.forEach((x) => {
-    const st = TM_STYLE[spState(x, idx)], [cx, cy] = TM.pts.get(x.id);
-    g.beginPath(); g.arc(cx, cy, isForm(x) ? 1.5 : 2.4, 0, Math.PI * 2);
-    g.fillStyle = st.df; g.fill(); g.strokeStyle = st.ds; g.lineWidth = 0.8; g.stroke();
-  });
-  g.restore();
-  g.strokeStyle = "#8DA096"; g.lineWidth = 0.8; g.stroke(outline);
-  g.restore();
-  g.fillStyle = "#55655C"; g.font = "13px Inter, system-ui, sans-serif";
-  g.fillText("Green: caught. Gray: still to catch. Shading follows watersheds; circles are rough. Watersheds: HydroBASINS. Boundaries: Natural Earth.", W / 2, H - 26);
-  cv.toBlob((blob) => {
-    if (!blob) { toast("Couldn't make the image."); return; }
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = "trout-life-list.png";
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    toast("Saved trout-life-list.png");
-  }, "image/png");
+  g.fillStyle = TVC.beige; g.fillRect(0, 0, W, H);
+  return { cv, g, ridge, idx, got, of: full.length };
+}
+async function shareCard(kind) {
+  const story = kind === "story", W = 1080, H = story ? 1920 : 1350, c = await cardStart(W, H);
+  if (!c) return;
+  const { cv, g, ridge, idx, got, of } = c, M = 60;
+  const strip = story ? 130 : 100, ridgeH = story ? 190 : 130;
+  let y = story ? 170 : 46;
+  const s = story ? 116 : 86;
+  drawWordmark(g, W / 2, y, s, 0.5); y += Math.round(s * 3.245) + (story ? 54 : 34);
+  // the band: whose list it is, and the count
+  const band = 150;
+  g.fillStyle = TVC.red; g.fillRect(0, y, W, band);
+  g.font = tvFont(104); g.fillStyle = TVC.beige;
+  const tally = `${got}/${of}`, cw = spaced(g, tally, W - M, y + 100, 2, 1);
+  g.font = tvFont(22); g.fillStyle = TVC.gold; spaced(g, "SPECIES CAUGHT", W - M, y + 133, 2, 1);
+  spaced(g, "TROUT LIFE LIST", M, y + 44, 2, 0);
+  g.font = tvFont(66); g.fillStyle = TVC.beige; g.textAlign = "left";
+  g.fillText(fitText(g, (myName() || "My life list").toUpperCase(), W - M * 2 - Math.max(cw, 170) - 40), M, y + 120);
+  y += band;
+  // most recent catches, with photos
+  const recent = [...idx.entries()].map(([id, list]) => ({ x: SPM.get(id), when: firstCaught(list) || "" })).filter((r) => r.x)
+    .sort((a, b) => (b.when > a.when ? 1 : b.when < a.when ? -1 : 0)).slice(0, 3);
+  const gap = 24, pw = (W - M * 2 - gap * 2) / 3, ph = Math.round(pw * 0.66), rowH = recent.length ? ph + (story ? 160 : 118) : 0;
+  // the chart, edge to edge, zoomed to where the catches are
+  const mapH = H - strip - ridgeH + (recent.length ? 0 : Math.round(ridgeH * 0.6)) - rowH - y;
+  g.fillStyle = TVC.teal; g.fillRect(0, y, W, mapH);
+  const view = cardView(idx, W, mapH), sc = Math.min(W / view.w, mapH / view.h);
+  drawChart(g, (W - view.w * sc) / 2, y + mapH - view.h * sc, sc, idx, view);
+  y += mapH;
+  const credits = [];
+  if (recent.length) {
+    y += story ? 48 : 30;
+    const photos = await Promise.all(recent.map(async (r) => { const own = heroOf(r.x.id), src = own && (await ownPhoto(own.id).catch(() => "")); if (src) return { p: null, im: await loadImg(src) }; const p = ART[r.x.id] ? null : await wpPhoto(r.x); return { p, im: await loadImg(ART[r.x.id] || (p && p.src)) }; }));
+    const x0 = (W - recent.length * pw - (recent.length - 1) * gap) / 2;
+    recent.forEach((r, i) => {
+      const cx = x0 + i * (pw + gap), { p, im } = photos[i];
+      g.save(); g.beginPath(); g.rect(cx, y, pw, ph); g.clip();
+      g.fillStyle = [TVC.gold, TVC.orange, TVC.teal][i]; g.fillRect(cx, y, pw, ph);
+      if (im) { const k = Math.max(pw / im.width, ph / im.height), iw = im.width * k, ih = im.height * k; g.drawImage(im, cx + (pw - iw) / 2, y + (ph - ih) / 2, iw, ih); if (p) credits.push(photoCredit(p)); }
+      else { g.translate(cx + pw / 2 - 84, y + ph / 2 - 84); g.scale(3.5, 3.5); g.fillStyle = TVC.beige; g.fill(new Path2D(FISH_SIGN), "evenodd"); }   // no photo: the site's fish
+      g.restore();
+      g.textAlign = "left"; g.fillStyle = TVC.ink; g.font = tvFont(30);
+      g.fillText(fitText(g, r.x.name.toUpperCase(), pw), cx, y + ph + 42);
+      g.fillStyle = TVC.red; g.font = "600 21px Inter, system-ui, sans-serif";
+      if (r.when) g.fillText(fmtD(r.when, { month: "short", day: "numeric", year: "numeric" }), cx, y + ph + 70);
+    });
+  }
+  drawFoot(g, W, H, ridge, ridgeH, strip, credits);
+  await giveImage(cv, story ? "trout-life-list-story.png" : "trout-life-list.png", `${got} of ${of} trout species · TVAngler.com/trout`);
+}
+const FISH_SIGN = "M3 24c8-11 23-12 32-4l10-8v24l-10-8c-9 8-24 7-32-4zm10-4a2.6 2.6 0 1 0 .01 0z";
+
+/* Saved image of the chart: the whole world, wide */
+async function saveMapImage() {
+  const L = window.TROUT_LAND, W = 1920, H = 1080, c = await cardStart(W, H);
+  if (!c) return;
+  const { cv, g, ridge, idx, got, of } = c, M = 64, top = 246, mapH = W * L.h / L.w;
+  drawWordmark(g, M, 34, 55, 0);
+  g.font = tvFont(150); g.fillStyle = TVC.red;
+  const cw = Math.max(spaced(g, `${got}/${of}`, W - M, 172, 3, 1), 190);
+  g.font = tvFont(24); g.fillStyle = TVC.ink; spaced(g, "SPECIES CAUGHT", W - M, 212, 2.4, 1);
+  g.font = tvFont(72);
+  spaced(g, fitText(g, (myName() || "My life list").toUpperCase(), W - M * 2 - cw - 560), W - M - cw - 50, 172, 1, 1);
+  g.font = tvFont(24); g.fillStyle = TVC.red; spaced(g, "TROUT LIFE LIST", W - M - cw - 50, 212, 2.4, 1);
+  g.fillStyle = TVC.teal; g.fillRect(0, top, W, mapH + 60);
+  drawChart(g, 0, top, W / L.w, idx);
+  drawFoot(g, W, H, ridge, 170, 100, []);
+  await giveImage(cv, "trout-map-wide.png", "");
 }
 
 /* ---------- dam generation ---------- */
