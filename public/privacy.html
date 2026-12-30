@@ -15,7 +15,8 @@ main,footer{max-width:760px;margin:0 auto;padding:0 18px}
 header.site{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:6px 24px;max-width:760px;margin:0 auto;padding:18px 18px 14px;border-bottom:1px solid var(--hair)}
 header.site a{font:500 .85rem/1.4 var(--sans);color:var(--muted);text-decoration:none}header.site a:hover,header.site a[aria-current]{color:var(--ink)}header.site a[aria-current]{text-decoration:underline;text-decoration-color:var(--green);text-decoration-thickness:2px;text-underline-offset:6px}
 @font-face{font-family:"Anton TV";src:url(/fonts/anton-tv.woff2) format("woff2");font-display:swap}
-header.site>a{display:grid;gap:4px;font:400 1rem/1 "Anton TV",Impact,sans-serif;text-transform:uppercase;color:#A8321F}header.site>a b{font-weight:400;font-size:2.1rem;letter-spacing:.04em}header.site>a span{font-size:.82rem;letter-spacing:.06em}
+/* The logo: two lines set to the same width. Never the three initials; those are the agency's mark. */
+header.site>a{display:grid;gap:.1em;font:400 1rem/1 "Anton TV",Impact,sans-serif;text-transform:uppercase;color:#A8321F}header.site>a b{font-weight:400;font-size:2.5em;line-height:.92}header.site>a b,header.site>a span{letter-spacing:.04em;margin-right:-.04em;white-space:nowrap}
 header.site nav{display:flex;flex-wrap:wrap;gap:4px 16px;order:3;width:100%}@media(max-width:640px){header.site nav{gap:0 16px}header.site nav a{padding:5px 0}footer nav a{padding:6px 0;display:inline-block}a.cta,button.cta,summary.cta,a.pill{min-height:42px;box-sizing:border-box;padding-top:13px;padding-bottom:12px}}
 header.site:has(+.ridge){border-bottom:0;padding-bottom:6px}.ridge{display:block;width:100%;height:clamp(40px,4.4vw,64px);object-fit:fill}
 header.site .me{font:500 .88rem/1 var(--sans);color:var(--ink);background:var(--paper);border:1px solid #B9C7BF;border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer;max-width:50vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -28,12 +29,12 @@ dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 14px;margin:10px 0
 .cta{display:inline-block;background:var(--deep);color:#fff;border-radius:8px;padding:10px 16px;text-decoration:none;font:500 .88rem/1 var(--sans);margin:8px 0}
 .cta:hover{background:#0A2A20}
 ul.plain,ol.plain{padding-left:22px}ul.plain li,ol.plain li{margin:6px 0}.lede{font-size:1.1rem;color:var(--muted);margin:6px 0 14px}.cta.ghost{background:transparent;color:var(--ink);border:1px solid #CAD6CF}.launch{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;background:var(--green-wash);border:1px solid #C6E0D4;border-radius:12px;padding:16px 18px;margin:14px 0 6px}.launch .cta{margin:0;font-size:1.02rem;padding:14px 22px}.launch p{margin:0;flex:1 1 220px;color:var(--ink);font-size:.95rem}.launch .cta.ghost{margin:0;padding:12px 16px}.cta.ghost:hover{background:var(--paper)}footer nav{margin-top:14px;font-size:.88rem;line-height:1.9}footer nav a{color:var(--muted);margin-right:14px;white-space:nowrap}details{margin:8px 0}.tx{margin:12px 0 4px;padding-top:10px;border-top:1px solid var(--hair)}.tx h4{margin:0 0 4px;font:500 .82rem/1.4 var(--sans);color:var(--muted)}.tx p{margin:0;white-space:pre-line;font-size:.95rem}footer{padding-top:30px;padding-bottom:40px;color:var(--muted);font-size:.88rem}</style>
-<script>window.flyq=window.flyq||[];function flyTrack(n,p){window.flyq.push([n,p||{}])}</script><script src="/analytics.js" defer></script>
+<script>window.flyq=window.flyq||[];function flyTrack(n,p){window.flyq.push([n,p||{}])}</script><script src="/analytics.js" defer></script><script src="/visit.js" defer></script>
 <script src="/signin.js" defer></script>
 <style>main{max-width:680px}main h2{margin-top:28px}main li{margin:0 0 10px}</style>
 
 </head><body>
-<header class="site"><a href="/"><b>TVA</b><span>Tennessee Valley Angler</span></a><nav><a href="/stocking">Trout stocking</a> <a href="/picker">Fly Picker</a> <a href="/fly-board">Fly Board</a> <a href="/shops">Shops &amp; guides</a> <a href="/forum">Forum</a> <a href="/tennessee-master-angler">Master Angler</a> <a href="/trout">Trout map</a> <a href="/news">News</a></nav><button type="button" class="me" id="fly-me" hidden>Sign in</button></header>
+<header class="site"><a href="/"><span>Tennessee Valley</span> <b>Angler</b></a><nav><a href="/stocking">Trout stocking</a> <a href="/picker">Fly Picker</a> <a href="/fly-board">Fly Board</a> <a href="/shops">Shops &amp; guides</a> <a href="/forum">Forum</a> <a href="/tennessee-master-angler">Master Angler</a> <a href="/trout">Trout map</a> <a href="/news">News</a></nav><button type="button" class="me" id="fly-me" hidden>Sign in</button></header>
 <img class="ridge" src="/ridge.svg" width="2400" height="260" alt="">
 <main><h1>Privacy</h1>
   <p class="meta">Covers Tennessee Valley Angler (TVAngler.com, formerly flyfisher.ai), Roadkill (roadkill-theta.vercel.app) and Tremor (tremor-eight.vercel.app), all run by Edward Hill. Last updated December 29, 2026.</p>
@@ -58,6 +59,7 @@ ul.plain,ol.plain{padding-left:22px}ul.plain li,ol.plain li{margin:6px 0}.lede{f
     <li>Your Tennessee Master Angler list (species, length, date, water and application status), which is private to you.</li>
     <li>Your Trout Map life list, which is private to you. That and your Master Angler list include any photos you add, which only you can see. A photo's location and camera details are removed before it is saved.</li>
     <li>Visit statistics, through Google Analytics: pages viewed, how far you scroll, which tools, rivers, waters, flies, shops and links are opened, whether a search found anything, the general subject of a trip planner question, which forms are started and finished, errors, whether you're signed in, the site that sent you, device type and approximate location. It sets a cookie to tell new visitors from returning ones. Advertising features are off, and your name, email, club links, search words, questions, posts and catch locations are not sent to it. Google's <a href="https://tools.google.com/dlpage/gaoptout">opt-out add-on</a> turns it off.</li>
+    <li>A count of how many devices visit each day. Your device remembers the date it was last counted, and the site keeps only the total.</li>
     <li>Questions you ask the trip planner are sent to Anthropic's Claude to write the answer.</li>
   </ul>
 
@@ -84,5 +86,5 @@ ul.plain,ol.plain{padding-left:22px}ul.plain li,ol.plain li{margin:6px 0}.lede{f
   <p>Questions about this page: <a href="mailto:hubcapgroup@gmail.com">hubcapgroup@gmail.com</a>.</p>
 </main>
 
-<footer><nav aria-label="Tennessee Valley Angler pages"><a href="/picker">Fly Picker</a> <a href="/clubs">Club calendar</a> <a href="/shops">Fly shops map</a> <a href="/guides">Fly fishing guides</a> <a href="/tennessee-master-angler">Tennessee Master Angler</a> <a href="/fly-board">The Fly Board</a> <a href="/forum">Forum</a> <a href="/news">News</a> <a href="/dove-fields">Public Tennessee dove fields</a> <a href="/privacy">Privacy</a></nav><p>Tennessee Valley Angler is an independent site. It isn&#39;t part of, or endorsed by, the Tennessee Valley Authority.</p></footer>
+<footer><nav aria-label="Tennessee Valley Angler pages"><a href="/picker">Fly Picker</a> <a href="/clubs">Club calendar</a> <a href="/shops">Fly shops map</a> <a href="/guides">Fly fishing guides</a> <a href="/tennessee-master-angler">Tennessee Master Angler</a> <a href="/fly-board">The Fly Board</a> <a href="/forum">Forum</a> <a href="/news">News</a> <a href="/dove-fields">Public Tennessee dove fields</a> <a href="/privacy">Privacy</a></nav><p>Not affiliated with the Tennessee Valley Authority. Tennessee Valley Angler is an independent site.</p></footer>
 </body></html>
