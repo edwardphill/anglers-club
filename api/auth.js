@@ -106,6 +106,8 @@ export default route(["GET", "POST"], async (req) => {
     );
     userId = u.id;
   }
+  // Someone who took themselves off the Master Angler leaderboard stays off after signing in to an older account.
+  if (guest && guest.id !== userId) await q("update users set master_hidden = true where id = $1 and exists (select 1 from users g where g.id = $2 and g.master_hidden)", [userId, guest.id]);
   if (guest && guest.id !== userId) await q("delete from sessions where user_id = $1", [guest.id]);
   const token = await startSession(userId, now);
   const linked = await linkLegacy(userId, b.link);

@@ -49,7 +49,7 @@
     paint(); board();
   }
 
-  /* the leaderboard: everyone who turned it on, and the caller's own switch */
+  /* the leaderboard: everyone with a fish who hasn't come off it, and the caller's own switch */
   var turn = 0;
   function board() {
     var me = $("#lb-me"), box = $("#lb-rows"), t = ++turn; me.textContent = "";
