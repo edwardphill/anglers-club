@@ -186,6 +186,8 @@ PGTEST="-h localhost -p 5432 -U postgres -d anglers_test" npm test
 
 The grouse map is shared by link, not public: `scripts/lock_grouse.mjs` seals it into `data/grouse-sealed.json`, and `lib/grouse.js` opens it for `/grouse?key=…`. Run that script with no key to change the link. It takes its look (print, plaque, tweed, Libre Caslon) from `scripts/sync_grouse.py`, so rerunning it after the report changes keeps the design.
 
+People with the link can also download the spots for onX. `scripts/lock_grouse_onx.mjs` seals that file into `data/grouse-onx-sealed.json`; its key is `GROUSE_ONX_KEY` in Vercel. Without the key the download isn't shown.
+
 ## Hunting seasons
 
 `/hunting` and `/hunting/<bird>` (`lib/hunting-pages.js`) are built from `data/hunting.json`: one entry per bird, and every fact names its source. The same entry feeds the home page card, `/dove-fields` and `/grouse` (their season line), the `hunting_seasons` MCP tool, `/data/hunting-seasons.json`, the feed, sitemap, `llms.txt` and IndexNow. "Open today" is worked out from the dates on each request. Each spring, when TWRA sets the next seasons: change the dates, the titles and descriptions, `season`, `posted` and `checked`, then run the build and `tests/hunting.test.mjs`. The look (`lib/bird-look.js`) comes from the grouse report: Audubon's print of the bird, a dark green plaque, tweed and Libre Caslon. `scripts/make_hunting_art.py` cuts the pictures.
