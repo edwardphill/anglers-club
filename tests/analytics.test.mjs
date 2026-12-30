@@ -17,6 +17,7 @@ const all = JSON.stringify(a.sent());
 assert.ok(!/SECRET|me@x|TOKEN1|Jane/.test(all));
 assert.match(all, /"signed_in":"google"/);
 assert.ok(!/Smith Family/.test(JSON.stringify(run("G-TEST123", "https://f.ai/fly-board/abc").sent())));
+assert.ok(!/Smith Family/.test(JSON.stringify(run("G-TEST123", "https://f.ai/three-state-trout/abc").sent())));
 assert.match(all, /utm_source=tfp/);
 assert.equal(a.sent().filter((x) => x[1] === "page_view").length, 2);
 const r = run("G-TEST123", "https://f.ai/river-watch/chattanooga");
