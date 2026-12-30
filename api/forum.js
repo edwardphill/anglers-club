@@ -19,7 +19,7 @@ import { adminApi } from "../lib/admin.js";
 import { photosInput, screen, savePhotos, heldPhotos, judge, photoResponse } from "../lib/forum-photos.js";
 import { route, readBody, str, clientIp, HttpError } from "../lib/http.js";
 import { ensureSchema, q } from "../lib/db.js";
-import { requireUser, currentUser, limit } from "../lib/auth.js";
+import { requireUser, currentUser, limit, keyed } from "../lib/auth.js";
 import { isAdmin } from "../lib/shops.js";
 import { threadInput, replyInput, createThread, createReply, report, removeOwn, moderate, reported, threadPath } from "../lib/forum.js";
 
@@ -59,7 +59,7 @@ const forumApi = route(["GET", "POST"], async (req) => {
     const [t] = await q("select id, title from forum_threads where id = $1", [id]);
     return { ok: true, url: threadPath(t) + "#" + r.id, held };
   }
-  if (op === "report") return await report(user, str(b.kind, 10), str(b.id, 40), b.reason);
+  if (op === "report") return await report(user, str(b.kind, 10), str(b.id, 40), b.reason, keyed("report:" + clientIp(req)));
   if (op === "remove") return await removeOwn(user, str(b.kind, 10), str(b.id, 40));
   if (op === "mod" && b.kind === "photo") {
     if (!isAdmin(user)) throw new HttpError(403, "Only the site admin can do that.");

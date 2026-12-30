@@ -1,7 +1,7 @@
 // GET /api/clubs: every club (anyone can browse), plus which ones this device's name belongs to.
 // POST /api/clubs: start a club. The named person who starts it becomes its organizer.
 import crypto from "node:crypto";
-import { route, readBody, str } from "../lib/http.js";
+import { route, readBody, clientIp } from "../lib/http.js";
 import { q, ensureSchema } from "../lib/db.js";
 import { currentUser, requireUser, newId, limit, cleanName } from "../lib/auth.js";
 import { clubInput, clubOut, slug } from "../lib/clubs.js";
@@ -26,6 +26,7 @@ export default route(["GET", "POST"], async (req) => {
   const user = await requireUser(req);
   const b = readBody(req);
   await limit(`create:${user.id}`, 6, 60 * 60e3, "That's a lot of new clubs in an hour. Try again later.");
+  await limit(`create-ip:${clientIp(req)}`, 15, 24 * 3600e3, "That's a lot of new clubs from this connection today. Try again tomorrow.");
   const data = clubInput(b);
   const base = `${slug(data.city)}-${data.state.toLowerCase()}`;
   const taken = await q("select 1 from clubs where id = $1", [base]);
