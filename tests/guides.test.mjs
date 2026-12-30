@@ -176,6 +176,10 @@ const eve = await google("eve", "Eve New");
 for (let i = 0; i < 3; i++) { r = await P("guide_save", { ...form, name: "Eve " + i }, eve.token); assert.equal(r.status, 200, "save " + i); }
 assert.equal(psql("select count(*) from guides where name like 'Eve %'"), "1"); ok("saving over and over keeps one profile");
 r = await P("guide_delete", {}, angler.token); assert.equal(r.status, 404);
+await P("guide_status", { guide: g.slug, status: "hidden" }, admin.token); assert.equal((await P("guide_delete", {}, ann.token)).status, 200);
+r = await S("myguide", { token: ann.token }); assert.equal(r.body.guide, null); assert.equal(psql("select about || phone || website from guides where status = 'hidden' and name = ''"), "");
+r = await P("guide_save", form, ann.token); assert.equal(r.status, 200); assert.equal(r.body.guide.status, "hidden", "starting over doesn't bring it back");
+await P("guide_status", { guide: r.body.guide.slug, status: "active" }, admin.token); ok("a profile the admin took down is emptied when it's deleted, and stays down");
 r = await P("guide_delete", {}, ann.token); assert.equal(r.status, 200);
 assert.equal((await S("myguide", { token: ann.token })).body.guide, null); assert.equal(psql("select count(*) from shop_threads where guide_id is not null"), "0");
 assert.equal(psql("select count(*) from shop_messages"), "0"); assert.equal((await S("threads", { token: angler.token })).body.threads.length, 0); ok("deleting a profile removes it and its conversations");

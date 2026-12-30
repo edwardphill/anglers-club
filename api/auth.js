@@ -48,6 +48,7 @@ export default route(["GET", "POST"], async (req) => {
 
   if (b.type === "guest") {
     await limit(`guest:${clientIp(req)}`, 40, 15 * 60e3, "Too many new names from here. Wait a few minutes and try again.");
+    await limit(`guest-day:${clientIp(req)}`, 150, 24 * 3600e3, "Too many new names from here today. Try again tomorrow.");
     const links = (Array.isArray(b.link) ? b.link : []).slice(0, 20);
     let name = cleanName(b.name);
     // An older device that never typed a name here: reuse the name it went by in its club.
