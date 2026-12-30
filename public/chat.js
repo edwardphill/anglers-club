@@ -29,10 +29,11 @@
     ".tvc button{font-family:inherit;cursor:pointer}.tvc button:focus-visible,.tvc-tab:focus-visible,.tvc textarea:focus-visible{outline:3px solid #DB7B32;outline-offset:1px}" +
     ".tvc-h{display:flex;align-items:center;gap:10px;background:#0F3D2E;color:#fff;padding:4px 4px 4px 16px;border-bottom:4px solid #DB7B32}.tvc-h h2{margin:0;font-size:17px;font-weight:700;color:#fff;font-family:inherit;line-height:1.2;letter-spacing:0}.tvc-h span{flex:1;color:#EBC07A;font-size:14px}.tvc-h button{width:44px;height:44px;border:0;background:none;color:#fff;font-size:24px;line-height:1}" +
     ".tvc-b{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:#fff;border-bottom:1px solid #DCE4DF;flex:none}.tvc-b button{flex:none;min-height:36px;padding:0 12px;border:1px solid #B9C7BF;border-radius:6px;background:#fff;color:#0C1A14;font-size:14px;font-weight:500}.tvc-b button[aria-pressed=true]{background:#1D5C63;border-color:#1D5C63;color:#fff}.tvc-b button b{color:#A8321F;margin-left:6px}.tvc-b button[aria-pressed=true] b{color:#fff}" +
+    ".tvc-b button.p{display:flex;align-items:center;gap:7px;padding-left:5px}.tvc-av{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;object-fit:cover;background:#EBC07A;color:#0A2A20;font-size:13px;font-weight:700}" +
     ".tvc-l{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}.tvc-l p{margin:0}.tvc-q{color:#55655C;font-size:14px}.tvc-l>.tvc-q:first-child{margin-bottom:auto}" +
     ".tvc-m{max-width:86%;align-self:flex-start}.tvc-m.mine{align-self:flex-end}.tvc-m .who{border:0;background:none;padding:4px 0;min-height:28px;font-size:13px;font-weight:600;color:#1D5C63;text-decoration:underline;text-underline-offset:3px}.tvc-m span.who{color:#55655C;text-decoration:none;display:inline-block}.tvc-m time{color:#55655C;font-size:12px;margin-left:7px}" +
     ".tvc-m p{background:#fff;border:1px solid #DCE4DF;border-radius:3px 10px 10px 10px;padding:8px 11px;overflow-wrap:anywhere;width:fit-content}.tvc-m.mine p{background:#1D5C63;border-color:#1D5C63;color:#fff;border-radius:10px 3px 10px 10px;margin-left:auto}.tvc-m.mine div:first-child{text-align:right}" +
-    ".tvc-a{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tvc-a button,.tvc-a a{display:inline-flex;align-items:center;text-decoration:none;min-height:36px;padding:0 11px;border:1px solid #B9C7BF;border-radius:6px;background:#fff;color:#0C1A14;font-size:13px;font-weight:500}" +
+    ".tvc-a{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tvc-a button{min-height:36px;padding:0 11px;border:1px solid #B9C7BF;border-radius:6px;background:#fff;color:#0C1A14;font-size:13px;font-weight:500}" +
     ".tvc-f{flex:none;background:#fff;border-top:1px solid #DCE4DF;padding:10px 12px}.tvc-f form{display:flex;gap:8px;align-items:flex-end}.tvc-f textarea{flex:1;min-width:0;height:44px;max-height:110px;resize:none;border:1px solid #8DA096;border-radius:8px;padding:10px 12px;font:400 16px/1.4 inherit;font-family:inherit;background:#fff;color:#0C1A14}.tvc-go{min-height:44px;border:0;border-radius:8px;background:#0F3D2E;color:#fff;font-size:15px;font-weight:600;padding:0 16px}.tvc-go[disabled]{opacity:.55}.tvc-go.w{width:100%}" +
     ".tvc-e{margin:0;color:#8B2323;font-size:14px}.tvc-e:not(:empty){margin-bottom:8px}.tvc-e button{border:0;background:none;padding:0 4px;font-size:14px;text-decoration:underline;color:inherit}" +
     "@media (max-width:560px){.tvc{left:0;right:0;bottom:0;width:auto;height:min(78vh,620px);height:min(78dvh,620px);border-radius:14px 14px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}}@media print{.tvc-tab,.tvc{display:none}}";
@@ -82,12 +83,12 @@
     var key = JSON.stringify([room, d && d.msgs, d && d.reported, people, d && d.talks, d && d.canTalk, d && d.saves, total >= 2, picked, note]); if (key === drawn) return; drawn = key;
     // The row of places: everyone, then people.
     var left = bar.scrollLeft, had = {}; bar.textContent = "";
-    function place(id, name, unread) { if (had[id]) return; had[id] = 1; var b = btn(name, "", function () { if (!id || d.canTalk) go(id); else sign().then(function (ok) { if (ok) go(id); }); }); b.setAttribute("aria-pressed", String(room === id)); if (unread) { b.appendChild(el("b", String(unread))); b.setAttribute("aria-label", name + ", " + unread + " new"); } bar.appendChild(b); }
+    function place(id, name, unread, who) { if (had[id]) return; had[id] = 1; var b = btn(name, who ? "p" : "", function () { if (!id || d.canTalk) go(id); else sign().then(function (ok) { if (ok) go(id); }); }); if (who) b.insertBefore(face(who), b.firstChild); b.setAttribute("aria-pressed", String(room === id)); if (unread) { b.appendChild(el("b", String(unread))); b.setAttribute("aria-label", name + ", " + unread + " new"); } bar.appendChild(b); }
     place("", "Everyone");
     if (d) {
-      d.talks.forEach(function (p) { place(p.id, p.name, p.id === room ? 0 : p.unread); });
+      d.talks.forEach(function (p) { place(p.id, p.name, p.id === room ? 0 : p.unread, p); });
       if (room && room !== "!") place(room, names[room] || "Angler");
-      people.forEach(function (p) { if (p.id) place(p.id, p.name); else bar.appendChild(btn(p.name, "", sign)); });
+      people.forEach(function (p) { if (p.id) place(p.id, p.name, 0, p); else { var b = btn(p.name, "p", sign); b.insertBefore(face(p), b.firstChild); bar.appendChild(b); } });
       if (d.admin) place("!", "Reported", 0);
     }
     bar.scrollLeft = left;
@@ -98,7 +99,7 @@
     else {
       list.appendChild(el("p", room ? "Only you and " + (names[room] || "Angler") + " see these. " + (d.saves ? "They're saved to your account." : "They clear after a day.") : "Anyone on the site can read this. Messages clear after a day." + (d.msgs.length ? " Tap a name to message them." : total < 2 ? "" : " Say hello."), "tvc-q"));
       if (room) {
-        var a = el("div", null, "tvc-a"); profile(a, room);
+        var a = el("div", null, "tvc-a");
         if (!d.saves && d.google) a.appendChild(btn("Sign in to save", "", function () { sign(true); }));
         if (d.msgs.length) a.appendChild(btn("Delete conversation", "", function () { if (window.confirm("Delete this conversation for both of you?")) act({ op: "clear", user: room }, function () { track("chat_clear"); }); }));
         list.appendChild(a);
@@ -113,9 +114,10 @@
     if (!m.mine) { var w = m.from ? btn(m.name, "who", function () { picked = picked === m.id ? "" : m.id; draw(); }) : el("span", m.name, "who"); if (m.from) { names[m.from] = m.name; w.setAttribute("aria-expanded", String(picked === m.id)); } h.appendChild(w); }
     h.appendChild(t); box.appendChild(h); box.appendChild(el("p", m.body));
     if (picked === m.id) {
+      if (m.face && m.face.about) box.appendChild(el("div", m.face.about, "tvc-q"));
       var a = el("div", null, "tvc-a");
       if (!room) a.appendChild(btn("Message " + m.name, "", function () { if (d.canTalk) go(m.from, "message"); else sign().then(function (ok) { if (ok) go(m.from, "message"); }); }));
-      profile(a, m.from);
+      profile(a, m.face);
       if (d.canTalk) {
         a.appendChild(btn("Report", "", function () { act({ op: "report", id: m.id }, function () { picked = ""; note = "Reported. Thanks."; track("chat_report", { kind: room ? "private" : "room" }); }); }));
         a.appendChild(btn("Block", "", function () { act({ op: "block", user: m.from }, function () { picked = ""; room = ""; note = "You and " + m.name + " won't see each other here."; blocked = m.from; track("chat_block"); }); }));
@@ -128,11 +130,14 @@
     }
     return box;
   }
-  // A link to someone's member page, once those exist: set PROFILE to its address, up to the person's id.
-  var PROFILE = "";
-  function profile(box, id) {
-    if (!PROFILE) return;
-    var a = el("a", "Profile"); a.href = PROFILE + encodeURIComponent(id); a.addEventListener("click", function () { track("chat_profile_open"); }); box.appendChild(a);
+  // Someone's member photo, or their initial (lib/profiles.js).
+  function face(p) {
+    if (!p.face || !p.face.photo) { var s = el("span", Array.from(p.name)[0].toUpperCase(), "tvc-av"); s.setAttribute("aria-hidden", "true"); return s; }
+    var i = el("img", null, "tvc-av"); i.src = p.face.photo; i.alt = ""; return i;
+  }
+  // A member's card, on the pages that have one (the app's own page doesn't load public/signin.js).
+  function profile(row, f) {
+    if (f && window.FlyAuth && window.FlyAuth.profile) row.appendChild(btn("Profile", "", function () { window.FlyAuth.profile().then(function (P) { P.card(f, { origin: "chat", admin: false }); }).catch(function (e) { note = e.message; draw(); }); }));
   }
   function reported(d) {
     var r = (d && d.reported) || [];
