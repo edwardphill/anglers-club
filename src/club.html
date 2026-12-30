@@ -604,17 +604,16 @@ header.club.home .ridge{height:clamp(96px,11vw,150px);object-fit:cover;object-po
 .home .top{position:relative;min-height:142px;padding-right:18px}.home .top-t{font-weight:700;font-size:1.22rem;letter-spacing:-.03em}.home .top-d{max-width:22ch;padding-bottom:26px}
 .top-i{position:absolute;right:14px;bottom:14px;width:26px;height:26px;fill:currentColor;opacity:.9}
 @media(max-width:640px){header.club.home .club-in{padding-bottom:12px}header.club.home .ridge{margin-top:0}}
-/* "Also online" in the corner of the home header; hover, focus or a tap turns the words into the number (public/live.js). Hidden until someone else is on. */
-.live{display:none}header.club.home .live.on{display:flex;align-items:center;gap:7px;position:absolute;left:max(18px,env(safe-area-inset-left,0px));top:18px;min-height:40px;padding:0;border:0;background:none;color:var(--muted);font:500 .8rem/1 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap;cursor:default}
-.live::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:#DB7B32}
-.live-t{display:grid;text-align:left}.live-t>span{grid-area:1/1;transition:opacity .2s}#live-n{opacity:0}
-.live.open .live-t>span,.live:focus-visible .live-t>span{opacity:0}.live.open #live-n,.live:focus-visible #live-n{opacity:1}
-@media(hover:hover){.live:hover .live-t>span{opacity:0}.live:hover #live-n{opacity:1}}
-.live:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
-/* On a phone it sits left of the account button, which gives way if the name on it is long. */
-@media(max-width:640px){header.club.home .live.on{top:auto;bottom:12px}header.club.home:has(.live.on) .club-acts .btn{display:block;max-width:calc(100vw - 236px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
-@media(prefers-reduced-motion:reduce){.live-t>span{transition:none}}
+/* The angler in the corner of the home header casts when someone comes on (public/cast.js); hover, focus or a tap shows how many are on (public/live.js). */
+.live{display:none}header.club.home .live{display:block;position:absolute;left:max(18px,env(safe-area-inset-left,0px));top:12px;padding:0;border:0;background:none;color:var(--muted);cursor:default;-webkit-tap-highlight-color:transparent}
+.cast{display:block;overflow:visible;fill:#0F3D2E;pointer-events:none}.cast-s{fill:none;stroke:#0F3D2E;stroke-linecap:round;stroke-linejoin:round}#cast-line{stroke:#A8321F}
+#live-n{position:absolute;left:31px;bottom:4px;font:500 .8rem/1 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap;opacity:0;transition:opacity .2s}
+.live.open #live-n,.live:focus-visible #live-n{opacity:1}@media(hover:hover){.live:hover #live-n{opacity:1}}
+.live:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:4px}
+/* On a phone it stands left of the account button, which gives way if the name on it is long. */
+@media(max-width:640px){header.club.home .live{top:auto;bottom:4px}header.club.home .club-acts .btn{display:block;max-width:calc(100vw - 236px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header.club.home .club-acts .btn[hidden]{display:none}}
 </style>
+<script src="/cast.js" defer></script>
 <canvas id="topo" aria-hidden="true"></canvas>
 
 <header class="club home">
@@ -640,7 +639,7 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
       <button class="btn primary w" id="start-btn" type="button" hidden>Start a club</button>
       <button class="btn primary w" id="post-btn" type="button" hidden>Post a trip</button>
     </div>
-    <button class="live" id="live" type="button"><span class="live-t" aria-hidden="true"><span>Also online</span><span id="live-n"></span></span></button>
+    <button class="live" id="live" type="button" aria-label="People online"><svg class="cast" viewBox="0 0 92 62" width="92" height="62" aria-hidden="true"><path d="M12.6 33.6Q15 32.4 17.4 33.8Q19 36 18.4 40L17.8 45.5L20.6 60.5H17.6L15.2 49.5L12.9 60.5H9.8L12 46Q10.8 38 12.6 33.6Z"/><circle cx="16" cy="29.8" r="2.7"/><path d="M12.9 28.9Q13.2 25.6 16 25.6Q18.6 25.6 19 28.3L22 29.1Q17.5 29.9 11.4 29.5Z"/><path class="cast-s" d="M15 37L18.6 43L22.4 41.4" stroke-width="2"/><path class="cast-s" id="cast-arm" stroke-width="2.2"/><path class="cast-s" id="cast-rod" stroke-width="1.1"/><path class="cast-s" id="cast-line" stroke-width=".9"/></svg><span id="live-n" aria-hidden="true"></span></button>
     <nav id="site-nav" aria-label="Site"><!--NAV--></nav>
   </div>
   <img class="ridge" src="/ridge.svg" width="2400" height="260" alt="">
