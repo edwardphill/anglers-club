@@ -92,6 +92,7 @@ The home page has a 1970s public-works look: the skyline of Mount Le Conte in fl
 - `lib/facts.js` answers the questions (stocking near a place, flies for a river, closest shops) and `lib/areas.js` says which counties and rivers make up the Cumberland Plateau, the Smokies and so on, with the rules shown for each and where they came from.
 - **Open data** (`lib/opendata.js`): `/data/trout-stocking.json`, `/data/trout-stocking.csv`, `/data/river-hatches.json`, marked up as datasets on the stocking pages. `/feed.xml` is an Atom feed.
 - **Discovery files**: `/.well-known/mcp`, `/.well-known/mcp/server-card.json` and `/.well-known/api-catalog`. `llms.txt` lists all of it.
+- **MCP Registry**: `server.json` is the listing in the public MCP directory (registry.modelcontextprotocol.io), and `public/.well-known/mcp-registry-auth` is the public key that proves the domain is ours. To publish a new version, raise `version`, make a new Ed25519 key, put its public half in that file, deploy, then run `mcp-publisher login http --domain tvangler.com` and `mcp-publisher publish`. Never commit the private key.
 
 ## Analytics
 
