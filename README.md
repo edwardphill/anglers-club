@@ -119,6 +119,10 @@ In GA4: turn off "Page changes based on browser history events" under Enhanced m
 
 When someone comes on, an angler appears at the start of the links above the home page logo, casts, and the unfurling line uncovers how many people have the site open; then it fades out (`lib/live.js`, `public/live.js`, `public/cast.js`). `SHOW` in `public/cast.js` keeps it there all the time ("always") or takes it off ("off"). Every page in view sends a random device id about once a minute (every 20 seconds on the home page); a device not heard from for two and a half minutes no longer counts, and its row is deleted by the next one that checks in. Bots are left out, and test copies of the site show the number without adding to it. Unlike the daily count, the admin is included.
 
+### Trout Map purchase (a test, off on the live site)
+
+`lib/purchase.js` lets a list have three fish for free and asks for one payment after that. It runs only where `TROUT_PURCHASE=test` and is off on Production whatever is set there. Where it is on, the site keeps everything in a separate Postgres schema, `purchase_test`, so a preview on the live database can't touch real lists; `drop schema purchase_test cascade` removes it all. With no Stripe key, paying goes to a stand-in page. With `STRIPE_SECRET_KEY` set to a Stripe **test** key it goes to Stripe's own page; a live key is refused. `TROUT_PRICE_CENTS` sets the price (999 if unset). Set these for the preview branch only.
+
 ## River Watch
 
 `/river-watch/<edition>` is a partner-ready local page from the same stocking and dam data as the rest of the site. An edition is an entry in `data/river-watch.json`: counties, days ahead, partner links and which modules are on. `draft: true` marks the page as a draft and keeps it out of search engines; it isn't in the menus or the sitemap. Column needs a link to show; photos and catches are reserved names, not built yet.

@@ -7,9 +7,10 @@
 //   device that already has a name, it keeps that name and its clubs.
 // POST /api/auth { type: "signout" }: ends this device's session.
 import { route, readBody, clientIp, str, HttpError } from "../lib/http.js";
-import { q, ensureSchema } from "../lib/db.js";
+import { q, ensureSchema, PURCHASE_TEST } from "../lib/db.js";
 import { currentUser, newId, newToken, sha, limit, userOut, cleanName, linkLegacy, newAsks, isAdmin, waitingClaims } from "../lib/auth.js";
 import { verifyGoogleIdToken } from "../lib/google.js";
+import { plan } from "../lib/purchase.js";
 
 const bearer = (req) => String(req.headers?.authorization || "").replace(/^Bearer\s+/i, "").trim();
 
@@ -23,7 +24,8 @@ export default route(["GET", "POST"], async (req) => {
   await ensureSchema();
   if (req.method === "GET") {
     const u = await currentUser(req);
-    return { googleClientId: process.env.GOOGLE_CLIENT_ID || "", user: u ? userOut(u) : null, asks: u ? await newAsks(u) : 0, ...(isAdmin(u) ? { claims: await waitingClaims() } : {}) };
+    // Google only signs people in on addresses it was told about, and a preview isn't one, so the purchase test goes by name.
+    return { googleClientId: PURCHASE_TEST && !process.env.TEST_GOOGLE ? "" : process.env.GOOGLE_CLIENT_ID || "", user: u ? userOut(u) : null, asks: u ? await newAsks(u) : 0, ...(isAdmin(u) ? { claims: await waitingClaims() } : {}), ...(PURCHASE_TEST ? { plan: await plan(u) } : {}) };
   }
 
   const b = readBody(req);
@@ -91,7 +93,7 @@ export default route(["GET", "POST"], async (req) => {
            and not exists (select 1 from members m2 where m2.club_id = members.club_id and m2.user_id = $2)`,
         [guest.id, userId],
       );
-      for (const [table, col] of [["catches", "user_id"], ["master_catches", "user_id"], ["board_pins", "author_id"], ["forum_threads", "author_id"], ["forum_posts", "author_id"], ["forum_photos", "author_id"], ["shop_threads", "from_user"], ["shop_messages", "sender"]]) {
+      for (const [table, col] of [["catches", "user_id"], ["master_catches", "user_id"], ["board_pins", "author_id"], ["forum_threads", "author_id"], ["forum_posts", "author_id"], ["forum_photos", "author_id"], ["shop_threads", "from_user"], ["shop_messages", "sender"], ...(PURCHASE_TEST ? [["trout_purchases", "user_id"]] : [])]) {
         await q(`update ${table} set ${col} = $2 where ${col} = $1`, [guest.id, userId]);
       }
     }

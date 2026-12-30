@@ -1326,6 +1326,7 @@ function renderTroutTab() {
     return `<div class="tm-tier"><span class="tm-cap">Tier ${roman(t)}</span><b>${esc(tierName(t))}</b><span>${g} of ${a.length}</span><div class="tm-bar" aria-hidden="true"><i style="width:${a.length ? Math.round((g / a.length) * 100) : 0}%"></i></div></div>`;
   }).join("");
   const name = myName();
+  renderPlan();
   if (TM.built) previewCard();
   setHTML($("#tm-score"), `<div class="tm-big">${got}<small>of ${full.length}</small></div>
     <div class="tm-score-r"><span class="tm-cap">${name ? esc(name) + "'s life list" : "Your life list"}</span>
@@ -1454,8 +1455,8 @@ function setCatches(list) {
   PICS.forEach((p, k) => { if (!keep.has(k)) { PICS.delete(k); p.then((u) => URL.revokeObjectURL(u), () => {}); } });
 }
 async function loadTrout() {
-  if (!authToken()) { setCatches([]); LB.on = true; return; }
-  try { const out = await api("trout"); setCatches(out.catches); LB.on = out.board !== false; scheduleRender(); } catch (e) { /* the next write or visit brings it back */ }
+  if (!authToken()) { setCatches([]); if (PLAN) PLAN = { ...PLAN, paid: false, used: 0 }; LB.on = true; return; }
+  try { const out = await api("trout"); setCatches(out.catches); PLAN = out.plan || null; LB.on = out.board !== false; scheduleRender(); } catch (e) { /* the next write or visit brings it back */ }
 }
 // Every change to the list. Resolves to the server's answer, or null after showing what went wrong.
 async function trout(body, retried) {
@@ -1463,14 +1464,48 @@ async function trout(body, retried) {
   if (!(await ensureTrout())) return null;
   try {
     const out = await api("trout", { method: "POST", body });
-    setCatches(out.catches); LB.on = out.board !== false; renderTroutTab(); updateSpeciesSheet();
+    setCatches(out.catches); PLAN = out.plan || null; LB.on = out.board !== false; renderTroutTab(); updateSpeciesSheet();
     return out;
   } catch (e) {
     if (e.status === 401 && !retried) { sessionEnded(); return trout(body, true); }
+    if (e.status === 402) { openSheet("buy", { sp: body.species }); return null; }
     const el = $("#lg-err"); if (el) el.textContent = e.message; else toast(e.message);
     return null;
   }
 }
+// The purchase, only where the server sends a plan (lib/purchase.js: a test, never on the live site).
+let PLAN = null;
+function renderPlan() {
+  const el = $("#tm-plan"), p = PLAN; if (!el) return;
+  el.hidden = !p; if (!p) return;
+  const left = Math.max(0, p.free - p.used);
+  setHTML(el, `<div class="tm-plan-t"><span>Test copy. Nothing here touches the live site.</span>${authToken() ? `<button type="button" data-act="buy-reset">Start over</button>` : ""}</div>
+    <div class="tm-plan-row"><p>${p.paid ? "Paid. Log as many trout as you want." : left ? `Your first ${p.free} fish are free. You have ${left} left.` : `You've logged your ${p.free} free fish.`}</p>${p.paid || left ? "" : `<button class="btn primary small" type="button" data-act="buy-open">Log more for ${esc(p.price)}</button>`}</div>`);
+}
+function buySheetMarkup() {
+  const p = PLAN || {};
+  return sheetTop("Trout Map") + `<div class="sh-scroll"><h2 class="tv-title">Log as many trout as you want</h2>
+    <p class="buy-p">${esc(p.price)}<small>one time</small></p>
+    <p>Your first ${p.free} fish were free. The ones on your list stay there whether you pay or not.</p>
+    <p class="hint">This is a test. No money moves.${p.card ? " On the next page, use card 4242 4242 4242 4242 with any future date and any three digits." : ""}</p>
+    <p class="err" id="buy-err" role="alert"></p>
+    <div class="form-acts"><button class="btn primary" type="button" data-act="buy-go">Pay ${esc(p.price)}</button><button class="btn ghost" type="button" data-act="close">Not now</button></div></div>`;
+}
+async function goPay(b) {
+  if (!(await ensureTrout())) return;
+  b.disabled = true; $("#buy-err").textContent = "";
+  try { location.href = (await api("trout", { method: "POST", body: { op: "buy", species: (S.sheet && S.sheet.sp) || "" } })).url; }
+  catch (e) { b.disabled = false; const el = $("#buy-err"); if (el) el.textContent = e.message; if (e.status === 409) loadTrout(); }
+}
+// Back from paying (?paid=) or from backing out (?unpaid=), with the fish they were logging.
+function backFromPaying(from) {
+  if (!from || !PLAN) return;
+  const sp = SPM.has(from.fish) ? from.fish : "";
+  if (PLAN.paid) { if (sp) openSheet("species", { sp }); toast(sp ? "Paid. Now log your fish." : "Paid. Log as many trout as you want."); }
+  else if (from.paid) toast("The payment hasn't come through yet. Reload in a minute.");
+  else if (sp) openSheet("buy", { sp });
+}
+
 const ensureTrout = () => (authToken() ? Promise.resolve(true) : openName("Sign in and your life list follows you to any device.", false, true));
 
 // Your photos need your session, so they're fetched and shown from memory.
@@ -2732,6 +2767,7 @@ function openSheet(mode, data = {}) {
   else if (mode === "created") body.innerHTML = createdMarkup(data);
   else if (mode === "species") { TM.edit = TM.fresh = ""; body.innerHTML = speciesSheetMarkup(data.sp); }
   else if (mode === "log") { body.innerHTML = logSheetMarkup(); renderLogList(); }
+  else if (mode === "buy") body.innerHTML = buySheetMarkup();
   else if (mode === "invite") body.innerHTML = inviteSheetMarkup();
   if (!dlg().open) { try { dlg().showModal(); } catch (e) { dlg().setAttribute("open", ""); } }
   const sc = $(".sh-scroll", body); if (sc) sc.scrollTop = 0;
@@ -3229,6 +3265,9 @@ document.addEventListener("click", async (e) => {
     case "lb-join": await openName("Sign in to join the leaderboard.", false, true); break;
     case "lb-retry": LB.key = null; LB.err = false; renderLeaders(); break;
     case "tm-log": openSheet("log"); break;
+    case "buy-open": openSheet("buy"); break;
+    case "buy-go": await goPay(a); break;
+    case "buy-reset": if (await trout({ op: "start-over" })) toast("Your test list is empty again"); break;
     case "tm-got": await logFish(); break;
     case "tm-photo": pickPhoto(a.dataset.k || ""); break;
     case "tm-hero": await trout({ op: "hero", species: S.sheet.sp, id: a.dataset.k || "" }); break;
@@ -3503,7 +3542,9 @@ window.addEventListener("resize", () => { clearTimeout(topoT); topoT = setTimeou
 async function boot() {
   try { drawTopo(); } catch (e) { /* decoration only */ }
   loadAuth();
-  const h = (location.hash || "").slice(1);
+  const h = (location.hash || "").slice(1), ask = new URLSearchParams(location.search);
+  const paying = ask.has("paid") || ask.has("unpaid") ? { paid: ask.has("paid"), fish: ask.get("fish") || "" } : null;
+  if (paying) { try { history.replaceState(null, "", location.pathname); } catch (e) {} }   // so a reload doesn't say it again
   let want = null, wantTab = null, wantTrip = null, m;
   if ((m = /^club-([a-z0-9-]{1,80})(?:\.(upcoming|calendar|logbook|flies|trout|stocking|planner))?$/.exec(h))) { want = m[1]; wantTab = m[2] || null; }
   else if ((m = /^trip-([a-z0-9-]{1,80})\.([a-z0-9]{1,40})$/.exec(h))) { want = m[1]; wantTrip = m[2]; }
@@ -3516,7 +3557,7 @@ async function boot() {
   renderAll();
   try {
     const a = await api("auth");
-    S.gcid = a.googleClientId || ""; S.connected = true;
+    S.gcid = a.googleClientId || ""; S.connected = true; PLAN = a.plan || null;
     if (a.asks) {   // unread messages about their Fly Board flyers
       $('#site-nav a[href="/fly-board"]').textContent = `Fly Board (${+a.asks} new)`;
       HOME_LINKS = HOME_LINKS.replace(">fly board<", `>fly board (${+a.asks} new)<`);
@@ -3533,10 +3574,11 @@ async function boot() {
     else if (S.auth && a.user) { S.auth.user = a.user; saveAuth(); }
   } catch (e) { S.connected = false; }
   if (S.connected && !S.auth && legacySessions().length) await restoreLegacy();
-  loadTrout();
+  const mine = loadTrout();
   await loadDirectory();
   S.booting = false;
   afterBoot();
+  if (paying) mine.then(() => backFromPaying(paying));
   startPolling();
 }
 /* Stocking tab, Georgia. Georgia posts when it has stocked, after the fact, in a weekly report, and posts
