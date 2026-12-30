@@ -53,6 +53,16 @@ const did = (events, o = {}) => visit({ body: { events }, ...o });
 await did({ forum_post: 2, festival_click: 1, "Bad Name": 1, x: 1, sign_up: 500, ["a".repeat(50)]: 1, catch_logged: "SECRET", brand_new_thing: 0.5 }); await did({ forum_post: 1, brand_new_thing: 1 }); await did({ forum_post: 9 }, { token: boss.token }); await did({ forum_post: 9 }, { ua: "Googlebot" }); await did("forum_post"); await did(["forum_post"]);
 r = (await admin(boss.token)).body; assert.deepEqual(r.actions.map((a) => [a.name, a.event, a.today, a.month]), [["Signed up", "sign_up", 20, 20], ["Posted in the forum", "forum_post", 3, 3], ["Brand new thing", "brand_new_thing", 1, 1], ["Opened a festival link", "festival_click", 1, 1]]); assert.equal(r.actionsSince, r.today); assert.equal(r.days[29].visitors, 3); ok("tracked actions are counted by name, new ones too, without the admin, bots or anything but the name");
 
+// One connection can't run the numbers up: what's over the limit is ignored, and everyone else is still counted.
+{ const one = (s) => String(spawnSync("psql", [...conn, "-At", "-c", s]).stdout).trim(), from = (ip, body) => visit({ body, ip }), n = async () => Number(one("select coalesce(sum(n), 0) from visits")), opens = async () => Number(one("select coalesce(sum(n), 0) from page_views where path = '/flood'")), before = await n();
+  for (let i = 0; i < 65; i++) assert.equal((await from("10.9.9.9", { path: "/flood" })).status, 200);
+  assert.equal(await n(), before + 60); assert.equal(await opens(), 65);
+  sql("update attempts set n = 600 where key like 'visit:%' and n = 65");
+  await from("10.9.9.9", { path: "/flood", again: true }); await from("10.9.9.9", { events: { flood_thing: 5 } }); assert.equal(await opens(), 65); assert.equal(one("select count(*) from event_counts where name = 'flood_thing'"), "0");
+  await from("10.9.9.8", { path: "/flood" }); assert.equal(await n(), before + 61); assert.equal(await opens(), 66);
+  assert.equal(one("select count(*) from attempts where key like '%10.9.9%'"), "0");
+  sql("delete from page_views where path = '/flood'; update visits set n = n - 61; delete from attempts where key like 'visit%'"); ok("one connection can only add so much, and its address isn't kept"); }
+
 // The admin's home internet: saved from the page, and nobody on it is counted.
 const setHome = (op, o) => call(api, { method: "POST", query: { on: "admin" }, body: { op }, token: boss.token, ...o }), HOME = "73.9.8.7", V6 = "2601:abcd:12:3400:";
 const counted = async (o) => { const n = async () => { const b = (await admin(boss.token)).body; return b.days[29].visitors * 1000 + b.pages.reduce((t, p) => t + p.today, 0); }, was = await n(); await visit({ body: { path: "/", again: false }, ...o }); return (await n()) - was; };
