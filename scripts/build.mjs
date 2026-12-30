@@ -8,9 +8,10 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { homeMaps } from "./home-map.mjs";
 import { applyLocal } from "./fp-local.mjs";
+import { mountainRise } from "./mountain-rise.mjs";
 import { toolPages } from "./tool-pages.mjs";
 import { ANALYTICS_TAG } from "../lib/analytics.js";
-import { BRAND, HOME_TITLE, HOME_DESC, PRODUCTS, OTHER, HIGHLIGHTS, COVERAGE, HERO, TALK, iconSvg, NAV, INDEPENDENT, orgLd, siteLd, searchTitle } from "../lib/brand.js";
+import { BRAND, HOME_TITLE, HOME_DESC, PRODUCTS, OTHER, HIGHLIGHTS, COVERAGE, HERO, TALK, STRIP, STRIP_CSS, iconSvg, NAV, INDEPENDENT, orgLd, siteLd, searchTitle } from "../lib/brand.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(root, p), "utf8");
@@ -53,6 +54,7 @@ const seoStatic = `<section id="seo-static" class="home">
     ${HERO}
     ${COVERAGE}
     ${TALK}
+    ${STRIP}
     <ul class="top-grid">${HIGHLIGHTS.map((h) => `<li><a class="top" style="--tc:${h.c}${h.ink ? ";--ti:" + h.ink : ""}" href="${h.path}"><span class="top-t">${E(h.name)}</span><span class="top-d">${E(h.text)}</span>${iconSvg(h.path)}</a></li>`).join("")}</ul>
     <section class="home-sec"><h2 class="home-h">More about the tools</h2>
       <ul class="tools-grid">${PRODUCTS.filter((p) => !p.quiet).map((p, i) => `<li><a class="tool" href="${p.path}"><span class="tool-n">${String(i + 1).padStart(2, "0")}</span><span class="tool-t">${E(p.name)}</span><span class="tool-d">${E(p.text)}</span></a></li>`).join("")}</ul>
@@ -63,10 +65,13 @@ swap("/*HIGHLIGHTS*/[]", JSON.stringify(HIGHLIGHTS.map((h) => ({ ...h, icon: ico
 swap("/*COVERAGE*/\"\"", JSON.stringify(COVERAGE));
 swap("/*HERO*/\"\"", JSON.stringify(HERO));
 swap("/*TALK*/\"\"", JSON.stringify(TALK));
+swap("/*STRIP*/\"\"", JSON.stringify(STRIP));
+swap("/*STRIP_CSS*/", STRIP_CSS);
 swap("<!--SEO_HEAD-->", seoHead);
 swap("<!--NAV-->", NAV.map(([h, t]) => `<a href="${h}">${E(t)}</a>`).join(" "));
 swap("<!--INDEPENDENT-->", E(INDEPENDENT));
 swap("<!--SEO_STATIC-->", seoStatic);
+swap("<!--RISE-->", mountainRise(read("public/ridge.svg")));
 // The Fly Picker goes in a file of its own that loads the first time it is opened, so the pages that don't use it don't carry it.
 // A file's address ends in a hash of its contents: browsers can keep it, and fetch it again only when it changes.
 const vsrc = (name, text) => { writeFileSync(join(root, "public", name), text); return `/${name}?v=${createHash("sha256").update(text).digest("hex").slice(0, 10)}`; };

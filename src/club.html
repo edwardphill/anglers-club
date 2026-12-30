@@ -591,6 +591,7 @@ body.in-tools .wrap,body.in-tools .pubnav{max-width:760px;padding-left:max(18px,
 .talk-pins{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;min-height:264px;border-top:1px solid var(--hair);padding-top:12px}.talk-p{display:block;background:#FDFCF8;border:1px solid var(--hair);padding:7px 7px 9px;color:var(--ink);text-decoration:none;font-size:.84rem;line-height:1.35}.talk-p img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#D9D5CA;margin-bottom:7px}.talk-p span{display:block;overflow-wrap:anywhere}.talk-p span+span{color:var(--muted)}.talk-p.sale{background:#F5D667}.talk-p.sale span+span{color:var(--ink)}.talk-p em{display:block;font-style:normal;font-weight:600}.talk-p:hover{border-color:var(--green)}
 @media(max-width:760px){.talk{grid-template-columns:1fr;gap:26px}.talk-pins{min-height:240px}.talk-list{min-height:205px}}
 .sk-say{margin:12px 0 10px;padding-inline:4px;font-size:.95rem}
+/*STRIP_CSS*/
 .top-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .top-grid>li{display:flex}.top-grid>li:last-child:nth-child(4n+1){grid-column:1/-1}.top-grid>li:last-child:nth-child(4n+1) .top{min-height:0}.top-grid>li:last-child:nth-child(4n+1) .top-d{max-width:none;padding-right:44px}.top-grid>li:last-child:nth-child(4n+1) .top-i{margin-top:-26px}
 .top{display:flex;flex-direction:column;gap:5px;width:100%;min-height:128px;text-align:left;background:var(--tc);color:var(--ti,#fff);border:0;border-radius:12px;padding:16px;text-decoration:none;cursor:pointer;font:inherit}
@@ -637,6 +638,23 @@ header.club.home .live.on{opacity:1;visibility:visible;transition:opacity .35s}
 .cast{display:block;overflow:visible;fill:#0F3D2E}.cast-s{fill:none;stroke:#0F3D2E;stroke-linecap:round;stroke-linejoin:round}
 #live-n{position:absolute;left:20px;bottom:19px;font:500 .72rem/1 var(--sans);letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:640px){header.club.home .kicker{font-size:min(.66rem,2.62vw)}header.club.home .live{margin-right:5px;bottom:3px}}
+/* Home: the mountain rises. The page ends in the ridge's five bands (scripts/mountain-rise.mjs), which come up as it is scrolled into view and run into a dark green footer. Moved by the scroll position alone; browsers without scroll timelines, and people who ask for less motion, see it already risen. The height is the National Park Service's. */
+@property --ft{syntax:"<integer>";inherits:true;initial-value:6593}
+@property --k{syntax:"<integer>";inherits:true;initial-value:6}
+@counter-style ft3{system:extends decimal;pad:3 "0"}
+.rise{display:none;position:relative;overflow:hidden;overflow:clip;--h:clamp(270px,29vw,460px);--ease:cubic-bezier(.33,.35,.35,1);--from:entry 30%;--to:entry calc(100% + 110px);height:var(--h);margin-top:24px}
+.rise svg{position:absolute;left:0;bottom:0;width:max(100%,860px);height:80%;overflow:visible}
+.peak{position:absolute;left:calc(max(100vw,860px)*.143);bottom:78%;height:44px;margin:0;padding-left:9px;border-left:1.5px solid #0F3D2E;font:500 .8rem/1.3 var(--sans);color:#0F3D2E;white-space:nowrap}.peak b{display:block;font-weight:600}
+.peak span::after{--k:round(down,var(--ft)/1000,1);counter-reset:k var(--k) r calc(var(--ft) - 1000*var(--k));content:counter(k) "," counter(r,ft3) " ft";font-variant-numeric:tabular-nums}
+body:has(header.club.home){padding-bottom:0}body:has(header.club.home) .rise{display:block}
+body:has(header.club.home) .pubnav{max-width:none;margin:0;padding:26px max(18px,env(safe-area-inset-right,0px)) max(40px,env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));border-top:0;background:#0F3D2E;color:#C9D8CF}body:has(header.club.home) .pubnav a{color:#fff;border-bottom-color:#4A6E60}
+@media(max-width:640px){.rise{--to:entry calc(100% + 170px)}}
+@keyframes rise-up{from{transform:translateY(var(--d))}}@keyframes rise-ft{from{--ft:1300}}@keyframes rise-in{from{opacity:0}}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+.rise{view-timeline:--rise}.rise svg{animation:rise-up var(--ease) both;animation-timeline:--rise;animation-range:var(--from) var(--to);will-change:transform}
+.r0{--d:74%}.r1{--d:50%}.r2{--d:33%}.r3{--d:19%}.r4{--d:8%}
+.peak{--d:calc(var(--h)*.592);animation:rise-up var(--ease) both,rise-in linear both,rise-ft var(--ease) both;animation-timeline:--rise;animation-range:var(--from) var(--to),entry 75% entry calc(100% + 40px),var(--from) var(--to)}
+}}
 </style>
 <script src="/cast.js" defer></script>
 <canvas id="topo" aria-hidden="true"></canvas>
@@ -890,6 +908,7 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
     </div>
   </section>
 </main>
+<!--RISE-->
 <nav class="pubnav" aria-label="Public pages"><a href="/picker">Fly Picker</a> &middot; <a href="/clubs">Club calendar</a> &middot; <a href="/shops">Fly shops</a> &middot; <a href="/guides">Guides</a> &middot; <a href="/fly-board">Fly Board</a> &middot; <a href="/forum">Forum</a> &middot; <a href="/tennessee-master-angler">Master Angler</a> &middot; <a href="/news">News</a> &middot; <a href="/dove-fields">Dove fields</a> &middot; <a href="/about">About</a> &middot; <a href="/privacy">Privacy</a><p><!--INDEPENDENT--></p></nav>
 
 <datalist id="waters"></datalist>
@@ -1486,7 +1505,7 @@ const TOOL_GROUPS = [
   ["shops", "Shop tools", "For fly shops."],
   ["soon", "Coming soon", "Still being built."],
 ];
-const TOP = /*HIGHLIGHTS*/[], COVERAGE = /*COVERAGE*/"", HERO = /*HERO*/"", TALK = /*TALK*/"";
+const TOP = /*HIGHLIGHTS*/[], COVERAGE = /*COVERAGE*/"", HERO = /*HERO*/"", TALK = /*TALK*/"", STRIP = /*STRIP*/"";
 function topTools() {
   return `<ul class="top-grid" id="tools">${TOP.map((x) => {
     const inner = `<span class="top-t">${esc(x.name)}</span><span class="top-d">${esc(x.text)}</span>${x.icon}`;
@@ -1519,7 +1538,7 @@ function renderHome() {
   const mine = [...S.mine.keys()].map((id) => S.clubs.get(id)).filter(Boolean);
   const others = [...S.clubs.values()].filter((c) => !S.mine.has(c.id) && !S.removed.has(c.id))
     .sort((a, b) => (a.state + a.city + a.name).localeCompare(b.state + b.city + b.name));
-  let html = HERO + COVERAGE + TALK + topTools();
+  let html = HERO + COVERAGE + TALK + STRIP + topTools();
   if (mine.length) html += `<section class="home-sec"><h2 class="home-h">Your clubs</h2><ul class="rows">${mine.map((c) => clubRow(c, "Open")).join("")}</ul></section>`;
   const sections = toolsSection();
   html += sections("community");

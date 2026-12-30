@@ -17,6 +17,7 @@ const all = JSON.stringify(a.sent());
 assert.ok(!/SECRET|me@x|TOKEN1|Jane/.test(all));
 assert.match(all, /"signed_in":"google"/);
 assert.ok(!/Smith Family/.test(JSON.stringify(run("G-TEST123", "https://f.ai/fly-board/abc").sent())));
+assert.ok(!/Smith Family/.test(JSON.stringify(run("G-TEST123", "https://f.ai/three-state-trout/abc").sent())));
 assert.match(all, /utm_source=tfp/);
 assert.equal(a.sent().filter((x) => x[1] === "page_view").length, 2);
 const r = run("G-TEST123", "https://f.ai/river-watch/chattanooga");
@@ -37,6 +38,9 @@ assert.deepEqual(events(talk), [["nav_click", { site: "flyfisher", link: "/forum
 const news = run("G-TEST123", "https://f.ai/news");
 news.on.click(go("", { protocol: "https:", origin: "https://www.p.test", hostname: "www.p.test", textContent: " Trout win " }));
 assert.deepEqual(events(news), [["news_click", { site: "flyfisher", headline: "Trout win", origin: "p.test" }]]);
+const fest = run("G-TEST123", "https://f.ai/news");
+fest.on.click(go("", { protocol: "https:", origin: "https://www.p.test", hostname: "www.p.test", textContent: "Asheville, NC", dataset: { fest: "Film Tour, Asheville, NC, 2027-03-13", kind: "film" } }));
+assert.deepEqual(events(fest), [["festival_click", { site: "flyfisher", headline: "Film Tour, Asheville, NC, 2027-03-13", kind: "film", origin: "p.test" }]]);   // and not a news_click too
 const s = run("G-TEST123", "https://f.ai/news");
 s.on.scroll(); s.w.scrollY = 1200; s.on.scroll(); s.on.scroll(); s.w.scrollY = 3000; s.on.scroll();
 assert.deepEqual(events(s).map((e) => e[1].percent), ["50", "90"]);

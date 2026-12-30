@@ -138,6 +138,9 @@ assert.ok(HIGHLIGHTS.every((x) => home.includes(`href="${x.path}"><span class="t
 ok("the home page leads with the six most useful tools");
 assert.ok(home.includes('src="/ridge.svg"') && readFileSync(new URL("../public/ridge.svg", import.meta.url), "utf8").startsWith("<svg"));
 ok("the home page has the Le Conte skyline under the logo");
+assert.equal((home.match(/<svg class="r\d"/g) || []).length, 5, "the rising mountain has the ridge's five bands");
+assert.ok(home.includes('<div class="rise" aria-hidden="true">') && home.indexOf('class="rise"') > home.indexOf("</main>"), "it comes after the page's content and screen readers skip it");
+assert.ok(home.includes("prefers-reduced-motion:no-preference){\n.rise{view-timeline"), "it only moves for people who haven't asked for less motion");
 assert.match(readFileSync(new URL("../public/privacy.html", import.meta.url), "utf8"), /<\/header>\n<img class="ridge" src="\/ridge\.svg"/);
 ok("the other pages carry the skyline under their header too");
 
