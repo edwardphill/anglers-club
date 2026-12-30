@@ -78,8 +78,8 @@ r = await call("auth", { method: "POST", body: { type: "guest", name: "   " } })
 assert.equal(r.status, 400);
 r = await call("auth", { method: "POST", body: { type: "guest" } });
 assert.equal(r.status, 400); ok("a name is required");
-const ed = await guest("Edward\u0007  Hill");
-assert.equal(ed.user.name, "Edward Hill"); assert.equal(ed.user.email, ""); assert.equal(ed.user.google, false);
+const ed = await guest("Edwin\u0007  Hall");
+assert.equal(ed.user.name, "Edwin Hall"); assert.equal(ed.user.email, ""); assert.equal(ed.user.google, false);
 r = await call("auth", { token: ed.token });
 assert.equal(r.body.user.id, ed.user.id); ok("a name starts a session, control characters stripped");
 assert.equal((await guest("x".repeat(80))).user.name.length, 30); ok("names are capped at 30 characters");

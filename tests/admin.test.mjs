@@ -39,6 +39,16 @@ const phone = await sign({ type: "guest", name: "Ann phone" }); assert.equal((aw
 await google("ann", phone.token); r = (await admin(boss.token)).body; assert.equal(r.totals.all, 2); assert.ok(!r.users.some((u) => u.name === "Ann phone"));
 assert.equal((await google("bob", bob.token)).created, false); r = (await admin(boss.token)).body; assert.deepEqual(r.totals, { all: 2, google: 2, name: 0 }); assert.equal(r.users.find((u) => u.name === "Bob").email, "bob@example.com"); ok("someone who starts with a name and adds Google later is one signup");
 
+// The site's own names: only the admin's Google account can use them.
+{
+  const before = (await admin(boss.token)).body.totals.all, POST = (body, token) => call(auth, { method: "POST", body, token });
+  for (const name of ["Edward Hill", "adm1n", "TVAngler"]) { assert.equal((await POST({ type: "guest", name })).status, 400, name); assert.equal((await POST({ type: "rename", name }, ann.token)).status, 400, name); }
+  assert.equal((await admin(boss.token)).body.totals.all, before);
+  assert.equal((await POST({ type: "rename", name: "Edward Hill" }, boss.token)).body.user.name, "Edward Hill"); await POST({ type: "rename", name: "boss" }, boss.token);
+  const other = await sign({ type: "google", credential: G.mint({ sub: "other", email: "other@example.com", name: "Edward Hill" }) }); assert.equal(other.user.name, "Edward");
+  sql("delete from users where email = 'other@example.com'"); ok("nobody else can take the site's own names, and a Google account with one starts under its first name");
+}
+
 // Top pages: counted apart from visitors, by address alone.
 const open = (path, o = {}) => visit({ body: { path, again: true }, ...o });
 for (const p of ["/picker", "/picker?x=SECRET", "/picker/", "/", "/club/calendar", "/forum/t/clinch-ft1"]) await open(p);
