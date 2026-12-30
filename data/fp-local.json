@@ -36,6 +36,7 @@
     "pf_hiwassee": { "site": "Perfect Fly Store", "url": "https://perfectflystore.com/your-streams/fly-fishing-on-the-hiwassee-river-in-tennessee/" },
     "tu_year": { "site": "Hiwassee TU, A Year on the Hiwassee", "url": "https://hiwassee.tu.org/?p=809" },
     "twra_weekly": { "site": "TWRA fishing report", "url": "https://www.tn.gov/twra/fishing/weekly-fishing-report.html" },
+    "tn_trout_book": { "site": "Tennessee trout regulations", "url": "https://www.eregulations.com/tennessee/fishing/trout-regulations" },
     "twra_regs": { "site": "TWRA trout regulations", "url": "https://www.tn.gov/twra/fishing-regs/trout-regulations.html" },
     "twra_stocked": { "site": "TWRA stocked trout", "url": "https://www.tn.gov/twra/article/stocked-trout" },
     "twra_guide_2016": { "site": "TWRA fishing guide (2016)", "url": "https://issuu.com/thebinghamgroup/docs/twra_fishing_guide_2016/32" },
@@ -114,7 +115,7 @@
         {"text": "Miller's Island, at the public launch, is a good place to wade, with riffles and runs.", "ref": "ca_clinch"}
       ],
       "plan": [
-        {"months": [10, 11, 12, 1, 2, 3], "dries": "no", "dries_text": "Midges may be the only thing on top, and many days there are few. Fish small and deep under an indicator and leave the dries in the box.", "picks": [{"fly": "zebra_midge", "size": "#18-20", "why": "The TU chapter puts the midge pupa first, all year."}, {"fly": "black_beauty", "size": "#18-20", "why": "The closest catalog fly to a black fly larva, second on the TU list."}, {"fly": "gray_sowbug", "size": "#16-18", "why": "Sowbugs and scuds are third on the list. Keep it on or just off the bottom."}], "src": ["crctu", "ca_clinch"]},
+        {"months": [10, 11, 12, 1, 2, 3], "dries": "no", "dries_text": "Midges may be the only thing on top, and many days there are few. Fish small and deep under an indicator and leave the dries in the box.", "picks": [{"fly": "zebra_midge", "size": "#18-20", "why": "The TU chapter puts the midge pupa first, all year."}, {"fly": "black_beauty", "size": "#18-20", "why": "The closest fly here to a black fly larva, second on the TU list."}, {"fly": "gray_sowbug", "size": "#16-18", "why": "Sowbugs and scuds are third on the list. Keep it on or just off the bottom."}], "src": ["crctu", "ca_clinch"]},
         {"months": [4, 5, 6], "dries": "yes", "dries_text": "Sulphur season, and the best dry-fly fishing of the year on the Clinch. It can start in late April and be over in places by early June, so nymph until you see duns.", "picks": [{"fly": "sulfur_comparadun", "size": "#14-18", "why": "The one mayfly hatch of any size here. Match what you see on the water."}, {"fly": "pheasant_tail", "size": "#16-18", "why": "On the TU list, and it fishes well ahead of a mayfly hatch."}, {"fly": "zebra_midge", "size": "#18-20", "why": "Still the main food whenever nothing is hatching."}], "src": ["crctu", "ca_clinch", "sea_clinch"]},
         {"months": [7, 8, 9], "dries": "hatch-only", "dries_text": "Cinnamon caddis hatch off and on through September. Tie one on when fish are up; otherwise stay near the bottom.", "picks": [{"fly": "zebra_midge", "size": "#18-20", "why": "Midges stay the main food through summer."}, {"fly": "tan_scud", "size": "#16-18", "why": "Scuds and sowbugs are plentiful and fish year-round."}, {"fly": "elk_hair_caddis", "size": "#12-18", "why": "For the off-and-on cinnamon caddis. Only over rising fish."}], "src": ["ca_clinch", "crctu"]}
       ]
@@ -208,17 +209,17 @@
         { "months": [10], "text": "October: blue-winged olives, midges, tan caddis and October caddis. The shop lists Griffith's gnats, Purple Haze and orange stimulators on top, with eggs, mops, perdigons and jigged leeches below (stocked fish are around).", "ref": "to_1008", "date": "2025-10-08" }
       ],
       "facts": [
-        { "text": "Delayed harvest runs October 1 to mid-March: catch and release, single-hook artificial flies and lures only.", "ref": "pf_tellico" },
-        { "text": "A daily Tellico/Citico permit is required on top of a Tennessee fishing license.", "ref": "pf_tellico_permit" },
+        { "text": "Delayed harvest runs October 1 through the end of February, from the mouth of the North River up to the North Carolina line: catch and release, artificial lures only, no bait.", "ref": "tn_trout_book" },
+        { "text": "From March 1 through August 15 you also need a daily Tellico-Citico permit, and the water is closed to fishing on Thursdays and Fridays, except state and national holidays. The rest of the year you don't need the permit.", "ref": "tn_trout_book" },
         { "text": "The main stem is stocked by the state; most stockers are gone by September. The tributaries (North River, Bald River and others) hold wild rainbows and brook trout.", "ref": "tu_tellico" }
       ],
       "plan": [
         {
           "months": [11, 12],
           "dries": "no",
-          "dries_text": "Delayed harvest is stocked and the big browns are spawning (leave fish on redds alone). The sources list needle stoneflies into November and midges all year, but nothing says Tellico trout rise to them. Fish below the gravel and near the bottom; the dries stay home.",
+          "dries_text": "Delayed harvest is stocked and the big browns are spawning (leave fish on redds alone). Needle stoneflies last into November and midges all year, but don't count on trout rising to them. Fish below the gravel and near the bottom.",
           "picks": [
-            { "fly": "blood_dot_egg", "size": "#14-16", "why": "Browns spawn in the fall (Perfect Fly Store), so loose eggs drift to every fish below a redd. Fish it in the run below the gravel, never on it. Our reading of the spawn note: no source names an egg for the Tellico." },
+            { "fly": "blood_dot_egg", "size": "#14-16", "why": "Browns spawn in the fall (Perfect Fly Store), so loose eggs drift to every fish below a redd. Fish it in the run below the gravel, never on it." },
             { "fly": "zebra_midge", "size": "#18-20", "why": "Midge larva and pupa work all year on the Tellico, most of all in cold water (Perfect Fly Store). Trail it 12 to 18 inches behind the egg." },
             { "fly": "black_nosed_dace", "size": "#6-8", "why": "Perfect Fly Store has sculpin and black-nosed dace streamers working best in slightly off-color water: the fly for after rain, not for clear low flow." }
           ],
@@ -305,7 +306,7 @@
           "dries": "hatch-only",
           "dries_text": "Delayed harvest opens October 1 and fresh stockers eat nymphs. Olives and mahogany duns hatch in early to mid October, so a dry is worth it only when you see rises.",
           "picks": [
-            { "fly": "squirmy_wormy", "size": "#12", "why": "Delayed harvest opens October 1 and the fish are fresh from the truck. Tellico Outfitters names squirmy worms; fishing one for stockers is our reading." },
+            { "fly": "squirmy_wormy", "size": "#12", "why": "Delayed harvest opens October 1 and the fish are fresh from the truck. Tellico Outfitters names squirmy worms." },
             { "fly": "barrs_emerger_bwo", "size": "#18-20", "why": "For the late olives and mahogany duns (#18-20) of early to mid October. A dry only if you see rises." },
             { "fly": "black_nosed_dace", "size": "#6-8", "why": "Perfect Fly Store's fall streamer for slightly off-color water, and for a bigger brown." }
           ],
@@ -348,7 +349,7 @@
         {
           "months": [11],
           "dries": "no",
-          "dries_text": "Little brown caddis hatch into mid-November, but no source names a dry for them. Delayed harvest is stocked; nymph the runs and drop a midge behind.",
+          "dries_text": "Little brown caddis hatch into mid-November, but they are seldom worth a dry. Delayed harvest is stocked; nymph the runs and drop a midge behind.",
           "picks": [
             { "fly": "beadhead_caddis_pupa", "size": "#14-16", "why": "Little brown caddis hatch into mid-November (Perfect Fly Store): fish the pupa near the bottom." },
             { "fly": "blood_midge", "size": "#20-22", "why": "Tandem larva and pupa under an indicator: the shop standard here." }
@@ -458,7 +459,7 @@
           "dries": "hatch-only",
           "dries_text": "Delayed harvest is open and the river has just been stocked; a double-nymph rig was working in October 2026. The only dry worth the trouble is a big caddis when the Great Autumn Brown Sedge are about (not abundant, but trout notice them).",
           "picks": [
-            { "fly": "squirmy_wormy", "size": "#12", "why": "Delayed harvest is open and the river has just been stocked. No source names a fly for it; a worm for fresh stockers is our reading." },
+            { "fly": "squirmy_wormy", "size": "#12", "why": "Delayed harvest is open and the river has just been stocked. Try a worm for the fresh fish." },
             { "fly": "beadhead_caddis_pupa", "size": "#12-14", "why": "Autumn and little brown caddis are about (Perfect Fly Store); the pupa near the bottom." },
             { "fly": "orange_elk_hair_caddis", "size": "#10", "why": "Only when the autumn sedges are on the water." }
           ],
@@ -641,7 +642,7 @@
           "dries_text": "Midges are the daily food and olives come off on gray afternoons. MidCurrent's advice for the South Holston: start with midges under an indicator and tie on a dry only once fish are visibly feeding on top. Calm, overcast afternoons are when an emerger in the film pays.",
           "picks": [
             { "fly": "zebra_midge", "size": "#20-22", "why": "Under an indicator with a small BWO nymph above it; fix the depth first (MidCurrent: #20-24)." },
-            { "fly": "black_beauty", "size": "#18-20", "why": "The closest catalog fly to a black fly larva, which the shop and Fly Fisherman both name for winter and low water. Use a true black fly larva if you have one." },
+            { "fly": "black_beauty", "size": "#18-20", "why": "The closest fly here to a black fly larva, which the shop and Fly Fisherman both name for winter and low water. Use a true black fly larva if you have one." },
             { "fly": "last_chance_cripple", "size": "#20-22", "why": "Fly Fisherman's named fly for olives on gray days. Tie it on only when you see rises." }
           ],
           "src": ["mc_tn_winter", "ff_soho_hatches", "pfs_soho", "ff_soho_sulphur"]
@@ -754,7 +755,7 @@
           "dries_text": "Midge nymphing is the plan: MidCurrent expects it on the Watauga, with olive pods in the tailouts as a sometimes surprise. Cast a dry only at fish you can see rising. When flows rise, work soft edges and streamer lanes.",
           "picks": [
             { "fly": "blood_midge", "size": "#20-22", "why": "Perfect Fly Store lists cream, red and light-green midges in #20-22 as the year-round food." },
-            { "fly": "black_beauty", "size": "#18-20", "why": "The closest catalog fly to a black fly larva; black flies are the colder-months food there. Use a true black fly larva if you have one." },
+            { "fly": "black_beauty", "size": "#18-20", "why": "The closest fly here to a black fly larva; black flies are the colder-months food there. Use a true black fly larva if you have one." },
             { "fly": "barrs_emerger_bwo", "size": "#18-20", "why": "For olive pods in the tailouts. Tie it on only if you see rises." }
           ],
           "src": ["mc_tn_winter", "pfs_watauga"]

@@ -62,7 +62,7 @@
     opts = opts || {};
     SH.err = ""; SH.note = "";
     if (opts.compose || tab === "messages" || tab === "mine" || tab === "gprofile") {
-      const ok = await ensureIdentity(tab === "mine" ? "Sign in to manage your shop. Use the Google address the shop's invite was sent to." : tab === "gprofile" ? "Add your name to start your guide page. You'll sign in with Google to publish it." : "Add your name to message a shop or guide. It's saved on this device.");
+      const ok = await ensureIdentity(tab === "mine" ? "Sign in with the Google account you used to claim your shop." : tab === "gprofile" ? "Add your name to start your guide page. You'll sign in with Google to publish it." : "Add your name to message a shop or guide. It's saved on this device.");
       if (!ok) return;
     }
     SH.tab = tab; SH.thread = null; SH.compose = opts.compose || null; SH.draft = null;
@@ -135,7 +135,7 @@
   }
 
   function composeView() {
-    const c = SH.compose, s = c.shop;
+    const c = SH.compose, s = c.shop || ((c.kind === "guide" ? SH.guides : SH.shops) || []).find((x) => x.slug === c.slug);
     return `<div class="tool-row"><button class="btn ghost small" type="button" data-sx="back">← Back</button></div>
       <div><h2 style="font-size:1.4rem">Message ${esc(s ? s.name : c.kind === "guide" ? "the guide" : "the shop")}</h2>
         <p class="muted">${c.report ? esc(c.report.title) + " · " : ""}Replies come back here. Nobody's email or phone number is shared.</p></div>

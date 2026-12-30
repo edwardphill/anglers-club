@@ -56,7 +56,7 @@ ok("every explainer page opens with a launch card that goes to the tool itself (
 
 h = (await call({ kind: "rivertool" })).body;
 assert.ok(/photograph/i.test(h) && /read writing in a photo/.test(h) && /up to six/.test(h) && /checks every report before it goes live/.test(h), "says what it does, why words matter and who checks");
-assert.ok(/misread a number/.test(h) && /by invitation/.test(h) && h.includes("10 days"), "states its limits");
+assert.ok(/misread a number/.test(h) && /Is this your shop/.test(h) && h.includes("10 days"), "states its limits");
 assert.ok(!h.includes("Rivers it covers") && !h.includes("Androscoggin"), "no list of rivers");
 assert.ok(h.includes('href="/for-shops"') && h.includes('href="/shops"'));
 assert.ok(ld(h)["@graph"].some((x) => x["@type"] === "SoftwareApplication" && x.featureList.length >= 4));
@@ -68,7 +68,7 @@ assert.ok(h.includes('href="/river-report-tool"'), "the discoverability page lin
 assert.ok(/guarantee/i.test(h) && /Is this your shop\?/i.test(h) && h.includes('href="/llms.txt"') && h.includes('href="/shops"'));
 assert.ok(h.includes("10 days"), "the 10-day window matches LIVE_DAYS");
 assert.ok(ld(h)["@graph"].some((x) => x["@type"] === "Service"));
-ok("the shop page promises no AI recommendations, says shops join by invitation, states the 10-day window, and carries Service data");
+ok("the shop page promises no AI recommendations, says shops join Is this your shop, states the 10-day window, and carries Service data");
 
 // ---- site-wide files ----
 const rb = robots(base);
