@@ -29,7 +29,7 @@ const guest = (await call(auth, { method: "POST", body: { type: "guest", name: "
 
 assert.equal((await P({ op: "save", first: "X" })).status, 401); assert.equal((await P({ op: "save", first: "Gus" }, guest.token)).status, 403);
 assert.deepEqual(await mine(ann.token), { google: true, profile: null, first: "Ann" });
-for (const bad of [{ first: "" }, { first: "  " }, { first: "Ann", about: "see www.spam.com" }, { first: "Ann", photo: "bm90IGEganBlZw==" }, { first: "Ann", photo: 5 }]) assert.ok((await P({ op: "save", ...bad }, ann.token)).status >= 400, JSON.stringify(bad));
+for (const bad of [{ first: "" }, { first: "  " }, { first: "Admin" }, { first: "TVAngler" }, { first: "Ann", about: "see www.spam.com" }, { first: "Ann", photo: "bm90IGEganBlZw==" }, { first: "Ann", photo: 5 }]) assert.ok((await P({ op: "save", ...bad }, ann.token)).status >= 400, JSON.stringify(bad));
 assert.equal(asked.length, 0); assert.equal(psql("select count(*) from profiles"), "0"); assert.equal((await band()).list.length, 0);
 ok("a profile needs Google and a first name, takes no links, and nobody has one until they save it");
 
