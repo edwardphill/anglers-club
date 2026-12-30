@@ -93,7 +93,7 @@ ok("the site header leads with the three tools");
 // ---- the About page ----
 h = (await call({ kind: "about" })).body;
 assert.ok(h.includes("<h1>About</h1>") && h.includes(`<link rel="canonical" href="${base}/about">`) && h.includes("mailto:edward@tvangler.com") && !/@gmail/.test(h));
-assert.ok(/Boatsetter/.test(h) && h.includes('href="/guides/edward-hill-guided-trips"') && /timesfreepress\.com/.test(h), "says where he works, that he guides, and links the column");
+assert.ok(/Boatsetter/.test(h) && h.includes('href="/guides/edward-hill-guided-trips"') && /timesfreepress\.com/.test(h), "names the day job and the guiding, and links the column");
 const ag = ld(h)["@graph"], who = ag.find((x) => x["@type"] === "Person"); assert.equal(who.name, "Edward Hill"); assert.equal(ag.find((x) => x["@type"] === "Organization").founder["@id"], who["@id"]);
 assert.ok(sm.includes(`<loc>${base}/about</loc>`) && lt.includes(`(${base}/about)`) && h.includes('<a href="/about">About</a>'));
 ok("the About page names who runs the site, discloses the guiding and the day job, gives the site's own address, and is in the footer, sitemap and llms.txt");
