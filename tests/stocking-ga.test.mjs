@@ -61,7 +61,7 @@ ok("same-named waters in different counties stay separate, every county has a pl
 const loaded = read("public/stocking-ga.js");
 assert.ok(loaded.startsWith("//") && loaded.includes("window.STOCKING_GA = "), "public/stocking-ga.js is generated");
 assert.deepEqual(JSON.parse(loaded.slice(loaded.indexOf("window.STOCKING_GA = ") + 21).replace(/;\s*$/, "")), D, "public/stocking-ga.js matches the data: run npm run build");
-const app = read("public/index.html");
+const app = read("public/index.html") + read("public/app.js");
 assert.ok(!/nothing is going in the water/.test(read("src/stocking-ga.js")), "never says nothing is stocked in the off season: Delayed Harvest is stocked from November 1");
 assert.ok(app.includes('data-sksa="GA"') && app.includes("function gaSheetMarkup") && app.includes('id="ga-map"'), "the built app has the Georgia switch: run npm run build");
 assert.ok(/stockOk = \(\) => .*"GA"/.test(app), "Georgia clubs get the Stocking tab");
