@@ -72,6 +72,8 @@ ok("the news page shows titles and links only, drops old and unsafe items, survi
   if (was) process.env.GROUSE_ONX_KEY = was; else delete process.env.GROUSE_ONX_KEY;
   assert.equal(at({}, "", "TN-Grouse-Since-2000.gpx").status, 404);
   const box = withOnx('<body><h3 style="margin-top:0">Combined dataset (download)</h3></body>'); assert.ok(box.indexOf('id="onx"') > 0 && box.indexOf('id="onx"') < box.indexOf("Combined dataset")); assert.ok(withOnx("<body></body>").includes('id="onx"'));
+  const { ownLeaflet } = await import("../lib/grouse.js"), page = ownLeaflet('<link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">');
+  assert.ok(!page.includes("unpkg")); for (const [, f] of page.matchAll(/(?:href|src)="([^"]+)"/g)) assert.ok(existsSync(new URL("../public" + f, import.meta.url)), f);
   ok("the grouse map opens only with its link, and nothing of it is public");
 }
 // ---- adding and removing, against a real database ----
