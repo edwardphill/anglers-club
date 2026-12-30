@@ -31,8 +31,8 @@
     if (path === last) return;
     depth = 0;
     var from = last; last = path; site = siteOf(path);
-    // Club screens and Fly Board photos get a fixed title: a photo's own title can carry the angler's name.
-    gtag("set", { page_location: clean(path), page_title: /^\/club\//.test(path) ? "Club" : /^\/fly-board\/./.test(path) ? "Fly Board photo" : document.title });
+    // Club screens, Fly Board photos and challenge badges get a fixed title: their own titles can carry an angler's name.
+    gtag("set", { page_location: clean(path), page_title: /^\/club\//.test(path) ? "Club" : /^\/fly-board\/./.test(path) ? "Fly Board photo" : /^\/three-state-trout\/./.test(path) ? "Challenge badge" : document.title });
     if (from) gtag("set", { page_referrer: location.origin + from });
     gtag("event", "page_view", { site: site });
   }
@@ -56,10 +56,11 @@
   document.addEventListener("click", function (ev) {
     var t = (ev.composedPath && ev.composedPath()[0]) || ev.target;   // the Fly Picker lives in a shadow root
     if (!t.closest) return;
-    var tool = t.closest("[data-tool],.tab[data-tab],a.top,a.tool"), a = t.closest("a[href]");
-    if (tool) return send(["tool_open", { tool: tool.dataset.tool || tool.dataset.tab || tool.pathname, area: tool.matches(".top") ? "home_top" : tool.matches(".tool") ? "home_tools" : "tabs" }]);
+    var tool = t.closest("[data-tool],.tab[data-tab],a.top,a.tool"), a = t.closest("a[href]"), zone = t.closest("[data-area]"), named = zone && zone.dataset.area;   // data-area names a part of a page
+    if (tool) return send(["tool_open", { tool: tool.dataset.tool || tool.dataset.tab || tool.pathname, area: named || (tool.matches(".top") ? "home_top" : tool.matches(".tool") ? "home_tools" : "tabs") }]);
     if (!a) return;
     if (a.dataset.ev) return send([a.dataset.ev, { link: a.dataset.evLabel || a.textContent.trim() }]);
+    if (a.dataset.fest) return send(["festival_click", { headline: a.dataset.fest, kind: a.dataset.kind, origin: a.hostname.replace(/^www\./, "") }]);
     if (site === "river_watch" && a.origin === location.origin && siteOf(a.pathname) === "flyfisher") return send(["to_flyfisher", { link: a.pathname }]);
     if (site === "river_watch") return;
     if (/^\/(shops|guides)(\/|$)/.test(location.pathname)) {
@@ -71,7 +72,7 @@
       if (location.pathname === "/news") send(["news_click", { headline: a.textContent.trim(), origin: a.hostname.replace(/^www\./, "") }]);
       return;   // Analytics counts other outbound links itself
     }
-    if (a.origin === location.origin) send(["nav_click", { link: a.pathname, area: a.closest("header,#site-nav") ? "header" : a.closest("footer,.pubnav") ? "footer" : "page" }]);
+    if (a.origin === location.origin) send(["nav_click", { link: a.pathname, area: named || (a.closest("header,#site-nav") ? "header" : a.closest("footer,.pubnav") ? "footer" : "page") }]);
   });
 
   // How far down each screen people get, on screens long enough to scroll.
