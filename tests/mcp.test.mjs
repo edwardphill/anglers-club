@@ -130,6 +130,7 @@ try {
     JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(h)[1]);
   }
   assert.equal((await fetch(site + "/fishing/ohio")).status, 404);
+  const home = await (await fetch(site + "/")).text(); assert.ok(!home.includes(`href="/fishing"`), "the home page stays as it was"); assert.ok(hub.includes(`<a href="/fishing">Fishing by area</a>`), "the footer has it");
   ok("a page for each area, in the hub and the sitemap");
 } finally { srv.kill(); }
 console.log(`${n} groups passed`);
