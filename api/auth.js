@@ -113,6 +113,8 @@ export default route(["GET", "POST"], async (req) => {
   }
   if (guest && guest.id !== userId) {
     // Someone who took themselves off a leaderboard (Master Angler, Trout Map) stays off it after signing in to an older account.
+    // The hit list picked on this device comes along when the account has none.
+    await q("update users set hit_list = g.hit_list from users g where users.id = $1 and g.id = $2 and users.hit_list = ''", [userId, guest.id]);
     for (const col of ["master_hidden", "trout_hidden"]) await q(`update users set ${col} = true where id = $1 and exists (select 1 from users g where g.id = $2 and g.${col})`, [userId, guest.id]);
     await q("delete from sessions where user_id = $1", [guest.id]);
     await q("update users set merged = true where id = $1", [guest.id]);
