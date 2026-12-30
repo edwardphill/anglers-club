@@ -48,4 +48,15 @@ r = await POST({ op: "hero", species: "brook-trout", id: "" }, ann.token); asser
 const guest = await sign({ type: "guest", name: "Ann" }); await POST({ op: "add", species: "brown-trout", photo: jpg }, guest.token);
 const back = await google("ann", guest.token); assert.equal((await GET(back.token)).body.catches.length, 2); ok("fish logged before signing in come along to the Google account");
 assert.equal((await POST({ op: "remove", id }, bo.token)).body.catches.length, 0); assert.equal((await GET(back.token)).body.catches.length, 2); assert.equal((await POST({ op: "remove", id }, back.token)).body.catches.length, 1); ok("only the owner can delete a fish");
+const { SPECIES, COUNTED } = await import("../lib/trout-ids.js"), win = {}; new Function("window", readFileSync(new URL("../src/trout-species.js", import.meta.url), "utf8"))(win);
+assert.deepEqual([...SPECIES], win.TROUT_SPECIES.map((r) => r[0])); assert.deepEqual([...COUNTED], win.TROUT_SPECIES.filter((r) => !r[8]).map((r) => r[0])); ok("the server counts the same species as the checklist");
+const BOARD = async (token) => (await GET(token, { board: "1" })).body, form = win.TROUT_SPECIES.find((r) => r[8] === "f")[0];
+sql("delete from catches"); assert.deepEqual((await BOARD()).rows, []); assert.equal((await GET(back.token)).body.board, true); assert.equal((await POST({ op: "board", on: false })).status, 401);
+await call(auth, { method: "POST", body: { type: "rename", name: "Ann Walker" }, token: back.token }); await call(auth, { method: "POST", body: { type: "rename", name: "bo@example.com" }, token: bo.token });
+for (const s of ["brook-trout", "brook-trout", "brown-trout", form, "not-a-trout"]) await POST({ op: "add", species: s }, back.token);
+await POST({ op: "add", species: form }, bo.token); let b = await BOARD(back.token);
+assert.deepEqual(b, { of: COUNTED.size, rows: [{ name: "Ann", caught: 2, you: true }, { name: "Angler", caught: 0, you: false }] }); assert.equal((await BOARD()).rows[0].you, false); ok("the leaderboard lists everyone with a fish by first name and count, most first, and nothing else");
+r = await POST({ op: "board", on: false }, back.token); assert.equal(r.body.board, false); assert.equal((await GET(back.token)).body.board, false); assert.equal((await BOARD()).rows.length, 1);
+await POST({ op: "board", on: true }, back.token); assert.equal((await BOARD()).rows.length, 2); ok("anyone can come off and go back on");
+const shy = await sign({ type: "guest", name: "Shy" }); await POST({ op: "add", species: "brown-trout" }, shy.token); await POST({ op: "board", on: false }, shy.token); await google("ann", shy.token); assert.deepEqual((await BOARD()).rows.map((x) => x.name), ["Angler"]); ok("coming off carries over to an older Google account");
 console.log("trout: ok"); process.exit(0);

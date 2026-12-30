@@ -389,6 +389,10 @@ details.adv[open]>div{display:grid;gap:12px;margin-top:12px}
 #lg-q{width:100%;max-width:none;box-sizing:border-box;font-size:1.05rem;padding:13px 14px}.lg-list{list-style:none;margin:0;padding:0}.lg-list .tm-row{min-height:56px;align-items:center;border-bottom:1px solid var(--hair)}.lg-list .tm-box{margin:0}
 #catch-form input,#catch-form textarea{font-size:16px}#catch-form .k-day{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .tm-empty{color:var(--muted);padding:14px 4px}
+.lb table{width:100%;border-collapse:collapse;background:var(--paper);border-top:4px solid #DB7B32}.lb th,.lb td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--hair);vertical-align:top}.lb thead th{font-size:.84rem;font-weight:600;color:var(--muted)}
+.lb .rk{width:1%;padding-right:0;color:var(--muted);font-variant-numeric:tabular-nums}.lb tbody th{font-weight:600;overflow-wrap:anywhere}.lb td:last-child{width:55%}.lb td b{font-variant-numeric:tabular-nums}.lb small{display:block;color:var(--muted);font-weight:400;font-size:.84rem}
+.lb-bar{display:block;height:8px;background:#E8EDEA;margin:6px 0 2px}.lb-bar i{display:block;height:100%;background:#1D5C63}.lb tr.you{background:#FBF3E4}
+.lb-say{color:var(--muted);max-width:62ch;padding:0 2px 12px}.lb-on{display:flex;gap:12px;align-items:flex-start;padding:14px 2px 0;cursor:pointer}.lb-on input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:#1D5C63}.lb-on small{margin-top:2px}.lb #lb-me .btn{margin-top:14px}
 
 /* Trip planner tab: a chat */
 #v-planner{min-width:0}
@@ -829,7 +833,7 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
       </div>
       <div id="v-trout" role="tabpanel" aria-labelledby="t-trout" hidden>
         <div class="tm">
-          <p class="tm-lede">Every native trout, char, taimen and lenok on a chart. Log a fish and its range fills in. Only you see your list.</p>
+          <p class="tm-lede">Every native trout, char, taimen and lenok on a chart. Log a fish and its range fills in. Only you see which fish are on your list.</p>
           <div class="tm-score" id="tm-score"></div>
           <div>
             <div class="tm-map" id="tm-map">
@@ -856,6 +860,12 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
             <p class="tm-note">Pinch, scroll with Ctrl, or use + to zoom. Tap a range to open it. Shaded ranges follow real watersheds and show the river basins a species is native to. Small circles mark fish found in a single lake or stream. Watersheds: HydroBASINS, HydroSHEDS.</p>
           </div>
           <div id="tm-focus" class="tm-focus" hidden></div>
+          <section class="lb" id="lb">
+            <div class="tm-sec-h"><h2>Leaderboard</h2></div>
+            <p class="lb-say">Everyone who logs a fish is listed by first name. You can take yourself off once you sign in.</p>
+            <div id="lb-rows"></div>
+            <div id="lb-me"></div>
+          </section>
           <section>
             <div class="tm-sec-h"><h2>Regional boards</h2><span class="hint">Boards count every entry you can still catch, forms included. Tap one to zoom there.</span></div>
             <div class="tm-boards" id="tm-boards"></div>
@@ -3311,7 +3321,39 @@ function renderTroutTab() {
   if (TM.focus) fb.innerHTML = `<span>Showing <b>${esc(BOARDS[TM.focus])}</b> on the chart and in the checklist.</span><button class="btn ghost small" type="button" data-act="tm-unfocus">Show everything</button>`;
   document.querySelectorAll("[data-tmf]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tmf === TM.filter)));
   renderChecklist();
+  renderLeaders();
   if (!TM.built) ensureTroutMap(); else paintMap();
+}
+/* The leaderboard: everyone with a fish who hasn't come off it, and your own switch (lib/trout.js). It is read again when
+   the person, their name, their list or their switch changes. */
+const LB = { key: null, out: null, err: false, on: true };
+function renderLeaders() {
+  const key = [authToken(), myName(), LB.on, catchIdx().size].join("|");
+  if (LB.key !== key) {
+    LB.key = key;
+    api("trout?board=1").then((out) => { if (LB.key === key) { LB.out = out; LB.err = false; paintLeaders(); } }, () => { if (LB.key === key) { LB.err = true; paintLeaders(); } });
+  }
+  paintLeaders();
+}
+function paintLeaders() {
+  const rows = LB.out ? LB.out.rows : [];
+  let rank = 0;
+  setHTML($("#lb-rows"), LB.err ? `<p class="tm-empty">The leaderboard didn't load. <button class="btn ghost small" type="button" data-act="lb-retry">Try again</button></p>`
+    : !LB.out ? `<p class="tm-empty">Loading the leaderboard…</p>`
+    : !rows.length ? `<p class="tm-empty">Nobody is on the leaderboard yet.</p>`
+    : `<table><thead><tr><td class="rk"></td><th scope="col">Angler</th><th scope="col">Trout caught</th></tr></thead><tbody>${rows.map((r, i) => {
+      if (!i || rows[i - 1].caught !== r.caught) rank = i + 1;
+      return `<tr${r.you ? ` class="you"` : ""}><td class="rk">${rank}</td><th scope="row">${esc(r.name)}${r.you ? "<small>You</small>" : ""}</th><td><b>${r.caught}</b> of ${LB.out.of}<span class="lb-bar" aria-hidden="true"><i style="width:${(r.caught / LB.out.of) * 100}%"></i></span></td></tr>`;
+    }).join("")}</tbody></table>`);
+  setHTML($("#lb-me"), !authToken() ? `<button class="btn ghost small" type="button" data-act="lb-join">Sign in to join the leaderboard</button>`
+    : `<label class="lb-on"><input type="checkbox" id="lb-on"><span>Show me on the leaderboard<small>Everyone can see your first name and how many you've caught. Which fish, your photos and your waters stay private.</small>${LB.on && !catchIdx().size ? "<small>You'll show up once you log a fish.</small>" : ""}</span></label>`);
+  const box = $("#lb-on"); if (box && !box.disabled) box.checked = LB.on;
+}
+async function setLeader(box) {
+  box.disabled = true;
+  await trout({ op: "board", on: box.checked });
+  box.disabled = false; paintLeaders();
+  const now = $("#lb-on"); if (now) now.focus();
 }
 function renderChecklist() {
   const idx = catchIdx(), q = TM.q.trim().toLowerCase();
@@ -3381,15 +3423,15 @@ function fishSvg(caught) {
     <circle cx="96" cy="139" r="6.5" fill="#0C1A14"/><g fill="#0C1A14" opacity=".45">${spots}</g>
   </svg>`;
 }
-/* The life list: yours alone, kept with your account (lib/trout.js), club or no club. */
+/* The life list: yours alone apart from the leaderboard's count, kept with your account (lib/trout.js), club or no club. */
 function setCatches(list) {
   S.catches = Array.isArray(list) ? list : []; S.catchIdx = null;
   const keep = new Set(S.catches.map((c) => c.id));
   PICS.forEach((p, k) => { if (!keep.has(k)) { PICS.delete(k); p.then((u) => URL.revokeObjectURL(u), () => {}); } });
 }
 async function loadTrout() {
-  if (!authToken()) { setCatches([]); return; }
-  try { setCatches((await api("trout")).catches); scheduleRender(); } catch (e) { /* the next write or visit brings it back */ }
+  if (!authToken()) { setCatches([]); LB.on = true; return; }
+  try { const out = await api("trout"); setCatches(out.catches); LB.on = out.board !== false; scheduleRender(); } catch (e) { /* the next write or visit brings it back */ }
 }
 // Every change to the list. Resolves to the server's answer, or null after showing what went wrong.
 async function trout(body, retried) {
@@ -3397,7 +3439,7 @@ async function trout(body, retried) {
   if (!(await ensureTrout())) return null;
   try {
     const out = await api("trout", { method: "POST", body });
-    setCatches(out.catches); renderTroutTab(); updateSpeciesSheet();
+    setCatches(out.catches); LB.on = out.board !== false; renderTroutTab(); updateSpeciesSheet();
     return out;
   } catch (e) {
     if (e.status === 401 && !retried) { sessionEnded(); return trout(body, true); }
@@ -5070,6 +5112,8 @@ document.addEventListener("click", async (e) => {
     case "tm-save": await saveMapImage(); break;
     case "tm-share": await shareCard(a.dataset.size === "story" ? "story" : "post"); break;
     case "tm-show": await showOnMap(a.dataset.sp); break;
+    case "lb-join": await openName("Sign in to join the leaderboard.", false, true); break;
+    case "lb-retry": LB.key = null; LB.err = false; renderLeaders(); break;
     case "tm-log": openSheet("log"); break;
     case "tm-got": await logFish(); break;
     case "tm-photo": pickPhoto(a.dataset.k || ""); break;
@@ -5112,6 +5156,7 @@ document.addEventListener("input", (e) => {
   else if (e.target.id === "tp-city") { tpPlace().city = e.target.value.slice(0, 60); tpSavePlace(); }
 });
 document.addEventListener("change", (e) => { if (e.target.id === "tp-state") { tpPlace().state = e.target.value; tpSavePlace(); const pb = $("#tp-place"); if (pb) pb.classList.toggle("need", !e.target.value); const ta = $("#tp-q"); if (ta) ta.placeholder = e.target.value ? "Ask where and when to fish…" : "Pick a state, then ask…"; } });
+document.addEventListener("change", (e) => { if (e.target.id === "lb-on") setLeader(e.target); });
 let tmResize = 0;
 window.addEventListener("resize", () => {
   clearTimeout(tmResize);
