@@ -39,6 +39,8 @@
   function send(item) {
     var name = item[0], p = item[1] || {};
     if (name === "view") return view(p.path);
+    // The site keeps its own count of each event by name (public/visit.js). flyTrack has already told it; the clicks found below haven't.
+    if (!item[2]) (window.flyC = window.flyC || []).push(name);
     var out = { site: site };
     // Numbers stay numbers so Analytics can average them. An email address is dropped in case one ever slips into a label.
     for (var k in p) if (p[k] != null && p[k] !== "") out[k] = typeof p[k] === "number" ? p[k] : String(p[k]).replace(/\S+@\S+\.\S+/g, "(removed)").slice(0, 100);

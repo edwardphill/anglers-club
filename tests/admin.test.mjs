@@ -48,6 +48,11 @@ r = (await admin(boss.token)).body; assert.deepEqual(r.pages.map((p) => [p.name,
 assert.equal(r.days[29].visitors, 2); assert.equal(r.pagesSince, r.today); await visit({ body: { path: "/picker", again: false } }); r = (await admin(boss.token)).body; assert.equal(r.days[29].visitors, 3); assert.equal(r.pages[0].today, 4);
 sql("update page_views set day = to_char(day::date - 10, 'YYYY-MM-DD') where path = '/'; insert into page_views values (to_char(now() - interval '60 days', 'YYYY-MM-DD'), '/old', 99)"); r = (await admin(boss.token)).body; const home = r.pages.find((p) => p.name === "Home"); assert.deepEqual([home.today, home.week, home.month], [0, 0, 1]); assert.ok(!r.pages.some((p) => p.path === "/old")); ok("page opens add up by day, without the admin, bots, queries or addresses that aren't pages");
 
+// Tracked actions, by name alone.
+const did = (events, o = {}) => visit({ body: { events }, ...o });
+await did({ forum_post: 2, festival_click: 1, "Bad Name": 1, x: 1, sign_up: 500, ["a".repeat(50)]: 1, catch_logged: "SECRET", brand_new_thing: 0.5 }); await did({ forum_post: 1, brand_new_thing: 1 }); await did({ forum_post: 9 }, { token: boss.token }); await did({ forum_post: 9 }, { ua: "Googlebot" }); await did("forum_post"); await did(["forum_post"]);
+r = (await admin(boss.token)).body; assert.deepEqual(r.actions.map((a) => [a.name, a.event, a.today, a.month]), [["Signed up", "sign_up", 20, 20], ["Posted in the forum", "forum_post", 3, 3], ["Brand new thing", "brand_new_thing", 1, 1], ["Opened a festival link", "festival_click", 1, 1]]); assert.equal(r.actionsSince, r.today); assert.equal(r.days[29].visitors, 3); ok("tracked actions are counted by name, new ones too, without the admin, bots or anything but the name");
+
 // The admin's home internet: saved from the page, and nobody on it is counted.
 const setHome = (op, o) => call(api, { method: "POST", query: { on: "admin" }, body: { op }, token: boss.token, ...o }), HOME = "73.9.8.7", V6 = "2601:abcd:12:3400:";
 const counted = async (o) => { const n = async () => { const b = (await admin(boss.token)).body; return b.days[29].visitors * 1000 + b.pages.reduce((t, p) => t + p.today, 0); }, was = await n(); await visit({ body: { path: "/", again: false }, ...o }); return (await n()) - was; };
@@ -82,6 +87,6 @@ sql("update users set at = at - 86400000.0 * 40 where email = 'ann@example.com'"
 r = (await admin(boss.token)).body; assert.equal(r.days.reduce((t, d) => t + d.google + d.name, 0), 1); assert.equal(r.totals.all, 2); assert.equal(r.users[1].email, "ann@example.com"); assert.ok(r.users[1].seen > r.users[1].at); ok("older signups stay in the total and the list, newest first");
 
 // A database made before this page gets the new table and column.
-sql("drop table home_net; drop table visit_places; drop table page_views; drop table visits; alter table users drop column merged;");
+sql("drop table event_counts; drop table home_net; drop table visit_places; drop table page_views; drop table visits; alter table users drop column merged;");
 const { ensureSchema } = await import("../lib/db.js?again"); await ensureSchema(); assert.equal((await visit()).status, 200); assert.equal((await admin(boss.token)).body.days[29].visitors, 1); ok("an existing database is updated in place");
 console.log("all admin checks passed");

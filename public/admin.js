@@ -80,6 +80,13 @@
       el("h2", "Daily signups"),
       el("p", num(j.totals.google) + " with Google and " + num(j.totals.name) + " with just a name so far.", "muted"),
       chart("Daily signups", j.days, signups, "#A8321F", "signup", "signups"));
+    function acts(rows) { var t = table(["Action", "Today", "7 days", "30 days"], rows.map(function (a) { return [add(el("span", a.name), el("small", a.event)), num(a.today), num(a.week), num(a.month)]; }), 1);
+      [].forEach.call(t.querySelectorAll("td:first-child"), function (c) { c.className = "ad-w"; }); return t; }
+    add(box,
+      el("h2", "What people did"),
+      el("p", j.actionsSince ? "Every tracked action, counted since " + day(j.actionsSince) + ". The small name is the event in Google Analytics. Yours are left out." : "Every tracked action shows here, starting with the next one. New features show up by themselves.", "muted"));
+    if (j.actions.length) add(box, acts(j.actions.slice(0, 12)));
+    if (j.actions.length > 12) add(box, add(el("details", null, "ad-d2"), el("summary", "Show " + (j.actions.length - 12) + " more"), acts(j.actions.slice(12))));
     var det = el("details", null, "ad-d2");
     add(box, add(det, el("summary", "Show the numbers by day"), table(["Day", "Visitors", "Signups", "Google", "Name only"], j.days.slice().reverse().map(function (d) { return [day(d.day, true), d.visitors == null ? "–" : num(d.visitors), num(signups(d)), num(d.google), num(d.name)]; }), 1)));
     add(box, el("h2", "Everyone who has signed up"));
