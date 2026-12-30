@@ -75,6 +75,8 @@
     { "source": "/guides/:slug", "destination": "/api/page?kind=guide&slug=:slug" },
     { "source": "/grouse", "destination": "/api/page?kind=grouse" },
     { "source": "/grouse/data/:file", "destination": "/api/page?kind=grouse&file=:file" },
+    { "source": "/hunting", "destination": "/api/page?kind=hunting" },
+    { "source": "/hunting/:slug", "destination": "/api/page?kind=bird&slug=:slug" },
     { "source": "/dove-fields", "destination": "/api/page?kind=dove" },
     { "source": "/dove-fields/:slug", "destination": "/api/page?kind=dovefield&slug=:slug" },
     { "source": "/sitemap.xml", "destination": "/api/page?kind=sitemap" },

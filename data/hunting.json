@@ -1,0 +1,913 @@
+{
+ "_about": "The hunting season pages at /hunting (lib/hunting.js). One entry per bird. Everything the pages, home page cards, MCP tool, data file, feed, sitemap and llms.txt say comes from here. Each fact names its source from 'sources'. New dates come out each spring: change the dates, 'season', 'checked' and 'posted', then run npm run build and npm test. 'side' marks a season that doesn't decide whether the bird is open. Pictures are cut by scripts/make_hunting_art.py.",
+ "season": "2026–27",
+ "posted": "2026-12-30",
+ "checked": "2026-12-30",
+ "phone": "(615) 781-6500",
+ "sources": {
+  "summary": [
+   "TWRA season summary",
+   "https://www.tn.gov/twra/hunting/tennessee-hunting-seasons-summary.html"
+  ],
+  "migratory": [
+   "TWRA migratory birds",
+   "https://www.tn.gov/twra/hunting/migratory-birds.html"
+  ],
+  "small": [
+   "TWRA small game",
+   "https://www.tn.gov/twra/hunting/small-game-regulations.html"
+  ],
+  "crane": [
+   "TWRA crane hunting",
+   "https://www.tn.gov/twra/hunting/migratory-birds/sandhill-crane.html"
+  ],
+  "craneDraw": [
+   "TWRA crane quota hunts",
+   "https://www.tn.gov/twra/hunting/quota-hunts/sandhill-crane-hunts.html"
+  ],
+  "craneNews": [
+   "TWRA, August 31, 2026",
+   "https://www.tn.gov/twra/news/2026/8/31/2026-27-sandhill-crane---bobwhite-quail-quota-hunt-application-period-open-september-2-30.html"
+  ],
+  "craneGuide": [
+   "Tennessee hunting guide, ducks and cranes",
+   "https://www.eregulations.com/tennessee/hunting/duck-sandhill-crane-seasons-bag-limits"
+  ],
+  "means": [
+   "Tennessee hunting guide, manner and means",
+   "https://www.eregulations.com/tennessee/hunting/manner-means"
+  ],
+  "birds": [
+   "Tennessee hunting guide, migratory birds",
+   "https://www.eregulations.com/tennessee/hunting/migratory-bird-seasons-bag-limits"
+  ],
+  "federal": [
+   "Tennessee hunting guide, federal rules",
+   "https://www.eregulations.com/tennessee/hunting/federal-migratory-bird-regulations"
+  ],
+  "quota": [
+   "Tennessee hunting guide, quota hunts",
+   "https://www.eregulations.com/tennessee/hunting/quota-hunts"
+  ],
+  "fees": [
+   "TWRA license fees",
+   "https://www.tn.gov/twra/license-sales.html"
+  ],
+  "doveNews": [
+   "TWRA, August 27, 2026",
+   "https://www.tn.gov/twra/news/2026/8/27/2026-tennessee-dove-season-opens-tuesday--september-1.html"
+  ],
+  "duckLand": [
+   "TWRA public land duck hunting",
+   "https://www.tn.gov/twra/hunting/migratory-birds/public-land-duck-hunting.html"
+  ],
+  "duckDraw": [
+   "TWRA waterfowl quota hunts",
+   "https://www.tn.gov/twra/hunting/quota-hunts/wma-waterfowl-hunts.html"
+  ],
+  "fws": [
+   "U.S. Fish and Wildlife Service crane report, 2026",
+   "https://www.fws.gov/sites/default/files/documents/2026-09/status-and-harvests-of-sandhill-cranes-2026.pdf"
+  ],
+  "crane2018": [
+   "Tennessee crane season report, 2017–18",
+   "https://kyc4sandhillcranes.com/wp-content/uploads/2018/05/2017-18-tn-sacr-winter-pop-and-hunting-season-report.pdf"
+  ],
+  "ncher": [
+   "TWRA North Cherokee WMA",
+   "https://www.tn.gov/twra/wildlife-management-areas/east-tennessee-r4/north-cherokee-wma.html"
+  ],
+  "scher": [
+   "TWRA South Cherokee WMA",
+   "https://www.tn.gov/twra/wildlife-management-areas/cumberland-plateau-r3/south-cherokee-wma.html"
+  ],
+  "catoosa": [
+   "TWRA Catoosa WMA",
+   "https://www.tn.gov/twra/wildlife-management-areas/cumberland-plateau-r3/catoosa-wma.html"
+  ],
+  "ncumb": [
+   "TWRA North Cumberland WMA",
+   "https://www.tn.gov/twra/wildlife-management-areas/east-tennessee-r4/north-cumberland-wma.html"
+  ],
+  "forest": [
+   "Cherokee National Forest hunting",
+   "https://www.fs.usda.gov/r08/cherokee/recreation/opportunities/hunting-shooting"
+  ],
+  "hiwassee": [
+   "TWRA Hiwassee Refuge",
+   "https://www.tn.gov/twra/wildlife-management-areas/cumberland-plateau-r3/hiwassee-refuge.html"
+  ],
+  "set": [
+   "TWRA, April 17, 2026",
+   "https://www.tn.gov/twra/news/2026/4/17/fish-and-wildlife-commission-set-2026-27-hunting-and-trapping-seasons-at-april-meeting.html"
+  ]
+ },
+ "birds": [
+  {
+   "slug": "sandhill-crane",
+   "spot": "34%",
+   "name": "Sandhill crane",
+   "many": "Sandhill cranes",
+   "h1": "Sandhill crane hunting in Tennessee",
+   "title": "Tennessee sandhill crane season 2026–27: draw, permit and dates",
+   "description": "Tennessee sandhill crane season runs December 3 to January 31. How to apply in the September draw, what the permit costs, the ID test, zones and rules.",
+   "card": {
+    "name": "TN sandhill crane hunting",
+    "text": "How to get drawn for a crane permit in Tennessee, with dates and rules.",
+    "c": "#1D5C63",
+    "ink": "#FFFFFF"
+   },
+   "lede": "You need to be drawn. TWRA takes applications in September for a hunt that opens in December. It gives out 1,250 permits, and each one is good for two cranes.",
+   "seasons": [
+    {
+     "name": "Statewide",
+     "spans": [
+      [
+       "2026-12-03",
+       "2027-01-31"
+      ]
+     ],
+     "bag": "2 for the season, one per tag",
+     "src": "summary"
+    },
+    {
+     "name": "Southeast Crane Zone, south of I-40 and east of Highway 56",
+     "spans": [
+      [
+       "2026-12-03",
+       "2027-01-14"
+      ],
+      [
+       "2027-01-18",
+       "2027-01-31"
+      ]
+     ],
+     "bag": "Same tags. Closed January 15 to 17",
+     "src": "craneGuide"
+    }
+   ],
+   "windows": {
+    "what": "Applications for the crane draw",
+    "closed": "The 2027 dates aren't posted. The last two draws opened in the first week of September.",
+    "list": [
+     [
+      "2026-09-02",
+      "2026-09-30"
+     ]
+    ]
+   },
+   "steps": {
+    "title": "How to get a permit",
+    "list": [
+     [
+      "Apply in September",
+      "The 2026 window was September 2 to 30, and 2025's was September 3 to 24. You have to be 13 by the day it closes. Apply on Go Outdoors Tennessee, in the TWRA app, at a license agent or at a TWRA regional office. Mailed applications aren't taken.",
+      "https://quotahunt.gooutdoorstennessee.com",
+      "Go Outdoors Tennessee"
+     ],
+     [
+      "Pay the application fee",
+      "It's $12 plus a vendor fee, and you don't get it back. Sportsman license holders apply free."
+     ],
+     [
+      "Wait for the email",
+      "TWRA emails the people who are drawn. A permit comes with two tags, and they can't be given to anyone else."
+     ],
+     [
+      "Pass the crane test",
+      "It's online and you take it every year. It makes sure you can tell a sandhill crane from a whooping crane. Write the validation code on your tags. They aren't valid without it.",
+      "https://twra.state.tn.us/SandhillCraneTest/",
+      "Take the crane test"
+     ],
+     [
+      "Check in and send the survey",
+      "Check in each crane by the end of the day you shoot it. Then return the survey before February 10, even if you never went. Skip it and you're out of the next draw."
+     ]
+    ],
+    "src": "craneDraw"
+   },
+   "extra": [
+    {
+     "title": "Your odds in the draw",
+     "text": "Each year you apply and miss, you get a priority point. These are the results TWRA had posted when we checked. Nobody with zero points was drawn, so start applying a year or two before you want to hunt.",
+     "head": [
+      "Priority points",
+      "Applied",
+      "Drawn"
+     ],
+     "rows": [
+      [
+       "3",
+       "17",
+       "17"
+      ],
+      [
+       "2",
+       "388",
+       "388"
+      ],
+      [
+       "1",
+       "1,665",
+       "845"
+      ],
+      [
+       "0",
+       "2,124",
+       "0"
+      ]
+     ],
+     "after": "A party can have up to five people. TWRA averages your points and rounds to the nearest whole number.",
+     "src": "craneDraw"
+    }
+   ],
+   "licenses": [
+    [
+     "Hunting and fishing combination license",
+     "Tennessee residents 16 to 64",
+     "$33"
+    ],
+    [
+     "Small game and waterfowl license",
+     "Nonresidents, by the year or for 7 days",
+     "$110 or $61"
+    ],
+    [
+     "Tennessee Migratory Bird Permit",
+     "Everyone hunting migratory birds. Expires June 30",
+     "$1"
+    ],
+    [
+     "Sandhill crane permit",
+     "Everyone, by draw",
+     "$12 to apply"
+    ]
+   ],
+   "licenseNote": "TWRA's crane pages don't say whether the $37 waterfowl license or the federal duck stamp is needed for cranes. Ask TWRA at (615) 781-6500 before you go.",
+   "rules": [
+    [
+     "Shoot from sunrise to 3 p.m. local time.",
+     "means"
+    ],
+    [
+     "Use non-toxic shot, size T or smaller.",
+     "means"
+    ],
+    [
+     "Your shotgun can't be bigger than a 10 gauge or hold more than three shells.",
+     "craneDraw"
+    ],
+    [
+     "Shooting a whooping crane breaks state and federal law, even by accident. If you aren't sure, don't shoot.",
+     "craneDraw"
+    ]
+   ],
+   "where": [
+    [
+     "Most of the birds come from Rhea and Meigs counties. In the 2017–18 season, 575 of the 830 cranes shot in Tennessee were from Rhea and 162 were from Meigs.",
+     "crane2018"
+    ],
+    [
+     "Hiwassee Refuge is closed from November 15 through the end of February. You can still watch cranes from the viewing platform.",
+     "hiwassee"
+    ],
+    [
+     "Hunters took 562 cranes in the 2025–26 season on 2,500 tags.",
+     "fws"
+    ]
+   ],
+   "faq": [
+    [
+     "Can you hunt sandhill cranes in Tennessee?",
+     "Yes, if you are drawn for a permit. The 2026–27 season is December 3, 2026 to January 31, 2027. The Southeast Crane Zone closes January 15 to 17."
+    ],
+    [
+     "How do I get a sandhill crane permit in Tennessee?",
+     "Apply in September through Go Outdoors Tennessee, the TWRA app, a license agent or a TWRA regional office. The application fee is $12 plus a vendor fee. If you are drawn, pass the online crane test and write its code on your tags before you hunt."
+    ],
+    [
+     "How many sandhill cranes can you shoot in Tennessee?",
+     "Two for the season. Each permit has two tags and each tag is good for one crane."
+    ],
+    [
+     "When does the Tennessee crane draw open?",
+     "In early September. The 2026 window was September 2 to 30. TWRA hasn't posted the 2027 dates."
+    ]
+   ],
+   "art": {
+    "alt": "Audubon's print of a gray crane with a red crown, its neck bent and bill open",
+    "w": 2000,
+    "h": 1078,
+    "ph": 1343,
+    "title": "Hooping Crane, Young",
+    "year": "1835",
+    "plate": 261,
+    "note": "Audubon took this bird for a young whooping crane. It's a sandhill crane.",
+    "credit": "Courtesy of the John James Audubon Center at Mill Grove, Montgomery County Audubon Collection, and Zebra Publishing."
+   },
+   "sources": [
+    "summary",
+    "crane",
+    "craneDraw",
+    "craneNews",
+    "craneGuide",
+    "means",
+    "fees"
+   ]
+  },
+  {
+   "slug": "duck",
+   "spot": "78%",
+   "name": "Duck",
+   "many": "Ducks",
+   "h1": "Duck hunting in Tennessee",
+   "title": "Tennessee duck season 2026–27: dates, limits and public blinds",
+   "description": "Tennessee duck season is open December 5 to January 31 after a November weekend. Daily limits by species, the licenses you need and how to draw a public blind.",
+   "card": {
+    "name": "TN duck hunting",
+    "text": "Dates, limits, licenses and how to get a blind on public land.",
+    "c": "#0F3D2E",
+    "ink": "#FFFFFF"
+   },
+   "lede": "Duck season is the same across the whole state. You can shoot six ducks a day. TWRA draws for its best public blinds, and others are first come, first served.",
+   "seasons": [
+    {
+     "name": "Ducks, coots and mergansers",
+     "spans": [
+      [
+       "2026-11-28",
+       "2026-11-29"
+      ],
+      [
+       "2026-12-05",
+       "2027-01-31"
+      ]
+     ],
+     "bag": "6 ducks, 15 coots, 5 mergansers a day",
+     "src": "summary"
+    },
+    {
+     "name": "Early wood duck and teal",
+     "spans": [
+      [
+       "2026-09-12",
+       "2026-09-16"
+      ]
+     ],
+     "bag": "6 a day, 2 of them wood ducks",
+     "src": "craneGuide",
+     "side": true
+    },
+    {
+     "name": "Youth days, ages 6 to 16",
+     "spans": [
+      [
+       "2027-02-06",
+       "2027-02-06"
+      ],
+      [
+       "2027-02-13",
+       "2027-02-13"
+      ]
+     ],
+     "bag": "Same as the regular season",
+     "src": "craneGuide",
+     "side": true
+    },
+    {
+     "name": "Veterans and active military",
+     "spans": [
+      [
+       "2027-02-07",
+       "2027-02-07"
+      ],
+      [
+       "2027-02-14",
+       "2027-02-14"
+      ]
+     ],
+     "bag": "Same as the regular season",
+     "src": "craneGuide",
+     "side": true
+    }
+   ],
+   "extra": [
+    {
+     "title": "What six ducks can include",
+     "text": "Six is the total. Within it, these are the most you can have of each.",
+     "head": [
+      "Duck",
+      "Most in a day"
+     ],
+     "rows": [
+      [
+       "Mallard",
+       "4, with no more than 2 hens"
+      ],
+      [
+       "Wood duck",
+       "3"
+      ],
+      [
+       "Pintail",
+       "3"
+      ],
+      [
+       "Canvasback",
+       "2"
+      ],
+      [
+       "Redhead",
+       "2"
+      ],
+      [
+       "Black duck",
+       "2"
+      ],
+      [
+       "Scaup",
+       "1 through December 17, then 2"
+      ],
+      [
+       "Mottled duck",
+       "1"
+      ]
+     ],
+     "after": "Mergansers are counted on their own: 5 a day, and only 2 can be hooded.",
+     "src": "migratory"
+    },
+    {
+     "title": "Goose season",
+     "text": "The same licenses cover geese.",
+     "head": [
+      "Goose",
+      "Dates",
+      "A day"
+     ],
+     "rows": [
+      [
+       "Canada",
+       "Sept. 1 to 20",
+       "5"
+      ],
+      [
+       "Canada",
+       "Oct. 10 to 22, Nov. 28 to 29, Dec. 5 to Feb. 14",
+       "3"
+      ],
+      [
+       "White-fronted",
+       "Nov. 28 to 29, Dec. 5 to Feb. 14",
+       "3"
+      ],
+      [
+       "Brant",
+       "Same dates as Canada geese",
+       "1"
+      ],
+      [
+       "Snow, blue and Ross's",
+       "Same dates as Canada geese",
+       "20"
+      ],
+      [
+       "Snow, blue and Ross's, conservation season",
+       "Feb. 15 to Mar. 31",
+       "No limit, free permit required"
+      ]
+     ],
+     "src": "migratory"
+    }
+   ],
+   "windows": {
+    "what": "Applications for public blinds",
+    "closed": "The 2027 dates aren't posted. The season-long draw came first last time, in late June.",
+    "event": [
+     "2027-01-04",
+     "TWRA draws leftover permits for the late hunts in person at 6 p.m. local time on Monday, January 4, 2027."
+    ],
+    "list": [
+     [
+      "2026-06-24",
+      "2026-07-15"
+     ],
+     [
+      "2026-09-23",
+      "2026-10-13"
+     ],
+     [
+      "2026-10-21",
+      "2026-11-10"
+     ],
+     [
+      "2026-11-18",
+      "2026-12-08"
+     ]
+    ]
+   },
+   "steps": {
+    "title": "How to get a public blind",
+    "list": [
+     [
+      "Pick a kind of hunt",
+      "A Tier 1 permit gives you a site for the whole season, and you build the blind. Tier 2 is a two to four day hunt in a blind TWRA built. Tier 4 sites are first come, first served with a temporary blind."
+     ],
+     [
+      "Get your party together",
+      "Every waterfowl draw takes a party of four to eight."
+     ],
+     [
+      "Apply on time",
+      "For 2026–27 the season-long draw was June 24 to July 15. The early hunts were September 23 to October 13, the middle hunts October 21 to November 10 and the late hunts November 18 to December 8. The fee is $12 a drawing.",
+      "https://quotahunt.gooutdoorstennessee.com",
+      "Go Outdoors Tennessee"
+     ],
+     [
+      "Missed it? Try the leftovers",
+      "Permits nobody claims are drawn in person. The one for the late hunts is Monday, January 4, 2027 at 6 p.m. local time. TWRA lists the place for each area.",
+      "https://www.tn.gov/twra/hunting/migratory-birds/public-land-duck-hunting.html",
+      "Leftover drawing places"
+     ]
+    ],
+    "src": "duckLand"
+   },
+   "licenses": [
+    [
+     "Hunting and fishing combination license",
+     "Tennessee residents 16 to 64",
+     "$33"
+    ],
+    [
+     "Small game and waterfowl license",
+     "Nonresidents, by the year or for 7 days",
+     "$110 or $61"
+    ],
+    [
+     "Waterfowl license",
+     "Tennessee residents, added to the combination license",
+     "$37"
+    ],
+    [
+     "Tennessee Migratory Bird Permit",
+     "Everyone hunting migratory birds. Expires June 30",
+     "$1"
+    ],
+    [
+     "Federal duck stamp",
+     "Everyone 16 and up",
+     "$30.50"
+    ],
+    [
+     "WMA small game and waterfowl permit",
+     "On TWRA wildlife management areas, by the year or the day",
+     "$61 or $12"
+    ]
+   ],
+   "licenseNote": "An annual Sportsman license, $165 for residents, covers the state licenses and WMA permits. You still need the duck stamp.",
+   "rules": [
+    [
+     "Shooting ends at sunset. Check TWRA's sunrise and sunset times for your county.",
+     "means"
+    ],
+    [
+     "Use non-toxic shot, size T or smaller.",
+     "means"
+    ],
+    [
+     "Your shotgun can't hold more than three shells.",
+     "means"
+    ],
+    [
+     "No hunting over bait. A spot counts as baited for 10 days after the bait is gone.",
+     "federal"
+    ],
+    [
+     "Leave the head or one feathered wing on each duck until you get home.",
+     "federal"
+    ],
+    [
+     "On youth days an adult 21 or older has to go along and can't hunt.",
+     "craneGuide"
+    ]
+   ],
+   "where": [
+    [
+     "Tier 1 and 2 blinds are at Reelfoot, Big Sandy, Camden, West Sandy, Barkley, Gooch, Tigrett, Cheatham Lake, Haynes Bottom, Old Hickory and Woods Reservoir.",
+     "duckLand"
+    ],
+    [
+     "Near Chattanooga, the Chickamauga units are Candies Creek, Johnson Bottoms, Rogers Creek and Yellow Creek.",
+     "duckLand"
+    ],
+    [
+     "Hiwassee Refuge is closed from November 15 through the end of February.",
+     "hiwassee"
+    ]
+   ],
+   "faq": [
+    [
+     "When is duck season in Tennessee?",
+     "The 2026–27 season is November 28 to 29, 2026 and December 5, 2026 to January 31, 2027, statewide. Early wood duck and teal season was September 12 to 16."
+    ],
+    [
+     "What is the duck limit in Tennessee?",
+     "Six ducks a day. That can include up to 4 mallards with no more than 2 hens, 3 wood ducks, 3 pintails, 2 canvasbacks, 2 redheads and 2 black ducks. The scaup limit is 2 a day from December 18."
+    ],
+    [
+     "What license do I need to hunt ducks in Tennessee?",
+     "Residents 16 to 64 need the $33 combination license, the $37 waterfowl license, the $1 Migratory Bird Permit and the $30.50 federal duck stamp. Public wildlife management areas can need a WMA permit too."
+    ],
+    [
+     "How do I get a duck blind on public land in Tennessee?",
+     "Apply in TWRA's waterfowl draws with a party of four to eight. Leftover permits are drawn in person, and Tier 4 sites are first come, first served."
+    ]
+   ],
+   "art": {
+    "alt": "Audubon's print of two pairs of mallards in marsh grass",
+    "w": 2000,
+    "h": 1225,
+    "ph": 649,
+    "title": "Mallard Duck",
+    "year": "1834",
+    "plate": 221,
+    "credit": "Courtesy of the John James Audubon Center at Mill Grove, Montgomery County Audubon Collection, and Zebra Publishing."
+   },
+   "sources": [
+    "summary",
+    "migratory",
+    "craneGuide",
+    "duckLand",
+    "duckDraw",
+    "means",
+    "federal",
+    "fees"
+   ]
+  },
+  {
+   "slug": "dove",
+   "spot": "52%",
+   "name": "Dove",
+   "many": "Doves",
+   "h1": "Dove season in Tennessee",
+   "title": "Tennessee dove season 2026–27: dates, limits and public fields",
+   "description": "Tennessee dove season has three parts: September 1 to 28, October 10 to November 1 and December 8 to January 15. The limit is 15 a day. Licenses, rules and fields.",
+   "lede": "Dove season has three parts. The limit is 15 a day in all of them.",
+   "seasons": [
+    {
+     "name": "First part",
+     "spans": [
+      [
+       "2026-09-01",
+       "2026-09-28"
+      ]
+     ],
+     "bag": "15 a day. Opens at noon on September 1",
+     "src": "summary"
+    },
+    {
+     "name": "Second part",
+     "spans": [
+      [
+       "2026-10-10",
+       "2026-11-01"
+      ]
+     ],
+     "bag": "15 a day",
+     "src": "summary"
+    },
+    {
+     "name": "Third part",
+     "spans": [
+      [
+       "2026-12-08",
+       "2027-01-15"
+      ]
+     ],
+     "bag": "15 a day",
+     "src": "summary"
+    }
+   ],
+   "licenses": [
+    [
+     "Hunting and fishing combination license",
+     "Tennessee residents 16 to 64",
+     "$33"
+    ],
+    [
+     "Small game and waterfowl license",
+     "Nonresidents, by the year or for 7 days",
+     "$110 or $61"
+    ],
+    [
+     "Tennessee Migratory Bird Permit",
+     "Everyone hunting migratory birds. Expires June 30",
+     "$1"
+    ],
+    [
+     "WMA small game permit",
+     "On TWRA wildlife management areas that ask for one",
+     "$20"
+    ]
+   ],
+   "licenseNote": "Each public field has its own permit rule. It's listed with the field.",
+   "rules": [
+    [
+     "Shooting ends at sunset. On September 1 it starts at noon.",
+     "means"
+    ],
+    [
+     "You can have three days' limit in possession, 45 birds. On opening day it's 15, and on the second day it's 30.",
+     "birds"
+    ],
+    [
+     "There's no limit on Eurasian collared doves. Any mourning dove counts toward your 15.",
+     "birds"
+    ],
+    [
+     "Your shotgun can't hold more than three shells.",
+     "doveNews"
+    ],
+    [
+     "No hunting over bait. A spot counts as baited for 10 days after the bait is gone.",
+     "federal"
+    ],
+    [
+     "Get permission before you hunt private land.",
+     "doveNews"
+    ]
+   ],
+   "where": [],
+   "links": [
+    [
+     "/dove-fields",
+     "Map of every public dove field in Tennessee"
+    ]
+   ],
+   "fieldNote": "The dates above are the state season. Many public fields are only open on certain days, so check the field before you drive.",
+   "faq": [
+    [
+     "When is dove season in Tennessee?",
+     "The 2026–27 season is September 1 to 28, October 10 to November 1, and December 8, 2026 to January 15, 2027. The first day opens at noon."
+    ],
+    [
+     "What is the dove limit in Tennessee?",
+     "15 mourning doves a day. There is no limit on Eurasian collared doves."
+    ],
+    [
+     "What license do I need to hunt doves in Tennessee?",
+     "Residents 16 to 64 need the $33 combination hunting and fishing license and the $1 Tennessee Migratory Bird Permit. Some public fields need a WMA permit."
+    ],
+    [
+     "Where can I hunt doves on public land in Tennessee?",
+     "TWRA lists public dove fields across the state. They are on one map at tvangler.com/dove-fields, with directions, permits and hunt days."
+    ]
+   ],
+   "art": {
+    "alt": "Audubon's print of two mourning doves on a branch above white blossoms",
+    "w": 2000,
+    "h": 1143,
+    "ph": 1371,
+    "title": "Carolina Pigeon or Turtle Dove",
+    "year": "1827",
+    "plate": 17,
+    "note": "It's the bird we call a mourning dove.",
+    "credit": "Courtesy of the John James Audubon Center at Mill Grove, Montgomery County Audubon Collection, and Zebra Publishing."
+   },
+   "sources": [
+    "summary",
+    "migratory",
+    "doveNews",
+    "birds",
+    "means",
+    "federal",
+    "fees"
+   ]
+  },
+  {
+   "slug": "grouse",
+   "spot": "50%",
+   "name": "Grouse",
+   "many": "Grouse",
+   "h1": "Grouse season in Tennessee",
+   "title": "Tennessee grouse season 2026–27: dates, limit and public land",
+   "description": "Tennessee ruffed grouse season is October 10, 2026 to February 28, 2027 with a limit of 3 a day. The license you need and rules on Cherokee, Catoosa and more.",
+   "lede": "Grouse season runs without a break from October to the end of February. The limit is three a day.",
+   "seasons": [
+    {
+     "name": "Statewide",
+     "spans": [
+      [
+       "2026-10-10",
+       "2027-02-28"
+      ]
+     ],
+     "bag": "3 a day",
+     "src": "summary"
+    }
+   ],
+   "licenses": [
+    [
+     "Hunting and fishing combination license",
+     "Tennessee residents 16 to 64",
+     "$33"
+    ],
+    [
+     "Small game and waterfowl license",
+     "Nonresidents, by the year or for 7 days",
+     "$110 or $61"
+    ],
+    [
+     "WMA small game permit",
+     "On TWRA wildlife management areas that ask for one",
+     "$20"
+    ]
+   ],
+   "licenseNote": "Grouse aren't migratory birds, so you don't need the Migratory Bird Permit or a duck stamp.",
+   "rules": [
+    [
+     "Hunt in daylight only, from 30 minutes before sunrise to 30 minutes after sunset.",
+     "means"
+    ],
+    [
+     "You can use a dog, except on some WMAs.",
+     "small"
+    ],
+    [
+     "On the Cherokee WMAs, wear 500 square inches of blaze orange or pink during muzzleloader and gun hunts for big game.",
+     "ncher"
+    ]
+   ],
+   "where": [
+    [
+     "North Cherokee WMA follows the state grouse season. It's the national forest north of the Smokies. Some roads may close from December 15 to March 31.",
+     "ncher"
+    ],
+    [
+     "South Cherokee WMA follows the state grouse season too.",
+     "scher"
+    ],
+    [
+     "Catoosa WMA closes at sunset the day before a big game hunt and stays closed through it. In February you have to walk in.",
+     "catoosa"
+    ],
+    [
+     "North Cumberland WMA follows the state small game seasons.",
+     "ncumb"
+    ],
+    [
+     "Most of the Cherokee National Forest is open to hunting. Recreation areas are not.",
+     "forest"
+    ]
+   ],
+   "links": [
+    [
+     "/grouse",
+     "The grouse map, with more than 740 sightings. It's by request"
+    ]
+   ],
+   "faq": [
+    [
+     "When is grouse season in Tennessee?",
+     "October 10, 2026 to February 28, 2027, statewide."
+    ],
+    [
+     "What is the grouse limit in Tennessee?",
+     "Three a day."
+    ],
+    [
+     "What license do I need to hunt grouse in Tennessee?",
+     "Residents 16 to 64 need the $33 combination hunting and fishing license. Nonresidents need the small game and waterfowl license, $110 for a year or $61 for 7 days. Some wildlife management areas need a WMA permit."
+    ],
+    [
+     "Where can you hunt grouse in Tennessee?",
+     "North and South Cherokee WMAs in the Cherokee National Forest follow the state grouse season. Catoosa and North Cumberland WMAs follow the state small game seasons with some closed days."
+    ]
+   ],
+   "art": {
+    "img": "/grouse/img/ruffed-grouse",
+    "alt": "Audubon's print of three ruffed grouse among autumn leaves, moss and berries",
+    "sizes": [
+     1200,
+     2400
+    ],
+    "w": 2400,
+    "h": 1510,
+    "title": "Ruffed Grouse",
+    "year": "1828",
+    "plate": 41,
+    "credit": "National Gallery of Art."
+   },
+   "sources": [
+    "summary",
+    "small",
+    "means",
+    "fees",
+    "ncher",
+    "scher",
+    "catoosa",
+    "ncumb",
+    "forest"
+   ]
+  }
+ ]
+}

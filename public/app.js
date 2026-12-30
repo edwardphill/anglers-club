@@ -729,8 +729,10 @@ const TOOLS = [
   { group: "fishing", name: "Tennessee Master Angler", text: "Log your trophy fish and see how close you are to the state's next patch. Covers 27 species.", href: "/tennessee-master-angler", tag: "Sign in to save", c: "#A8321F", ink: "#FFFFFF" },
   { group: "fishing", name: "Fly shops and guides", text: "Independent shops and guides from Nashville to Knoxville, western North Carolina and North Georgia.", href: "/shops", tag: "New", c: "#EBC07A", ink: "#0A2A20" },
   { group: "soon", name: "River reports", text: "Weekly reports, flies and hatches for each river.", href: "/rivers", tag: "Coming soon", c: "#1D5C63", ink: "#FFFFFF" },
-  { group: "hunting", name: "Public TN dove fields", text: "A map of TWRA's public dove fields in all four regions.", href: "/dove-fields", tag: "Public page", c: "#DB7B32", ink: "#0A2A20" },
-  { group: "hunting", name: "TN grouse map", text: "More than 740 ruffed grouse sightings on one map, with the public land to try first.", href: "/grouse", tag: "By request", c: "#A8321F", ink: "#FFFFFF" },
+  { group: "hunting", name: "Public TN dove fields", text: "A map of TWRA's public dove fields in all four regions.", href: "/dove-fields", bird: "dove", tag: "Public page", c: "#DB7B32", ink: "#0A2A20" },
+  { group: "hunting", name: "TN grouse map", text: "More than 740 ruffed grouse sightings on one map, with the public land to try first.", href: "/grouse", bird: "grouse", tag: "Map by request", c: "#A8321F", ink: "#FFFFFF" },
+  {"group":"hunting","name":"TN sandhill crane hunting","text":"How to get drawn for a crane permit in Tennessee, with dates and rules.","href":"/hunting/sandhill-crane","bird":"sandhill-crane","tag":"Season dates","c":"#1D5C63","ink":"#FFFFFF"},
+  {"group":"hunting","name":"TN duck hunting","text":"Dates, limits, licenses and how to get a blind on public land.","href":"/hunting/duck","bird":"duck","tag":"Season dates","c":"#0F3D2E","ink":"#FFFFFF"},
   { group: "shops", name: "River report tool", text: "Photograph the weekly whiteboard and publish it as a written river report.", href: "/river-report-tool", tag: "By invitation", c: "#1D5C63", ink: "#FFFFFF" },
   { group: "community", name: "The Fly Board", text: "A cork board for your best fish. Fresh or salt. Plus local classifieds: boats, gear and events.", href: "/fly-board", tag: "Open to everyone", c: "#A8321F", ink: "#FFFFFF" },
   { group: "community", name: "Forum", text: "Freshwater, saltwater, gear, fly tying, shops and guides. Anyone can read. Add a name to post.", href: "/forum", tag: "Open to everyone", c: "#DB7B32", ink: "#0A2A20" },
@@ -738,7 +740,7 @@ const TOOLS = [
 ];
 const TOOL_GROUPS = [
   ["fishing", "More for fishing", "Open to anyone."],
-  ["hunting", "Hunting", "Public land and field reports."],
+  ["hunting", "Hunting", "Seasons, permits and public land."],
   ["shops", "Shop tools", "For fly shops."],
   ["community", "Clubs", "A shared calendar for your own crew."],
   ["soon", "Coming soon", "Still being built."],
@@ -750,11 +752,20 @@ function topTools() {
     return x.tab ? `<li><button class="top" style="--tc:${x.c}${x.ink ? ";--ti:" + x.ink : ""}" type="button" data-tool="${x.tab}">${inner}</button></li>` : `<li><a class="top" style="--tc:${x.c}${x.ink ? ";--ti:" + x.ink : ""}" href="${x.path}">${inner}</a></li>`;
   }).join("")}</ul>`;
 }
+// What a hunting card says about its season today (the dates are data/hunting.json's).
+const HUNT_SPANS = {"sandhill-crane":[["2026-12-03","2027-01-31"]],"duck":[["2026-11-28","2026-11-29"],["2026-12-05","2027-01-31"]],"dove":[["2026-09-01","2026-09-28"],["2026-10-10","2026-11-01"],["2026-12-08","2027-01-15"]],"grouse":[["2026-10-10","2027-02-28"]]};
+function huntTag(bird, day = new Date().toLocaleDateString("en-CA", { timeZone: "America/Chicago" })) {
+  const l = HUNT_SPANS[bird]; if (!l) return "";
+  const say = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
+  const on = l.find(([a, z]) => a <= day && day <= z), next = l.find(([a]) => a > day);
+  return on ? `Open through ${say(on[1])}` : next ? `Opens ${say(next[0])}` : "Season closed";
+}
 function toolsSection() {
   // What the top of the page already shows isn't listed again.
   const shown = new Set(TOP.map((x) => x.tab || x.path));
   const card = (x) => {
-    const inner = `<span class="tool-t">${esc(x.name)}</span><span class="tool-d">${esc(x.text)}</span><span class="tool-tag">${esc(x.tag)}</span>`;
+    const season = huntTag(x.bird);
+    const inner = `${x.bird ? `<img class="tool-p" src="/birds/audubon-${x.bird}-card.jpg" width="640" height="280" loading="lazy" alt="">` : ""}<span class="tool-t">${esc(x.name)}</span><span class="tool-d">${esc(x.text)}</span><span class="tool-tag">${esc(season || x.tag)}</span>`;
     const st = `style="--tc:${x.c};--tci:${x.ink}"`;
     if (x.group === "soon") return `<li><div class="tool soon-card"><span class="tool-t">${esc(x.name)}</span><span class="tool-d">${esc(x.text)}</span></div></li>`;   // nothing to open yet
     if (x.href) return `<li><a class="tool" ${st} href="${x.href}">${inner}</a></li>`;
