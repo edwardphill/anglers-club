@@ -774,10 +774,10 @@ function toolsSection() {
   const shown = new Set(TOP.map((x) => x.tab || x.path));
   const card = (x) => {
     const season = huntTag(x.bird);
-    const inner = `${x.bird ? `<img class="tool-p" src="/birds/audubon-${x.bird}-card.jpg" width="800" height="500" loading="lazy" alt="">` : ""}<span class="tool-t">${esc(x.name)}</span><span class="tool-d">${esc(x.text)}</span>${huntBar(x.bird)}<span class="tool-tag${season ? " tool-now" : ""}">${esc(season || x.tag)}</span>`;
+    const inner = `${x.bird ? `<img class="tool-p" src="/birds/audubon-${x.bird}-head.jpg" width="260" height="260" loading="lazy" alt="">` : ""}<span class="tool-t">${esc(x.name)}</span>${x.bird ? "" : `<span class="tool-d">${esc(x.text)}</span>`}${huntBar(x.bird)}<span class="tool-tag${season ? " tool-now" : ""}">${esc(season || x.tag)}</span>`;
     const st = `style="--tc:${x.c};--tci:${x.ink}"`;
     if (x.group === "soon") return `<li><div class="tool soon-card"><span class="tool-t">${esc(x.name)}</span><span class="tool-d">${esc(x.text)}</span></div></li>`;   // nothing to open yet
-    if (x.href) return `<li><a class="tool" ${st} href="${x.href}">${inner}</a></li>`;
+    if (x.href) return `<li><a class="tool${x.bird ? " bird" : ""}" ${st} href="${x.href}">${inner}</a></li>`;
     if (x.act) return `<li><button class="tool" ${st} type="button" data-act="${x.act}">${inner}</button></li>`;
     return `<li><button class="tool" ${st} type="button" data-tool="${x.tab}">${inner}</button></li>`;
   };
