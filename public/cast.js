@@ -5,16 +5,16 @@
   "use strict";
   var arm = document.getElementById("cast-arm"), rod = document.getElementById("cast-rod"), line = document.getElementById("cast-line"), body = document.getElementById("cast-body");
   if (!arm) return;
-  // To scale: the angler is 6 ft (33.4 units from the soles to the top of the head), so a 9 ft rod is 50, 2 of them below the hand.
-  var ROD = 49.5, LINE = 78, STOP = Math.PI / 3, REST = .5;   // STOP: an hour hand at 10 or 2 is 60 degrees off straight up
+  // The angler is 33 units tall. The rod is near true to scale (9 ft to 6 ft would be 50); the line is long so the loop shows at this size.
+  var ROD = 43, LINE = 128, STOP = Math.PI / 3, REST = .5;   // STOP: an hour hand at 10 or 2 is 60 degrees off straight up
   // Each swing eases in and out. The line starts to roll out before the rod has stopped, and the next swing starts before the
   // line is quite straight, so nothing ever halts. Sides: -1 is 10 o'clock (behind), 1 is 2 o'clock (ahead).
-  var SWING = .68, ROLL = .8, LEAD = .34, OVERLAP = .16;
-  var swings = [], rolls = [{ t: 0, d: .5, side: 1, from: REST, to: 1 }], t0 = .5 - OVERLAP;
+  var SWING = .68, ROLL = 1, LEAD = .34, OVERLAP = .16;
+  var swings = [], rolls = [{ t: 0, d: .62, side: 1, from: REST, to: 1 }], t0 = .62 - OVERLAP;
   [-1, 1, -1, 1].forEach(function (side, i, all) {
     var last = i === all.length - 1;
     swings.push({ t: t0, side: side });
-    rolls.push({ t: t0 + SWING - LEAD, d: last ? .95 : ROLL, side: side, from: 0, to: last ? REST : 1 });
+    rolls.push({ t: t0 + SWING - LEAD, d: last ? 1.15 : ROLL, side: side, from: 0, to: last ? REST : 1 });
     t0 += SWING - LEAD + ROLL - OVERLAP;
   });
   var end = rolls[rolls.length - 1], TOTAL = end.t + end.d;
@@ -42,14 +42,14 @@
     var o = pose(t), r = rolls[0], i;
     for (i = 1; i < rolls.length; i++) if (t >= rolls[i].t) r = rolls[i];
     // During the first half of a swing the line is still straight out on the other side, which is this roll at zero.
-    var roll = r.from + (r.to - r.from) * glide(clamp((t - r.t) / r.d)), n = LINE * roll, h = 11 * Math.pow(Math.sin(Math.PI * clamp(roll)), .8), c = Math.min(h * .75, n, LINE - n);
+    var roll = r.from + (r.to - r.from) * glide(clamp((t - r.t) / r.d)), n = LINE * roll, h = 15 * Math.pow(Math.sin(Math.PI * clamp(roll)), .8), c = Math.min(h * .75, n, LINE - n);
     body.setAttribute("transform", "rotate(" + f(o.lean * 57.3) + " 15 60)");
     arm.setAttribute("d", "M" + f(15.5 + o.lean * 23) + " 36.5L" + f(18.5 + o.side * 1.2 + o.lean * 20) + " " + f(39.5 - o.side * .3) + "L" + f(o.hx) + " " + f(o.hy));
     rod.setAttribute("d", "M" + f(o.hx - Math.sin(o.a) * 2) + " " + f(o.hy + Math.cos(o.a) * 2) + "Q" + f(o.hx + Math.sin(o.a) * ROD * .55) + " " + f(o.hy - Math.cos(o.a) * ROD * .55) + " " + f(o.x) + " " + f(o.y));
     // A lift of the tip travels down the line like a wave: a point further out is where the tip was a moment ago.
     // Straight out it sags a little toward the end; a rolling loop pulls it tight.
-    var sag = 4 * Math.pow(Math.cos(Math.PI * clamp(roll)), 2);
-    var height = function (s) { return pose(t - s / LINE * .2).y + sag * s * s / LINE / LINE; };
+    var sag = 6 * Math.pow(Math.cos(Math.PI * clamp(roll)), 2);
+    var height = function (s) { return pose(t - s / LINE * .28).y + sag * s * s / LINE / LINE; };
     var x = function (s) { return o.x + r.side * (s < n ? s : 2 * n - s); };
     var pts = [[o.x, o.y]], s, k, u, d;
     for (k = 1; k <= 6 && n - c > .5; k++) { s = (n - c) * k / 6; pts.push([x(s), height(s)]); }
