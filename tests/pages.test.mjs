@@ -86,7 +86,7 @@ try {
   let g = await get("/rivers/south-holston");
   assert.equal(g.status, 200); assert.match(g.type, /text\/html/); assert.match(g.cache, /s-maxage=300/);
   const h = g.text;
-  assert.match(h, /<title>South Holston River fishing report and what to fish, \w+ \d{4} \| Tennessee Valley Angler<\/title>/);
+  assert.match(h, /<title>South Holston River fishing report and what to fish, \w+ \d{4} \| TVAngler<\/title>/);
   assert.ok(h.includes(`<link rel="canonical" href="${base}/rivers/south-holston">`));
   assert.ok(h.includes("<h1>South Holston River fishing report</h1>"));
   assert.ok(h.includes("Cumberland Fly Shop") && h.includes("350 cfs") && h.includes("Parachute Adams") && h.includes("#16"));
