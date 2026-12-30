@@ -62,7 +62,7 @@ const seoStatic = `<section id="seo-static" class="home">
 swap("/*HIGHLIGHTS*/[]", JSON.stringify(HIGHLIGHTS.map((h) => ({ ...h, icon: iconSvg(h.path) }))));
 swap("/*COVERAGE*/\"\"", JSON.stringify(COVERAGE));
 swap("/*HUNT_CARDS*/", homeCards().map((c) => "  " + JSON.stringify(c) + ",").join("\n"));
-swap("/*HUNT_SPANS*/{}", JSON.stringify(cardSpans()));
+swap("/*HUNT_SPANS*/{ birds: {}, gaps: {}, year: [] }", JSON.stringify(cardSpans()));
 swap("<!--SEO_HEAD-->", seoHead);
 swap("<!--NAV-->", NAV.map(([h, t]) => `<a href="${h}">${E(t)}</a>`).join(" "));
 swap("<!--INDEPENDENT-->", E(INDEPENDENT));

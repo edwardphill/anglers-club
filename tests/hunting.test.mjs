@@ -14,7 +14,7 @@ const keys = new Set(Object.keys(HUNT.sources)), text = JSON.stringify(HUNT);
 for (const [name, url] of Object.values(HUNT.sources)) assert.ok(name && /^https:\/\//.test(url), url);
 for (const b of BIRDS) {
   for (const s of b.seasons) { assert.ok(s.bag && keys.has(s.src), s.name); s.spans.forEach(([a, z], i) => assert.ok(real(a) && real(z) && a <= z && (!i || s.spans[i - 1][1] < a), `${b.slug}: ${s.name}`)); }
-  for (const k of [...b.sources, ...b.rules.map((r) => r[1]), ...b.where.map((r) => r[1]), ...(b.extra || []).map((x) => x.src), ...(b.steps ? [b.steps.src] : [])]) assert.ok(keys.has(k), `${b.slug}: no source ${k}`);
+  for (const k of [...b.sources, ...b.rules.map((r) => r[1]), ...b.where.map((r) => r[1]), ...(b.extra || []).map((x) => x.src), ...(b.steps ? [].concat(b.steps.src) : []), ...(b.licenseSrc || [])]) assert.ok(keys.has(k), `${b.slug}: no source ${k}`);
   assert.ok(b.title.length <= 65 && b.title.includes("Tennessee") && b.title.includes(HUNT.season), b.title);
   assert.ok(b.description.length >= 110 && b.description.length <= 165, `${b.slug} description is ${b.description.length}`);
   for (const p of Object.values(imgs(b)).filter((x) => !x.includes(" "))) assert.ok(existsSync(new URL("../public" + p, import.meta.url)), p);
@@ -30,6 +30,9 @@ assert.equal(says(dove, "2026-09-28"), "Open today, through September 28, 2026."
 assert.equal(says(dove, "2027-01-15"), "Open today, through January 15, 2027."); assert.match(says(dove, "2027-01-16"), /^Closed\. The 2026–27 season ended January 15, 2027/);
 assert.match(says(duck, "2026-11-30"), /Opens December 5/); assert.match(says(duck, "2027-02-06"), /ended January 31/, "a youth day isn't duck season for everyone");
 assert.equal(openSpans(crane).length, 1);
+assert.match(says(crane, "2027-01-14"), /^Open today, through January 31, 2027\. The Southeast Crane Zone closes January 15 to 17\.$/);
+for (const d of ["2027-01-15", "2027-01-16", "2027-01-17"]) assert.match(says(crane, d), /most of the state.*Southeast Crane Zone is closed today and opens again January 18/);
+assert.equal(says(crane, "2027-01-18"), "Open today, through January 31, 2027.");
 assert.match(applying(crane, "2026-09-30"), /open through September 30/); assert.match(applying(crane, "2026-10-01"), /closed September 30, 2026\. The 2027 dates aren't posted/);
 assert.match(applying(duck, "2027-01-04"), /in person/); assert.ok(!/January 4/.test(applying(duck, "2027-01-05")), "a passed drawing comes off");
 assert.equal(spanText(["2026-11-28", "2026-11-29"]), "November 28 to 29, 2026"); assert.equal(spanText(["2027-02-06", "2027-02-06"]), "February 6, 2027");
@@ -49,6 +52,9 @@ for (const b of BIRDS) {
   assert.ok(body.includes('href="/forum"') && body.includes('data-ev="hunt_link"'));
 }
 const ix = huntingIndex({ base: B, now: at }); assert.ok(ix.includes("Open today: sandhill cranes, ducks, doves and grouse.") && huntingIndex({ base: B, now: Date.parse("2027-06-01T12:00:00Z") }).includes("None of these seasons is open today"));
+assert.ok(huntingIndex({ base: B, now: Date.parse("2027-01-16T18:00:00Z") }).includes("sandhill cranes (not in the Southeast Crane Zone)"));
+for (const b of BIRDS) assert.equal((birdPage({ base: B, bird: b, now: at }).match(/<span class="sb">(.*?)<\/span>/)[1].match(/<i /g) || []).length, openSpans(b).length, b.slug + "'s bar");
+assert.ok(!birdPage({ base: B, bird: crane, now: Date.parse("2027-06-01T12:00:00Z") }).includes("<b>Today</b>"), "no today line out of season");
 ok("each page answers in the first lines, links the others, and carries its picture, breadcrumb and questions in the search data");
 
 const port = 5100 + Math.floor(Math.random() * 90), base = `http://localhost:${port}`;

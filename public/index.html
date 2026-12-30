@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
-<link rel="preload" href="/app.js?v=e130259873" as="script">
+<link rel="preload" href="/app.js?v=d078ed4cc4" as="script">
 <script>window.flyq=window.flyq||[];function flyTrack(n,p){window.flyq.push([n,p||{}])}</script><script src="/analytics.js" defer></script><script src="/visit.js" defer></script><script src="/live.js" defer></script>
 <title>Trout fishing in Tennessee, North Carolina and Georgia | TVAngler</title>
 <meta name="description" content="Trout and fly fishing in Tennessee, western North Carolina and North Georgia: stocking maps and dates, flies for your river, fly shops, guides and a forum.">
@@ -613,18 +613,20 @@ body.in-tools .wrap,body.in-tools .pubnav{max-width:760px;padding-left:max(18px,
 .tools-grid>li{display:flex}
 .tool{--tc:#0F3D2E;--tci:#fff;display:grid;grid-template-rows:auto auto 1fr auto;gap:8px;width:100%;text-align:left;background:var(--paper);border:1px solid var(--hair);border-radius:12px;padding:18px 18px 16px;color:var(--ink);text-decoration:none;cursor:pointer;font:inherit;transition:background-color .15s,border-color .15s,color .15s,transform .15s}
 .tool::before{content:"";width:26px;height:4px;border-radius:99px;background:var(--tc);transition:background-color .15s}
-.tool-p{display:block;width:calc(100% + 36px);max-width:none;height:auto;margin:-18px -18px 6px;border-radius:11px 11px 0 0;background:#e6e7dd}.tool:has(.tool-p){grid-template-rows:auto auto 1fr auto}.tool:has(.tool-p)::before{display:none}.tools-grid:has(.tool-p){grid-template-columns:repeat(auto-fill,minmax(225px,1fr))}
+.tool-p{display:block;width:calc(100% + 36px);max-width:none;height:auto;margin:-18px -18px 6px;aspect-ratio:8/5;object-fit:cover;object-position:50% 15%;border-radius:11px 11px 0 0;background:#e6e7dd}.tool:has(.tool-p){grid-template-rows:auto auto 1fr auto auto}.tool-s{display:block;position:relative;height:4px;margin-top:10px;background:var(--hair)}.tool-s i{position:absolute;top:0;bottom:0;background:var(--tc)}.tool-s b{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink)}.tool .tool-now{color:var(--ink);font-weight:600}@media(max-width:560px){.tool-p{aspect-ratio:2/1}}.tool:has(.tool-p)::before{display:none}.tools-grid:has(.tool-p){grid-template-columns:repeat(auto-fill,minmax(225px,1fr))}
 .tool-t{font-weight:600;font-size:1.05rem;letter-spacing:-.01em;line-height:1.25}
 .tool-d{color:var(--muted);font-size:.9rem;line-height:1.5;transition:color .15s}
 .tool-tag{font:500 .76rem/1 var(--sans);color:var(--muted);margin-top:4px;transition:color .15s}
 /* Selecting a card (hover, keyboard focus, press) fills it with that tool's own color. */
 .tool:focus-visible,.tool:active{background:var(--tc);border-color:var(--tc);color:var(--tci);outline:2px solid var(--ink);outline-offset:2px}
 .tool:focus-visible::before,.tool:active::before{background:var(--tci)}
+.tool:focus-visible .tool-s i,.tool:focus-visible .tool-s b,.tool:active .tool-s i,.tool:active .tool-s b{background:var(--tci)}
 .tool:focus-visible .tool-d,.tool:focus-visible .tool-tag,.tool:active .tool-d,.tool:active .tool-tag{color:var(--tci)}
 @media (hover:hover){
   .tool:hover{background:var(--tc);border-color:var(--tc);color:var(--tci);transform:translateY(-1px)}
   .tool:hover::before{background:var(--tci)}
-  .tool:hover .tool-d,.tool:hover .tool-tag{color:var(--tci)}
+  .tool:hover .tool-s i,.tool:hover .tool-s b{background:var(--tci)}.tool:hover .tool-s{background:color-mix(in srgb,var(--tci) 25%,transparent)}
+  .tool:hover .tool-d,.tool:hover .tool-tag,.tool:hover .tool-now{color:var(--tci)}
 }
 @media (prefers-reduced-motion:reduce){.tool,.tool::before,.tool-d,.tool-tag{transition:none}.tool:hover{transform:none}}
 .home-sec+.home-sec{margin-top:8px}
@@ -916,6 +918,6 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
 <dialog class="sheet name-sheet" id="name-dlg" aria-label="Your name"><div class="sh" id="name-body"></div></dialog>
 <div id="toast" role="status" aria-live="polite" popover="manual"></div>
 
-<script src="/app.js?v=e130259873"></script>
+<script src="/app.js?v=d078ed4cc4"></script>
 </body>
 </html>

@@ -753,19 +753,28 @@ function topTools() {
   }).join("")}</ul>`;
 }
 // What a hunting card says about its season today (the dates are data/hunting.json's).
-const HUNT_SPANS = {"sandhill-crane":[["2026-12-03","2027-01-31"]],"duck":[["2026-11-28","2026-11-29"],["2026-12-05","2027-01-31"]],"dove":[["2026-09-01","2026-09-28"],["2026-10-10","2026-11-01"],["2026-12-08","2027-01-15"]],"grouse":[["2026-10-10","2027-02-28"]]};
-function huntTag(bird, day = new Date().toLocaleDateString("en-CA", { timeZone: "America/Chicago" })) {
-  const l = HUNT_SPANS[bird]; if (!l) return "";
+const HUNT_SPANS = {"year":["2026-09-01","2027-03-01"],"birds":{"sandhill-crane":[["2026-12-03","2027-01-31"]],"duck":[["2026-11-28","2026-11-29"],["2026-12-05","2027-01-31"]],"dove":[["2026-09-01","2026-09-28"],["2026-10-10","2026-11-01"],["2026-12-08","2027-01-15"]],"grouse":[["2026-10-10","2027-02-28"]]},"gaps":{"sandhill-crane":[{"zone":"Southeast Crane Zone","from":"2027-01-15","to":"2027-01-17","opens":"2027-01-18"}]}};
+const huntDay = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
+function huntTag(bird, day = huntDay()) {
+  const l = HUNT_SPANS.birds[bird]; if (!l) return "";
   const say = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
   const on = l.find(([a, z]) => a <= day && day <= z), next = l.find(([a]) => a > day);
+  const shut = on && (HUNT_SPANS.gaps[bird] || []).find((g) => g.from <= day && day <= g.to);
+  if (shut) return `Open, but not in the ${shut.zone}`;
   return on ? `Open through ${say(on[1])}` : next ? `Opens ${say(next[0])}` : "Season closed";
+}
+// The season drawn from September to March, filled where it's open, with a line at today. The tag under it says it in words.
+function huntBar(bird, day = huntDay()) {
+  const l = HUNT_SPANS.birds[bird], [from, to] = HUNT_SPANS.year; if (!l) return "";
+  const n = (d) => (Date.parse(d) - Date.parse(from)) / 864e5, all = n(to), pc = (v) => (v / all * 100).toFixed(2) + "%";
+  return `<span class="tool-s" aria-hidden="true">${l.map(([a, z]) => `<i style="left:${pc(n(a))};width:${pc(n(z) - n(a) + 1)}"></i>`).join("")}${day >= from && day < to ? `<b style="left:${pc(n(day))}"></b>` : ""}</span>`;
 }
 function toolsSection() {
   // What the top of the page already shows isn't listed again.
   const shown = new Set(TOP.map((x) => x.tab || x.path));
   const card = (x) => {
     const season = huntTag(x.bird);
-    const inner = `${x.bird ? `<img class="tool-p" src="/birds/audubon-${x.bird}-card.jpg" width="640" height="280" loading="lazy" alt="">` : ""}<span class="tool-t">${esc(x.name)}</span><span class="tool-d">${esc(x.text)}</span><span class="tool-tag">${esc(season || x.tag)}</span>`;
+    const inner = `${x.bird ? `<img class="tool-p" src="/birds/audubon-${x.bird}-card.jpg" width="800" height="500" loading="lazy" alt="">` : ""}<span class="tool-t">${esc(x.name)}</span><span class="tool-d">${esc(x.text)}</span>${huntBar(x.bird)}<span class="tool-tag${season ? " tool-now" : ""}">${esc(season || x.tag)}</span>`;
     const st = `style="--tc:${x.c};--tci:${x.ink}"`;
     if (x.group === "soon") return `<li><div class="tool soon-card"><span class="tool-t">${esc(x.name)}</span><span class="tool-d">${esc(x.text)}</span></div></li>`;   // nothing to open yet
     if (x.href) return `<li><a class="tool" ${st} href="${x.href}">${inner}</a></li>`;
