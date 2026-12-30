@@ -93,6 +93,7 @@ ok("the site header leads with the three tools");
 // ---- the About page ----
 h = (await call({ kind: "about" })).body;
 assert.ok(h.includes("<h1>About Edward Hill</h1>") && h.includes(`<link rel="canonical" href="${base}/about">`) && h.includes("mailto:edward@tvangler.com") && !/@gmail/.test(h));
+assert.ok(h.includes("<h2>From Edward’s first column in the Chattanooga Times Free Press</h2>") && !/Thank you for your time|It is a privilege/.test(h), "a header says what the text is");
 assert.ok(/Boatsetter/.test(h) && !/guided-trips/.test(h) && /timesfreepress\.com/.test(h), "names the day job, doesn't call Edward a guide, and links the column");
 for (const p of (await import("../lib/about.js")).WORDS) assert.ok(h.includes(`<p>${p.replace(/"/g, "&quot;").replace(/'/g, "&#39;")}</p>`), p.slice(0, 40));
 const ag = ld(h)["@graph"], who = ag.find((x) => x["@type"] === "Person"); assert.equal(who.name, "Edward Hill"); assert.equal(ag.find((x) => x["@type"] === "Organization").founder["@id"], who["@id"]);
