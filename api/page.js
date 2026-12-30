@@ -34,7 +34,7 @@ import { areaBySlug } from "../lib/areas.js";
 import { areaPage, areasIndex } from "../lib/area-pages.js";
 import { directory } from "../lib/directory.js";
 import { mcp } from "../lib/mcp.js";
-import { mcpPage, stockingJson, stockingCsv, hatchJson, feed, wellKnown } from "../lib/opendata.js";
+import { mcpPage, stockingJson, stockingCsv, hatchJson, eventsJson, feed, wellKnown } from "../lib/opendata.js";
 import { forumIndex, forumCategory, forumThread, catOf, categoryCounts, listThreads, getThread, recentThreads, idFromKey, threadPath } from "../lib/forum.js";
 
 const baseUrl = siteBase;
@@ -99,11 +99,11 @@ async function build(req) {
     return doc ? { status: 200, type: str(req.query.file, 20) === "api-catalog" ? "application/linkset+json" : "application/json; charset=utf-8", cache: "public, s-maxage=3600", open: true, body: JSON.stringify(doc) } : notFound("That");
   }
   if (kind === "data") {
-    const file = str(req.query.file, 40), type = { "trout-stocking.json": "application/json", "river-hatches.json": "application/json", "trout-stocking.csv": "text/csv" }[file];
+    const file = str(req.query.file, 40), type = { "trout-stocking.json": "application/json", "river-hatches.json": "application/json", "fishing-events.json": "application/json", "trout-stocking.csv": "text/csv" }[file];
     if (!type) return notFound("That file");
     // Without Georgia's saved reports the files still hold the rest.
     const events = file.startsWith("trout") ? await readEvents().then((r) => r.events).catch((e) => { console.error(e); return []; }) : [];
-    return { status: 200, type: type + "; charset=utf-8", cache: "public, s-maxage=3600", open: true, body: { "trout-stocking.json": stockingJson, "trout-stocking.csv": stockingCsv, "river-hatches.json": hatchJson }[file]({ base, events, now }) };
+    return { status: 200, type: type + "; charset=utf-8", cache: "public, s-maxage=3600", open: true, body: { "trout-stocking.json": stockingJson, "trout-stocking.csv": stockingCsv, "river-hatches.json": hatchJson, "fishing-events.json": eventsJson }[file]({ base, events, now }) };
   }
 
   if (kind === "stocking") {
@@ -202,7 +202,7 @@ async function build(req) {
   if (kind === "llms") {
     const shops = await activeShops();
     const latest = await latestByRiver(now);
-    return { status: 200, type: "text/plain; charset=utf-8", cache: "public, s-maxage=3600", body: llms({ base, latest, shops, guides: await guidesWhere(), threads: await recentThreads(30) }) };
+    return { status: 200, type: "text/plain; charset=utf-8", cache: "public, s-maxage=3600", body: llms({ base, latest, shops, guides: await guidesWhere(), threads: await recentThreads(30), now }) };
   }
   return notFound("That page");
 }
