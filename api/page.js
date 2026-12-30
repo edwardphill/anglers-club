@@ -5,6 +5,7 @@
 //   /fly-board  /fly-board/<id>   (the Fly Board; pinning is lib/board-api.js)
 //   /forum  /forum/c/<category>  /forum/t/<slug>-<id>   (the forum; posting is api/forum.js)
 //   /fly-picker  /trip-planner  /for-shops  /rivers  /rivers/south-holston  /shops  /shops/<slug>  /guides  /guides/<slug>  /dove-fields  /dove-fields/<slug>  /sitemap.xml  /robots.txt  /llms.txt
+//   /stocking/tennessee  /stocking/north-carolina  /stocking/georgia   (lib/stocking-pages.js; the map is the app, at /stocking)
 //   /photos/<id>.jpg is api/shops.js. The dove fields come from data/dove-fields.json, so those pages need no database.
 import { createRequire } from "node:module";
 import { q, ensureSchema } from "../lib/db.js";
@@ -12,6 +13,8 @@ import { str, siteBase } from "../lib/http.js";
 import { LIVE_DAYS, DAY, ymd, shopOut, reportOut, REPORT_COLS } from "../lib/shops.js";
 import { tripPlannerPage, riverReportToolPage, forShopsPage, clubsPage } from "../lib/landing.js";
 import { riverPage, shopPage, riversIndex, ownShops, guidePage, ownGuides, sitemap, robots, llms, riverKey } from "../lib/pages.js";
+import { stockingState, stockingPage } from "../lib/stocking-pages.js";
+import { readEvents } from "../lib/gastock.js";
 import { guideOut, resolveShops } from "../lib/guides.js";
 import { outfittersPage } from "../lib/outfitters.js";
 import { changes } from "../lib/listings.js";
@@ -80,6 +83,14 @@ async function build(req) {
   if (kind === "dovefield") {
     const f = doveField(str(req.query.slug, 80));
     return f ? html(doveFieldPage({ base, field: f })) : notFound("That dove field");
+  }
+
+  if (kind === "stocking") {
+    const s = stockingState(str(req.query.state, 40));
+    if (!s) return notFound("That stocking page");
+    // Only Georgia's page needs the database, and it is still worth reading without it.
+    const events = s.code === "GA" ? await readEvents().then((r) => r.events).catch((e) => { console.error(e); return []; }) : [];
+    return html(stockingPage({ base, state: s, events, now }));
   }
 
   await ensureSchema();
