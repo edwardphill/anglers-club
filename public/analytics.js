@@ -31,8 +31,8 @@
     if (path === last) return;
     depth = 0;
     var from = last; last = path; site = siteOf(path);
-    // Club screens and Fly Board photos get a fixed title: a photo's own title can carry the angler's name.
-    gtag("set", { page_location: clean(path), page_title: /^\/club\//.test(path) ? "Club" : /^\/fly-board\/./.test(path) ? "Fly Board photo" : document.title });
+    // Club screens, Fly Board photos and challenge badges get a fixed title: their own titles can carry an angler's name.
+    gtag("set", { page_location: clean(path), page_title: /^\/club\//.test(path) ? "Club" : /^\/fly-board\/./.test(path) ? "Fly Board photo" : /^\/three-state-trout\/./.test(path) ? "Challenge badge" : document.title });
     if (from) gtag("set", { page_referrer: location.origin + from });
     gtag("event", "page_view", { site: site });
   }

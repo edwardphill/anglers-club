@@ -3,6 +3,7 @@
 // /api/page?kind=...; the markup lives in lib/pages.js. Only published reports from active shops appear.
 //
 //   /fly-board  /fly-board/<id>   (the Fly Board; pinning is lib/board-api.js)
+//   /three-state-trout  /three-state-trout/<id>   (the challenge and a finisher's badge, lib/challenge.js)
 //   /forum  /forum/c/<category>  /forum/t/<slug>-<id>   (the forum; posting is api/forum.js)
 //   /fly-picker  /trip-planner  /for-shops  /rivers  /rivers/south-holston  /shops  /shops/<slug>  /guides  /guides/<slug>  /dove-fields  /dove-fields/<slug>  /sitemap.xml  /robots.txt  /llms.txt
 //   /stocking/tennessee  /stocking/north-carolina  /stocking/georgia   (lib/stocking-pages.js; the map is the app, at /stocking)
@@ -25,6 +26,7 @@ import { newsPage, headlines } from "../lib/news.js";
 import { doveIndex, doveFieldPage } from "../lib/dove.js";
 import { doveField } from "../lib/dovedata.js";
 import { boardPage, pinPage, listPins, getPin, recentPins } from "../lib/board.js";
+import { challengePage, badgePage, standings } from "../lib/challenge.js";
 import { grouse } from "../lib/grouse.js";
 import { edition, riverWatchPage } from "../lib/riverwatch.js";
 import { aboutPage } from "../lib/about.js";
@@ -165,6 +167,11 @@ async function build(req) {
     const want = str(req.query.sort, 5), sort = ["big", "sale", "event"].includes(want) ? want : "new";
     const page = Math.min(500, Math.max(1, parseInt(str(req.query.page, 4), 10) || 1));
     return forumHtml(boardPage({ base, ...(await listPins({ sort, page })), sort, flies: FLY_NAMES }));
+  }
+  if (kind === "challenge") return forumHtml(challengePage({ base, rows: await standings(), flies: FLY_NAMES }));
+  if (kind === "challengebadge") {
+    const id = str(req.query.id, 40), row = (await standings()).find((r) => r.no && r.id === id);
+    return row ? forumHtml(badgePage({ base, row })) : notFound("That badge");
   }
   if (kind === "boardpin") {
     const pin = await getPin(str(req.query.id, 40));

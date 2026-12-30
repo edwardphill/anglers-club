@@ -44,7 +44,7 @@ await setup.q("insert into forum_threads (id, category, title, body, author_id, 
 await setup.q("insert into forum_posts (id, thread_id, body, author_id, author_name, at) values ('p1', 't1abc', 'Size 22, always 100% of the time', 'u2', 'Other Name', $1)", [now]);
 await setup.q("insert into forum_threads (id, category, title, body, author_id, author_name, at, last_at, replies, hidden) values ('t2abc', 'flies', 'Hidden midges', 'x', 'u1', 'Secret Name', $1, $1, 0, true)", [now]);
 const calls = [["plan_a_trip", { where: "Crossville, TN", date: "2027-01-09" }], ["find_trout_stocking", { near: "Smoky Mountains" }], ["pick_flies", { river: "South Holston", date: "2027-04-10" }], ["river_guide", { river: "Hiwassee" }], ["area_guide", { area: "Cumberland Plateau" }], ["find_shops_and_guides", { near: "Asheville, NC" }],
-  ["search_forum", { query: "zebra midge" }], ["read_forum_thread", { thread: "https://tvangler.com/forum/t/midges-on-the-clinch-t1abc" }], ["fly_board", {}], ["trout_species", { query: "brook" }], ["master_angler", { species: "brown trout", inches: 25.5 }], ["dove_fields", { near: "Dunlap, TN" }], ["fishing_events", { state: "TN", kind: "festivals" }]];
+  ["search_forum", { query: "zebra midge" }], ["read_forum_thread", { thread: "https://tvangler.com/forum/t/midges-on-the-clinch-t1abc" }], ["fly_board", {}], ["trout_species", { query: "brook" }], ["master_angler", { species: "brown trout", inches: 25.5 }], ["dove_fields", { near: "Dunlap, TN" }], ["fishing_events", { state: "TN", kind: "festivals" }], ["three_state_challenge", {}]];
 const got = {};
 for (const [name, a] of calls) { got[name] = await T(name, a); assert.ok(got[name].page.startsWith(base + "/"), name); assert.ok(!JSON.stringify(got[name]).includes("Name\""), name); }
 assert.deepEqual(TOOL_LIST.map((t) => t.name).filter((x) => !got[x]), ["fishing_news"]);   // that one reads other sites' feeds
@@ -56,6 +56,7 @@ assert.equal((await T("search_forum", { query: "10_%" })).threads.length, 0, "wi
 assert.ok(!JSON.stringify(got.read_forum_thread).includes("Secret"), "no names of people");
 assert.deepEqual(got.fishing_events.events.map((e) => [e.starts, e.town, e.state]), [["2027-01-15", "Lebanon", "TN"]]); assert.equal((await T("fishing_events", { from: "2027-03-14", to: "2027-03-17" })).matches, 2);
 assert.equal(got.master_angler.species[0].your_fish_counts, false);
+assert.deepEqual([got.three_state_challenge.now, got.three_state_challenge.finished, got.three_state_challenge.first_place_open], ["not started", 0, true]);
 assert.equal(globalThis.window, undefined);
 for (const [name, a, re] of [["plan_a_trip", { where: "Mars", date: "2027-01-01" }, /isn't a town/], ["plan_a_trip", { where: "Crossville" }, /needs date/], ["find_trout_stocking", {}, /at least one/], ["find_trout_stocking", { state: "VA" }, /TN, NC or GA/], ["find_trout_stocking", { from: "2027-02-30" }, /date like/], ["pick_flies", { river: "Madison" }, /pages for these rivers/], ["dove_fields", { nope: 1 }, /doesn't take nope/]]) await assert.rejects(T(name, a), re, name);
 ok("every tool answers with a page link, and a bad question gets a plain correction");
@@ -72,7 +73,7 @@ try {
   let r = await modern("server/discover");
   assert.equal(r.status, 200); assert.ok(r.body.result.supportedVersions.includes(V)); assert.equal(r.body.result.resultType, "complete"); assert.equal(r.body.result.cacheScope, "public"); assert.ok(r.body.result._meta[M + "serverInfo"].name);
   r = await modern("tools/list");
-  assert.equal(r.body.result.tools.length, 14); assert.ok(r.body.result.ttlMs > 0);
+  assert.equal(r.body.result.tools.length, 15); assert.ok(r.body.result.ttlMs > 0);
   for (const t of r.body.result.tools) { assert.equal(t.inputSchema.type, "object"); assert.ok(t.annotations.readOnlyHint && t.description.length > 60); }
   r = await modern("tools/call", { name: "pick_flies", arguments: { river: "Clinch", date: "2027-04-10" } });
   assert.equal(r.body.result.isError, false); assert.equal(r.body.result.structuredContent.river, "Clinch River"); assert.deepEqual(JSON.parse(r.body.result.content[0].text), r.body.result.structuredContent);
@@ -115,7 +116,7 @@ try {
   assert.match(await (await fetch(site + "/llms.txt")).text(), /## Festivals and film nights/); assert.match(await (await fetch(site + "/feed.xml")).text(), /Festival: FLOW Fest Expo, Asheville, NC/);
   assert.equal((await fetch(site + "/data/users.json")).status, 404);
   const atom = await (await J("/feed.xml")).text(); assert.ok(atom.startsWith("<?xml") && atom.includes("Forum: Midges on the Clinch") && !atom.includes("Hidden midges") && !atom.includes("Secret Name"));
-  const card = await (await J("/.well-known/mcp/server-card.json")).json(); assert.equal(card.tools.length, 14); assert.equal(card.transport.endpoint, "/mcp");
+  const card = await (await J("/.well-known/mcp/server-card.json")).json(); assert.equal(card.tools.length, 15); assert.equal(card.transport.endpoint, "/mcp");
   assert.equal((await (await J("/.well-known/mcp")).json()).endpoints[0].url, site + "/mcp");
   assert.ok((await (await J("/.well-known/api-catalog")).json()).linkset.length);
   for (const s of ["tennessee", "north-carolina", "georgia"]) { const h = await (await fetch(`${site}/stocking/${s}`)).text(), ld = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(h)[1])["@graph"].find((g) => g["@type"] === "Dataset"); assert.ok(ld.description.length > 50 && ld.distribution.length === 2 && ld.temporalCoverage, s); }
