@@ -65,5 +65,6 @@ ok("the box shows what's next, or what Georgia has reported, with no scripts or 
 const rules = JSON.parse(read("vercel.json")).headers, hit = (p) => rules.filter((r) => new RegExp("^" + r.source.replace(/\.js$/, "\\.js") + "$").test(p)).flatMap((r) => r.headers);
 const csp = (p) => hit(p).filter((x) => x.key === "Content-Security-Policy").map((x) => x.value).join();
 for (const p of ["/", "/stocking/box", "/embed", "/app.js", "/forum/t/embed/x"]) assert.ok(csp(p).includes("frame-ancestors 'self'") && hit(p).some((x) => x.key === "X-Frame-Options"), p);
+assert.ok(/frame-src [^;]*'self'/.test(csp("/stocking/box")), "the box page shows the box");
 assert.ok(csp("/embed/stocking/x").includes("frame-ancestors *") && !csp("/embed/stocking/x").includes("'self'") && !hit("/embed/stocking/x").some((x) => x.key === "X-Frame-Options"));
 ok("other sites can frame the box and nothing else");
