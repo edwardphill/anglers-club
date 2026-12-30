@@ -5,31 +5,56 @@
   "use strict";
   var arm = document.getElementById("cast-arm"), rod = document.getElementById("cast-rod"), line = document.getElementById("cast-line");
   if (!arm) return;
-  var ROD = 27, LINE = 40, STOP = Math.PI / 3, REST = .5;   // STOP: an hour hand at 10 or 2 is 60 degrees off straight up
-  // [seconds, what, from, to]: "swing" moves the rod (-1 is 10 o'clock, 1 is 2), "roll" unrolls the line on the side it was thrown to.
-  var STEPS = [[.34, "roll", REST, 1, 1], [.4, "swing", 1, -1], [.52, "roll", 0, 1, -1], [.4, "swing", -1, 1], [.52, "roll", 0, 1, 1],
-    [.4, "swing", 1, -1], [.52, "roll", 0, 1, -1], [.42, "swing", -1, 1], [.7, "roll", 0, REST, 1]];
-  var TOTAL = STEPS.reduce(function (t, s) { return t + s[0]; }, 0);
-  var f = function (n) { return n.toFixed(1); };
-  function draw(side, bend, roll, dir) {   // side: where the rod is, -1 to 1; bend: how hard it is loaded; roll: how far the line has unrolled toward dir
-    var a = side * STOP, hx = 22 + side * 2.5, hy = 32.5 - (1 - side * side) * 1.5 + side * .8;
-    var lag = a - bend * .5, tx = hx + Math.sin(lag) * ROD * .96, ty = hy - Math.cos(lag) * ROD * .96;   // a loaded rod's tip trails the hand
-    arm.setAttribute("d", "M15.5 36.5L" + f(18.5 + side * 1.2) + " " + f(39.5 - side * .3) + "L" + f(hx) + " " + f(hy));
-    rod.setAttribute("d", "M" + f(hx - Math.sin(a) * 2) + " " + f(hy + Math.cos(a) * 2) + "Q" + f(hx + Math.sin(a) * ROD * .55) + " " + f(hy - Math.cos(a) * ROD * .55) + " " + f(tx) + " " + f(ty));
-    var n = LINE * roll, h = 9 * Math.sin(Math.PI * Math.min(1, roll * .92 + .04)) * (roll > 0 ? 1 : 0), nose = tx + dir * n, fly = nose - dir * (LINE - n), r = Math.min(h * .75, n);
-    if (h < .4) { fly = roll > 0 ? tx + dir * LINE : tx - dir * LINE; line.setAttribute("d", "M" + f(tx) + " " + f(ty) + "Q" + f((tx + fly) / 2) + " " + f(ty - 1.5) + " " + f(fly) + " " + f(ty)); return; }
-    line.setAttribute("d", "M" + f(tx) + " " + f(ty) + "L" + f(nose - dir * r) + " " + f(ty) + "C" + f(nose + dir * r * .4) + " " + f(ty) + " " + f(nose + dir * r * .4) + " " + f(ty - h) + " " + f(nose - dir * r) + " " + f(ty - h)
-      + "Q" + f((nose + fly) / 2) + " " + f(ty - h) + " " + f(fly) + " " + f(ty - h * .8));
+  var ROD = 27, LINE = 53, STOP = Math.PI / 3, REST = .5;   // STOP: an hour hand at 10 or 2 is 60 degrees off straight up
+  // Each swing eases in and out. The line starts to roll out before the rod has stopped, and the next swing starts before the
+  // line is quite straight, so nothing ever halts. Sides: -1 is 10 o'clock (behind), 1 is 2 o'clock (ahead).
+  var SWING = .68, ROLL = .8, LEAD = .34, OVERLAP = .16;
+  var swings = [], rolls = [{ t: 0, d: .5, side: 1, from: REST, to: 1 }], t0 = .5 - OVERLAP;
+  [-1, 1, -1, 1].forEach(function (side, i, all) {
+    var last = i === all.length - 1;
+    swings.push({ t: t0, side: side });
+    rolls.push({ t: t0 + SWING - LEAD, d: last ? .95 : ROLL, side: side, from: 0, to: last ? REST : 1 });
+    t0 += SWING - LEAD + ROLL - OVERLAP;
+  });
+  var end = rolls[rolls.length - 1], TOTAL = end.t + end.d;
+  var clamp = function (p) { return p < 0 ? 0 : p > 1 ? 1 : p; };
+  var ease = function (p) { return p * p * p * (p * (6 * p - 15) + 10); };
+  // Steady through the middle, soft at both ends.
+  var glide = function (p) { var i = .3, o = .22, v = 1 / (1 - (i + o) / 2); return p < i ? v * p * p / (2 * i) : p > 1 - o ? 1 - v * (1 - p) * (1 - p) / (2 * o) : v * (p - i / 2); };
+  function pose(t) {   // the rod at one moment
+    var side = 1, bend = 0;
+    swings.forEach(function (s) { var p = clamp((t - s.t) / SWING); if (p > 0) { side = s.side * (2 * ease(p) - 1); bend = s.side * 16 * p * p * (1 - p) * (1 - p); } });
+    // The hand stays in front of the face, and the loaded rod's tip trails it.
+    var a = side * STOP, lag = a - bend * .42, hx = 22 + side * 2.5, hy = 32.5 - (1 - side * side) * 1.5 + side * .8;
+    return { side: side, a: a, hx: hx, hy: hy, x: hx + Math.sin(lag) * ROD * .97, y: hy - Math.cos(lag) * ROD * .97 };
   }
+  var f = function (n) { return n.toFixed(2); };
   function at(t) {
-    if (!(t >= 0 && t < TOTAL)) return draw(1, 0, REST, 1);
-    for (var i = 0; t >= STEPS[i][0]; i++) t -= STEPS[i][0];
-    var s = STEPS[i], p = t / s[0], e;
-    if (s[1] === "swing") { e = p * p * (3 - 2 * p); draw(s[2] + (s[3] - s[2]) * e, (s[3] - s[2]) / 2 * Math.sin(Math.PI * p), 0, s[3]); }
-    else { e = i === STEPS.length - 1 ? 1 - Math.pow(1 - p, 2) : p; draw(s[4], 0, s[2] + (s[3] - s[2]) * e, s[4]); }
+    if (!(t >= 0 && t < TOTAL)) t = TOTAL;
+    var o = pose(t), r = rolls[0], i;
+    for (i = 1; i < rolls.length; i++) if (t >= rolls[i].t) r = rolls[i];
+    // During the first half of a swing the line is still straight out on the other side, which is this roll at zero.
+    var roll = r.from + (r.to - r.from) * glide(clamp((t - r.t) / r.d)), n = LINE * roll, h = 9 * Math.pow(Math.sin(Math.PI * clamp(roll)), .8), c = Math.min(h * .75, n, LINE - n);
+    arm.setAttribute("d", "M15.5 36.5L" + f(18.5 + o.side * 1.2) + " " + f(39.5 - o.side * .3) + "L" + f(o.hx) + " " + f(o.hy));
+    rod.setAttribute("d", "M" + f(o.hx - Math.sin(o.a) * 2) + " " + f(o.hy + Math.cos(o.a) * 2) + "Q" + f(o.hx + Math.sin(o.a) * ROD * .55) + " " + f(o.hy - Math.cos(o.a) * ROD * .55) + " " + f(o.x) + " " + f(o.y));
+    // A lift of the tip travels down the line like a wave: a point further out is where the tip was a moment ago.
+    var height = function (s) { return pose(t - s / LINE * .2).y; };
+    var x = function (s) { return o.x + r.side * (s < n ? s : 2 * n - s); };
+    var pts = [[o.x, o.y]], s, k, u, d;
+    for (k = 1; k <= 6 && n - c > .5; k++) { s = (n - c) * k / 6; pts.push([x(s), height(s)]); }
+    for (k = 1; k < 8 && c > .05; k++) {   // the nose of the loop: half an oval, blending the two legs' heights
+      u = Math.PI * k / 8; s = n - c + 2 * c * k / 8;
+      pts.push([o.x + r.side * (n - c + Math.sin(u) * c * 1.3), height(s) - h * (1 - Math.cos(u)) / 2]);
+    }
+    for (k = 0; k <= 14 && LINE - n - c > .5; k++) { s = n + c + (LINE - n - c) * k / 14; pts.push([x(s), height(s) - h * (1 - .25 * k * k / 196)]); }
+    // Drawn through the midpoints, so there are no corners.
+    d = "M" + f(o.x) + " " + f(o.y);
+    for (k = 1; k < pts.length - 1; k++) d += "Q" + f(pts[k][0]) + " " + f(pts[k][1]) + " " + f((pts[k][0] + pts[k + 1][0]) / 2) + " " + f((pts[k][1] + pts[k + 1][1]) / 2);
+    d += "L" + f(pts[k][0]) + " " + f(pts[k][1]);
+    line.setAttribute("d", d);
   }
   var from = 0;
-  function tick(now) { at((now - from) / 1000); if (now - from < TOTAL * 1000) requestAnimationFrame(tick); else from = 0; }
+  function tick(now) { var t = Math.max(0, now - from) / 1000; at(t); if (t < TOTAL) requestAnimationFrame(tick); else from = 0; }
   window.flyCast = function () {
     if (from || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     from = performance.now(); requestAnimationFrame(tick);
