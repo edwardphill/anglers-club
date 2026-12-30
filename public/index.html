@@ -375,7 +375,17 @@ details.adv[open]>div{display:grid;gap:12px;margin-top:12px}
 .tm-photo img{display:block;width:100%;max-height:260px;object-fit:cover;background:var(--ground);border:1px solid var(--hair)}
 .tm-photo figcaption{font-size:.72rem;line-height:1.35;color:var(--muted)}
 .tm-photo figcaption a{color:inherit}
-.tm-share{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.tm-save{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:#A8321F;color:#F4E8D0;border-radius:12px;padding:14px}
+.tm-save-pic{width:112px;aspect-ratio:4/5;padding:0;border:2px solid #F4E8D0;border-radius:6px;background:#1D5C63;overflow:hidden;cursor:pointer}
+.tm-save-pic img{display:block;width:100%;height:100%;object-fit:cover}.tm-save-pic img[hidden]{display:none}
+.tm-save-r{display:grid;gap:8px;min-width:0}
+.tm-save h2{margin:0;font:400 1.55rem/1.08 "Anton TV",Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#F4E8D0}
+.tm-save p{margin:0;font-size:.92rem;line-height:1.35;color:#F4E8D0}
+.tm-share{display:flex;gap:8px}
+.tm-share button{flex:1 1 0;max-width:140px;min-height:44px;padding:0 6px;border:0;border-radius:8px;background:#F4E8D0;color:#0A2A20;font:600 1rem/1 inherit;font-family:inherit;cursor:pointer}
+.tm-share button:hover{background:#EBC07A}
+.tm-save button:focus-visible{outline:3px solid #EBC07A;outline-offset:2px}
+@media (min-width:701px){.tm-save{gap:22px;padding:18px 22px}.tm-save-pic{width:132px}.tm-save h2{font-size:2rem}}
 .tm-catches{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .tm-catches li{border:1px solid var(--hair);background:var(--ground);padding:10px 14px;display:grid;gap:3px}
 .tm-catches .cm-h b{font-size:1.05rem}
@@ -833,6 +843,18 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
         <div class="tm">
           <p class="tm-lede">Every native trout, char, taimen and lenok on a chart. Log a fish and its range fills in. Only you see which fish are on your list.</p>
           <div class="tm-score" id="tm-score"></div>
+          <section class="tm-save" aria-labelledby="tm-save-h">
+            <button class="tm-save-pic" type="button" data-act="tm-share" data-size="post" aria-label="Save or share your card"><img id="tm-save-img" alt="" hidden></button>
+            <div class="tm-save-r">
+              <h2 id="tm-save-h">Share your Trout Tracker</h2>
+              <p>Save a picture of your map to post or text.</p>
+              <div class="tm-share">
+                <button type="button" data-act="tm-share" data-size="post">Post</button>
+                <button type="button" data-act="tm-share" data-size="story">Story</button>
+                <button type="button" data-act="tm-save">Wide</button>
+              </div>
+            </div>
+          </section>
           <div>
             <div class="tm-map" id="tm-map">
               <div class="tm-loading" id="tm-map-msg">Drawing the chart…</div>
@@ -848,11 +870,6 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
                 <span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#0F6B4F" stroke="#FFFFFF" stroke-width="1.5"/></svg>Caught</span>
                 <span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4.5" fill="#FFFFFF" stroke="#8DA096" stroke-width="1.6"/></svg>Still to catch</span>
                 <span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.8" fill="#FFFFFF" stroke="#8DA096" stroke-width="1.3"/></svg>Form</span>
-              </div>
-              <div class="tm-share">
-                <button class="btn ghost small" type="button" data-act="tm-share" data-size="post">Share post</button>
-                <button class="btn ghost small" type="button" data-act="tm-share" data-size="story">Share story</button>
-                <button class="btn ghost small" type="button" data-act="tm-save">Save wide map</button>
               </div>
             </div>
             <p class="tm-note">Pinch, scroll with Ctrl, or use + to zoom. Tap a range to open it. Shaded ranges follow real watersheds and show the river basins a species is native to. Small circles mark fish found in a single lake or stream. Watersheds: HydroBASINS, HydroSHEDS.</p>
@@ -3134,7 +3151,7 @@ async function ensureTroutMap() {
   try {
     await loadLand();
     buildMap();
-    TM.built = true;
+    TM.built = true; previewCard();
     TM.pz.set({ k: 1, x: 0, y: 0 });
     if ($("#tm-map").clientWidth < 600) { const [x0, y0] = proj(-128, 56), [x1, y1] = proj(-66, 26); TM.pz.set(TM.pz.fitZ(x0, y0, x1, y1)); }   // phones open on North America; All shows the world
     if (msg) msg.remove();
@@ -3301,6 +3318,7 @@ function renderTroutTab() {
     return `<div class="tm-tier"><span class="tm-cap">Tier ${roman(t)}</span><b>${esc(tierName(t))}</b><span>${g} of ${a.length}</span><div class="tm-bar" aria-hidden="true"><i style="width:${a.length ? Math.round((g / a.length) * 100) : 0}%"></i></div></div>`;
   }).join("");
   const name = myName();
+  if (TM.built) previewCard();
   setHTML($("#tm-score"), `<div class="tm-big">${got}<small>of ${full.length}</small></div>
     <div class="tm-score-r"><span class="tm-cap">${name ? esc(name) + "'s life list" : "Your life list"}</span>
       <div class="tm-bar" role="progressbar" aria-label="Species on your life list" aria-valuemin="0" aria-valuemax="${full.length}" aria-valuenow="${got}"><i style="width:${pct}%"></i></div>
@@ -3886,17 +3904,18 @@ function listTitle() {
   const first = myName().trim().split(/\s+/)[0] || "";
   return !first || first.includes("@") ? "I've caught" : first + " has caught";
 }
-// The headline is a sentence, with the wordmark small beside it. s is the wordmark's size; returns the height used.
+// The headline is a sentence, with the wordmark beside it: both blocks share a top and a bottom edge. s is the
+// wordmark's size; returns the height used.
 function drawHead(g, W, M, y, s, got, of) {
-  const h = Math.round(s * 4.4), room = W - M * 2 - s * 7.5 - 44;
-  drawWordmark(g, W - M, y + (h - s * 3.245) / 2, s, 1);
+  const h = s * 3.245, room = W - M * 2 - s * 7.5 - 44;
+  drawWordmark(g, W - M, y, s, 1);
   const size = (text, most) => { g.font = tvFont(100); return Math.min(most, room / (g.measureText(text).width + text.length) * 100); };
-  const big = `${got} OF ${of} TROUT SPECIES`, px = size(big, s * 2.9);
+  const big = `${got} OF ${of} TROUT SPECIES`, px = size(big, s * 2.1);
   g.font = tvFont(px); g.fillStyle = TVC.red; spaced(g, big, M, y + h, px * 0.01, 0);
-  const small = Math.min(h - px * 0.867 - s * 0.45, s * 1.5) / 0.867;
+  const small = (h - px * 0.867 - s * 0.26) / 0.867;
   g.font = tvFont(small); g.fillStyle = TVC.ink; g.textAlign = "left";
-  g.fillText(fitText(g, listTitle().toUpperCase(), room), M, y + h - px * 0.867 - s * 0.45);
-  return h;
+  g.fillText(fitText(g, listTitle().toUpperCase(), room), M, y + small * 0.867);
+  return Math.round(h);
 }
 // The name of the thing, in a red banner across the top. h: the banner's height; the words sit at its foot.
 function drawTitle(g, W, h, px) {
@@ -3929,28 +3948,44 @@ async function giveImage(cv, fileName, text) {
   toast("Saved " + file.name);
 }
 // What every card needs before drawing: the canvas, the wordmark's font, the ridgeline and the tally.
-async function cardStart(W, H) {
-  if (!TM.built) { toast("The chart is still loading."); return null; }
+async function cardStart(W, H, quiet) {
+  if (!TM.built) { if (!quiet) toast("The chart is still loading."); return null; }
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const g = cv.getContext("2d");
-  if (!g || !window.Path2D) { toast("This browser can't make the image."); return null; }
-  toast("Making your card…");
+  if (!g || !window.Path2D) { if (!quiet) toast("This browser can't make the image."); return null; }
+  if (!quiet) toast("Making your card…");
   try { await document.fonts.load('40px "Anton TV"'); await document.fonts.ready; } catch (e) {}
   const ridge = await loadImg("/ridge.svg");
   const idx = catchIdx(), full = SP.filter(counts), got = full.filter((x) => idx.has(x.id)).length;
   g.fillStyle = TVC.beige; g.fillRect(0, 0, W, H);
   return { cv, g, ridge, idx, got, of: full.length };
 }
-async function shareCard(kind) {
-  const story = kind === "story", W = 1080, H = story ? 1920 : 1350, c = await cardStart(W, H);
+// The small picture in the panel above the map: the visitor's own post card, redrawn when the list changes.
+let cardKey = "", cardTimer = 0;
+function previewCard() {
+  clearTimeout(cardTimer);
+  cardTimer = setTimeout(async () => {
+    const img = $("#tm-save-img"), key = myName() + "|" + (S.catches || []).map((c) => [c.id, c.speciesId, c.caughtOn, c.hero].join()).join(";");
+    if (!img || key === cardKey) return;
+    cardKey = key;
+    try {
+      const cv = await shareCard("post", true); if (!cv || key !== cardKey) return;
+      const s = document.createElement("canvas"); s.width = 396; s.height = 495;
+      s.getContext("2d").drawImage(cv, 0, 0, 396, 495);
+      img.src = s.toDataURL("image/jpeg", 0.88); img.hidden = false;
+    } catch (e) { /* the buttons work without it */ }
+  }, 600);
+}
+async function shareCard(kind, preview) {
+  const story = kind === "story", W = 1080, H = story ? 1920 : 1350, c = await cardStart(W, H, preview);
   if (!c) return;
   const { cv, g, ridge, idx, got, of } = c, M = 48;
   const strip = story ? 190 : 150, ridgeH = story ? 170 : 96;
   // a slim header, so the map leads
   const top = story ? 250 : 104;
   drawTitle(g, W, top, story ? 100 : 76);
-  let y = top + (story ? 34 : 24);
-  y += drawHead(g, W, M, y, story ? 38 : 32, got, of) + (story ? 34 : 24);
+  let y = top + (story ? 38 : 28);
+  y += drawHead(g, W, M, y, 38, got, of) + (story ? 38 : 28);
   const keyH = story ? 60 : 50;
   // most recent catches, with photos
   const recent = [...idx.entries()].map(([id, list]) => ({ x: SPM.get(id), when: firstCaught(list) || "" })).filter((r) => r.x)
@@ -3987,6 +4022,7 @@ async function shareCard(kind) {
     });
   }
   drawFoot(g, W, H, ridge, ridgeH, strip, credits);
+  if (preview) return cv;
   await giveImage(cv, story ? "trout-life-list-story.png" : "trout-life-list.png", `${got} of ${of} trout species · TVAngler.com/trout`);
 }
 const FISH_SIGN = "M3 24c8-11 23-12 32-4l10-8v24l-10-8c-9 8-24 7-32-4zm10-4a2.6 2.6 0 1 0 .01 0z";
@@ -3997,7 +4033,7 @@ async function saveMapImage() {
   if (!c) return;
   const { cv, g, ridge, idx, got, of } = c, M = 64, top = 280, mapH = W * L.h / L.w;
   drawTitle(g, W, 96, 70);
-  drawHead(g, W, M, 118, 31, got, of);
+  drawHead(g, W, M, 124, 40, got, of);
   g.fillStyle = TVC.teal; g.fillRect(0, top, W, mapH + 120);
   drawChart(g, 0, top + 24, W / L.w, idx);
   drawKey(g, M, top + 470, true);
