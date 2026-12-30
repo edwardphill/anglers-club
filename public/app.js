@@ -465,7 +465,7 @@ function openName(why, rename, google) {
   const cur = rename ? myName() : "";
   $("#name-body").innerHTML = `<div class="sh-top"><span class="lab">${rename ? "Change name" : google ? "Sign in" : "Your name"}</span><button class="icon-btn" type="button" data-act="name-cancel" aria-label="Close">×</button></div>
     <div class="sh-scroll"><form class="f" id="name-form" autocomplete="off" novalidate>
-      <h2 style="font-size:1.45rem">${rename ? "What should we call you?" : google ? "Sign in to Tennessee Valley Angler" : "Who's fishing?"}</h2>
+      <h2 style="font-size:1.45rem">${rename ? "What should we call you?" : google ? "Join or sign in" : "Who's fishing?"}</h2>
       <p class="hint">${esc(why)}</p>
       ${google ? `<div id="nm-g" class="g-btn"></div>` : ""}
       <div class="nm-name"${google && S.auth ? " hidden" : ""}>${google ? `<div class="g-or"><span>or use just a name on this device</span></div>` : ""}
@@ -740,12 +740,12 @@ const TOOLS = [
 ];
 const TOOL_GROUPS = [
   ["fishing", "More for fishing", "Open to anyone."],
+  ["community", "Clubs", "A shared calendar for your own crew."],
   ["hunting", "Hunting", "Public land and field reports."],
   ["shops", "Shop tools", "For fly shops."],
-  ["community", "Clubs", "A shared calendar for your own crew."],
   ["soon", "Coming soon", "Still being built."],
 ];
-const TOP = [{"name":"Trout stocking","text":"Maps and dates for TN, NC and GA","path":"/stocking","tab":"stocking","c":"#1D5C63","icon":"<svg class=\"top-i\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path fill-rule=\"evenodd\" d=\"M3 24c8-11 23-12 32-4l10-8v24l-10-8c-9 8-24 7-32-4zm10-4a2.6 2.6 0 1 0 .01 0z\"/></svg>"},{"name":"Fly Picker","text":"What to tie on for your river and date","path":"/picker","tab":"flies","c":"#0F3D2E","icon":"<svg class=\"top-i\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path d=\"M6 20h26a9 9 0 1 1-9 9v-2M12 8v24M18 8v24M24 8v12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4\"/></svg>"},{"name":"Fly Board","text":"Pin your best fish. See local classifieds","path":"/fly-board","c":"#A8321F","icon":"<svg class=\"top-i\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path d=\"M16 4h16v5l-3 2v10l7 6v4H12v-4l7-6V11l-3-2zM22.5 31h3v14h-3z\"/></svg>"},{"name":"Shops & guides","text":"Find a fly shop or guide near you","path":"/shops","c":"#EBC07A","ink":"#0A2A20","icon":"<svg class=\"top-i\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path fill-rule=\"evenodd\" d=\"M24 3a16 16 0 0 1 16 16c0 11-16 26-16 26S8 30 8 19A16 16 0 0 1 24 3zm0 10a6 6 0 1 0 .01 0z\"/></svg>"},{"name":"Forum","text":"Ask a question or start a thread","path":"/forum","c":"#DB7B32","ink":"#0A2A20","icon":"<svg class=\"top-i\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path d=\"M4 6h40v28H24L13 44V34H4z\"/></svg>"},{"name":"Master Angler","text":"Track your fish toward the state patches","path":"/tennessee-master-angler","c":"#A8321F","icon":"<svg class=\"top-i\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path d=\"M6 4h36v10L24 24 6 14zM6 19l18 10 18-10v8L24 37 6 27zM6 32l18 10 18-10v6L24 47 6 38z\"/></svg>"},{"name":"Trout map","text":"Track every species of trout you've caught","path":"/trout","tab":"trout","c":"#1D5C63","icon":"<svg class=\"top-i\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path d=\"M24 5a19 19 0 1 0 .01 0zM5 24h38M24 5c-12 12-12 26 0 38M24 5c12 12 12 26 0 38\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.6\"/></svg>"},{"name":"News","text":"Fly fishing headlines and columns","path":"/news","c":"#0F3D2E","icon":"<svg class=\"top-i\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path fill-rule=\"evenodd\" d=\"M5 6h38v36H5zm5 6v8h28v-8zm0 13v3h12v-3zm0 7v3h12v-3zm16-7v10h12V25z\"/></svg>"}], COVERAGE = "<a class=\"cover\" href=\"/shops\"><picture><source media=\"(max-width:640px)\" srcset=\"/coverage-phone.svg\" width=\"357\" height=\"181\"><img src=\"/coverage-wide.svg\" width=\"973\" height=\"368\" alt=\"Map of the area we cover: Nashville and Middle Tennessee, Chattanooga, Knoxville, western North Carolina and North Georgia. Opens the shops and guides map.\"></picture></a>";
+const TOP = [{"name":"Forum","text":"Ask a question or start a thread","path":"/forum","c":"#DB7B32","ink":"#0A2A20","icon":"<svg class=\"top-i\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path d=\"M4 6h40v28H24L13 44V34H4z\"/></svg>"},{"name":"Fly Board","text":"Pin your best fish. See local classifieds","path":"/fly-board","c":"#A8321F","icon":"<svg class=\"top-i\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path d=\"M16 4h16v5l-3 2v10l7 6v4H12v-4l7-6V11l-3-2zM22.5 31h3v14h-3z\"/></svg>"},{"name":"Trout stocking","text":"Maps and dates for TN, NC and GA","path":"/stocking","tab":"stocking","c":"#1D5C63","icon":"<svg class=\"top-i\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path fill-rule=\"evenodd\" d=\"M3 24c8-11 23-12 32-4l10-8v24l-10-8c-9 8-24 7-32-4zm10-4a2.6 2.6 0 1 0 .01 0z\"/></svg>"},{"name":"Fly Picker","text":"What to tie on for your river and date","path":"/picker","tab":"flies","c":"#0F3D2E","icon":"<svg class=\"top-i\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path d=\"M6 20h26a9 9 0 1 1-9 9v-2M12 8v24M18 8v24M24 8v12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4\"/></svg>"},{"name":"Shops & guides","text":"Find a fly shop or guide near you","path":"/shops","c":"#EBC07A","ink":"#0A2A20","icon":"<svg class=\"top-i\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path fill-rule=\"evenodd\" d=\"M24 3a16 16 0 0 1 16 16c0 11-16 26-16 26S8 30 8 19A16 16 0 0 1 24 3zm0 10a6 6 0 1 0 .01 0z\"/></svg>"},{"name":"Trout map","text":"Track every species of trout you've caught","path":"/trout","tab":"trout","c":"#1D5C63","icon":"<svg class=\"top-i\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path d=\"M24 5a19 19 0 1 0 .01 0zM5 24h38M24 5c-12 12-12 26 0 38M24 5c12 12 12 26 0 38\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.6\"/></svg>"},{"name":"News","text":"Fly fishing headlines and columns","path":"/news","c":"#0F3D2E","icon":"<svg class=\"top-i\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path fill-rule=\"evenodd\" d=\"M5 6h38v36H5zm5 6v8h28v-8zm0 13v3h12v-3zm0 7v3h12v-3zm16-7v10h12V25z\"/></svg>"},{"name":"Master Angler","text":"Track your fish toward the state patches","path":"/tennessee-master-angler","c":"#A8321F","icon":"<svg class=\"top-i\" viewBox=\"0 0 48 48\" aria-hidden=\"true\"><path d=\"M6 4h36v10L24 24 6 14zM6 19l18 10 18-10v8L24 37 6 27zM6 32l18 10 18-10v6L24 47 6 38z\"/></svg>"}], COVERAGE = "<a class=\"cover\" href=\"/shops\"><picture><source media=\"(max-width:640px)\" srcset=\"/coverage-phone.svg\" width=\"357\" height=\"181\"><img src=\"/coverage-wide.svg\" width=\"973\" height=\"368\" alt=\"Map of the area we cover: Nashville and Middle Tennessee, Chattanooga, Knoxville, western North Carolina and North Georgia. Opens the shops and guides map.\"></picture></a>", HERO = "<section class=\"hero\"><h2>A community of Southern Appalachian anglers</h2><p>Ask a question, answer one, or pin a photo of your fish. Stocking dates, guides, shops, flies and news are here too, with links to the major thinkers and doers in Southern fly fishing.</p></section>", TALK = "<section class=\"talk\" aria-label=\"From the forum and the Fly Board\"><div class=\"talk-f\"><div class=\"talk-h\"><h2 class=\"home-h\">On the forum</h2><a href=\"/forum\">All threads</a></div><div class=\"talk-list\" id=\"talk-list\"></div><a class=\"btn primary\" href=\"/forum?new=1\">Ask a question</a></div><div class=\"talk-b\"><div class=\"talk-h\"><h2 class=\"home-h\">On the Fly Board</h2><a href=\"/fly-board\">See the board</a></div><div class=\"talk-pins\" id=\"talk-pins\"></div><a class=\"btn ghost\" href=\"/fly-board\">Pin a photo</a></div></section>";
 function topTools() {
   return `<ul class="top-grid" id="tools">${TOP.map((x) => {
     const inner = `<span class="top-t">${esc(x.name)}</span><span class="top-d">${esc(x.text)}</span>${x.icon}`;
@@ -763,7 +763,7 @@ function toolsSection() {
     if (x.act) return `<li><button class="tool" ${st} type="button" data-act="${x.act}">${inner}</button></li>`;
     return `<li><button class="tool" ${st} type="button" data-tool="${x.tab}">${inner}</button></li>`;
   };
-  return (only) => TOOL_GROUPS.filter(([g]) => (g === "soon") === !!only).map(([g, title, hint]) => [g, title, hint, TOOLS.filter((x) => x.group === g && !shown.has(x.tab || x.href))]).filter(([, , , list]) => list.length).map(([, title, hint, list]) => `<section class="home-sec"><div class="sec-h"><h2 class="home-h">${esc(title)}</h2><p class="hint">${esc(hint)}</p></div><ul class="tools-grid">${list.map(card).join("")}</ul></section>`).join("");
+  return (only) => TOOL_GROUPS.filter(([g]) => (g === "soon" || g === "community" ? g : "rest") === only).map(([g, title, hint]) => [g, title, hint, TOOLS.filter((x) => x.group === g && !shown.has(x.tab || x.href))]).filter(([, , , list]) => list.length).map(([, title, hint, list]) => `<section class="home-sec"><div class="sec-h"><h2 class="home-h">${esc(title)}</h2><p class="hint">${esc(hint)}</p></div><ul class="tools-grid">${list.map(card).join("")}</ul></section>`).join("");
 }
 function openTool(tab) {
   if (PUBLIC_TABS.includes(tab)) { enterClub(null, { tab, pub: true }); return; }   // open to everyone
@@ -778,19 +778,32 @@ function renderHome() {
   const mine = [...S.mine.keys()].map((id) => S.clubs.get(id)).filter(Boolean);
   const others = [...S.clubs.values()].filter((c) => !S.mine.has(c.id) && !S.removed.has(c.id))
     .sort((a, b) => (a.state + a.city + a.name).localeCompare(b.state + b.city + b.name));
-  let html = `<section class="hero"><h2>Tools for Southern Appalachian anglers</h2><p>A hub for water, stocking, guides, shops, flies and news, with links to the major thinkers and doers in Southern fly fishing.</p></section>` + COVERAGE + topTools();
+  let html = HERO + COVERAGE + TALK + topTools();
   if (mine.length) html += `<section class="home-sec"><h2 class="home-h">Your clubs</h2><ul class="rows">${mine.map((c) => clubRow(c, "Open")).join("")}</ul></section>`;
   const sections = toolsSection();
-  html += sections();
+  html += sections("community");
   html += `<section class="home-sec"><h2 class="home-h">${mine.length ? "Other clubs" : "Find your club"}</h2>${others.length
     ? `<ul class="rows">${others.map((c) => clubRow(c, "Open")).join("")}</ul>`
     : `<p class="muted" style="padding-inline:2px">${S.clubs.size ? "You're in every club so far." : "No clubs yet. Start the first one."}</p>`}</section>`;
-  html += sections(true);   // what isn't ready yet goes last
+  html += sections("rest");
+  html += sections("soon");   // what isn't ready yet goes last
   const u = S.auth && S.auth.user;
   html += u && u.name
     ? `<p class="signout-line">${u.google ? "Signed in with Google as" : "Posting as"} ${esc(u.name)}. <button class="linkbtn" type="button" data-act="rename">Change name</button>${u.google ? ` <button class="linkbtn" type="button" data-act="signout">Sign out</button>` : ""}</p>`
     : `<p class="signout-line">Browsing as a guest. You can use everything here without signing in; sign in to save.</p>`;
   el.innerHTML = html;
+  fillTalk();
+}
+// The newest forum threads and Fly Board photos, read once a visit. If they can't be read, the headings and buttons still work.
+let TALKED = null;
+function fillTalk() {
+  if (!TALKED) TALKED = api("forum?op=latest").catch(() => ({ threads: [], pins: [] }));
+  TALKED.then((r) => {
+    const list = $("#v-home #talk-list"), pins = $("#v-home #talk-pins");
+    if (!list || !pins) return;
+    list.innerHTML = r.threads.map((t) => `<a class="talk-t" href="${esc(t.url)}"><b>${esc(t.title)}</b><span class="talk-q">${esc(t.text)}</span><span class="talk-m">${esc(t.author)}, ${esc(ago(t.at))}<em>${t.replies ? `${t.replies} ${t.replies === 1 ? "reply" : "replies"}` : "Be the first to reply"}</em></span></a>`).join("") || `<p class="muted">No threads yet. Start the first one.</p>`;
+    pins.innerHTML = r.pins.map((p) => `<a class="talk-p" href="${esc(p.url)}"><img src="${esc(p.photo)}" alt="${esc(p.alt)}" loading="lazy"><span>${esc(p.name || "Angler")}</span><span>${esc([p.fish, p.river].filter(Boolean).join(", "))}</span></a>`).join("") || `<p class="muted">No photos yet. Pin the first one.</p>`;
+  });
 }
 function renderGate() {
   const c = club(), el = $("#v-gate");
