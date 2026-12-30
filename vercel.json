@@ -22,11 +22,11 @@
   "rewrites": [
     {
       "source": "/trout",
-      "destination": "/index.html"
+      "destination": "/trout.html"
     },
     {
       "source": "/stocking",
-      "destination": "/index.html"
+      "destination": "/stocking.html"
     },
     {
       "source": "/plan",
@@ -34,12 +34,13 @@
     },
     {
       "source": "/picker",
-      "destination": "/index.html"
+      "destination": "/picker.html"
     },
     {
       "source": "/my-shop",
       "destination": "/index.html"
     },
+    { "source": "/stocking/:state", "destination": "/api/page?kind=stocking&state=:state" },
     { "source": "/privacy", "destination": "/privacy.html" },
     { "source": "/trip-planner", "destination": "/api/page?kind=tripplanner" },
     { "source": "/river-report-tool", "destination": "/api/page?kind=rivertool" },
@@ -97,6 +98,7 @@
       "includeFiles": "data/flypicker.json"
     },
     "api/stocking.js": {
+      "maxDuration": 180,
       "includeFiles": "data/*.json"
     }
   },

@@ -1,5 +1,5 @@
 {
- "_about": "The news page (/news, lib/news.js). 'top' is the lead story and 'crossover' is fly fishing in national news, politics and essays, both picked by hand: [headline, address, source, day, or just the month if the day isn't known]. 'crossover' stories drop off after five weeks; the lead stays 60 days, then the newest wider story takes over. 'columns' is Edward's own section and always shows. 'feeds' are read about once an hour: [name, address, 'local' or '', words]; with words, only headlines containing one of them count, and river and fishing reports are always left out. A Google Alerts feed goes in the same list with 'press' in place of 'local', and joins the crossover section. 'stories' are regional picks and drop off after five weeks. Headlines an admin adds on the page are kept in the database (listings, kind news) and go on top. 'Shop and guide reports' lists only shops and guides that post at least monthly (checked Dec. 29, 2026); take one off when it goes quiet.",
+ "_about": "The news page (/news, lib/news.js). 'top' is the lead story and 'crossover' is fly fishing in national news, politics and essays, both picked by hand: [headline, address, source, day, or just the month if the day isn't known]. 'crossover' stories drop off after five weeks; the lead stays 60 days, then the newest wider story takes over. 'columns' is Edward's own section and always shows. 'feeds' are read about once an hour: [name, address, 'local' or '', words]; with words, only headlines containing one of them count, and river and fishing reports are always left out. A Google Alerts feed goes in the same list with 'press' in place of 'local', and joins the crossover section. 'stories' are regional picks and drop off after five weeks. Headlines an admin adds on the page are kept in the database (listings, kind news) and go on top. 'Shop and guide reports' lists only shops and guides that post at least monthly (checked Dec. 29, 2026); take one off when it goes quiet. A fourth item lists the rivers (Fly Picker ids) whose pages link to it.",
  "top": [
   "Prestigious Traver Award nearly hijacked by AI",
   "https://www.hatchmag.com/articles/prestigious-traver-award-nearly-hijacked-ai/7716344",
@@ -163,7 +163,7 @@
    [
     "Little River Outfitters",
     "https://littleriveroutfitters.com/pages/fishing/report.htm",
-    "Townsend, daily"
+    "Townsend, daily", ["little_river"]
    ],
    [
     "Unicoi Outfitters",
@@ -178,12 +178,12 @@
    [
     "South Holston Angler",
     "https://www.southholstonangler.com/south-holston-and-watauga-river-reports",
-    "Bluff City, monthly"
+    "Bluff City, monthly", ["south_holston", "watauga"]
    ],
    [
     "Cohutta Fishing Company",
     "https://cohuttafishingco.com/category/fishing-report/",
-    "Blue Ridge, monthly"
+    "Blue Ridge, monthly", ["toccoa"]
    ],
    [
     "Due South Outfitters",

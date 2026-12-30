@@ -26,6 +26,8 @@ import {
   goodSite, RIVERS, LIVE_DAYS, DAY, ymd, ageDays, isLive, slugify, isAdmin, clean, oneLine,
   reportFields, checkReport, draftFromPhoto, drafting, DRAFT_MODEL, photoDescription, shopOut, reportOut, REPORT_COLS,
 } from "../lib/shops.js";
+import { announce } from "../lib/indexnow.js";
+import { riverSlug } from "../lib/pages.js";
 import { KINDS, changes, listingFields, addListing, removeListing, restoreListing, phone } from "../lib/listings.js";
 import { askClaim, approveClaim, declineClaim, myClaims, waiting, openListing } from "../lib/claims.js";
 import { guideFields, guideSlug, guideOut, resolveShops } from "../lib/guides.js";
@@ -365,6 +367,8 @@ async function write(req, op) {
       if (b.photo_alt !== undefined) await q("update shop_photos set alt = $2 where id = $1", [p.id, photoDescription(b.photo_alt)]);
     }
     const title = f.title || `${RIVERS[f.river].name} fishing report`;
+    // Bing hears about the pages this report shows on.
+    const tell = () => (shop.status === "active" ? announce(["/rivers/" + riverSlug(f.river), "/shops/" + shop.slug, "/rivers"]) : null);
     if (b.id) {
       const [r] = await q("select id, photo_id from shop_reports where id = $1 and shop_id = $2 and status = 'live'", [str(b.id, 80), shop.id]);
       if (!r) throw new HttpError(404, "That report isn't here anymore.");
@@ -375,6 +379,7 @@ async function write(req, op) {
                 photo_id = coalesce($14, photo_id) where id = $1`,
         [r.id, f.river, f.reported_on, title, f.summary, f.flow, f.clarity, f.temp_f, JSON.stringify(f.hatches), JSON.stringify(f.flies), f.tactics, f.transcript, now, photoId],
       );
+      await tell();
       return { id: r.id };
     }
     const id = newId("rep", 10);
@@ -383,6 +388,7 @@ async function write(req, op) {
        values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb, $12::jsonb, $13, $14, 'live', $15, $15)`,
       [id, shop.id, photoId, f.river, f.reported_on, title, f.summary, f.flow, f.clarity, f.temp_f, JSON.stringify(f.hatches), JSON.stringify(f.flies), f.tactics, f.transcript, now],
     );
+    await tell();
     return { id };
   }
 

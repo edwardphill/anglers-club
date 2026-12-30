@@ -2,3 +2,7 @@ node_modules/
 .vercel/
 .env*
 private/
+# Built from public/index.html by npm run build
+public/stocking.html
+public/picker.html
+public/trout.html
