@@ -3876,8 +3876,8 @@ function cardView(idx, boxW, boxH) {
   const h = w / want;
   return { x: Math.max(0, Math.min(L.w - w, mid - w / 2)), y: Math.max(0, Math.min(L.h - h, (y0 + y1) / 2 - h / 2)), w, h };
 }
-// The cards' colors: greens on a light ground, so the map and the count do the talking. Red is only for the wordmark.
-const CARD = { ground: "#FAF8F1", text: "#0F3D2E", soft: "#4A6B5D", logo: "#A8321F", got: "#1F7A57", gotLine: "#0F5A40", gotKey: "#5FA287", pin: "#0F3D2E", todo: "#93A698", todoKey: "#EEF1E8", cell: "#DCE5DB", sea: "#E2ECE6", grid: "#CBDAD1", land: "#FDFCF7", coast: "#A9BDB0", border: "#CFDAD0", tag: "#FFFFFF", line: "#C3D2C8", tile: "#DCE8DF", ridge: ["#D5E2D8", "#A9C5B3", "#6F9C85", "#3A7159", "#0F3D2E"], foot: "#0F3D2E", footText: "#FAF8F1", footSoft: "#B9CCBF" };
+// The cards' colors: greens on a light ground, so the map and the count do the talking. The wordmark keeps its red and the ridge its five colors.
+const CARD = { ground: "#FAF8F1", text: "#0F3D2E", soft: "#4A6B5D", logo: "#A8321F", got: "#1F7A57", gotLine: "#0F5A40", gotKey: "#5FA287", pin: "#0F3D2E", todo: "#93A698", todoKey: "#EEF1E8", cell: "#DCE5DB", sea: "#E2ECE6", grid: "#CBDAD1", land: "#FDFCF7", coast: "#A9BDB0", border: "#CFDAD0", tag: "#FFFFFF", line: "#C3D2C8", tile: "#DCE8DF", foot: "#0F3D2E", footText: "#FAF8F1", footAsk: "#EBC07A", footSoft: "#B9CCBF" };
 const plain = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "");   // the wordmark's font has no accents
 const tvFont = (px) => `400 ${px}px "Anton TV", Impact, sans-serif`;
 // Text with even letter spacing (canvas letterSpacing is missing in older Safari). align: 0 left, 0.5 center, 1 right.
@@ -3893,14 +3893,14 @@ function drawWordmark(g, x, top, s, align) {
   g.font = tvFont(s); spaced(g, "TENNESSEE VALLEY", x, top + s * 0.867, s * 0.04, align);
   g.font = tvFont(s * 2.5); spaced(g, "ANGLER", x, top + s * 3.245, s * 0.1, align);
 }
-// The ridgeline along the bottom, in greens, running into a slim strip with the address and the credits.
+// The site's five-color ridgeline along the bottom, running into a slim strip with the address and the credits.
 function drawFoot(g, W, H, M, ridge, ridgeH, strip, credits) {
   const y = H - strip, small = "Inter, system-ui, sans-serif";
   g.fillStyle = CARD.foot; g.fillRect(0, y, W, strip);
   if (ridge) g.drawImage(ridge, 0, y - ridgeH, W, ridgeH + 1);
-  g.textAlign = "left"; g.fillStyle = CARD.footText; g.font = `600 26px ${small}`;
+  g.textAlign = "left"; g.fillStyle = CARD.footAsk; g.font = `600 26px ${small}`;
   g.fillText("How many have you caught?", M, y + 46);
-  g.font = tvFont(42); spaced(g, "TVANGLER.COM/TROUT", W - M, y + 51, 2, 1);
+  g.fillStyle = CARD.footText; g.font = tvFont(42); spaced(g, "TVANGLER.COM/TROUT", W - M, y + 51, 2, 1);
   g.fillStyle = CARD.footSoft;
   // the licences want every photographer's name, so the line shrinks to fit
   const lines = ["Watersheds: HydroBASINS. Boundaries: Natural Earth", credits.length ? "Photos via Wikimedia Commons: " + [...new Set(credits)].join(", ") : ""];
@@ -3957,13 +3957,6 @@ async function giveImage(cv, fileName, text) {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   toast("Saved " + file.name);
 }
-// The site's ridgeline with its five colors swapped for greens, back to front.
-async function greenRidge() {
-  try {
-    const svg = await (await fetch("/ridge.svg")).text(); let i = 0;
-    return await loadImg("data:image/svg+xml," + encodeURIComponent(svg.replace(/fill="#[0-9A-F]{6}"/gi, () => `fill="${CARD.ridge[Math.min(i++, CARD.ridge.length - 1)]}"`)));
-  } catch (e) { return null; }
-}
 // What every card needs before drawing: the canvas, the wordmark's font, the ridgeline and the tally.
 async function cardStart(W, H, quiet) {
   if (!TM.built) { if (!quiet) toast("The chart is still loading."); return null; }
@@ -3972,7 +3965,7 @@ async function cardStart(W, H, quiet) {
   if (!g || !window.Path2D) { if (!quiet) toast("This browser can't make the image."); return null; }
   if (!quiet) toast("Making your card…");
   try { await document.fonts.load('40px "Anton TV"'); await document.fonts.ready; } catch (e) {}
-  const ridge = await greenRidge();
+  const ridge = await loadImg("/ridge.svg");
   const idx = catchIdx(), full = SP.filter(counts), got = full.filter((x) => idx.has(x.id)).length;
   g.fillStyle = CARD.ground; g.fillRect(0, 0, W, H);
   return { cv, g, ridge, idx, got, of: full.length };
@@ -4043,7 +4036,7 @@ async function shareCard(kind, preview) {
   const story = kind === "story", W = 1080, H = story ? 1920 : 1350, c = await cardStart(W, H, preview);
   if (!c) return;
   const { cv, g, ridge, idx, got, of } = c, M = 48;
-  const strip = story ? 200 : 118, ridgeH = story ? 120 : 62;
+  const strip = story ? 200 : 118, ridgeH = story ? 170 : 84;
   let y = story ? 170 : 44;   // a story keeps its top clear for the app's own buttons
   y += drawHead(g, W, M, y, got, of, W - M * 2) + (story ? 40 : 28);
   // most recent catches, with photos
