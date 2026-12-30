@@ -100,7 +100,7 @@ Google Analytics (GA4) loads on every page from `public/analytics.js`, built fro
 
 | Question | Events (parameters) |
 | --- | --- |
-| How do people get around? | `page_view`, `tool_open` (`tool`, `area`), `nav_click` (`link`, `area`), `scroll_depth` (`percent`) |
+| How do people get around? | `page_view`, `tool_open` (`tool`, `area`), `nav_click` (`link`, `area`), `scroll_depth` (`percent`). A part of a page marked `data-area` sends that as its `area`: `home_talk` (threads and photos under the home map), `fished_lately` (the ask on river pages and stocking maps) |
 | What can't they find? | `site_search` (`tool`, `results`: `0`, `1`, `2-5` or `6+`, `match`: the top result when there are three or fewer). The words typed are never sent |
 | Which waters and flies matter? | `stocking_water` (`water`, `county`, `state`), `stocking_filter` (`filter`, `choice`; `county` on River Watch), `stocking_action` (`action`), `flypicker_change` (`field`, `river`, `water_type`, `region`, `month`), `hatch_open` (`food`), `fly_feedback` (`fly`, `outcome`), `report_source_click` (`origin`), `river_request` (`origin`, `state`), `species_open` (`species`), `dove_field` (`field`), `dove_filter` (`filter`, `choice`), `trip_flies` |
 | Does the trip planner work? | `planner_blocked` (`reason`), `planner_question` (`origin`, `topic`, `state`, `follow_up`), `planner_answer` (`result`, `topic`, `seconds`, `source_count`) |
