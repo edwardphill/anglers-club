@@ -15,6 +15,7 @@ globalThis.__nacSqlFactory = () => {
   return {
     unsafe(text) {
       executed.push([c.id, text]);
+      if (c.mode === "slow") return new Promise((ok, no) => { setTimeout(() => (c.ended ? no(Object.assign(new Error("ended"), { code: "CONNECTION_DESTROYED" })) : ok([{ conn: c.id }])), 80); });
       if (c.mode === "freeze") return new Promise(() => {});
       if (c.mode === "closed") return Promise.reject(Object.assign(new Error("closed"), { code: "CONNECTION_CLOSED" }));
       if (c.mode === "bad") return Promise.reject(Object.assign(new Error("syntax error"), { code: "42601" }));
@@ -65,5 +66,34 @@ assert.ok(Date.now() - t < 1500);
 start("freeze", "freeze", "ok");
 await assert.rejects(ensureSchema(), (e) => e.status === 503);
 await ensureSchema();
+
+// 8. Two requests share the frozen connection (the admin page asks for its numbers while the page says hello). The second
+// one to give up must not close the fresh connection the first is already using, so both reads succeed.
+start("freeze", "slow", "ok");
+const first = q("select 1");
+await new Promise((r) => setTimeout(r, 40));
+const second = q("select 2");
+assert.deepEqual(await Promise.all([first, second]), [[{ conn: 1 }], [{ conn: 1 }]]);
+assert.equal(conns.length, 2, "one fresh connection, shared");
+assert.equal(conns[1].ended, false);
+
+// 9. A connection left alone longer than it is kept open isn't trusted: the next statement, a write too, gets a new one.
+globalThis.__nacIdleMs = 50;
+start("ok", "ok");
+await q("select 1");
+assert.deepEqual(await q("insert into t values (1)"), [{ conn: 0 }], "still in use: kept");
+conns[0].mode = "freeze";
+await new Promise((r) => setTimeout(r, 70));
+t = Date.now();
+assert.deepEqual(await q("insert into t values (2)"), [{ conn: 1 }]);
+assert.ok(Date.now() - t < 100, "without waiting for the old one to stall");
+assert.ok(conns[0].ended);
+// But never while something is still running on it.
+start("slow", "ok");
+globalThis.__nacIdleMs = 20;
+const slow = q("select 1");
+await new Promise((r) => setTimeout(r, 40));
+assert.deepEqual(await q("select 2"), [{ conn: 0 }]);
+assert.deepEqual(await slow, [{ conn: 0 }]);
 
 console.log("db stall handling: ok");
