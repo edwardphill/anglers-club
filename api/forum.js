@@ -1,6 +1,6 @@
 // The forum's API. Reading is open (the pages are server-rendered in api/page.js); posting needs a name.
 //   GET  /api/forum?op=me                        what the caller may do (admin buttons, which posts are theirs)
-//   GET  /api/forum?op=latest                    the newest threads and Fly Board photos, for the home page (open to everyone)
+//   GET  /api/forum?op=latest                    the two threads last posted in, the newest Fly Board photo and the newest thing for sale, for the home page (open to everyone)
 //   GET  /api/forum?op=reported                  admin: hidden and reported posts
 //   POST /api/forum { op: "thread", category, title, body, photos, website }     photos: up to four JPEGs, base64
 //   POST /api/forum { op: "reply", thread, body, photos, website }               with a photo, the words are optional
@@ -22,7 +22,7 @@ import { route, readBody, str, clientIp, HttpError } from "../lib/http.js";
 import { ensureSchema, q } from "../lib/db.js";
 import { requireUser, currentUser, limit } from "../lib/auth.js";
 import { isAdmin } from "../lib/shops.js";
-import { latestPhotos, pinPath, altText } from "../lib/board.js";
+import { latestPins, pinPath, altText } from "../lib/board.js";
 import { trim } from "../lib/pages.js";
 import { threadInput, replyInput, createThread, createReply, report, removeOwn, moderate, reported, threadPath, listThreads } from "../lib/forum.js";
 
@@ -31,11 +31,11 @@ const forumApi = route(["GET", "POST"], async (req, res) => {
   if (req.method === "GET") {
     const op = str(req.query && req.query.op, 20);
     if (op === "latest") {
-      const [{ threads }, pins] = await Promise.all([listThreads(), latestPhotos(2)]);
+      const [{ threads }, pins] = await Promise.all([listThreads(), latestPins()]);
       res.setHeader("Cache-Control", "public, s-maxage=30");
       return {
-        threads: threads.slice(0, 3).map((t) => ({ url: threadPath(t), title: t.title, text: trim(t.body, 140), author: t.author, at: t.at, replies: t.replies })),
-        pins: pins.map((p) => ({ url: pinPath(p), photo: `/fly-board/photo/${p.id}.jpg`, name: p.name, fish: p.fish, river: p.river, alt: altText(p) })),
+        threads: threads.slice(0, 2).map((t) => ({ url: threadPath(t), title: t.title, text: trim(t.body, 140), author: t.author, at: t.at, replies: t.replies })),
+        pins: pins.map((p) => ({ url: pinPath(p), photo: p.w ? `/fly-board/photo/${p.id}.jpg` : "", ...(p.kind === "sale" ? { sale: true, name: p.title, text: [p.price, p.place].filter(Boolean).join(", "), alt: "Photo on the flyer: " + p.title } : { name: p.name, text: [p.fish, p.river].filter(Boolean).join(", "), alt: altText(p) }) })),
       };
     }
     const user = await currentUser(req);
