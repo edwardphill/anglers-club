@@ -3,7 +3,7 @@
 import crypto from "node:crypto";
 import { route, readBody, clientIp } from "../lib/http.js";
 import { q, ensureSchema } from "../lib/db.js";
-import { currentUser, requireUser, newId, limit, cleanName } from "../lib/auth.js";
+import { currentUser, requireUser, newId, limit, cleanName, ownName } from "../lib/auth.js";
 import { clubInput, clubOut, slug } from "../lib/clubs.js";
 
 export default route(["GET", "POST"], async (req) => {
@@ -27,7 +27,7 @@ export default route(["GET", "POST"], async (req) => {
   const b = readBody(req);
   await limit(`create:${user.id}`, 6, 60 * 60e3, "That's a lot of new clubs in an hour. Try again later.");
   await limit(`create-ip:${clientIp(req)}`, 15, 24 * 3600e3, "That's a lot of new clubs from this connection today. Try again tomorrow.");
-  const data = clubInput(b);
+  const data = clubInput(b), handle = ownName(user, cleanName(b.handle));
   const base = `${slug(data.city)}-${data.state.toLowerCase()}`;
   const taken = await q("select 1 from clubs where id = $1", [base]);
   const id = taken.length ? `${base}-${crypto.randomBytes(2).toString("hex")}` : base;
@@ -43,7 +43,7 @@ export default route(["GET", "POST"], async (req) => {
   try {
     await q(
       `insert into members (id, club_id, handle, role, user_id, at) values ($1, $2, $3, 'owner', $4, $5)`,
-      [memberId, id, cleanName(b.handle) || cleanName(user.name) || "Organizer", user.id, now],
+      [memberId, id, handle || cleanName(user.name) || "Organizer", user.id, now],
     );
   } catch (e) {
     await q("delete from clubs where id = $1", [id]);

@@ -1,7 +1,7 @@
 // POST /api/action { club, type, data }: every change a signed-in member makes.
 import { route, readBody, str, clientIp, HttpError } from "../lib/http.js";
 import { q, ensureSchema } from "../lib/db.js";
-import { requireMember, newId, limit } from "../lib/auth.js";
+import { requireMember, newId, limit, ownName } from "../lib/auth.js";
 import { clubInput, tripInput } from "../lib/clubs.js";
 
 const NOT_ALLOWED = "Only the trip's host or the club organizer can do that.";
@@ -127,7 +127,7 @@ export default route(["POST"], async (req) => {
     }
 
     case "me.update": {
-      await q("update members set handle = $2 where id = $1", [me.id, str(p.handle, 30)]);
+      await q("update members set handle = $2 where id = $1", [me.id, ownName(me.user, str(p.handle, 30))]);
       return {};
     }
 
