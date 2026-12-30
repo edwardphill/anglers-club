@@ -591,6 +591,7 @@ body.in-tools .wrap,body.in-tools .pubnav{max-width:760px;padding-left:max(18px,
 .talk-pins{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;min-height:264px;border-top:1px solid var(--hair);padding-top:12px}.talk-p{display:block;background:#FDFCF8;border:1px solid var(--hair);padding:7px 7px 9px;color:var(--ink);text-decoration:none;font-size:.84rem;line-height:1.35}.talk-p img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#D9D5CA;margin-bottom:7px}.talk-p span{display:block;overflow-wrap:anywhere}.talk-p span+span{color:var(--muted)}.talk-p.sale{background:#F5D667}.talk-p.sale span+span{color:var(--ink)}.talk-p em{display:block;font-style:normal;font-weight:600}.talk-p:hover{border-color:var(--green)}
 @media(max-width:760px){.talk{grid-template-columns:1fr;gap:26px}.talk-pins{min-height:240px}.talk-list{min-height:205px}}
 .sk-say{margin:12px 0 10px;padding-inline:4px;font-size:.95rem}
+/*STRIP_CSS*/
 .top-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .top-grid>li{display:flex}
 .top{display:flex;flex-direction:column;gap:5px;width:100%;min-height:128px;text-align:left;background:var(--tc);color:var(--ti,#fff);border:0;border-radius:12px;padding:16px;text-decoration:none;cursor:pointer;font:inherit}
@@ -1484,7 +1485,7 @@ const TOOL_GROUPS = [
   ["shops", "Shop tools", "For fly shops."],
   ["soon", "Coming soon", "Still being built."],
 ];
-const TOP = /*HIGHLIGHTS*/[], COVERAGE = /*COVERAGE*/"", HERO = /*HERO*/"", TALK = /*TALK*/"";
+const TOP = /*HIGHLIGHTS*/[], COVERAGE = /*COVERAGE*/"", HERO = /*HERO*/"", TALK = /*TALK*/"", STRIP = /*STRIP*/"";
 function topTools() {
   return `<ul class="top-grid" id="tools">${TOP.map((x) => {
     const inner = `<span class="top-t">${esc(x.name)}</span><span class="top-d">${esc(x.text)}</span>${x.icon}`;
@@ -1517,7 +1518,7 @@ function renderHome() {
   const mine = [...S.mine.keys()].map((id) => S.clubs.get(id)).filter(Boolean);
   const others = [...S.clubs.values()].filter((c) => !S.mine.has(c.id) && !S.removed.has(c.id))
     .sort((a, b) => (a.state + a.city + a.name).localeCompare(b.state + b.city + b.name));
-  let html = HERO + COVERAGE + TALK + topTools();
+  let html = HERO + COVERAGE + TALK + STRIP + topTools();
   if (mine.length) html += `<section class="home-sec"><h2 class="home-h">Your clubs</h2><ul class="rows">${mine.map((c) => clubRow(c, "Open")).join("")}</ul></section>`;
   const sections = toolsSection();
   html += sections("community");

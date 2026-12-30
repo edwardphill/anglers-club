@@ -48,7 +48,7 @@ assert.ok((await PAGE("sitemap")).body.includes("/fly-board/" + id) && (await PA
 r = await B({ op: "pin", photo, name: "" }, cy.token); assert.equal(r.body.status, "live"); const bare = r.body.url.split("/").pop();
 r = await PAGE("board"); assert.ok(r.body.includes("/fly-board/" + bare) && !/undefined|null|NaN|Invalid/.test(r.body.split('class="wall"')[1])); assert.ok(r.body.includes('<span class="ink h0"></span>'));
 r = await PAGE("boardpin", { id: bare }); assert.equal(r.status, 200); assert.ok(r.body.includes("A catch") && !/undefined|NaN|Invalid Date|creditText/.test(r.body)); assert.equal((await PAGE("sitemap")).status, 200);
-r = await B({ op: "pin", photo, name: "Cy", river: "Elk River" }, cy.token); r = await PAGE("boardpin", { id: r.body.url.split("/").pop() }); assert.ok(r.body.includes("<b>Cy</b><span>Elk River</span></span>")); ok("a photo is enough on its own, and any line can be left off");
+r = await B({ op: "pin", photo, name: "Cy", river: "Elk River" }, cy.token); r = await PAGE("boardpin", { id: r.body.url.split("/").pop() }); assert.ok(r.body.includes("<b>Cy</b><span>Elk River, TN</span></span>")); ok("a photo is enough on its own, and any line can be left off");
 says = "HOLD"; r = await B({ ...good, fly: "<script>alert(1)</script>" }, bo.token); assert.equal(r.body.status, "held"); const held = r.body.url.split("/").pop();
 assert.equal((await PIC(held)).status, 404); assert.equal((await PIC(held, ann.token)).status, 404); r = await PIC(held, bo.token); assert.equal(r.status, 200); assert.match(r.headers["cache-control"], /no-store/);
 assert.equal((await PAGE("boardpin", { id: held })).status, 404); assert.ok(!(await PAGE("board")).body.includes(held)); ok("a photo the check doubts waits, and only its owner can see it");
