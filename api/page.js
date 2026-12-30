@@ -30,6 +30,7 @@ import { challengePage, badgePage, standings } from "../lib/challenge.js";
 import { grouse } from "../lib/grouse.js";
 import { edition, riverWatchPage } from "../lib/riverwatch.js";
 import { aboutPage } from "../lib/about.js";
+import { chatPage } from "../lib/chat-page.js";
 import { adminPage } from "../lib/admin.js";
 import { masterPage } from "../lib/master.js";
 import { areaBySlug } from "../lib/areas.js";
@@ -85,6 +86,7 @@ async function build(req) {
   if (kind === "clubs") return html(clubsPage({ base }));
   if (kind === "admin") return html(adminPage({ base }));   // no numbers in it; they come from /api/admin
   if (kind === "about") return html(aboutPage({ base }));
+  if (kind === "chat") return html(chatPage({ base }));
   if (kind === "forshops") return html(forShopsPage({ base }));
   if (kind === "riverwatch") {
     const ed = edition(str(req.query.key, 40));

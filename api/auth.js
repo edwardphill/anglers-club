@@ -96,9 +96,13 @@ export default route(["GET", "POST"], async (req) => {
            and not exists (select 1 from members m2 where m2.club_id = members.club_id and m2.user_id = $2)`,
         [guest.id, userId],
       );
-      for (const [table, col] of [["catches", "user_id"], ["master_catches", "user_id"], ["board_pins", "author_id"], ["forum_threads", "author_id"], ["forum_posts", "author_id"], ["forum_photos", "author_id"], ["shop_threads", "from_user"], ["shop_messages", "sender"]]) {
+      for (const [table, col] of [["catches", "user_id"], ["master_catches", "user_id"], ["board_pins", "author_id"], ["forum_threads", "author_id"], ["forum_posts", "author_id"], ["forum_photos", "author_id"], ["shop_threads", "from_user"], ["shop_messages", "sender"], ["chat_msgs", "from_id"], ["chat_msgs", "to_id"]]) {
         await q(`update ${table} set ${col} = $2 where ${col} = $1`, [guest.id, userId]);
       }
+      // Blocks and a chat ban follow the person.
+      await q("insert into chat_blocks (user_id, blocked_id) select $2, blocked_id from chat_blocks where user_id = $1 and blocked_id <> $2 on conflict do nothing", [guest.id, userId]);
+      await q("insert into chat_blocks (user_id, blocked_id) select user_id, $2 from chat_blocks where blocked_id = $1 and user_id <> $2 on conflict do nothing", [guest.id, userId]);
+      await q("insert into chat_bans (user_id, at, conn) select $2, at, conn from chat_bans where user_id = $1 on conflict do nothing", [guest.id, userId]);
     }
   } else if (guest) {
     // First Google sign-in from a named device: the same person, now with an account behind the name.
