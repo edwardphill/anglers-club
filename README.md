@@ -46,6 +46,8 @@ A fly shop's whole job is a photo of its weekly whiteboard (`report_photo` in `a
 
 The leaderboard on the same page is public and lists everyone with a logged fish unless they take themselves off (`users.master_hidden`): a first name, a patches percentage (each of the five is 20%, with credit for part of the next) and the share of the 27 species logged. Both count logged fish, certified or not, and `leaderboard()` sends nothing else.
 
+The hit list is the species someone is going after (`users.hit_list`), picked in one dialog and saved whole (`op: "hits"`). Logging a fish crosses its species off. What's left shows on that person's profile card (`hitsLeft()`), unless they took themselves off the leaderboard; otherwise only they can see it.
+
 ## The Fly Board
 
 `/fly-board` is a cork board of visitors' catch photos (`lib/board.js`, `lib/board-api.js`, served by `api/forum.js` to stay inside Vercel Hobby's 12 functions, `public/board.js`). Each print carries the angler's name, fish, river, date and fly in one of four handwriting fonts (in `public/fonts`, open licensed), and has its own page to share. The cork is drawn by `scripts/make_cork.py`.
@@ -107,6 +109,7 @@ Google Analytics (GA4) loads on every page from `public/analytics.js`, built fro
 | Does the trip planner work? | `planner_blocked` (`reason`), `planner_question` (`origin`, `topic`, `state`, `follow_up`), `planner_answer` (`result`, `topic`, `seconds`, `source_count`) |
 | Where do people give up? | `form_open` (`form`) against what finishes it: `photo_chosen` then `photo_submit` (`result`, `filled`), `flyer_submit` (`kind`, `result`, `filled`), `inquiry_sent` (`kind`), `forum_post` (`kind`, `category`, `photos`), `catch_logged` (`species`, `origin`, `photo`), `club_created` (`state`), `club_action` (`action`), `shop_action` (`action`), `listing_added` (`kind`), `claim_sent` (`kind`), `profile_save` (`kind`: `new` or `edit`, `result`, `filled`). `login_prompt` (`reason`) against `login` (`method`) and `login_dismiss` |
 | Does it match the admin page? | Each count on `/admin` has an event: signups `sign_up` (`method`, new people only; `login` also fires for returning ones), forum posts `forum_post`, Fly Board posts `photo_submit` and `flyer_submit`, trout logged `catch_logged` with `origin` `trout_map`, clubs started `club_created`, calendar dates `trip_posted`. Analytics counts tries from browsers that allow it, the admin page counts what was saved, so the numbers run close but not equal |
+| Do people keep a hit list? | `form_open` with `form` `hit_list` against `hit_list_save` (`count`). Never which fish |
 | Do people use profiles? | `form_open` with `form` `profile` (`origin`: `forum`, `account`, `card` or `app`) against `profile_save`, `profile_remove`, `member_open` (`origin`: `members` or `thread`), `member_report`. Never whose |
 | What do shops, guides and publishers get? | `listing_open`, `contact_click` (`method`, `listing`, `kind`), `listing_filter` (`state`, `kind`), `news_click` (`headline`, `origin`), `share` (`content_type`, `method`) |
 | What's broken? | `request_failed` (`endpoint`, `status`), `site_error` (`error`, `at`) |

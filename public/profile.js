@@ -1,7 +1,7 @@
 // Profiles in the browser (lib/profiles.js): the form for your own, and the card for anyone else's. public/signin.js loads
 // this the first time it is needed, on any page: FlyAuth.profile().then(function (P) { ... })
 //   P.edit(origin)        opens the form, signing in with Google first; resolves once it is closed
-//   P.card(member, opts)  opens someone's card, with their Master Angler progress, trout count, Fly Board photos and forum threads: { id, first, about, photo }; opts: { origin, admin }
+//   P.card(member, opts)  opens someone's card, with their Master Angler progress, hit list, trout count, Fly Board photos and forum threads: { id, first, about, photo }; opts: { origin, admin }
 (function () {
   "use strict";
   var A = window.FlyAuth, OUT = 480;
@@ -10,7 +10,7 @@
     ".pf form{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px}.pf label{display:grid;gap:6px;font-weight:500;font-size:.92rem}.pf input[type=text],.pf textarea{font:inherit;line-height:1.4;border:1px solid #B9C7BF;border-radius:8px;min-height:46px;padding:10px 11px;background:#fff;color:inherit;width:100%;box-sizing:border-box}.pf textarea{resize:vertical}" +
     ".pf-p{display:flex;flex-wrap:wrap;align-items:center;gap:14px}.pf-p canvas,.pf-c .f{width:132px;height:132px;flex:none;border-radius:50%;background:#E8F3EE;box-shadow:0 0 0 4px #F6F8F6}.pf-m{display:block;width:calc(100% + 40px);height:112px;margin:-20px -20px 0;object-fit:cover;object-position:0 100%}.pf-m+h2{margin-top:18px}.pf-p canvas.on{cursor:grab;touch-action:none}.pf-p>div{display:grid;gap:8px;justify-items:start;min-width:0;flex:1 1 136px}.pf-p label{width:100%}.pf .pf-p .b{padding:0 10px}.pf input[type=range]{width:100%;accent-color:#0F6B4F;margin:0;height:28px}" +
     ".pf .b{font:inherit;font-weight:500;line-height:1;border-radius:8px;min-height:46px;padding:0 18px;white-space:nowrap;cursor:pointer;border:1px solid #B9C7BF;background:#fff;color:inherit}.pf .b.go{background:#0F3D2E;border-color:#0F3D2E;color:#fff}.pf .b[disabled]{opacity:.6}.pf .t{background:none;border:0;padding:10px 0;font:inherit;color:#0F6B4F;text-decoration:underline;cursor:pointer}.pf-r{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center}.pf .e{color:#9A2D1F;margin:0}.pf .e:empty{display:none}.pf :focus-visible{outline:3px solid #1F5F8B;outline-offset:2px}" +
-    ".pf .do{text-align:left}.tls{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:0 20px;margin:18px 0 0;border-top:1px solid #DCE4DF}.tl{display:block;padding:14px 0;color:inherit;text-decoration:none;font-size:.88rem;line-height:1.4}.tl .n{display:flex;align-items:center;gap:10px;min-height:52px;color:#0C1A14}.tl b{font-size:2.3rem;font-weight:600;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.tl b.w{font-size:1.1rem;letter-spacing:-.01em;line-height:1.2}.tl:hover b{color:#0F6B4F}.tl span{color:#55655C}.tl .pt{display:block;width:52px;flex:none}.tl .pt svg{display:block;width:100%}.tl .bar{display:block;height:3px;border-radius:2px;background:#DCE4DF;margin:4px 0 10px}.tl .bar i{display:block;height:100%;border-radius:2px;background:#0F6B4F}.phs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.phs a{display:block;border-radius:6px;overflow:hidden}.phs img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#E8F3EE}.do h3{font-size:.92rem;font-weight:600;margin:0;padding:14px 0 6px;border-top:1px solid #DCE4DF}.do ul{list-style:none;margin:0;padding:0}.do li{border-top:1px solid #DCE4DF;overflow-wrap:anywhere}.do li a{display:block;padding:10px 0;color:#0F6B4F}" +
+    ".pf .do{text-align:left}.tls{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:0 20px;margin:18px 0 0;border-top:1px solid #DCE4DF}.tl{display:block;padding:14px 0;color:inherit;text-decoration:none;font-size:.88rem;line-height:1.4}.tl .n{display:flex;align-items:center;gap:10px;min-height:52px;color:#0C1A14}.tl b{font-size:2.3rem;font-weight:600;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.tl b.w{font-size:1.1rem;letter-spacing:-.01em;line-height:1.2}.tl:hover b{color:#0F6B4F}.tl span{color:#55655C}.tl .pt{display:block;width:52px;flex:none}.tl .pt svg{display:block;width:100%}.tl .bar{display:block;height:3px;border-radius:2px;background:#DCE4DF;margin:4px 0 10px}.tl .bar i{display:block;height:100%;border-radius:2px;background:#0F6B4F}.phs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.phs a{display:block;border-radius:6px;overflow:hidden}.phs img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#E8F3EE}.do h3{font-size:.92rem;font-weight:600;margin:0;padding:14px 0 6px;border-top:1px solid #DCE4DF}.do ul{list-style:none;margin:0;padding:0}.do li{border-top:1px solid #DCE4DF;overflow-wrap:anywhere}.hits li{display:flex;justify-content:space-between;gap:12px;padding:9px 0}.hits .m{white-space:nowrap}.do li a{display:block;padding:10px 0;color:#0F6B4F}" +
     ".pf-c{text-align:center}.pf-c .f{object-fit:cover;display:grid;place-items:center;position:relative;margin:-66px auto 14px;font-size:3.2rem;font-weight:700;line-height:1;color:#0F3D2E}.pf-c .pf-r{justify-content:center;margin-top:8px}";
   document.head.appendChild(css);
 
@@ -91,7 +91,7 @@
     var err = el("p", { "class": "e", role: "alert" }), go = el("button", { type: "submit", "class": "b go", text: "Save profile" }), no = el("button", { type: "button", "class": "t", text: "Close" }), down = el("button", { type: "button", "class": "t", text: "Take my profile down" });
     function sync() { pick.textContent = has ? "Change photo" : "Add a photo"; off.hidden = zoom.hidden = !has; }
     first.value = had ? had.first : j.first; about.value = had ? had.about : ""; down.hidden = !had; sync();
-    d.appendChild(el("p", { "class": "m", text: "This shows at the top of the forum and next to your posts there, with your fish counts, Fly Board photos and forum threads. Your email never shows." }));
+    d.appendChild(el("p", { "class": "m", text: "This shows at the top of the forum and next to your posts there, with your fish counts, hit list, Fly Board photos and forum threads. Your email never shows." }));
     if (had && had.status === "held") d.appendChild(el("p", { text: "Your profile is waiting for a quick review before it shows." }));
     var f = el("form", { novalidate: "" }, [el("div", { "class": "pf-p" }, [pic.node, el("div", {}, [pick, zoom, off])]), file, el("label", {}, ["First name", first]), el("label", {}, ["About you", about]), err, el("div", { "class": "pf-r" }, [go, no, down])]);
     d.appendChild(f);
@@ -148,6 +148,11 @@
     if (c) tl.appendChild(tile("/trout", "", c.caught, "of " + c.of + " trout caught on the trout map.", c.caught * 100 / c.of));
     else if (j.you) tl.appendChild(tile("/trout", "", "Trout map", "Check off the trout you've caught.", 0));
     if (tl.firstChild) box.appendChild(tl);
+    if (j.hits.length) {
+      box.appendChild(el("h3", { text: "Targeting " + (j.hits.length === 1 ? "this fish" : "these " + j.hits.length + " fish") }));
+      box.appendChild(el("ul", { "class": "hits" }, j.hits.map(function (x) { return el("li", {}, [el("span", { text: x.name }), el("span", { "class": "m", text: x.min + " in. or longer" })]); })));
+    }
+    if (j.you) box.appendChild(el("p", {}, [el("a", { "class": "t", href: "/tennessee-master-angler#hit-list", text: j.hits.length ? "Change your hit list" : "Pick the fish you're going after" })]));
     if (j.photos.length) {
       box.appendChild(el("h3", { text: s(j.photoCount, "photo", "photos") + " on the Fly Board" }));
       box.appendChild(el("div", { "class": "phs" }, j.photos.slice(0, j.photos.length < 6 ? 3 : 6).map(function (x) { return el("a", { href: x.path }, [el("img", { src: x.src, alt: x.alt || "A catch on the Fly Board", loading: "lazy" })]); })));
@@ -156,7 +161,7 @@
       box.appendChild(el("h3", { text: "In " + s(j.threadCount, "forum thread", "forum threads") }));
       box.appendChild(el("ul", {}, j.threads.map(function (x) { return el("li", {}, [el("a", { href: x.path, text: x.title })]); })));
     }
-    if (j.you) box.appendChild(el("p", { "class": "m", text: "Your fish counts show here while you're on those leaderboards." }));
+    if (j.you) box.appendChild(el("p", { "class": "m", text: "Your fish counts and hit list show here while you're on those leaderboards." }));
   }
   function card(p, opts) {
     opts = opts || {};
