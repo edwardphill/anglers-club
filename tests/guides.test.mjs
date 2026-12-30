@@ -106,7 +106,7 @@ r = await PAGE("river", { key: "south-holston" }); assert.ok(r.body.includes("Gu
 r = await PAGE("river", { key: "watauga" }); assert.ok(r.body.includes("Guides on the Watauga River") && !r.body.includes("Guides on the South"));
 r = await PAGE("shop", { slug: shop.slug }); assert.ok(r.body.includes("Guides who list Cumberland Fly Shop") && r.body.includes('href="/guides/ann-rivers-guide-service"')); ok("river pages list the guides on that river; a shop's page lists guides who name it");
 r = await PAGE("sitemap"); assert.ok(r.body.includes("<loc>https://test.example/guides</loc>") && r.body.includes("/guides/ann-rivers-guide-service") && !r.body.includes("example/grouse"));
-r = await PAGE("llms"); assert.ok(r.body.includes("## Fly fishing guides") && r.body.includes("Ann Rivers Guide Service") && r.body.includes("Instagram @annrivers")); ok("the sitemap and llms.txt carry guides and the grouse report");
+r = await PAGE("llms"); assert.ok(r.body.includes("## Fly fishing guides") && r.body.includes("Ann Rivers Guide Service") && r.body.includes("Instagram @annrivers")); assert.ok(!r.body.includes("]()")); ok("the sitemap and llms.txt carry guides and the grouse report");
 await P("guide_save", { ...form, about: "<script>alert(1)</script> Float trips on the Holston every week of the year.", shops: [] }, ann.token);
 r = await PAGE("guide", { slug: g.slug }); assert.ok(!r.body.includes("<script>alert(1)") && r.body.includes("&lt;script&gt;alert(1)")); ok("a guide's words are escaped on the page");
 await P("guide_save", form, ann.token);
