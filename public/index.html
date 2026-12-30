@@ -3872,9 +3872,41 @@ function drawFoot(g, W, H, ridge, ridgeH, strip, credits) {
   g.fillStyle = TVC.green; g.fillRect(0, H - strip, W, strip);
   if (ridge) g.drawImage(ridge, 0, H - strip - ridgeH, W, ridgeH + 1);
   g.fillStyle = TVC.beige; g.font = tvFont(46);
-  spaced(g, "TVANGLER.COM/TROUT", W / 2, H - strip + 46, 3, 0.5);
+  spaced(g, "TVANGLER.COM/TROUT", W / 2, H - strip + 84, 3, 0.5);
+  g.font = tvFont(27); g.fillStyle = TVC.gold; spaced(g, "HOW MANY HAVE YOU CAUGHT?", W / 2, H - strip + 30, 2, 0.5);
   g.textAlign = "center"; g.fillStyle = "#C9D3C4"; g.font = "17px Inter, system-ui, sans-serif";
-  g.fillText(fitText(g, ["Watersheds: HydroBASINS. Boundaries: Natural Earth", credits.length ? "Photos via Wikimedia Commons: " + [...new Set(credits)].join(", ") : ""].filter(Boolean).join(". "), W - 100), W / 2, H - strip + 80);
+  g.fillText("Watersheds: HydroBASINS. Boundaries: Natural Earth", W / 2, H - strip + 114);
+  if (!credits.length) return;
+  const line = "Photos via Wikimedia Commons: " + [...new Set(credits)].join(", ");   // the licences want every name, so it shrinks to fit
+  g.font = `${Math.max(9, Math.min(17, 17 * (W - 60) / g.measureText(line).width))}px Inter, system-ui, sans-serif`;
+  g.fillText(line, W / 2, H - strip + 136);
+}
+// The card has to make sense to someone who sees only the picture: whose list it is, of what, and what the red means.
+function listTitle() {
+  const first = myName().trim().split(/\s+/)[0] || "";
+  return !first || first.includes("@") ? "I've caught" : first + " has caught";
+}
+// The headline is a sentence, with the wordmark small beside it. s is the wordmark's size; returns the height used.
+function drawHead(g, W, M, y, s, got, of) {
+  const h = Math.round(s * 4.4), room = W - M * 2 - s * 7.5 - 44;
+  drawWordmark(g, W - M, y + (h - s * 3.245) / 2, s, 1);
+  const size = (text, most) => { g.font = tvFont(100); return Math.min(most, room / (g.measureText(text).width + text.length) * 100); };
+  const big = `${got} OF ${of} TROUT SPECIES`, px = size(big, s * 2.9);
+  g.font = tvFont(px); g.fillStyle = TVC.red; spaced(g, big, M, y + h, px * 0.01, 0);
+  const small = Math.min(h - px * 0.867 - s * 0.45, s * 1.5) / 0.867;
+  g.font = tvFont(small); g.fillStyle = TVC.ink; g.textAlign = "left";
+  g.fillText(fitText(g, listTitle().toUpperCase(), room), M, y + h - px * 0.867 - s * 0.45);
+  return h;
+}
+function drawKey(g, x, y, stacked) {
+  g.font = "600 22px Inter, system-ui, sans-serif"; g.textAlign = "left";
+  const items = [["#C56A50", "Home range of a species caught"], ["#D6C7A0", "Still to catch"]];
+  const w = items.reduce((n, [, s]) => n + 34 + g.measureText(s).width, 40);
+  if (!stacked) x -= w / 2;
+  items.forEach(([c, s]) => {
+    g.fillStyle = c; g.fillRect(x, y - 18, 22, 22); g.strokeStyle = TVC.beige; g.lineWidth = 1.5; g.strokeRect(x, y - 18, 22, 22);
+    g.fillStyle = TVC.beige; g.fillText(s, x + 34, y); if (stacked) y += 38; else x += 74 + g.measureText(s).width;
+  });
 }
 async function giveImage(cv, fileName, text) {
   let blob;
@@ -3882,7 +3914,7 @@ async function giveImage(cv, fileName, text) {
   if (!blob) { toast("Couldn't make the image."); return; }
   const file = new File([blob], fileName, { type: "image/png" });
   if (text && navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: "My trout life list", text }); } catch (e) { /* closed the share sheet */ }
+    try { await navigator.share({ files: [file], title: "My trout species list", text }); } catch (e) { /* closed the share sheet */ }
     return;
   }
   const a = document.createElement("a");
@@ -3908,36 +3940,32 @@ async function shareCard(kind) {
   const story = kind === "story", W = 1080, H = story ? 1920 : 1350, c = await cardStart(W, H);
   if (!c) return;
   const { cv, g, ridge, idx, got, of } = c, M = 48;
-  const strip = story ? 130 : 96, ridgeH = story ? 170 : 96;
-  // a slim header, the wordmark and the count, so the map leads
+  const strip = story ? 190 : 150, ridgeH = story ? 170 : 96;
+  // a slim header, so the map leads
   let y = story ? 150 : 34;
-  const s = story ? 42 : 31, headH = Math.round(s * 3.245);
-  drawWordmark(g, M, y, s, 0);
-  g.font = tvFont(s * 2.6); g.fillStyle = TVC.red; spaced(g, `${got}/${of}`, W - M, y + s * 2.255, 2, 1);
-  g.font = tvFont(s * 0.66); g.fillStyle = TVC.ink; spaced(g, "SPECIES CAUGHT", W - M, y + headH, 2, 1);
-  y += headH + (story ? 40 : 28);
+  y += drawHead(g, W, M, y, story ? 38 : 32, got, of) + (story ? 40 : 30);
+  const keyH = story ? 60 : 50;
   // most recent catches, with photos
   const recent = [...idx.entries()].map(([id, list]) => ({ x: SPM.get(id), when: firstCaught(list) || "" })).filter((r) => r.x)
     .sort((a, b) => (b.when > a.when ? 1 : b.when < a.when ? -1 : 0)).slice(0, 3);
-  const gap = 20, band = story ? 96 : 78, pw = (W - M * 2 - gap * 2) / 3, ph = story ? 210 : 156, rowH = recent.length ? ph + (story ? 146 : 108) : 0;
+  const gap = 20, pw = (W - M * 2 - gap * 2) / 3, ph = story ? 210 : 156, rowH = recent.length ? ph + (story ? 180 : 140) : 0;
   // the chart, edge to edge, zoomed to where the catches are
-  const mapH = H - strip - ridgeH - rowH - band - y + (recent.length ? 0 : Math.round(ridgeH * 0.1));
+  const mapH = H - strip - ridgeH - rowH - keyH - y + (recent.length ? 0 : Math.round(ridgeH * 0.1));
   g.fillStyle = TVC.teal; g.fillRect(0, y, W, mapH);
   const view = cardView(idx, W, mapH), sc = Math.min(W / view.w, mapH / view.h);
   drawChart(g, (W - view.w * sc) / 2, y + (mapH - view.h * sc) / 2, sc, idx, view);
   y += mapH;
-  // whose list it is
-  g.fillStyle = TVC.red; g.fillRect(0, y, W, band + (recent.length ? 0 : ridgeH));
-  g.font = tvFont(24); g.fillStyle = TVC.gold;
-  const lw = spaced(g, "TROUT LIFE LIST", W - M, y + band / 2 + 11, 2, 1);
-  g.font = tvFont(story ? 58 : 48); g.fillStyle = TVC.beige; g.textAlign = "left";
-  g.fillText(fitText(g, (myName() || "My life list").toUpperCase(), W - M * 2 - lw - 40), M, y + band / 2 + (story ? 26 : 21));
-  y += band;
+  g.fillStyle = TVC.green; g.fillRect(0, y, W, keyH + (recent.length ? 0 : ridgeH));
+  drawKey(g, W / 2, y + keyH / 2 + 8);
+  y += keyH;
   const credits = [];
   if (recent.length) {
-    y += story ? 36 : 24;
+    y += story ? 56 : 44;
+    const first = listTitle().split(" ")[0];
+    g.font = tvFont(story ? 28 : 24); g.fillStyle = TVC.red; spaced(g, first === "I've" ? "LATEST ON MY LIST" : `LATEST ON ${first.toUpperCase()}${/s$/i.test(first) ? "'" : "'S"} LIST`, M, y, 1.5, 0);
+    y += story ? 20 : 16;
     const photos = await Promise.all(recent.map(async (r) => { const own = heroOf(r.x.id), src = own && (await ownPhoto(own.id).catch(() => "")); if (src) return { p: null, im: await loadImg(src) }; const p = ART[r.x.id] ? null : await wpPhoto(r.x); return { p, im: await loadImg(ART[r.x.id] || (p && p.src)) }; }));
-    const x0 = (W - recent.length * pw - (recent.length - 1) * gap) / 2;
+    const x0 = M;
     recent.forEach((r, i) => {
       const cx = x0 + i * (pw + gap), { p, im } = photos[i];
       g.save(); g.beginPath(); g.rect(cx, y, pw, ph); g.clip();
@@ -3961,16 +3989,11 @@ async function saveMapImage() {
   const L = window.TROUT_LAND, W = 1920, H = 1080, c = await cardStart(W, H);
   if (!c) return;
   const { cv, g, ridge, idx, got, of } = c, M = 64, top = 190, mapH = W * L.h / L.w;
-  drawWordmark(g, M, 40, 34, 0);
-  g.font = tvFont(112); g.fillStyle = TVC.red;
-  const cw = Math.max(spaced(g, `${got}/${of}`, W - M, 128, 3, 1), 190);
-  g.font = tvFont(24); g.fillStyle = TVC.ink; spaced(g, "SPECIES CAUGHT", W - M, 162, 2.4, 1);
-  g.font = tvFont(58);
-  spaced(g, fitText(g, (myName() || "My life list").toUpperCase(), W - M * 2 - cw - 560), W - M - cw - 50, 128, 1, 1);
-  g.font = tvFont(24); g.fillStyle = TVC.red; spaced(g, "TROUT LIFE LIST", W - M - cw - 50, 162, 2.4, 1);
+  drawHead(g, W, M, 28, 31, got, of);
   g.fillStyle = TVC.teal; g.fillRect(0, top, W, mapH + 120);
-  drawChart(g, 0, top + 56, W / L.w, idx);
-  drawFoot(g, W, H, ridge, 184, 100, []);
+  drawChart(g, 0, top + 24, W / L.w, idx);
+  drawKey(g, M, top + 470, true);
+  drawFoot(g, W, H, ridge, 184, 134, []);
   await giveImage(cv, "trout-map-wide.png", "");
 }
 
