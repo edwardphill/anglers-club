@@ -6,6 +6,7 @@
 //   /forum  /forum/c/<category>  /forum/t/<slug>-<id>   (the forum; posting is api/forum.js)
 //   /fly-picker  /trip-planner  /for-shops  /rivers  /rivers/south-holston  /shops  /shops/<slug>  /guides  /guides/<slug>  /dove-fields  /dove-fields/<slug>  /sitemap.xml  /robots.txt  /llms.txt
 //   /stocking/tennessee  /stocking/north-carolina  /stocking/georgia   (lib/stocking-pages.js; the map is the app, at /stocking)
+//   /fishing  /fishing/<area>   (lib/area-pages.js)
 //   /mcp   (the MCP server, lib/mcp.js)  /data/<file>  /feed.xml  /.well-known/...   (lib/opendata.js)
 //   /photos/<id>.jpg is api/shops.js. The dove fields come from data/dove-fields.json, so those pages need no database.
 import { createRequire } from "node:module";
@@ -29,6 +30,9 @@ import { edition, riverWatchPage } from "../lib/riverwatch.js";
 import { aboutPage } from "../lib/about.js";
 import { adminPage } from "../lib/admin.js";
 import { masterPage } from "../lib/master.js";
+import { areaBySlug } from "../lib/areas.js";
+import { areaPage, areasIndex } from "../lib/area-pages.js";
+import { directory } from "../lib/directory.js";
 import { mcp } from "../lib/mcp.js";
 import { mcpPage, stockingJson, stockingCsv, hatchJson, feed, wellKnown } from "../lib/opendata.js";
 import { forumIndex, forumCategory, forumThread, catOf, categoryCounts, listThreads, getThread, recentThreads, idFromKey, threadPath } from "../lib/forum.js";
@@ -108,6 +112,15 @@ async function build(req) {
     // Only Georgia's page needs the database, and it is still worth reading without it.
     const events = s.code === "GA" ? await readEvents().then((r) => r.events).catch((e) => { console.error(e); return []; }) : [];
     return html(stockingPage({ base, state: s, events, now }));
+  }
+
+  if (kind === "fishing") return html(areasIndex({ base, now }));
+  if (kind === "area") {
+    const area = areaBySlug(str(req.query.slug, 40));
+    if (!area) return notFound("That area");
+    // Still worth reading without the database: the dates, flies and rules come from files.
+    const or = (p) => p.catch((e) => { console.error(e); return []; });
+    return html(areaPage({ base, area, shops: await or(directory("shop")), guides: await or(directory("guide")), events: area.counties.GA ? await or(readEvents().then((r) => r.events)) : [], now }));
   }
 
   await ensureSchema();

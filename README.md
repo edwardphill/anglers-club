@@ -85,6 +85,8 @@ The home page has a 1970s public-works look: the skyline of Mount Le Conte in fl
 - `public/og.png` (share image) and `public/apple-touch-icon.png` come from `node scripts/make-brand-images.mjs`.
 - After deploying, submit `/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
 
+- `/fishing` and `/fishing/<area>` (`lib/area-pages.js`, `lib/areas.js`): the Cumberland Plateau, Smoky Mountains, western North Carolina, East Tennessee and North Georgia, built from the stocking schedules, Fly Picker, directory and sourced rules. When a rule changes, change it in `lib/areas.js` and move `RULES_CHECKED`.
+
 ### For AI assistants, and open data
 - **MCP server** at `/mcp` (`lib/mcp.js`): 13 read-only tools covering everything public on the site, for Claude, ChatGPT and others to call. No sign-in, no cost per call (it never calls a model). It answers the 2026-07-28 protocol and the older ones that start with `initialize`. A person who opens `/mcp` in a browser gets a page on how to add it. Club calendars are private and are not in it. When a public tool is added to the site, add it here too.
 - `lib/facts.js` answers the questions (stocking near a place, flies for a river, closest shops) and `lib/areas.js` says which counties and rivers make up the Cumberland Plateau, the Smokies and so on, with the rules shown for each and where they came from.

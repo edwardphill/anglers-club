@@ -118,6 +118,19 @@ try {
   for (const s of ["tennessee", "north-carolina", "georgia"]) { const h = await (await fetch(`${site}/stocking/${s}`)).text(), ld = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(h)[1])["@graph"].find((g) => g["@type"] === "Dataset"); assert.ok(ld.description.length > 50 && ld.distribution.length === 2 && ld.temporalCoverage, s); }
   const llms = await (await fetch(site + "/llms.txt")).text(); assert.ok(llms.includes("/mcp") && llms.includes("/feed.xml"));
   ok("open data, feed, discovery files and dataset markup");
+
+  /* ---------- area pages ---------- */
+  const hub = await (await fetch(site + "/fishing")).text(), map = await (await fetch(site + "/sitemap.xml")).text();
+  for (const a of AREAS) {
+    const x = await fetch(`${site}/fishing/${a.slug}`), h = await x.text(); assert.equal(x.status, 200, a.slug);
+    assert.ok(h.includes(`<h1>${a.title}</h1>`) && h.includes(`<link rel="canonical" href="${site}/fishing/${a.slug}">`) && h.includes("What to fish in") && h.includes("<h2>Every stocked water</h2>") && h.includes("<h2>Fly shops</h2>") && h.includes("<h2>Guides</h2>"), a.slug);
+    for (const [t] of a.rules) assert.ok(h.includes(t.replace(/'/g, "&#39;")), t);
+    assert.ok(!/undefined|NaN|\[object/.test(h.replace(/<script[\s\S]*?<\/script>/g, "")), a.slug);
+    assert.ok(hub.includes(`/fishing/${a.slug}"`) && map.includes(`/fishing/${a.slug}</loc>`), a.slug);
+    JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(h)[1]);
+  }
+  assert.equal((await fetch(site + "/fishing/ohio")).status, 404);
+  ok("a page for each area, in the hub and the sitemap");
 } finally { srv.kill(); }
 console.log(`${n} groups passed`);
 process.exit(0);
