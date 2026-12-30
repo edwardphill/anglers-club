@@ -22,6 +22,7 @@ import { doveField } from "../lib/dovedata.js";
 import { boardPage, pinPage, listPins, getPin, recentPins } from "../lib/board.js";
 import { grouse } from "../lib/grouse.js";
 import { edition, riverWatchPage } from "../lib/riverwatch.js";
+import { adminPage } from "../lib/admin.js";
 import { masterPage } from "../lib/master.js";
 import { forumIndex, forumCategory, forumThread, catOf, categoryCounts, listThreads, getThread, recentThreads, idFromKey, threadPath } from "../lib/forum.js";
 
@@ -69,6 +70,7 @@ async function build(req) {
   if (kind === "tripplanner") return html(tripPlannerPage({ base }));
   if (kind === "rivertool") return html(riverReportToolPage({ base }));
   if (kind === "clubs") return html(clubsPage({ base }));
+  if (kind === "admin") return html(adminPage({ base }));   // no numbers in it; they come from /api/admin
   if (kind === "forshops") return html(forShopsPage({ base }));
   if (kind === "riverwatch") {
     const ed = edition(str(req.query.key, 40));
