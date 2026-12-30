@@ -2976,7 +2976,7 @@ async function ensureStocking() {
     + `<span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="#B3382C" stroke-width="1.6"/></svg>Stocked within 7 days</span><span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" fill="#33463B"/><text x="8" y="11.4" text-anchor="middle" font-size="9.5" font-weight="600" fill="#fff">3</text></svg>Several waters: tap to zoom in</span>`;
   $("#sk-note").innerHTML = `Pins are approximate. "Week of" dates are Sundays; the truck comes within five days. Weather and water levels move stockings, so <a href="${esc(D.source)}" target="_blank" rel="noopener">check ${esc(D.agency)}</a> before you drive.`;
   if (D.hatchery) $("#sk-note").innerHTML = `Pins are approximate, and a few mark only the county. These are ${esc(D.agency)}'s scheduled dates; weather can move a truck. Hatchery Supported waters aren't on this map: the state publishes them only as a <a href="${esc(D.hatchery)}" target="_blank" rel="noopener">PDF lookup by county</a>. Its <a href="${esc(D.daily)}" target="_blank" rel="noopener">daily update</a> shows what was stocked this week. <a href="${esc(D.source)}" target="_blank" rel="noopener">Check ${esc(D.agency)}</a> before you drive.`;
-  $("#sk-note").insertAdjacentHTML("beforeend", ` <a href="/stocking/${D.state === "NC" ? "north-carolina" : "tennessee"}">See every date as a list</a>.`);
+  $("#sk-note").insertAdjacentHTML("beforeend", ` <a href="/stocking/${D.state === "NC" ? "north-carolina" : "tennessee"}">See every date as a list</a>, or <a href="/stocking/calendar">get them in your phone's calendar</a>.`);
   return true;
 }
 // Where distances are measured from: the club, or, with no club, the spot the visitor shared with "Nearest".
