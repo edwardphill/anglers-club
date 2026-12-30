@@ -41,9 +41,9 @@ r = await pic(A.photo); assert.equal(r.status, 200); assert.equal(r.headers["con
 ok("a saved one shows on the forum with a first name only, escaped, and gives away no account id, last name or email");
 
 const n0 = asked.length; await P({ op: "save", first: "Ann", about: 'Ties "parachutes" <b>& nymphs</b>' }, ann.token); assert.equal(asked.length, n0); assert.equal((await band()).list[0].photo, A.photo);
-await P({ op: "save", first: "Ann", about: "Tailwaters" }, ann.token); b = await band(); assert.equal(b.list[0].photo, A.photo); assert.equal(b.list[0].about, "Tailwaters"); assert.equal(b.list[0].id, A.id);
-await P({ op: "save", first: "Ann", about: "Tailwaters", photo: "" }, ann.token); b = await band(); assert.equal(b.list[0].photo, ""); assert.equal((await pic(A.photo)).status, 404); assert.ok(/class="av" style="background:#/.test(b.h));
-await P({ op: "save", first: "Ann", about: "Tailwaters", photo: jpg }, ann.token);
+await P({ op: "save", first: "Ann", about: "Tailwaters with Ann" }, ann.token); b = await band(); assert.equal(b.list[0].photo, A.photo); assert.equal(b.list[0].about, "Tailwaters with Ann"); assert.equal(b.list[0].id, A.id);
+await P({ op: "save", first: "Ann", about: "Tailwaters with Ann", photo: "" }, ann.token); b = await band(); assert.equal(b.list[0].photo, ""); assert.equal((await pic(A.photo)).status, 404); assert.ok(/class="av" style="background:#/.test(b.h));
+await P({ op: "save", first: "Ann", about: "Tailwaters with Ann", photo: jpg }, ann.token);
 ok("changing the words keeps the photo, taking the photo off deletes it, and saving no change isn't screened again");
 
 r = await F({ op: "thread", category: "rivers", title: "Clinch this weekend", body: "Anyone been on it lately?" }, ann.token); const tid = r.body.url.split("-").pop();
@@ -52,7 +52,7 @@ const by = (await call(forum, { query: { on: "profile", op: "thread", id: tid } 
 assert.deepEqual(Object.keys(await profilesFor([ann.user.id, guest.user.id, null])), [ann.user.id]);
 ok("their photo sits beside their posts, and people without a profile are left as they were");
 
-for (const q of [{ kind: "forum" }, { kind: "forumthread", key: r.body.url.split("/forum/t/")[1] }, { kind: "sitemap" }, { kind: "llms" }, { kind: "feed" }]) { const h = (await call(page, { query: q })).body; assert.ok(h.length > 200); assert.ok(!/Tailwaters|data-member=|\/members\//.test(h), q.kind); }
+for (const q of [{ kind: "forum" }, { kind: "forumthread", key: r.body.url.split("/forum/t/")[1] }, { kind: "sitemap" }, { kind: "llms" }, { kind: "feed" }]) { const h = (await call(page, { query: q })).body; assert.ok(h.length > 200); assert.ok(!/Tailwaters with Ann|data-member=|\/members\//.test(h), q.kind); }
 assert.equal((await call(page, { query: { kind: "robots" } })).body.match(/Disallow: \/members\//g).length > 1, true);
 ok("search engines and AI tools don't get them: not in the pages, the sitemap, llms.txt or the feed, and robots.txt closes the photos");
 

@@ -17,6 +17,7 @@ import { str, siteBase } from "../lib/http.js";
 import { LIVE_DAYS, DAY, ymd, shopOut, reportOut, REPORT_COLS } from "../lib/shops.js";
 import { tripPlannerPage, riverReportToolPage, forShopsPage, clubsPage } from "../lib/landing.js";
 import { riverPage, shopPage, riversIndex, ownShops, guidePage, ownGuides, sitemap, robots, llms, riverKey } from "../lib/pages.js";
+import { riverStocking, todayAt } from "../lib/facts.js";
 import { stockingState, stockingPage } from "../lib/stocking-pages.js";
 import { readEvents } from "../lib/gastock.js";
 import { guideOut, resolveShops } from "../lib/guides.js";
@@ -148,7 +149,7 @@ async function build(req) {
           order by r.reported_on desc, r.at desc limit 12`, [key, cut]);
     const shops = await q(`select * from fly_shops s where s.status = 'active' and s.rivers @> jsonb_build_array($1::text) order by s.name limit 20`, [key]);
     const guides = await guidesWhere("and rivers @> jsonb_build_array($1::text)", [key]);
-    return html(riverPage({ base, key, reports: live.map(reportOut), archive: old.map(reportOut), shops: shops.map(shopOut), guides, now }));
+    return html(riverPage({ base, key, reports: live.map(reportOut), archive: old.map(reportOut), shops: shops.map(shopOut), guides, stocking: riverStocking(key, todayAt(now)), now }));
   }
   if (kind === "shop") {
     const [s] = await q("select * from fly_shops where slug = $1 and status = 'active'", [str(req.query.slug, 60).toLowerCase()]);
@@ -219,7 +220,7 @@ async function build(req) {
   if (kind === "llms") {
     const shops = await activeShops();
     const latest = await latestByRiver(now);
-    return { status: 200, type: "text/plain; charset=utf-8", cache: "public, s-maxage=3600", body: llms({ base, latest, shops, guides: await guidesWhere(), threads: await recentThreads(30), now }) };
+    return { status: 200, type: "text/plain; charset=utf-8", cache: "public, s-maxage=3600", body: llms({ base, latest, shops, guides: await guidesWhere(), threads: await recentThreads(30), listed: { shops: (await directory("shop")).filter((x) => !x.page), guides: (await directory("guide")).filter((x) => !x.page) }, now }) };
   }
   return notFound("That page");
 }
