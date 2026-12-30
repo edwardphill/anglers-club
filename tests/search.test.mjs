@@ -73,6 +73,17 @@ await q("update fly_shops set status = 'active' where slug = 'test-shop'"); for 
 assert.equal((await status())["test-shop"], "active", "once: the admin can put it back");
 ok("Test Shop is hidden once, no other shop is touched, and the admin can put it back");
 
+// ---- the test guide ----
+await q("insert into users (id, name, at) values ('gu1', 'A', 1), ('gu2', 'B', 1)");
+const addG = (id, slug, user) => q("insert into guides (id, slug, name, user_id, status, at, updated) values ($1, $2, $2, $3, 'active', 1, 1)", [id, slug, user]);
+await addG("g1", "edward-hill-guided-trips", "gu1"); await addG("g2", "real-guide", "gu2");
+const gStatus = async () => Object.fromEntries((await q("select slug, status from guides")).map((r) => [r.slug, r.status]));
+await q("drop index guides_status_idx"); for (const s of SCHEMA) await q(s);
+assert.deepEqual(await gStatus(), { "edward-hill-guided-trips": "hidden", "real-guide": "active" });
+await q("update guides set status = 'active' where id = 'g1'"); for (const s of SCHEMA) await q(s);
+assert.equal((await gStatus())["edward-hill-guided-trips"], "active", "once: the admin can put it back");
+ok("the test guide listing is hidden once, no other guide is touched, and the admin can put it back");
+
 // ---- Bing ----
 assert.equal(read(`public/${KEY}.txt`), KEY); assert.equal(readdirSync(new URL("../public", import.meta.url)).filter((f) => /^[0-9a-f]{32}\.txt$/.test(f)).length, 1);
 let sent = [], code = 200;
