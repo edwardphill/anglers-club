@@ -14,15 +14,16 @@ const G = fakeGoogle(); process.env.GOOGLE_CLIENT_ID = G.clientId; globalThis.__
 const [api, auth, page] = (await Promise.all(["forum", "auth", "page"].map((f) => import(`../api/${f}.js`)))).map((m) => m.default);
 const sql = (s) => { const r = spawnSync("psql", [...conn, "-q", "-v", "ON_ERROR_STOP=1", "-c", s]); assert.equal(r.status, 0, String(r.stderr)); };
 const UA = "Mozilla/5.0 (iPhone) Safari/604.1";
-const call = (h, { method = "GET", query = {}, body, token, ua = UA } = {}) => new Promise((resolve) => {
+const call = (h, { method = "GET", query = {}, body, token, ua = UA, geo = {}, ip = "10.1.1.1" } = {}) => new Promise((resolve) => {
   const res = { statusCode: 200, setHeader() {}, status(c) { this.statusCode = c; return this; }, json(o) { resolve({ status: this.statusCode, body: o }); }, end(b) { resolve({ status: this.statusCode, body: b }); } };
-  h({ method, query, body, headers: { authorization: token ? `Bearer ${token}` : "", "user-agent": ua, "x-forwarded-for": "10.1.1.1", host: "test.example" } }, res);
+  h({ method, query, body, headers: { authorization: token ? `Bearer ${token}` : "", "user-agent": ua, "x-forwarded-for": ip, host: "test.example", ...geo } }, res);
 });
 const admin = (token) => call(api, { query: { on: "admin" }, token }), visit = (o = {}) => call(api, { method: "POST", query: { on: "visit" }, ...o });
 const sign = async (body, token) => (await call(auth, { method: "POST", body, token })).body, google = (sub, token) => sign({ type: "google", credential: G.mint({ sub, email: sub + "@example.com", name: sub }) }, token);
 sql("drop schema public cascade; create schema public;");
 
 const boss = await google("boss"), ann = await google("ann"), bob = await sign({ type: "guest", name: "Bob" });
+assert.deepEqual([boss.created, bob.created, (await google("ann")).created], [true, true, false]);
 assert.equal((await admin()).status, 401);
 for (const t of [ann.token, bob.token]) { const r = await admin(t); assert.equal(r.status, 403); assert.deepEqual(Object.keys(r.body), ["error"]); }
 let r = await call(page, { query: { kind: "admin" } }); assert.equal(r.status, 200); assert.match(r.body, /noindex/); assert.ok(!/ann@|Bob/.test(r.body)); ok("only the admin gets the numbers, and the page itself holds none");
@@ -33,14 +34,54 @@ process.env.VERCEL_ENV = "preview"; await visit(); delete process.env.VERCEL_ENV
 assert.equal((await call(api, { query: { on: "visit" } })).status, 405);
 r = (await admin(boss.token)).body; assert.equal(r.days[29].visitors, 2); assert.equal(r.days[29].day, r.today); assert.equal(r.since, r.today); assert.equal(r.days[28].visitors, null); ok("visits add up, without the admin, bots or test copies of the site, and earlier days are blank instead of zero");
 
-assert.deepEqual(r.totals, { all: 3, google: 2, name: 1 }); assert.deepEqual([r.days[29].google, r.days[29].name], [2, 1]);
-const phone = await sign({ type: "guest", name: "Ann phone" }); assert.equal((await admin(boss.token)).body.totals.all, 4);
-await google("ann", phone.token); r = (await admin(boss.token)).body; assert.equal(r.totals.all, 3); assert.ok(!r.users.some((u) => u.name === "Ann phone"));
-await google("bob", bob.token); r = (await admin(boss.token)).body; assert.deepEqual(r.totals, { all: 3, google: 3, name: 0 }); assert.equal(r.users.find((u) => u.name === "Bob").email, "bob@example.com"); ok("someone who starts with a name and adds Google later is one signup");
+assert.deepEqual(r.totals, { all: 2, google: 1, name: 1 }); assert.deepEqual([r.days[29].google, r.days[29].name], [1, 1]);
+const phone = await sign({ type: "guest", name: "Ann phone" }); assert.equal((await admin(boss.token)).body.totals.all, 3);
+await google("ann", phone.token); r = (await admin(boss.token)).body; assert.equal(r.totals.all, 2); assert.ok(!r.users.some((u) => u.name === "Ann phone"));
+assert.equal((await google("bob", bob.token)).created, false); r = (await admin(boss.token)).body; assert.deepEqual(r.totals, { all: 2, google: 2, name: 0 }); assert.equal(r.users.find((u) => u.name === "Bob").email, "bob@example.com"); ok("someone who starts with a name and adds Google later is one signup");
+
+// Top pages: counted apart from visitors, by address alone.
+const open = (path, o = {}) => visit({ body: { path, again: true }, ...o });
+for (const p of ["/picker", "/picker?x=SECRET", "/picker/", "/", "/club/calendar", "/forum/t/clinch-ft1"]) await open(p);
+for (const p of ["/admin", "/api/x", "picker", "//evil", "/a b", "/<b>", "/a/b/c/d", "/" + "x".repeat(200), 7, null]) await open(p);
+await open("/news", { token: boss.token }); await open("/news", { ua: "Googlebot" });
+r = (await admin(boss.token)).body; assert.deepEqual(r.pages.map((p) => [p.name, p.today, p.week, p.month]), [["Fly Picker", 3, 3, 3], ["Home", 1, 1, 1], ["A club's calendar tab", 1, 1, 1], ["/forum/t/clinch-ft1", 1, 1, 1]]);
+assert.equal(r.days[29].visitors, 2); assert.equal(r.pagesSince, r.today); await visit({ body: { path: "/picker", again: false } }); r = (await admin(boss.token)).body; assert.equal(r.days[29].visitors, 3); assert.equal(r.pages[0].today, 4);
+sql("update page_views set day = to_char(day::date - 10, 'YYYY-MM-DD') where path = '/'; insert into page_views values (to_char(now() - interval '60 days', 'YYYY-MM-DD'), '/old', 99)"); r = (await admin(boss.token)).body; const home = r.pages.find((p) => p.name === "Home"); assert.deepEqual([home.today, home.week, home.month], [0, 0, 1]); assert.ok(!r.pages.some((p) => p.path === "/old")); ok("page opens add up by day, without the admin, bots, queries or addresses that aren't pages");
+
+// The admin's home internet: saved from the page, and nobody on it is counted.
+const setHome = (op, o) => call(api, { method: "POST", query: { on: "admin" }, body: { op }, token: boss.token, ...o }), HOME = "73.9.8.7", V6 = "2601:abcd:12:3400:";
+const counted = async (o) => { const n = async () => { const b = (await admin(boss.token)).body; return b.days[29].visitors * 1000 + b.pages.reduce((t, p) => t + p.today, 0); }, was = await n(); await visit({ body: { path: "/", again: false }, ...o }); return (await n()) - was; };
+assert.equal((await setHome("home", { token: ann.token })).status, 403); assert.equal((await setHome("home", { token: undefined })).status, 401); assert.equal((await setHome("x")).status, 400); assert.equal(await counted({ ip: HOME }), 1001);
+assert.equal((await setHome("home", { ip: HOME })).body.home.here, true); assert.equal(await counted({ ip: HOME }), 0); assert.equal(await counted({ ip: HOME, token: ann.token }), 0); assert.equal(await counted({ ip: "73.9.8.8" }), 1001); assert.equal((await admin(boss.token)).body.home.here, false);
+const kept = spawnSync("psql", [...conn, "-Atc", "select * from home_net"]).stdout.toString(); assert.ok(!kept.includes(HOME)); assert.equal(kept.trim().split("\n").length, 1);
+await setHome("home", { ip: V6 + ":1" }); assert.equal(await counted({ ip: V6 + "9:8:7:6" }), 0); assert.equal(await counted({ ip: "2601:abcd:12:3401::1" }), 1001); assert.equal(await counted({ ip: HOME }), 1001);
+assert.equal((await setHome("home-off")).body.home, null); assert.equal(await counted({ ip: V6 + ":1" }), 1001);
+sql("delete from visits; delete from page_views; delete from visit_places; insert into visits select to_char(now() at time zone 'America/Chicago', 'YYYY-MM-DD'), 3"); ok("nobody on the saved home internet is counted, and its address isn't kept");
+
+// Where visitors are: one count a visitor, not one a page.
+const from = (country, region, city, o = {}) => visit({ body: { path: "/", again: false }, geo: { "x-vercel-ip-country": country, "x-vercel-ip-country-region": region, "x-vercel-ip-city": city }, ...o });
+await from("US", "TN", "Chattanooga"); await from("US", "TN", "Chattanooga"); await from("US", "TN", "Signal%20Mountain"); await from("US", "TN", ""); await from("CA", "QC", "Montr%C3%A9al"); await from("US", "", "%E0%A4%A"); await from("junk", "TN", "X"); await from("US", "TN", "Chattanooga", { token: boss.token }); await from("US", "TN", "Chattanooga", { body: { path: "/", again: true } });
+r = (await admin(boss.token)).body; assert.deepEqual(r.states.map((p) => [p.name, p.today, p.month]), [["Tennessee", 4, 4], ["Canada", 1, 1], ["Elsewhere in the US", 1, 1]]);
+assert.deepEqual(r.towns.map((p) => [p.name, p.week]), [["Chattanooga, TN", 2], ["Montréal, Canada", 1], ["Signal Mountain, TN", 1]]); assert.equal(r.placesSince, r.today); ok("visitors are counted once by state and town, and an unknown place is left out");
+
+// What people posted: what is up, by day and by person.
+assert.deepEqual(r.posted.forum, { today: 0, week: 0, all: 0 });
+sql(`insert into forum_threads (id, category, title, body, author_id, author_name, at, last_at, hidden) select 't' || i, 'rivers', 't', 'b', (select id from users where email = 'ann@example.com'), 'Ann', d, d, i = 3 from (values (1, extract(epoch from now()) * 1000), (2, extract(epoch from now()) * 1000 - 86400000.0 * 20), (3, extract(epoch from now()) * 1000)) v(i, d);
+insert into forum_posts (id, thread_id, body, author_id, author_name, at) select 'p1', 't1', 'b', id, 'Bob', extract(epoch from now()) * 1000 from users where email = 'bob@example.com';
+insert into board_pins (id, author_id, author_name, fish, river, caught_on, fly, b64, width, height, status, at) select 'b' || s, id, 'Bob', '', '', '', '', '', 1, 1, s, extract(epoch from now()) * 1000 from users, (values ('live'), ('held')) v(s) where email = 'bob@example.com';`);
+sql(`insert into catches (id, user_id, species_id, at) select 'f' || i, id, 'brook', extract(epoch from now()) * 1000 from users, generate_series(1, 2) i where email = 'ann@example.com'`);
+sql(`insert into catches (id, user_id, species_id, at) select 'mine', id, 'brook', extract(epoch from now()) * 1000 from users where email = 'boss@example.com'`);   // the admin's own, never counted
+sql(`insert into clubs (id, name, city, state, tz, lat, lon, region, owner_id, at) values ('c1', 'SECRETCLUB', 'X', 'TN', 'America/Chicago', 0, 0, '', 'm1', extract(epoch from now()) * 1000 - 86400000.0 * 3);
+insert into members (id, club_id, role, user_id, at) select 'm1', 'c1', 'owner', id, 0 from users where email = 'ann@example.com'; insert into members (id, club_id, user_id, at) select 'm2', 'c1', id, 0 from users where email = 'bob@example.com';
+insert into trips (id, club_id, host_id, kind, water, date, canceled, at) select 'd' || i, 'c1', case when i < 3 then 'm2' else 'gone' end, 'fish', 'SECRETWATER', '2027-01-01', i = 2, extract(epoch from now()) * 1000 from generate_series(1, 3) i`);
+r = (await admin(boss.token)).body; assert.ok(!/SECRET/.test(JSON.stringify(r))); assert.deepEqual(r.posted, { forum: { today: 2, week: 2, all: 3 }, board: { today: 1, week: 1, all: 1 }, trout: { today: 2, week: 2, all: 2 }, clubs: { today: 0, week: 1, all: 1 }, dates: { today: 2, week: 2, all: 2 } });
+const who = (e) => { const u = r.users.find((x) => x.email === e); return [u.forum, u.board, u.trout, u.clubs, u.dates]; };
+assert.deepEqual(who("ann@example.com"), [2, 0, 2, 1, 0]); assert.deepEqual(who("bob@example.com"), [1, 1, 0, 0, 1]); assert.ok(!r.users.some((u) => u.email === "boss@example.com")); assert.ok(!r.users.some((u) => "id" in u)); ok("forum posts, Fly Board posts, trout logged, clubs and calendar dates are counted in all and for each person, without what was taken down or is waiting");
+
 sql("update users set at = at - 86400000.0 * 40 where email = 'ann@example.com'");
-r = (await admin(boss.token)).body; assert.equal(r.days.reduce((t, d) => t + d.google + d.name, 0), 2); assert.equal(r.totals.all, 3); assert.equal(r.users[2].email, "ann@example.com"); assert.ok(r.users[2].seen > r.users[2].at); ok("older signups stay in the total and the list, newest first");
+r = (await admin(boss.token)).body; assert.equal(r.days.reduce((t, d) => t + d.google + d.name, 0), 1); assert.equal(r.totals.all, 2); assert.equal(r.users[1].email, "ann@example.com"); assert.ok(r.users[1].seen > r.users[1].at); ok("older signups stay in the total and the list, newest first");
 
 // A database made before this page gets the new table and column.
-sql("drop table visits; alter table users drop column merged;");
+sql("drop table home_net; drop table visit_places; drop table page_views; drop table visits; alter table users drop column merged;");
 const { ensureSchema } = await import("../lib/db.js?again"); await ensureSchema(); assert.equal((await visit()).status, 200); assert.equal((await admin(boss.token)).body.days[29].visitors, 1); ok("an existing database is updated in place");
 console.log("all admin checks passed");
