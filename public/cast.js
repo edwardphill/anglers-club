@@ -1,20 +1,25 @@
 // The little angler by the live count (public/live.js): a silhouette whose rod swings between 10 and 2 o'clock while the
 // line rolls out ahead and behind. The rod and line are worked out for each frame; the body is drawn in src/club.html.
-// window.flyCast() plays one cast and comes back to the resting pose; window.flyCast.at(seconds) draws one moment.
+// window.flyCast(n) shows the angler, plays a cast whose last unfurling uncovers "n online", and fades it all out;
+// window.flyCast.at(seconds) draws one moment.
 (function () {
   "use strict";
-  var arm = document.getElementById("cast-arm"), rod = document.getElementById("cast-rod"), line = document.getElementById("cast-line"), body = document.getElementById("cast-body");
-  if (!arm) return;
+  var arm = document.getElementById("cast-arm"), rod = document.getElementById("cast-rod"), line = document.getElementById("cast-line"), body = document.getElementById("cast-body"),
+    box = document.getElementById("live"), label = document.getElementById("live-n");
+  // When the angler is there: "join" only for a cast each time someone comes on, "always" all the time, "off" never.
+  var SHOW = "join";
+  if (!arm || SHOW === "off") return;
+  var HOLD = 2400;   // how long the number stays once it is out, in milliseconds
   // The angler is 33 units tall. The rod is near true to scale (9 ft to 6 ft would be 50); the line is long so the loop shows at this size.
-  var ROD = 43, LINE = 128, STOP = Math.PI / 3, REST = .5;   // STOP: an hour hand at 10 or 2 is 60 degrees off straight up
+  var ROD = 43, LINE = 128, STOP = Math.PI / 3;   // STOP: an hour hand at 10 or 2 is 60 degrees off straight up
   // Each swing eases in and out. The line starts to roll out before the rod has stopped, and the next swing starts before the
   // line is quite straight, so nothing ever halts. Sides: -1 is 10 o'clock (behind), 1 is 2 o'clock (ahead).
   var SWING = .68, ROLL = 1, LEAD = .34, OVERLAP = .16;
-  var swings = [], rolls = [{ t: 0, d: .62, side: 1, from: REST, to: 1 }], t0 = .62 - OVERLAP;
-  [-1, 1, -1, 1].forEach(function (side, i, all) {
+  var swings = [], rolls = [{ t: 0, d: 1, side: 1, from: 1, to: 1 }], t0 = .3;
+  [-1, 1].forEach(function (side, i, all) {
     var last = i === all.length - 1;
     swings.push({ t: t0, side: side });
-    rolls.push({ t: t0 + SWING - LEAD, d: last ? 1.15 : ROLL, side: side, from: 0, to: last ? REST : 1 });
+    rolls.push({ t: t0 + SWING - LEAD, d: last ? 1.35 : ROLL, side: side, from: 0, to: 1 });
     t0 += SWING - LEAD + ROLL - OVERLAP;
   });
   var end = rolls[rolls.length - 1], TOTAL = end.t + end.d;
@@ -63,13 +68,23 @@
     for (k = 1; k < pts.length - 1; k++) d += "Q" + f(pts[k][0]) + " " + f(pts[k][1]) + " " + f((pts[k][0] + pts[k + 1][0]) / 2) + " " + f((pts[k][1] + pts[k + 1][1]) / 2);
     d += "L" + f(pts[k][0]) + " " + f(pts[k][1]);
     line.setAttribute("d", d);
+    // On the last cast the fly's end of the line passes over the number and leaves it standing on the line.
+    label.style.clipPath = "inset(-4px " + (r === end ? 100 * (1 - clamp(2 * roll - 1)) : 100).toFixed(1) + "% -4px 0)";
   }
-  var from = 0;
-  function tick(now) { var t = Math.max(0, now - from) / 1000; at(t); if (t < TOTAL) requestAnimationFrame(tick); else from = 0; }
-  window.flyCast = function () {
-    if (from || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var from = 0, away = 0, again = false;
+  function done() {
+    from = 0;
+    if (again) { again = false; return play(); }
+    if (SHOW !== "always") away = setTimeout(function () { box.classList.remove("on"); }, HOLD);
+  }
+  function tick(now) { var t = Math.max(0, now - from) / 1000; at(t); if (t < TOTAL) requestAnimationFrame(tick); else done(); }
+  function play() {
+    clearTimeout(away); box.classList.add("on");
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { at(-1); return done(); }   // no cast: the angler and the number just appear
     from = performance.now(); requestAnimationFrame(tick);
-  };
-  window.flyCast.at = at; window.flyCast.seconds = TOTAL;
+  }
+  function say(n) { label.textContent = n.toLocaleString("en-US") + " online"; box.setAttribute("aria-label", "People online: " + n); }
+  window.flyCast = function (n) { say(n); if (from) again = true; else play(); };
+  window.flyCast.say = say; window.flyCast.at = at; window.flyCast.seconds = TOTAL;
   at(-1);
 })();

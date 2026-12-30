@@ -13,24 +13,13 @@
     try { localStorage.setItem(KEY, JSON.stringify({ id: k, at: now })); } catch (e) {}
     return k;
   }
-  // The number for the angler on the home page, who casts for each newcomer. The first answer casts too: this visitor just arrived.
+  // The angler on the home page (cast.js) appears and casts for each newcomer. The first answer casts too: this visitor just arrived.
   var seen = -1;
   function show(d) {
-    var b = document.getElementById("live"), t = document.getElementById("live-n");
-    if (!b || !t) return;
-    var n = d.n || 0;
-    t.textContent = n ? n.toLocaleString("en-US") + " online" : "";
-    b.setAttribute("aria-label", "People online" + (n ? ": " + n : ""));
-    if (n && (d.joined || 0) > seen) { seen = d.joined || 0; if (window.flyCast) window.flyCast(); }
+    var cast = window.flyCast, joined = d.joined || 0;
+    if (!cast || !d.n) return;
+    if (joined > seen) { seen = joined; cast(d.n); } else cast.say(d.n);
   }
-  // Phones have no hover: a tap shows the number for a few seconds.
-  var shut = 0;
-  document.addEventListener("click", function (e) {
-    var b = e.target.closest && e.target.closest("#live");
-    if (!b) return;
-    clearTimeout(shut);
-    if (b.classList.toggle("open")) shut = setTimeout(function () { b.classList.remove("open"); }, 4000);
-  });
   function hello() {
     clearTimeout(timer);
     if (document.visibilityState === "hidden") return;
@@ -38,7 +27,7 @@
     last = Date.now();
     fetch("/api/live", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: id() }) })
       .then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { show(d); })
-      .catch(function () { show({}); });   // no number beats a stale one
+      .catch(function () {});
   }
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "hidden") clearTimeout(timer);

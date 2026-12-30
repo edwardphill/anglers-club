@@ -108,7 +108,7 @@ In GA4: turn off "Page changes based on browser history events" under Enhanced m
 
 ## People on the site now
 
-The angler at the start of the links above the home page logo casts when someone comes on, and shows how many people have the site open on hover or tap (`lib/live.js`, `public/live.js`; the drawing's motion is `public/cast.js`). Every page in view sends a random device id about once a minute (every 20 seconds on the home page); a device not heard from for two and a half minutes no longer counts, and its row is deleted by the next one that checks in. Bots are left out, and test copies of the site show the number without adding to it. Unlike the daily count, the admin is included.
+When someone comes on, an angler appears at the start of the links above the home page logo, casts, and the unfurling line uncovers how many people have the site open; then it fades out (`lib/live.js`, `public/live.js`, `public/cast.js`). `SHOW` in `public/cast.js` keeps it there all the time ("always") or takes it off ("off"). Every page in view sends a random device id about once a minute (every 20 seconds on the home page); a device not heard from for two and a half minutes no longer counts, and its row is deleted by the next one that checks in. Bots are left out, and test copies of the site show the number without adding to it. Unlike the daily count, the admin is included.
 
 ## River Watch
 
