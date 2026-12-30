@@ -1237,6 +1237,7 @@ async function submitName() {
 }
 async function createGuest(name) {
   const out = await api("auth", { method: "POST", body: { type: "guest", name, link: legacySessions() } });
+  if (out.created) flyTrack("sign_up", { method: "name" });
   flyTrack("login", { method: "name" });
   await adopt(out);
 }
@@ -1278,6 +1279,7 @@ async function renderGoogleButton(box) {
 async function onGoogle(resp) {
   try {
     const out = await api("auth", { method: "POST", body: { type: "google", credential: resp && resp.credential, link: legacySessions() } });
+    if (out.created) flyTrack("sign_up", { method: "google" });
     flyTrack("login", { method: "google" });
     await adopt(out);
     toast("Signed in as " + (out.user.name || out.user.email));
@@ -3602,6 +3604,7 @@ function wireTripForm(id) {
     const btn = form.querySelector("button[type=submit]"); btn.disabled = true;
     const out = await act("trip.save", id ? { ...data, id } : data, id ? "Trip updated" : "Trip posted");
     btn.disabled = false;
+    if (out && out.id && !id) flyTrack("trip_posted");   // a new date on a club's calendar; an edit is only a club_action
     if (out && out.id) openSheet("trip", { id: out.id, justPosted: !id });
   });
 }

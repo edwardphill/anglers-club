@@ -3,7 +3,7 @@
 // city? } } stands in for the club, and an anonymous caller is limited by a hash of their address instead of a name.
 // Errors before the answer starts come back as JSON; the answer itself streams as
 // newline-delimited JSON events (see lib/planner.js).
-import { readBody, str, HttpError, siteBase, clientKey } from "../lib/http.js";
+import { readBody, str, HttpError, siteBase, clientKey, clientIp } from "../lib/http.js";
 import { q, ensureSchema } from "../lib/db.js";
 import { requireUser, currentUser, limit } from "../lib/auth.js";
 import { publicPlace } from "../lib/places.js";
@@ -23,11 +23,14 @@ export default async function handler(req, res) {
     if (question.length < 3) throw new HttpError(400, "Ask a question first.");
     if (!process.env.ANTHROPIC_API_KEY) throw new HttpError(503, NO_KEY);
     let club;
+    // New names are free, so without a Google account the connection is limited too, before anything shared is counted.
+    const perConnection = async (who) => { if (!who || !who.g) await limit(`plan-ip:${clientIp(req)}`, 60, 24 * 3600e3, "That's the day's limit of trip planner questions from this connection. It resets tomorrow."); };
     if (clubId) {
       const user = await requireUser(req);
       const [row] = await q("select * from clubs where id = $1", [clubId]);
       if (!row) throw new HttpError(404, "That club isn't here anymore.");
       await limit(`plan:${user.id}`, 25, 24 * 3600e3, "That's the day's limit of trip planner questions for you. It resets tomorrow.");
+      await perConnection(user);
       await limit(`plan-club:${clubId}`, 150, 24 * 3600e3, "The club has used its trip planner questions for today. They reset tomorrow.");
       club = { ...row, waters: Array.isArray(row.waters) ? row.waters : [] };
     } else {
@@ -38,6 +41,7 @@ export default async function handler(req, res) {
       const user = await currentUser(req);
       if (user) await limit(`plan:${user.id}`, 25, 24 * 3600e3, "That's the day's limit of trip planner questions for you. It resets tomorrow.");
       else await limit(`plan-anon:${clientKey(req)}`, 8, 24 * 3600e3, "That's the day's limit of trip planner questions from this device. It resets tomorrow. Add a name to ask more.");
+      await perConnection(user);
       await limit("plan-open", 300, 24 * 3600e3, "The trip planner has hit its limit for today. It resets tomorrow.");
     }
     await limit("plan-all", 600, 24 * 3600e3, "The trip planner has hit its limit for today. It resets tomorrow.");
