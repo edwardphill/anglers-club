@@ -82,7 +82,7 @@ The leaderboard on the same page is public and lists everyone with a logged fish
 
 Off-white ground, thin lines, Inter. Dark green (`--deep`, `--green`) is the accent for buttons, links and kickers; mint is a small highlight. The home page leads with people: under the map are the two threads last posted in, the newest Fly Board photo and the newest thing for sale (`TALK` in `lib/brand.js`, filled from `/api/forum?op=latest`), then the tool cards with the forum and Fly Board first, then clubs, hunting and shop tools. `/forum?new=1&cat=rivers&title=...` opens the new-thread form filled in; the river pages and stocking maps link to it. Each tool has its own color (`TOOLS` in `src/club.html`) that fills the card when it is selected.
 
-The home page has a 1970s public-works look: the skyline of Mount Le Conte in flat color bands under the logo (`public/ridge.svg`, drawn from USGS elevations by `scripts/make_ridge.py`; the other pages carry the same skyline as a slim band), bold tight headings, and a one-color sign on each card (`ICONS` in `lib/brand.js`).
+The home page has a 1970s public-works look: the skyline of Mount Le Conte in flat color bands under the logo (`public/ridge.svg`, drawn from USGS elevations by `scripts/make_ridge.py`; the other pages carry the same skyline as a slim band), bold tight headings, and a one-color sign on each card (`ICONS` in `lib/brand.js`). The page ends in the same skyline, large, its bands rising as the end scrolls into view (`scripts/mountain-rise.mjs`, CSS scroll timelines, no script; still for people who ask for less motion).
 
 ## Discoverability (SEO and GEO)
 
