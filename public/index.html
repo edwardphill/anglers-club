@@ -3898,6 +3898,11 @@ function drawHead(g, W, M, y, s, got, of) {
   g.fillText(fitText(g, listTitle().toUpperCase(), room), M, y + h - px * 0.867 - s * 0.45);
   return h;
 }
+// The name of the thing, in a red banner across the top. h: the banner's height; the words sit at its foot.
+function drawTitle(g, W, h, px) {
+  g.fillStyle = TVC.red; g.fillRect(0, 0, W, h);
+  g.font = tvFont(px); g.fillStyle = TVC.beige; spaced(g, "TROUT TRACKER", W / 2, h - px * 0.26, px * 0.08, 0.5);
+}
 function drawKey(g, x, y, stacked) {
   g.font = "600 22px Inter, system-ui, sans-serif"; g.textAlign = "left";
   const items = [["#C56A50", "Home range of a species caught"], ["#D6C7A0", "Still to catch"]];
@@ -3914,7 +3919,7 @@ async function giveImage(cv, fileName, text) {
   if (!blob) { toast("Couldn't make the image."); return; }
   const file = new File([blob], fileName, { type: "image/png" });
   if (text && navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: "My trout species list", text }); } catch (e) { /* closed the share sheet */ }
+    try { await navigator.share({ files: [file], title: "Trout Tracker", text }); } catch (e) { /* closed the share sheet */ }
     return;
   }
   const a = document.createElement("a");
@@ -3942,8 +3947,10 @@ async function shareCard(kind) {
   const { cv, g, ridge, idx, got, of } = c, M = 48;
   const strip = story ? 190 : 150, ridgeH = story ? 170 : 96;
   // a slim header, so the map leads
-  let y = story ? 150 : 34;
-  y += drawHead(g, W, M, y, story ? 38 : 32, got, of) + (story ? 40 : 30);
+  const top = story ? 250 : 104;
+  drawTitle(g, W, top, story ? 100 : 76);
+  let y = top + (story ? 34 : 24);
+  y += drawHead(g, W, M, y, story ? 38 : 32, got, of) + (story ? 34 : 24);
   const keyH = story ? 60 : 50;
   // most recent catches, with photos
   const recent = [...idx.entries()].map(([id, list]) => ({ x: SPM.get(id), when: firstCaught(list) || "" })).filter((r) => r.x)
@@ -3986,10 +3993,11 @@ const FISH_SIGN = "M3 24c8-11 23-12 32-4l10-8v24l-10-8c-9 8-24 7-32-4zm10-4a2.6 
 
 /* Saved image of the chart: the whole world, wide */
 async function saveMapImage() {
-  const L = window.TROUT_LAND, W = 1920, H = 1080, c = await cardStart(W, H);
+  const L = window.TROUT_LAND, W = 1920, H = 1170, c = await cardStart(W, H);
   if (!c) return;
-  const { cv, g, ridge, idx, got, of } = c, M = 64, top = 190, mapH = W * L.h / L.w;
-  drawHead(g, W, M, 28, 31, got, of);
+  const { cv, g, ridge, idx, got, of } = c, M = 64, top = 280, mapH = W * L.h / L.w;
+  drawTitle(g, W, 96, 70);
+  drawHead(g, W, M, 118, 31, got, of);
   g.fillStyle = TVC.teal; g.fillRect(0, top, W, mapH + 120);
   drawChart(g, 0, top + 24, W / L.w, idx);
   drawKey(g, M, top + 470, true);
