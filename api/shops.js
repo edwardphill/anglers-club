@@ -206,8 +206,8 @@ async function read(req, op) {
 
   const user = await requireUser(req);
   if (op === "myguide") {
-    const [g] = await q("select * from guides where user_id = $1", [user.id]);
-    return { guide: g ? (await guidesOut([g]))[0] : null, google: !!user.g, admin: isAdmin(user), ...(isAdmin(user) ? { all: await guidesOut(await q("select * from guides order by name limit 300")) } : {}) };
+    const [g] = await q("select * from guides where user_id = $1 and name <> ''", [user.id]);
+    return { guide: g ? (await guidesOut([g]))[0] : null, google: !!user.g, admin: isAdmin(user), ...(isAdmin(user) ? { all: await guidesOut(await q("select * from guides where name <> '' order by name limit 300")) } : {}) };
   }
   if (op === "mine") {
     await claimInvites(user);
@@ -237,7 +237,7 @@ async function read(req, op) {
   }
   if (op === "listings") {   // who may add or remove what on /shops, /guides and /news
     if (!isAdmin(user)) return { admin: false };
-    const pages = [...(await q("select 'shop' as kind, name, slug as page from fly_shops where status = 'hidden' order by name limit 100")), ...(await q("select 'guide' as kind, name, slug as page from guides where status = 'hidden' order by name limit 100"))];
+    const pages = [...(await q("select 'shop' as kind, name, slug as page from fly_shops where status = 'hidden' order by name limit 100")), ...(await q("select 'guide' as kind, name, slug as page from guides where status = 'hidden' and name <> '' order by name limit 100"))];
     return { admin: true, removed: [...(await changes()).filter((r) => r.hidden).map((r) => ({ kind: r.kind, name: r.name })), ...pages] };
   }
   if (op === "unread") return { unread: await unreadCount(user) };
@@ -415,6 +415,7 @@ async function write(req, op) {
     await limit(`guidesave:${user.id}`, 40, DAY, "That's a lot of changes for one day.");
     const shopsJson = JSON.stringify(f.shops);
     if (mine) {
+      if (!mine.name) await q("update guides set slug = $2 where id = $1", [mine.id, `${guideSlug(f.name).slice(0, 35)}-${newId("", 2)}`]);
       await q(
         `update guides set name = $2, city = $3, state = $4, lat = $5, lon = $6, website = $7, instagrams = $8::jsonb, about = $9,
                 rivers = $10::jsonb, waters = $11, trips = $12::jsonb, years = $13, credentials = $14, shops = $15::jsonb, updated = $16, phone = coalesce($17, phone) where id = $1`,
@@ -449,9 +450,14 @@ async function write(req, op) {
   }
 
   if (op === "guide_delete") {
-    const [g] = await q("select id from guides where user_id = $1", [user.id]);
+    const [g] = await q("select id, status from guides where user_id = $1 and name <> ''", [user.id]);
     if (!g) throw new HttpError(404, "You don't have a guide profile.");
-    await q("delete from guides where id = $1", [g.id]);
+    // One the admin took down is emptied, not deleted, so that starting over doesn't put it back up.
+    if (g.status === "hidden") {
+      await q("delete from shop_threads where guide_id = $1", [g.id]);
+      await q(`update guides set name = '', city = '', state = '', lat = null, lon = null, website = '', phone = '', instagrams = '[]'::jsonb, about = '', rivers = '[]'::jsonb, waters = '',
+        trips = '[]'::jsonb, years = null, credentials = '', shops = '[]'::jsonb, listing = '', slug = id, updated = $2 where id = $1`, [g.id, now]);
+    } else await q("delete from guides where id = $1", [g.id]);
     return { ok: true };
   }
 

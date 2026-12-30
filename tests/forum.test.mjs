@@ -135,14 +135,17 @@ const rid = key1.split("-").pop();
 r = await F({ op: "report", kind: "thread", id: rid }, riley.token); assert.equal(r.status, 400); assert.match(r.body.error, /own/);
 r = await F({ op: "report", kind: "thread", id: rid }, pat.token); assert.equal(r.status, 200); assert.deepEqual([r.body.reports, r.body.hidden], [1, false]);
 r = await F({ op: "report", kind: "thread", id: rid }, pat.token); assert.equal(r.body.reports, 1);
-r = await F({ op: "report", kind: "thread", id: rid }, lee.token); assert.deepEqual([r.body.reports, r.body.hidden], [2, false]);
-r = await F({ op: "report", kind: "thread", id: rid }, sam.token); assert.deepEqual([r.body.reports, r.body.hidden], [3, true]);
+psql("update forum_reports set conn = ''");
+r = await F({ op: "report", kind: "thread", id: rid }, lee.token, "10.77.0.2"); assert.deepEqual([r.body.reports, r.body.hidden], [2, false]);
+r = await F({ op: "report", kind: "thread", id: rid }, sam.token, "10.77.0.2"); assert.deepEqual([r.body.reports, r.body.hidden], [2, false], "a second name on one connection doesn't add up");
+psql(`delete from forum_reports where reporter_id = (select reporter_id from forum_reports order by at desc limit 1)`);
+r = await F({ op: "report", kind: "thread", id: rid }, sam.token, "10.77.0.3"); assert.deepEqual([r.body.reports, r.body.hidden], [3, true]);
 assert.equal((await PAGE("forumthread", { key: key1 })).status, 404);
 assert.ok(!(await PAGE("forum")).body.includes("South Holston flows"));
 assert.ok(!(await PAGE("sitemap")).body.includes(key1)); assert.ok(!(await PAGE("llms")).body.includes(key1));
 r = await F({ op: "report", kind: "thread", id: "nothere" }, sam.token); assert.equal(r.status, 404);
 r = await F({ op: "report", kind: "user", id: rid }, sam.token); assert.equal(r.status, 400);
-ok("three different people reporting a thread hides it everywhere; reporting twice counts once; your own post can't be reported");
+ok("three different people on their own connections reporting a thread hides it everywhere; reporting twice counts once; your own post can't be reported");
 
 // ---- the admin ----
 r = await F({ op: "mod", kind: "thread", id: rid, action: "unhide" }, riley.token); assert.equal(r.status, 403);
@@ -173,7 +176,7 @@ ok("the admin can hide, restore, pin, lock and delete; nobody else can, whatever
 r = await F({ op: "remove", kind: "thread", id: rid }, pat.token); assert.equal(r.status, 403);
 r = await GET("me", riley.token); assert.equal(r.body.admin, false); assert.ok(r.body.own.threads.includes(rid));
 r = await GET("me", admin.token); assert.equal(r.body.admin, true);
-r = await GET("me"); assert.deepEqual(r.body, { user: null, admin: false, own: { threads: [], posts: [] } });
+r = await GET("me"); assert.deepEqual(r.body, { user: null, admin: false, own: { threads: [], posts: [] }, profile: "" });
 r = await F({ op: "remove", kind: "thread", id: rid }, riley.token); assert.equal(r.status, 200);
 assert.equal((await PAGE("forumthread", { key: key1 })).status, 404); assert.equal(psql(`select count(*) from forum_threads where id = '${rid}'`), "1");
 ok("people can remove their own posts (hidden, not erased) and only their own");
@@ -192,6 +195,15 @@ ok("category pages paginate (later pages are noindex), and the sitemap and llms.
 assert.match((await PAGE("forum")).body, /<a href="\/forum">Forum<\/a>/);
 assert.equal(psql("select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relname like 'forum_%' and c.relkind = 'r' and c.relrowsecurity"), "4");
 ok("every forum table has row-level security");
+
+// ---- the home page's newest threads ----
+{
+  psql("update forum_threads set hidden = true where id = (select id from forum_threads where not hidden order by last_at desc limit 1)");
+  const top = psql("select title from forum_threads where not hidden order by last_at desc limit 2").split("\n").filter(Boolean), r = await GET("latest");
+  assert.equal(r.status, 200); assert.deepEqual(r.body.threads.map((t) => t.title), top);
+  assert.ok(r.body.threads.every((t) => t.url.startsWith("/forum/t/") && !("author" in t) && t.comments >= 1 && t.lastAt > 0) && Array.isArray(r.body.pins));
+  ok("anyone can read the newest threads for the home page, and a hidden one isn't among them");
+}
 
 // ---- an address can't post forever ----
 unthrottle(); psql("delete from attempts");

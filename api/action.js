@@ -1,5 +1,5 @@
 // POST /api/action { club, type, data }: every change a signed-in member makes.
-import { route, readBody, str, HttpError } from "../lib/http.js";
+import { route, readBody, str, clientIp, HttpError } from "../lib/http.js";
 import { q, ensureSchema } from "../lib/db.js";
 import { requireMember, newId, limit } from "../lib/auth.js";
 import { clubInput, tripInput } from "../lib/clubs.js";
@@ -10,6 +10,7 @@ export default route(["POST"], async (req) => {
   await ensureSchema();
   const b = readBody(req);
   const clubId = str(b.club, 80);
+  await limit(`action-ip:${clientIp(req)}`, 600, 60 * 60e3, "That's a lot of changes from this connection in an hour. Try again later.");
   const me = await requireMember(req, clubId);
   const owner = me.role === "owner";
   const p = b.data && typeof b.data === "object" && !Array.isArray(b.data) ? b.data : {};
