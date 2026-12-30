@@ -173,7 +173,7 @@ ok("the admin can hide, restore, pin, lock and delete; nobody else can, whatever
 r = await F({ op: "remove", kind: "thread", id: rid }, pat.token); assert.equal(r.status, 403);
 r = await GET("me", riley.token); assert.equal(r.body.admin, false); assert.ok(r.body.own.threads.includes(rid));
 r = await GET("me", admin.token); assert.equal(r.body.admin, true);
-r = await GET("me"); assert.deepEqual(r.body, { user: null, admin: false, own: { threads: [], posts: [] } });
+r = await GET("me"); assert.deepEqual(r.body, { user: null, admin: false, own: { threads: [], posts: [] }, profile: "" });
 r = await F({ op: "remove", kind: "thread", id: rid }, riley.token); assert.equal(r.status, 200);
 assert.equal((await PAGE("forumthread", { key: key1 })).status, 404); assert.equal(psql(`select count(*) from forum_threads where id = '${rid}'`), "1");
 ok("people can remove their own posts (hidden, not erased) and only their own");
