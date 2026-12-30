@@ -39,7 +39,7 @@ const E = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(
 const SITE = (process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? "https://" + process.env.VERCEL_PROJECT_PRODUCTION_URL : "https://angler-club.vercel.app")).replace(/\/+$/, "");
 const homeLd = { "@context": "https://schema.org", "@graph": [orgLd(SITE), siteLd(SITE),
   { "@type": "WebApplication", "@id": SITE + "/#app", name: BRAND, url: SITE + "/", description: HOME_DESC, applicationCategory: "SportsApplication", operatingSystem: "Any (web browser)",
-    featureList: [...PRODUCTS.map((p) => p.name), "Trip calendars for fishing and hunting clubs", "Trout stocking schedule map", "Trout species life list", "Public Tennessee dove field map"], publisher: { "@id": SITE + "/#org" } }] };
+    featureList: [...PRODUCTS.map((p) => p.name), "Trip calendars for fishing and hunting clubs", "Trout stocking schedule map", "Trout species life list", "Public Tennessee dove field map", "Fishing forum", "Fly Board: catch photos, gear for sale and events"], publisher: { "@id": SITE + "/#org" } }] };
 const seoHeadFor = (path, title, desc, data) => `<meta name="description" content="${E(desc)}">
 <link rel="canonical" href="${E(SITE + path)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
