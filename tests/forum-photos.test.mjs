@@ -25,7 +25,7 @@ let n = 0; const ok = (s) => console.log("ok", ++n, s);
 const ann = (await call(auth, { method: "POST", body: { type: "guest", name: "Ann" } })).body, admin = (await call(auth, { method: "POST", body: { type: "google", credential: G.mint({ sub: "a", email: "admin@example.com", name: "Ed" }) } })).body;
 const jpg = readFileSync(new URL("fixtures/tiny.jpg", import.meta.url)).toString("base64"), T = { op: "thread", category: "salt", title: "First redfish on the fly", body: "" };
 assert.equal((await F({ ...T, photos: [jpg] })).status, 401);
-for (const photos of [[], ["bm90IGEganBlZw=="], Array(5).fill(jpg), "x"]) assert.ok((await F({ ...T, photos }, ann.token)).status >= 400); assert.equal(asked, 0); assert.equal(psql("select count(*) from forum_threads"), "0");
+for (const photos of [["bm90IGEganBlZw=="], Array(5).fill(jpg), "x"]) assert.ok((await F({ ...T, photos }, ann.token)).status >= 400); assert.equal(asked, 0); assert.equal(psql("select count(*) from forum_threads"), "0");
 ok("photos need a name, must be JPEGs, and stop at four; a refused post saves nothing");
 let r = await F({ ...T, photos: [jpg, jpg] }, ann.token); assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.held, 0); assert.equal(asked, 2);
 const url = r.body.url, tid = url.split("-").pop(); let h = await view(url), live = ids(h); assert.equal(live.length, 2); assert.ok(h.includes(`og:image" content="https://test.example/forum/photo/${live[0]}.jpg`) && /alt="Photo 1 posted by Ann"/.test(h));

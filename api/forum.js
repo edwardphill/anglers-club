@@ -2,7 +2,7 @@
 //   GET  /api/forum?op=me                        what the caller may do (admin buttons, which posts are theirs)
 //   GET  /api/forum?op=latest                    the two threads last posted in, the newest Fly Board photo and the newest thing for sale, for the home page (open to everyone)
 //   GET  /api/forum?op=reported                  admin: hidden and reported posts
-//   POST /api/forum { op: "thread", category, title, body, photos, website }     photos: up to four JPEGs, base64
+//   POST /api/forum { op: "thread", category, title, body, photos, website }     body may be empty; photos: up to four JPEGs, base64
 //   POST /api/forum { op: "reply", thread, body, photos, website }               with a photo, the words are optional
 //   POST /api/forum { op: "report", kind, id, reason }
 //   POST /api/forum { op: "remove", kind, id }   the author hides their own post (an admin may too)
@@ -64,7 +64,7 @@ const forumApi = route(["GET", "POST"], async (req, res) => {
     // New names are free, so the address is limited too.
     await limit(`forum-ip:${op}:${clientIp(req)}`, op === "thread" ? 10 : 80, 24 * 3600e3, "That's a lot of posts from this connection today. Try again tomorrow.");
     if (op === "thread") {
-      const photos = photosInput(b), t = await createThread(user, threadInput(b, photos.length), () => screen(user, photos));
+      const photos = photosInput(b), t = await createThread(user, threadInput(b), () => screen(user, photos));
       return { ok: true, url: threadPath(t), held: await savePhotos(user, "thread", t.id, t.photos) };
     }
     const id = str(b.thread, 40);

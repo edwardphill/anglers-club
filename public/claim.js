@@ -8,12 +8,14 @@
   async function open(listing, kind, page) {
     if (!(await window.FlyAuth.ask(`Sign in with Google to ask for ${listing}. You'll run its page with this account.`, true))) return;
     flyTrack("form_open", { form: "claim_" + kind });
-    const d = el("dialog", null, { className: "ad-d" }), f = el("form"), t = el("h2", listing, { id: "cl-t" });
+    const d = el("dialog", null, { className: "ad-d" }), f = el("form"), t = el("h2", listing, { id: "cl-t", tabIndex: -1, autofocus: true });   // so the keyboard waits until it is needed
     d.setAttribute("aria-labelledby", "cl-t");
     const field = (label, name, props) => { const l = el("label", label), i = el("input", null, { name, required: true, ...props }); l.append(i); f.append(l); return i; };
     f.append(t, el("p", "Tell us who you are. We'll check, then you can edit the page and answer messages. Only the person who runs this site sees this."));
     field("Your name", "name", { maxLength: 80, autocomplete: "name", value: window.FlyAuth.known() });
-    field("Your role", "role", { maxLength: 60, placeholder: kind === "guide" ? "Guide, owner" : "Owner, manager" });
+    const roles = el("fieldset", null, { className: "ad-c" }); roles.append(el("legend", "Your role"));
+    (kind === "guide" ? ["Guide", "Owner", "Manager"] : ["Owner", "Manager", "Staff"]).forEach((r) => { const l = el("label"); l.append(el("input", null, { type: "radio", name: "role", value: r, required: true }), el("span", r)); roles.append(l); });
+    f.append(roles);
     field("Phone number", "phone", { type: "tel", maxLength: 40, autocomplete: "tel" });
     const err = el("p", "", { className: "ad-e" }); err.setAttribute("role", "alert");
     const row = el("div", null, { className: "ad-r" }), ok = el("button", "Send", { type: "submit", className: "cta" });

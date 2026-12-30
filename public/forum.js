@@ -77,8 +77,8 @@
   var ask = new URLSearchParams(location.search);
   function form(kind, mount) {
     var msg = el("div", { "class": "fx-msg", role: "status" });
-    var body = el("textarea", { rows: kind === "thread" ? "7" : "4", maxlength: kind === "thread" ? "6000" : "4000", required: "" });
-    var name = el("input", { type: "text", maxlength: "30", autocomplete: "nickname", placeholder: "Your name" });
+    var body = el("textarea", { rows: "4", maxlength: kind === "thread" ? "6000" : "4000", required: "" });
+    var name = el("input", { type: "text", maxlength: "30", autocomplete: "given-name", placeholder: "Your name" });
     var trap = el("input", { type: "text", name: "website", tabindex: "-1", autocomplete: "off", "aria-hidden": "true" });
     var btn = el("button", { type: "submit", "class": "cta", text: kind === "thread" ? "Post thread" : "Post reply" });
     var parts = [], pics = photos(msg);
@@ -88,12 +88,18 @@
       cat.appendChild(el("option", { value: "", text: "Choose a category" }));
       var list = []; try { list = JSON.parse(mount.getAttribute("data-cats") || "[]"); } catch (e) {}
       list.forEach(function (c) { var o = el("option", { value: c[0], text: c[1] }); if (c[0] === (ask.get("cat") || mount.getAttribute("data-cat"))) o.selected = true; cat.appendChild(o); });
-      title = el("input", { type: "text", maxlength: "120", required: "", placeholder: "What's your question or topic?" });
+      title = el("input", { type: "text", maxlength: "120", required: "", placeholder: "e.g. What's working on the Hiwassee?" });
       title.value = (ask.get("title") || "").slice(0, 120);
-      parts.push(field("Category", cat), field("Title", title));
+      // One tap instead of a menu: the category buttons set the menu behind them.
+      var cats = el("fieldset", { "class": "fx-cats" }, [el("legend", { text: "Where does it go?" })]);
+      var mark = function () { [].forEach.call(cats.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(b.value === cat.value)); }); };
+      list.forEach(function (c) { var b = el("button", { type: "button", value: c[0], text: c[1] }); b.onclick = function () { cat.value = c[0]; mark(); }; cats.appendChild(b); });
+      mark();
+      parts.push(field("Your question or topic", title), cats);
     }
-    parts.push(field(kind === "thread" ? "Your post" : "Your reply", body), pics.node);
-    pics.changed = function (n) { body.required = !n; };
+    if (kind === "thread") body.required = false;
+    parts.push(field(kind === "thread" ? "Details (optional)" : "Your reply", body), pics.node);
+    pics.changed = function (n) { body.required = kind !== "thread" && !n; };
     var nameRow = field("Your name", name);
     parts.push(nameRow); nameRow.hidden = !!auth(); A.on(function (a) { nameRow.hidden = !!a; });
     parts.push(el("div", { "class": "hp", "aria-hidden": "true" }, [field("Leave this empty", trap)]), msg, btn);
@@ -103,6 +109,7 @@
       ev.preventDefault();
       msg.textContent = "";
       if (pics.busy()) { msg.textContent = "Your photos are still getting ready. Try again in a moment."; return; }
+      if (kind === "thread" && !cat.value) { msg.textContent = "Tap where it goes."; cats.scrollIntoView({ block: "center" }); return; }
       btn.disabled = true; var label = btn.textContent; btn.textContent = "Posting…";
       var ready = auth() ? Promise.resolve() : (name.value.trim() ? enter(name.value) : Promise.reject(new Error("Add your name first.")));
       ready.then(function () {
@@ -214,7 +221,7 @@
     renderWho();
     [].forEach.call(document.querySelectorAll("[data-fx]"), function (m) { m.textContent = ""; form(m.getAttribute("data-fx"), m); });
     var fresh = document.querySelector("details.fx-new");
-    if (fresh && ask.get("new")) fresh.open = true;
+    if (fresh && ask.get("new")) { fresh.open = true; setTimeout(function () { fresh.scrollIntoView({ block: "start" }); }, 0); }   // straight to the form, past the header and the members
     actions(); people();
     function mine() { renderWho(); if (auth()) call("/api/forum?op=me", "GET").then(function (j) { me = j; reveal(); }).catch(function () {}); }
     A.on(mine); A.ready.then(mine);

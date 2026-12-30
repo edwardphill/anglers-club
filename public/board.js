@@ -64,7 +64,7 @@
   function build() {
     dlg = document.createElement("dialog"); dlg.className = "fb"; dlg.setAttribute("aria-label", "Pin a photo");
     dlg.innerHTML = '<form class="fb-form" novalidate><div class="fb-in"><div class="print"><span class="tack" style="--pin:#C8322B"></span><div class="fb-wait">Getting your photo ready…</div><img id="fb-img" alt="Your photo" hidden>' +
-      '<div class="fb-w h0">' + line("name", "Name", 'maxlength="30" autocomplete="nickname" autocapitalize="words" enterkeyhint="next"') +
+      '<div class="fb-w h0">' + line("name", "Name", 'maxlength="30" autocomplete="given-name" autocapitalize="words" enterkeyhint="next"') +
       '<div class="pair">' + line("fish", "Fish", 'maxlength="40" list="fb-fish" autocomplete="off" enterkeyhint="next"') + '<label><input name="inches" inputmode="decimal" maxlength="5" aria-label="Length in inches" enterkeyhint="next"><span>inches</span></label></div>' +
       '<div class="fb-chips" role="group" aria-label="Common fish">' + FISH.map(function (x) { return '<button type="button" aria-pressed="false">' + x + "</button>"; }).join("") + "</div>" +
       line("river", "Water", 'maxlength="50" list="fb-rivers" autocomplete="off" autocapitalize="words" enterkeyhint="next"') +

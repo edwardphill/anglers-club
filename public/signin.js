@@ -53,7 +53,7 @@
     if (!isG && gcid) { var g = el("div", null, "si-g"); box.appendChild(g); google(g); }
     if (isG) { var pb = el("button", "Your photo and profile", "cta"); pb.type = "button"; pb.onclick = function () { dlg.close(); profile().then(function (P) { return P.edit("account"); }).catch(function (e) { window.alert(e.message); }); }; box.appendChild(pb); }
     var f = el("form"), l = el("label", isG || mem ? "Name on your posts" : gcid ? "Or use just a name, on this device" : "Your name"), i = el("input"), b = el("button", "Save name", "cta" + (gcid || isG ? " ghost" : "")), x = el("button", mem || onlyG ? "Close" : "Not now", "si-x");
-    i.maxLength = 30; i.autocomplete = "nickname"; i.value = known(); l.appendChild(i); b.type = "submit"; x.type = "button"; x.onclick = function () { dlg.close(); };
+    i.maxLength = 30; i.autocomplete = "given-name"; i.enterKeyHint = "done"; i.value = known(); l.appendChild(i); b.type = "submit"; x.type = "button"; x.onclick = function () { dlg.close(); };
     f.appendChild(l); f.appendChild(b); if (!onlyG) box.appendChild(f); var err = el("p", "", "si-err"); err.setAttribute("role", "status"); box.appendChild(err);
     f.onsubmit = function (ev) {
       ev.preventDefault(); var n = i.value.trim(); if (!n) { $err("Enter a name."); return; } b.disabled = true;
@@ -77,6 +77,9 @@
       document.head.appendChild(s);
     });
   }
+  // On a phone the menu is one row that slides; it opens with this page's name in view.
+  var menu = document.querySelector("header.site nav"), here = menu && menu.querySelector('[aria-current="page"]');
+  if (here && menu.scrollWidth > menu.clientWidth) menu.scrollLeft = here.offsetLeft - menu.offsetLeft - 18;
   var btn = document.getElementById("fly-me");
   function header() { if (btn) { btn.hidden = false; btn.textContent = known() || (mem ? "Your account" : "Join or sign in"); btn.setAttribute("aria-label", mem ? "Your account" : "Join or sign in"); } }
   if (btn) btn.onclick = function () { ready.then(function () { open(); }); };

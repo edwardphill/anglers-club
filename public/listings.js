@@ -32,7 +32,8 @@
       field("Name", "name", { required: true, maxLength: 80 }); if (k === "shop") field("Street address (optional)", "address");
       field("Town", "city", { required: true });
       const l = el("label", "State"), s = el("select", null, { name: "state" }); [["TN", "Tennessee"], ["NC", "North Carolina"], ["GA", "Georgia"]].forEach(([v, t]) => s.append(el("option", t, { value: v }))); l.append(s); f.append(l);
-      f.append(el("p", "Add a phone number, a website, or both. An Instagram link works.")); field("Phone", "phone", { type: "tel" }); field("Website", "website", { inputMode: "url", autocapitalize: "none" });
+      const st = document.querySelector(".of-st [aria-pressed=true]"); if (st && st.dataset.st) s.value = st.dataset.st;   // the state they are looking at
+      f.append(el("p", "Add a phone number, a website, or both. An Instagram link works.")); field("Phone", "phone", { type: "tel", autocomplete: "off" }); field("Website", "website", { inputMode: "url", autocapitalize: "none" });
       if (k === "guide") field("Where they guide (optional)", "waters");
     }
     const err = el("p", "", { className: "ad-e" }); err.setAttribute("role", "alert");
