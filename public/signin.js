@@ -3,6 +3,7 @@
 //   get()          { token, user } or null         ready        resolves when the saved session has been checked
 //   ask(why, g)    opens the dialog if nobody is signed in (g: with Google); resolves true once someone is
 //   google(box)    draws Google's button in box    on(fn)       runs fn(get()) after every change
+//   profile()      loads public/profile.js: the profile form and cards
 //   post(body)     POST /api/auth                  set(auth)    saves or clears the session
 (function () {
   "use strict";
@@ -50,7 +51,8 @@
     dlg.textContent = ""; dlg.appendChild(box); box.appendChild(t);
     box.appendChild(el("p", why || (isG ? "Signed in with Google. What you save follows you to any device." : mem ? "You're " + (known() || "using this device without a name") + ", on this device only. Sign in with Google and everything you've saved comes with you." : "One sign-in for the whole site. What you save follows you to any device."), "muted"));
     if (!isG && gcid) { var g = el("div", null, "si-g"); box.appendChild(g); google(g); }
-    var f = el("form"), l = el("label", isG || mem ? "Name on your posts" : gcid ? "Or use just a name, on this device" : "Your name"), i = el("input"), b = el("button", "Save name", "cta" + (gcid && !isG ? " ghost" : "")), x = el("button", mem || onlyG ? "Close" : "Not now", "si-x");
+    if (isG) { var pb = el("button", "Your photo and profile", "cta"); pb.type = "button"; pb.onclick = function () { dlg.close(); profile().then(function (P) { return P.edit("account"); }).catch(function (e) { window.alert(e.message); }); }; box.appendChild(pb); }
+    var f = el("form"), l = el("label", isG || mem ? "Name on your posts" : gcid ? "Or use just a name, on this device" : "Your name"), i = el("input"), b = el("button", "Save name", "cta" + (gcid || isG ? " ghost" : "")), x = el("button", mem || onlyG ? "Close" : "Not now", "si-x");
     i.maxLength = 30; i.autocomplete = "nickname"; i.value = known(); l.appendChild(i); b.type = "submit"; x.type = "button"; x.onclick = function () { dlg.close(); };
     f.appendChild(l); f.appendChild(b); if (!onlyG) box.appendChild(f); var err = el("p", "", "si-err"); err.setAttribute("role", "status"); box.appendChild(err);
     f.onsubmit = function (ev) {
@@ -66,6 +68,15 @@
   }
   function ask(why, g) { return ready.then(function () { if (mem && (!g || (mem.user && mem.user.google))) return true; return new Promise(function (r) { waiting = r; open(why, g && !!gcid); }); }); }
 
+  // The profile form and cards (public/profile.js), fetched the first time someone wants them.
+  var pf;
+  function profile() {
+    return pf = pf || new Promise(function (ok, no) {
+      var s = document.createElement("script"); s.src = "/profile.js";
+      s.onload = function () { ok(window.FlyProfile); }; s.onerror = function () { pf = null; s.remove(); no(new Error("That didn't load. Check your connection and try again.")); };
+      document.head.appendChild(s);
+    });
+  }
   var btn = document.getElementById("fly-me");
   function header() { if (btn) { btn.hidden = false; btn.textContent = known() || (mem ? "Your account" : "Join or sign in"); btn.setAttribute("aria-label", mem ? "Your account" : "Join or sign in"); } }
   if (btn) btn.onclick = function () { ready.then(function () { open(); }); };
@@ -77,5 +88,5 @@
     var nav = "claims" in j && document.querySelector("header.site nav"); if (nav) { var ad = el("a", "Admin"); ad.href = "/admin"; if (location.pathname === "/admin") ad.setAttribute("aria-current", "page"); nav.appendChild(document.createTextNode(" ")); nav.appendChild(ad); }   // the server sends claims only to the admin
     if (mem) { if (!j.user) set(null); else { mem.user = j.user; try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} header(); } }
   }).catch(function () {});
-  window.FlyAuth = { get: function () { return mem; }, set: set, post: post, enter: enter, ask: ask, google: google, known: known, ready: ready, hasGoogle: function () { return !!gcid; }, on: function (f) { subs.push(f); }, NONAME: NONAME };
+  window.FlyAuth = { get: function () { return mem; }, set: set, post: post, enter: enter, ask: ask, google: google, profile: profile, known: known, ready: ready, hasGoogle: function () { return !!gcid; }, on: function (f) { subs.push(f); }, NONAME: NONAME };
 })();
