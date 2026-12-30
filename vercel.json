@@ -6,6 +6,10 @@
   "redirects": [
     { "source": "/:path((?!api/).*)", "has": [{ "type": "host", "value": "(?:www\\.)?flyfisher\\.ai" }], "destination": "https://tvangler.com/:path", "permanent": true },
     { "source": "/fly-picker", "destination": "/picker", "permanent": true },
+    { "source": "/feed", "destination": "/feed.xml", "permanent": true },
+    { "source": "/feed/", "destination": "/feed.xml", "permanent": true },
+    { "source": "/favicon.png", "destination": "/apple-touch-icon.png", "permanent": true },
+    { "source": "/apple-touch-icon-precomposed.png", "destination": "/apple-touch-icon.png", "permanent": true },
     { "source": "/ai-fly-guide", "destination": "/trip-planner", "permanent": true },
     { "source": "/forum/c/:old(general|hunting|clubs)", "destination": "/forum", "permanent": false }
   ],
