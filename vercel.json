@@ -77,6 +77,13 @@
     { "source": "/sitemap.xml", "destination": "/api/page?kind=sitemap" },
     { "source": "/robots.txt", "destination": "/api/page?kind=robots" },
     { "source": "/llms.txt", "destination": "/api/page?kind=llms" },
+    { "source": "/mcp", "destination": "/api/page?kind=mcp" },
+    { "source": "/feed.xml", "destination": "/api/page?kind=feed" },
+    { "source": "/data/:file", "destination": "/api/page?kind=data&file=:file" },
+    { "source": "/.well-known/mcp", "destination": "/api/page?kind=wellknown&file=mcp" },
+    { "source": "/.well-known/mcp.json", "destination": "/api/page?kind=wellknown&file=mcp" },
+    { "source": "/.well-known/mcp/server-card.json", "destination": "/api/page?kind=wellknown&file=server-card" },
+    { "source": "/.well-known/api-catalog", "destination": "/api/page?kind=wellknown&file=api-catalog" },
     { "source": "/photos/:id", "destination": "/api/shops?photo=:id" }
   ],
   "functions": {

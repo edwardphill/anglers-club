@@ -85,6 +85,12 @@ The home page has a 1970s public-works look: the skyline of Mount Le Conte in fl
 - `public/og.png` (share image) and `public/apple-touch-icon.png` come from `node scripts/make-brand-images.mjs`.
 - After deploying, submit `/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
 
+### For AI assistants, and open data
+- **MCP server** at `/mcp` (`lib/mcp.js`): 13 read-only tools covering everything public on the site, for Claude, ChatGPT and others to call. No sign-in, no cost per call (it never calls a model). It answers the 2026-07-28 protocol and the older ones that start with `initialize`. A person who opens `/mcp` in a browser gets a page on how to add it. Club calendars are private and are not in it. When a public tool is added to the site, add it here too.
+- `lib/facts.js` answers the questions (stocking near a place, flies for a river, closest shops) and `lib/areas.js` says which counties and rivers make up the Cumberland Plateau, the Smokies and so on, with the rules shown for each and where they came from.
+- **Open data** (`lib/opendata.js`): `/data/trout-stocking.json`, `/data/trout-stocking.csv`, `/data/river-hatches.json`, marked up as datasets on the stocking pages. `/feed.xml` is an Atom feed.
+- **Discovery files**: `/.well-known/mcp`, `/.well-known/mcp/server-card.json` and `/.well-known/api-catalog`. `llms.txt` lists all of it.
+
 ## Analytics
 
 Google Analytics (GA4) loads on every page from `public/analytics.js`, built from `src/analytics.js`. Set `GA_MEASUREMENT_ID` (`G-...`) in Vercel for Production and redeploy; without it, and on previews, nothing is loaded or sent. Every event carries `site` (`flyfisher` or `river_watch`), and every visitor has the user property `signed_in` (`guest`, `name` or `google`). Add an event with `flyTrack(name, params)`; avoid the parameter names `source` and `value`, which Analytics reads as traffic source and revenue. Don't send names, emails, club IDs, typed text or locations, and don't use a button's own words as a label, since they can hold a person's name. The Content-Security-Policy in `vercel.json` has to allow Google's addresses.

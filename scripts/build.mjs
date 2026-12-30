@@ -42,6 +42,7 @@ const homeLd = { "@context": "https://schema.org", "@graph": [orgLd(SITE), siteL
 const seoHeadFor = (path, title, desc, data) => `<meta name="description" content="${E(desc)}">
 <link rel="canonical" href="${E(SITE + path)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="alternate" type="application/atom+xml" title="${E(BRAND)}" href="/feed.xml">${path === "/" ? '<link rel="service-doc" href="/mcp">' : path === "/stocking" ? '<link rel="alternate" type="application/json" href="/data/trout-stocking.json"><link rel="alternate" type="text/csv" href="/data/trout-stocking.csv">' : ""}
 <meta property="og:type" content="website"><meta property="og:site_name" content="${E(BRAND)}"><meta property="og:locale" content="en_US"><meta property="og:title" content="${E(title)}"><meta property="og:description" content="${E(desc)}"><meta property="og:url" content="${E(SITE + path)}">
 <meta property="og:image" content="${E(SITE)}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${E(BRAND)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${E(title)}"><meta name="twitter:description" content="${E(desc)}">

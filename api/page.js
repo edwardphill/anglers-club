@@ -6,6 +6,7 @@
 //   /forum  /forum/c/<category>  /forum/t/<slug>-<id>   (the forum; posting is api/forum.js)
 //   /fly-picker  /trip-planner  /for-shops  /rivers  /rivers/south-holston  /shops  /shops/<slug>  /guides  /guides/<slug>  /dove-fields  /dove-fields/<slug>  /sitemap.xml  /robots.txt  /llms.txt
 //   /stocking/tennessee  /stocking/north-carolina  /stocking/georgia   (lib/stocking-pages.js; the map is the app, at /stocking)
+//   /mcp   (the MCP server, lib/mcp.js)  /data/<file>  /feed.xml  /.well-known/...   (lib/opendata.js)
 //   /photos/<id>.jpg is api/shops.js. The dove fields come from data/dove-fields.json, so those pages need no database.
 import { createRequire } from "node:module";
 import { q, ensureSchema } from "../lib/db.js";
@@ -28,6 +29,8 @@ import { edition, riverWatchPage } from "../lib/riverwatch.js";
 import { aboutPage } from "../lib/about.js";
 import { adminPage } from "../lib/admin.js";
 import { masterPage } from "../lib/master.js";
+import { mcp } from "../lib/mcp.js";
+import { mcpPage, stockingJson, stockingCsv, hatchJson, feed, wellKnown } from "../lib/opendata.js";
 import { forumIndex, forumCategory, forumThread, catOf, categoryCounts, listThreads, getThread, recentThreads, idFromKey, threadPath } from "../lib/forum.js";
 
 const baseUrl = siteBase;
@@ -85,6 +88,18 @@ async function build(req) {
   if (kind === "dovefield") {
     const f = doveField(str(req.query.slug, 80));
     return f ? html(doveFieldPage({ base, field: f })) : notFound("That dove field");
+  }
+
+  if (kind === "wellknown") {
+    const doc = wellKnown(str(req.query.file, 20), base);
+    return doc ? { status: 200, type: str(req.query.file, 20) === "api-catalog" ? "application/linkset+json" : "application/json; charset=utf-8", cache: "public, s-maxage=3600", open: true, body: JSON.stringify(doc) } : notFound("That");
+  }
+  if (kind === "data") {
+    const file = str(req.query.file, 40), type = { "trout-stocking.json": "application/json", "river-hatches.json": "application/json", "trout-stocking.csv": "text/csv" }[file];
+    if (!type) return notFound("That file");
+    // Without Georgia's saved reports the files still hold the rest.
+    const events = file.startsWith("trout") ? await readEvents().then((r) => r.events).catch((e) => { console.error(e); return []; }) : [];
+    return { status: 200, type: type + "; charset=utf-8", cache: "public, s-maxage=3600", open: true, body: { "trout-stocking.json": stockingJson, "trout-stocking.csv": stockingCsv, "river-hatches.json": hatchJson }[file]({ base, events, now }) };
   }
 
   if (kind === "stocking") {
@@ -167,6 +182,10 @@ async function build(req) {
     const dates = await q(`select r.river, max(r.reported_on) as d ${FROM} where r.status = 'live' and s.status = 'active' group by r.river`);
     return { status: 200, type: "application/xml; charset=utf-8", cache: "public, s-maxage=3600", body: sitemap({ base, shops, guides: await guidesWhere(), threads: await recentThreads(1000), pins: await recentPins(1000), riverDates: Object.fromEntries(dates.map((r) => [r.river, r.d])) }) };
   }
+  if (kind === "feed") {
+    const rows = await q(`select ${REPORT_COLS} ${FROM} where r.status = 'live' and s.status = 'active' order by r.reported_on desc, r.at desc limit 20`);
+    return { status: 200, type: "application/atom+xml; charset=utf-8", cache: "public, s-maxage=900", open: true, body: feed({ base, reports: rows.map(reportOut), threads: await recentThreads(20), events: (await readEvents()).events.slice(0, 200), now }) };
+  }
   if (kind === "llms") {
     const shops = await activeShops();
     const latest = await latestByRiver(now);
@@ -176,6 +195,7 @@ async function build(req) {
 }
 
 export default async function (req, res) {
+  if (req.query && req.query.kind === "mcp") return mcp(req, res, () => mcpPage({ base: baseUrl(req) }));
   let out;
   try {
     if (req.method !== "GET" && req.method !== "HEAD") out = { status: 405, type: "text/plain; charset=utf-8", cache: "no-store", body: "Method not allowed" };
@@ -189,6 +209,7 @@ export default async function (req, res) {
   res.setHeader("Cache-Control", out.cache);
   if (out.location) res.setHeader("Location", out.location);
   if (out.cookie) res.setHeader("Set-Cookie", out.cookie);
+  if (out.open) res.setHeader("Access-Control-Allow-Origin", "*");
   if (out.robots) res.setHeader("X-Robots-Tag", out.robots);
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.end(req.method === "HEAD" ? undefined : out.body);
