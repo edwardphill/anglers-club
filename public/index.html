@@ -381,6 +381,9 @@ details.adv[open]>div{display:grid;gap:12px;margin-top:12px}
 .tm-save-r{display:grid;gap:8px;min-width:0}
 .tm-save h2{margin:0;font:400 1.55rem/1.08 "Anton TV",Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#F4E8D0}
 .tm-save p{margin:0;font-size:.92rem;line-height:1.35;color:#F4E8D0}
+.sp-share{display:grid;gap:10px;background:#A8321F;border-radius:12px;padding:14px}.sp-share b{font:400 1.45rem/1.1 "Anton TV",Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#F4E8D0}.sp-share .tm-share button:first-child{flex-grow:2;max-width:none}
+#sp-share:empty{display:none}
+.sp-share button:focus-visible{outline:3px solid #EBC07A;outline-offset:2px}
 .tm-share{display:flex;gap:8px}
 .tm-share button{flex:1 1 0;max-width:140px;min-height:44px;padding:0 6px;border:0;border-radius:8px;background:#F4E8D0;color:#0A2A20;font:600 1rem/1 inherit;font-family:inherit;cursor:pointer}
 .tm-share button:hover{background:#EBC07A}
@@ -3497,6 +3500,7 @@ function speciesSheetMarkup(id) {
   return sheetTop("Checklist no. " + x.n) + `<div class="sh-scroll">
     <div id="sp-hero"></div>
     <div id="sp-head" style="display:grid;gap:6px"></div>
+    <div id="sp-share"></div>
     <div id="sp-catches"></div>
     <details class="sp-more"><summary>About this fish</summary><div id="sp-facts" style="display:grid;gap:14px"></div></details>
   </div>
@@ -3513,6 +3517,9 @@ function updateSpeciesSheet() {
   if (!own) showPhoto(x);
   const flag = isForm(x) ? `<span class="tm-flag form">Form</span>` : isOptional(x) ? `<span class="tm-flag optional">Optional</span>` : "";
   setHTML(head, `<h2 class="tv-title">${esc(x.name)} ${flag}</h2><p class="tv-when">${esc(x.sci)} · ${esc(x.range)}</p>`);
+  // A species just added to the list: the moment to show the card off. It stays until the sheet closes.
+  const all = SP.filter(counts);
+  setHTML($("#sp-share"), got && TM.fresh === id ? `<div class="sp-share"><b>That's ${all.filter((s) => catchIdx().has(s.id)).length} of ${all.length} trout species</b><div class="tm-share"><button type="button" data-act="tm-share" data-size="post">Share your card</button><button type="button" data-act="tm-share" data-size="story">Story</button></div></div>` : "");
   const go = $("#lg-go"); if (go && !TM.busy) go.textContent = got ? "Log another" : "I caught one";
   // The open form isn't redrawn while someone types in it: its markup only changes when the saved fish does.
   setHTML($("#sp-catches"), got ? `<ul class="tm-catches">${list.map(catchRow).join("")}</ul>` : "");
@@ -3555,7 +3562,7 @@ async function logFish(extra) {
   flyTrack("catch_logged", { species: x.name, origin: "trout_map", photo: extra && extra.photo ? "yes" : "no" });
   toast(first && counts(x) ? `${x.name} is on your life list` : "Logged");
   if (!S.sheet || S.sheet.sp !== id) return;
-  TM.edit = out.id; updateSpeciesSheet();
+  TM.edit = out.id; if (first && counts(x)) TM.fresh = id; updateSpeciesSheet();
   const f = $("#catch-form"); if (f) f.scrollIntoView({ block: "center" });
 }
 async function submitCatch(f) {
@@ -3989,7 +3996,7 @@ async function shareCard(kind, preview) {
   const keyH = story ? 60 : 50;
   // most recent catches, with photos
   const recent = [...idx.entries()].map(([id, list]) => ({ x: SPM.get(id), when: firstCaught(list) || "" })).filter((r) => r.x)
-    .sort((a, b) => (b.when > a.when ? 1 : b.when < a.when ? -1 : 0)).slice(0, 3);
+    .sort((a, b) => (b.x.id === TM.fresh) - (a.x.id === TM.fresh) || (b.when > a.when ? 1 : b.when < a.when ? -1 : 0)).slice(0, 3);   // the fish just logged leads, dated or not
   const gap = 20, pw = (W - M * 2 - gap * 2) / 3, ph = story ? 210 : 156, rowH = recent.length ? ph + (story ? 180 : 140) : 0;
   // the chart, edge to edge, zoomed to where the catches are
   const mapH = H - strip - ridgeH - rowH - keyH - y + (recent.length ? 0 : Math.round(ridgeH * 0.1));
@@ -4669,7 +4676,7 @@ function openSheet(mode, data = {}) {
   else if (mode === "club") body.innerHTML = clubSheetMarkup();
   else if (mode === "new") body.innerHTML = newClubMarkup();
   else if (mode === "created") body.innerHTML = createdMarkup(data);
-  else if (mode === "species") { TM.edit = ""; body.innerHTML = speciesSheetMarkup(data.sp); }
+  else if (mode === "species") { TM.edit = TM.fresh = ""; body.innerHTML = speciesSheetMarkup(data.sp); }
   else if (mode === "log") { body.innerHTML = logSheetMarkup(); renderLogList(); }
   else if (mode === "invite") body.innerHTML = inviteSheetMarkup();
   if (!dlg().open) { try { dlg().showModal(); } catch (e) { dlg().setAttribute("open", ""); } }
