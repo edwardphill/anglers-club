@@ -26,7 +26,7 @@
     timer = setTimeout(hello, EVERY);
     last = Date.now();
     fetch("/api/live", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: id() }) })
-      .then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { show(d); })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { show(d); if (d.n) window.dispatchEvent(new CustomEvent("fly-live", { detail: d.n })); })
       .catch(function () {});
   }
   document.addEventListener("visibilitychange", function () {

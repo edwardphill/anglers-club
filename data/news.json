@@ -1,5 +1,5 @@
 {
- "_about": "The news page (/news, lib/news.js). 'top' is the lead story and 'crossover' is fly fishing in national news, politics and essays, both picked by hand: [headline, address, source, day, or just the month if the day isn't known]. 'crossover' stories drop off after five weeks; the lead stays 60 days, then the newest wider story takes over. 'columns' is Edward's own section and always shows. 'feeds' are read about once an hour: [name, address, 'local' or '', words]; with words, only headlines containing one of them count, and river and fishing reports are always left out. A Google Alerts feed goes in the same list with 'press' in place of 'local', and joins the crossover section. 'stories' are regional picks and drop off after five weeks. Headlines an admin adds on the page are kept in the database (listings, kind news) and go on top. 'Shop and guide reports' lists only shops and guides that post at least monthly (checked Dec. 29, 2026); take one off when it goes quiet. A fourth item lists the rivers (Fly Picker ids) whose pages link to it.",
+ "_about": "The news page (/news, lib/news.js). 'top' is the lead story and 'crossover' is fly fishing in national news, politics and essays, both picked by hand: [headline, address, source, day, or just the month if the day isn't known]. 'crossover' stories drop off after five weeks; the lead stays 60 days, then the newest wider story takes over. 'columns' is Edward's own section and always shows. 'feeds' are read about once an hour: [name, address, 'local' or '', words]; with words, only headlines containing one of them count, and river and fishing reports are always left out. A Google Alerts feed goes in the same list with 'press' in place of 'local', and joins the crossover section. 'stories' are regional picks and drop off after five weeks. Headlines an admin adds on the page are kept in the database (listings, kind news) and go on top. 'Shop and guide reports' lists only shops and guides that post at least monthly (checked Dec. 29, 2026); take one off when it goes quiet. A fourth item lists the rivers (Fly Picker ids) whose pages link to it. 'festivals' and 'films' are the calendar: [name, address, first day, last day, town, place, hours, day we listed it]. Each comes off by itself the day after its last day. Only list a date the event itself has posted for that year and move 'events_checked' when they are looked over.",
  "top": [
   "Prestigious Traver Award nearly hijacked by AI",
   "https://www.hatchmag.com/articles/prestigious-traver-award-nearly-hijacked-ai/7716344",
@@ -31,6 +31,27 @@
    "Hatch Magazine",
    "2026-12-09"
   ]
+ ],
+ "events_checked": "2026-12-30",
+ "festivals": [
+  ["The Fly Fishing Show", "https://flyfishingshow.com/georgia/", "2027-01-09", "2027-01-10", "Athens, GA", "The Classic Center", "Sat. 9 to 5:30, Sun. 9 to 4:30", "2026-12-30"],
+  ["Tennessee Fly Fishing & Whiskey Festival", "https://tnflyfishingfestival.com/", "2027-01-15", "2027-01-16", "Lebanon, TN", "Farm Bureau Expo Center", "Fri. 9 to 6, Sat. 9 to 5", "2026-12-30"],
+  ["FLOW Fest Expo", "https://flowfestexpo.com/", "2027-03-13", "2027-03-14", "Asheville, NC", "Crowne Plaza Resort", "Sat. 9 to 6, Sun. 9 to 4", "2026-12-30"],
+  ["Blue Ridge Trout & Outdoor Adventures Festival", "https://blueridgetroutfest.com/", "2027-04-24", "2027-04-24", "Blue Ridge, GA", "downtown", "Sat. 10 to 6", "2026-12-30"],
+  ["Maggie Valley Fly Fishing & Outdoor Festival", "https://maggievalleyflyfishingfestival.com/", "2027-05-28", "2027-05-29", "Maggie Valley, NC", "Festival Grounds", "Fri. noon to 6, Sat. 9 to 5", "2026-12-30"]
+ ],
+ "films": [
+  ["Fly Fishing Film Tour", "https://flyfilmtour.com/schedule/2027-usa-schedule/", "2027-02-11", "2027-02-11", "Wilmington, NC", "Bowstring Burgers & Brewyard", "5:30", "2026-12-30"],
+  ["Fly Fishing Film Tour", "https://flyfilmtour.com/schedule/2027-usa-schedule/", "2027-02-20", "2027-02-20", "High Point, NC", "Elks Lodge", "5:00", "2026-12-30"],
+  ["Fly Fishing Film Tour", "https://flyfilmtour.com/schedule/2027-usa-schedule/", "2027-02-25", "2027-02-25", "Raleigh, NC", "The Rialto", "5:30", "2026-12-30"],
+  ["Fly Fishing Film Tour", "https://flyfilmtour.com/schedule/2027-usa-schedule/", "2027-02-28", "2027-02-28", "Memphis, TN", "Flyway Brewing", "5:30", "2026-12-30"],
+  ["Fly Fishing Film Tour", "https://hunterbanks.com/106656-hunter-banks-fly-fishing-film-tour-ticket-2026", "2027-03-13", "2027-03-13", "Asheville, NC", "Highland Brewing", "7:00", "2026-12-30"],
+  ["Fly Fishing Film Tour", "https://flyfilmtour.com/schedule/2027-usa-schedule/", "2027-03-17", "2027-03-17", "Charlotte, NC", "Visulite Theatre", "7:00", "2026-12-30"],
+  ["Fly Fishing Film Tour", "https://flyfilmtour.com/schedule/2027-usa-schedule/", "2027-04-06", "2027-04-06", "Atlanta, GA", "Tara Theatre", "7:00", "2026-12-30"],
+  ["Fly Fishing Film Tour", "https://flyfilmtour.com/schedule/2027-usa-schedule/", "2027-04-28", "2027-04-28", "Highlands, NC", "Highlands Performing Arts Center", "7:00", "2026-12-30"],
+  ["Fly Fishing Film Tour", "https://flyfilmtour.com/schedule/2027-usa-schedule/", "2027-04-30", "2027-04-30", "Boone, NC", "Appalachian Theatre", "6:00", "2026-12-30"],
+  ["International Fly Fishing Film Festival", "https://if4.myeventscenter.com/", "2027-01-09", "2027-01-09", "Athens, GA", "The Classic Center", "5:30", "2026-12-30"],
+  ["International Fly Fishing Film Festival", "https://if4.myeventscenter.com/", "2027-01-26", "2027-01-26", "Raleigh, NC", "Marbles IMAX", "7:00", "2026-12-30"]
  ],
  "columns": [
   [

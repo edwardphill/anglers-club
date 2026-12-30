@@ -176,7 +176,7 @@ ok("the admin can hide, restore, pin, lock and delete; nobody else can, whatever
 r = await F({ op: "remove", kind: "thread", id: rid }, pat.token); assert.equal(r.status, 403);
 r = await GET("me", riley.token); assert.equal(r.body.admin, false); assert.ok(r.body.own.threads.includes(rid));
 r = await GET("me", admin.token); assert.equal(r.body.admin, true);
-r = await GET("me"); assert.deepEqual(r.body, { user: null, admin: false, own: { threads: [], posts: [] } });
+r = await GET("me"); assert.deepEqual(r.body, { user: null, admin: false, own: { threads: [], posts: [] }, profile: "" });
 r = await F({ op: "remove", kind: "thread", id: rid }, riley.token); assert.equal(r.status, 200);
 assert.equal((await PAGE("forumthread", { key: key1 })).status, 404); assert.equal(psql(`select count(*) from forum_threads where id = '${rid}'`), "1");
 ok("people can remove their own posts (hidden, not erased) and only their own");
@@ -195,6 +195,15 @@ ok("category pages paginate (later pages are noindex), and the sitemap and llms.
 assert.match((await PAGE("forum")).body, /<a href="\/forum">Forum<\/a>/);
 assert.equal(psql("select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relname like 'forum_%' and c.relkind = 'r' and c.relrowsecurity"), "4");
 ok("every forum table has row-level security");
+
+// ---- the home page's newest threads ----
+{
+  psql("update forum_threads set hidden = true where id = (select id from forum_threads where not hidden order by last_at desc limit 1)");
+  const top = psql("select title from forum_threads where not hidden order by last_at desc limit 2").split("\n").filter(Boolean), r = await GET("latest");
+  assert.equal(r.status, 200); assert.deepEqual(r.body.threads.map((t) => t.title), top);
+  assert.ok(r.body.threads.every((t) => t.url.startsWith("/forum/t/") && !("author" in t) && t.comments >= 1 && t.lastAt > 0) && Array.isArray(r.body.pins));
+  ok("anyone can read the newest threads for the home page, and a hidden one isn't among them");
+}
 
 // ---- an address can't post forever ----
 unthrottle(); psql("delete from attempts");

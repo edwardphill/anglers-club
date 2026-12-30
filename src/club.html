@@ -583,13 +583,22 @@ header.club.tools #site-nav{display:flex;flex-wrap:wrap;gap:4px 16px;order:3;wid
 body.in-tools .wrap,body.in-tools .pubnav{max-width:760px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
 /* Home on a wider screen: the logo stays centered and the account button sits in the top right corner, as on the other pages. */
 @media(min-width:641px){header.club.home .club-in{position:relative;width:100%;box-sizing:border-box}header.club.home .club-acts{position:absolute;top:18px;right:max(16px,env(safe-area-inset-right,0px))}header.club.home .club-acts .btn{min-height:40px;border-color:#B9C7BF;background:var(--paper)}}
+/* Home: what people are asking and catching, right under the map. The lists hold their height while they load. */
+.talk{display:grid;grid-template-columns:3fr 2fr;gap:18px 32px;padding:8px 2px 14px}.talk>div{display:flex;flex-direction:column;gap:10px;min-width:0}.talk .btn{align-self:flex-start;text-decoration:none;display:inline-flex;align-items:center;margin-top:auto}
+.talk-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.talk-h a{font-size:.9rem;color:var(--green)}.home .talk .home-h{font-size:1.35rem}
+.talk-list{min-height:200px}.talk-t{display:grid;gap:2px;padding:11px 0;border-top:1px solid var(--hair);color:var(--ink);text-decoration:none}.talk-t b{font-weight:600}.talk-t:hover b{text-decoration:underline;text-underline-offset:3px}
+.talk-q{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.95rem;line-height:1.45}.talk-m{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:.86rem;color:var(--muted)}.talk-m em{font-style:normal;font-weight:500;color:var(--green)}
+.talk-pins{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;min-height:264px;border-top:1px solid var(--hair);padding-top:12px}.talk-p{display:block;background:#FDFCF8;border:1px solid var(--hair);padding:7px 7px 9px;color:var(--ink);text-decoration:none;font-size:.84rem;line-height:1.35}.talk-p img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#D9D5CA;margin-bottom:7px}.talk-p span{display:block;overflow-wrap:anywhere}.talk-p span+span{color:var(--muted)}.talk-p.sale{background:#F5D667}.talk-p.sale span+span{color:var(--ink)}.talk-p em{display:block;font-style:normal;font-weight:600}.talk-p:hover{border-color:var(--green)}
+@media(max-width:760px){.talk{grid-template-columns:1fr;gap:26px}.talk-pins{min-height:240px}.talk-list{min-height:205px}}
+.sk-say{margin:12px 0 10px;padding-inline:4px;font-size:.95rem}
+/*STRIP_CSS*/
 .top-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.top-grid>li{display:flex}
+.top-grid>li{display:flex}.top-grid>li:last-child:nth-child(4n+1){grid-column:1/-1}.top-grid>li:last-child:nth-child(4n+1) .top{min-height:0}.top-grid>li:last-child:nth-child(4n+1) .top-d{max-width:none;padding-right:44px}.top-grid>li:last-child:nth-child(4n+1) .top-i{margin-top:-26px}
 .top{display:flex;flex-direction:column;gap:5px;width:100%;min-height:128px;text-align:left;background:var(--tc);color:var(--ti,#fff);border:0;border-radius:12px;padding:16px;text-decoration:none;cursor:pointer;font:inherit}
 .top-t{font-weight:600;font-size:1.12rem;line-height:1.2;letter-spacing:-.01em}.top-d{font-size:.9rem;line-height:1.4}.top-w{margin-top:auto;align-self:flex-start;font-size:.78rem;font-weight:500;line-height:1;border:1px solid #fff;border-radius:99px;padding:5px 9px}
 .top:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 @media (hover:hover){.top:hover{filter:brightness(1.14)}}
-@media (max-width:760px){.top-grid{grid-template-columns:1fr 1fr;gap:9px}.top{padding:14px 13px;min-height:116px}.top-t{font-size:1.05rem}}
+@media (max-width:760px){.top-grid{grid-template-columns:1fr 1fr;gap:9px}.top-grid>li:last-child:nth-child(odd){grid-column:1/-1}.top{padding:14px 13px;min-height:116px}.top-t{font-size:1.05rem}}
 .sec-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding-inline:2px}
 .tools-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .tools-grid>li{display:flex}
@@ -632,6 +641,23 @@ header.club.home .live.on{opacity:1;visibility:visible;transition:opacity .35s}
 .cast{display:block;overflow:visible;fill:#0F3D2E}.cast-s{fill:none;stroke:#0F3D2E;stroke-linecap:round;stroke-linejoin:round}
 #live-n{position:absolute;left:20px;bottom:19px;font:500 .72rem/1 var(--sans);letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:640px){header.club.home .kicker{font-size:min(.66rem,2.62vw)}header.club.home .live{margin-right:5px;bottom:3px}}
+/* Home: the mountain rises. The page ends in the ridge's five bands (scripts/mountain-rise.mjs), which come up as it is scrolled into view and run into a dark green footer. Moved by the scroll position alone; browsers without scroll timelines, and people who ask for less motion, see it already risen. The height is the National Park Service's. */
+@property --ft{syntax:"<integer>";inherits:true;initial-value:6593}
+@property --k{syntax:"<integer>";inherits:true;initial-value:6}
+@counter-style ft3{system:extends decimal;pad:3 "0"}
+.rise{display:none;position:relative;overflow:hidden;overflow:clip;--h:clamp(270px,29vw,460px);--ease:cubic-bezier(.33,.35,.35,1);--from:entry 30%;--to:entry calc(100% + 110px);height:var(--h);margin-top:24px}
+.rise svg{position:absolute;left:0;bottom:0;width:max(100%,860px);height:80%;overflow:visible}
+.peak{position:absolute;left:calc(max(100vw,860px)*.143);bottom:78%;height:44px;margin:0;padding-left:9px;border-left:1.5px solid #0F3D2E;font:500 .8rem/1.3 var(--sans);color:#0F3D2E;white-space:nowrap}.peak b{display:block;font-weight:600}
+.peak span::after{--k:round(down,var(--ft)/1000,1);counter-reset:k var(--k) r calc(var(--ft) - 1000*var(--k));content:counter(k) "," counter(r,ft3) " ft";font-variant-numeric:tabular-nums}
+body:has(header.club.home){padding-bottom:0}body:has(header.club.home) .rise{display:block}
+body:has(header.club.home) .pubnav{max-width:none;margin:0;padding:26px max(18px,env(safe-area-inset-right,0px)) max(40px,env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));border-top:0;background:#0F3D2E;color:#C9D8CF}body:has(header.club.home) .pubnav a{color:#fff;border-bottom-color:#4A6E60}
+@media(max-width:640px){.rise{--to:entry calc(100% + 170px)}}
+@keyframes rise-up{from{transform:translateY(var(--d))}}@keyframes rise-ft{from{--ft:1300}}@keyframes rise-in{from{opacity:0}}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){
+.rise{view-timeline:--rise}.rise svg{animation:rise-up var(--ease) both;animation-timeline:--rise;animation-range:var(--from) var(--to);will-change:transform}
+.r0{--d:74%}.r1{--d:50%}.r2{--d:33%}.r3{--d:19%}.r4{--d:8%}
+.peak{--d:calc(var(--h)*.592);animation:rise-up var(--ease) both,rise-in linear both,rise-ft var(--ease) both;animation-timeline:--rise;animation-range:var(--from) var(--to),entry 75% entry calc(100% + 40px),var(--from) var(--to)}
+}}
 </style>
 <script src="/cast.js" defer></script>
 <canvas id="topo" aria-hidden="true"></canvas>
@@ -647,13 +673,13 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
     <div class="brand">
       <span class="patch lg" id="hd-patch" hidden></span>
       <div class="brand-t">
-        <div class="kick"><span class="live" id="live" role="img" aria-label="People online"><svg class="cast" viewBox="9 24.5 14 36" width="5" height="12.9" aria-hidden="true"><g id="cast-body"><path d="M12.6 33.6Q15 32.4 17.4 33.8Q19 36 18.4 40L17.8 45.5L20.6 60.5H17.6L15.2 49.5L12.9 60.5H9.8L12 46Q10.8 38 12.6 33.6Z"/><circle cx="16" cy="29.8" r="2.7"/><path d="M12.9 28.9Q13.2 25.6 16 25.6Q18.6 25.6 19 28.3L22 29.1Q17.5 29.9 11.4 29.5Z"/><path class="cast-s" d="M15 37L18.6 43L22.4 41.4" stroke-width="2"/></g><path class="cast-s" id="cast-arm" stroke-width="2.6"/><path class="cast-s" id="cast-rod" stroke-width="2.3"/><path class="cast-s" id="cast-line" stroke-width="2"/></svg><span id="live-n"></span></span><p class="kicker" id="hd-kicker"><a href="/stocking">Trout stocking</a> · <a href="/picker">fly picker</a> · <a href="/fly-board">fly board</a> · <a href="/forum">forum</a> · <a href="/news">news</a></p></div>
+        <div class="kick"><span class="live" id="live" role="img" aria-label="People online"><svg class="cast" viewBox="9 24.5 14 36" width="5" height="12.9" aria-hidden="true"><g id="cast-body"><path d="M12.6 33.6Q15 32.4 17.4 33.8Q19 36 18.4 40L17.8 45.5L20.6 60.5H17.6L15.2 49.5L12.9 60.5H9.8L12 46Q10.8 38 12.6 33.6Z"/><circle cx="16" cy="29.8" r="2.7"/><path d="M12.9 28.9Q13.2 25.6 16 25.6Q18.6 25.6 19 28.3L22 29.1Q17.5 29.9 11.4 29.5Z"/><path class="cast-s" d="M15 37L18.6 43L22.4 41.4" stroke-width="2"/></g><path class="cast-s" id="cast-arm" stroke-width="2.6"/><path class="cast-s" id="cast-rod" stroke-width="2.3"/><path class="cast-s" id="cast-line" stroke-width="2"/></svg><span id="live-n"></span></span><p class="kicker" id="hd-kicker"><a href="/forum">Forum</a> · <a href="/fly-board">fly board</a> · <a href="/stocking">trout stocking</a> · <a href="/picker">fly picker</a> · <a href="/news">news</a></p></div>
         <h1 id="hd-title" class="wordmark"><a href="/"><span>Tennessee Valley</span> <b>Angler</b></a></h1>
       </div>
     </div>
     <div class="club-acts">
       <button class="btn ghost" id="who-btn" type="button" data-act="rename" hidden></button>
-      <button class="btn ghost" id="signin-btn" type="button" data-act="signin" hidden>Sign in</button>
+      <button class="btn ghost" id="signin-btn" type="button" data-act="signin" hidden>Join or sign in</button>
       <button class="btn ghost" id="home-btn" type="button" hidden>All clubs</button>
       <button class="btn ghost" id="invite-btn" type="button" hidden>Invite</button>
       <button class="btn primary w" id="start-btn" type="button" hidden>Start a club</button>
@@ -751,6 +777,7 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
               <div class="tm-tip" id="sk-tip" hidden></div>
             </div>
             <div class="tm-foot"><div class="tm-legend" id="sk-legend" aria-label="Map key"></div></div>
+            <p class="sk-say" data-area="fished_lately">Fished one of these lately? <a href="/forum?new=1&amp;cat=rivers">Tell people how it was</a></p>
             <p class="tm-note" id="sk-note"></p>
           </div>
           <section data-st="TN NC">
@@ -788,6 +815,7 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
               <div class="tm-tip" id="ga-tip" hidden></div>
             </div>
             <div class="tm-foot"><div class="tm-legend" id="ga-legend" aria-label="Map key"></div></div>
+            <p class="sk-say" data-area="fished_lately">Fished one of these lately? <a href="/forum?new=1&amp;cat=rivers">Tell people how it was</a></p>
             <p class="tm-note" id="ga-note"></p>
           </div>
           <section data-st="GA" hidden>
@@ -883,6 +911,7 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
     </div>
   </section>
 </main>
+<!--RISE-->
 <nav class="pubnav" aria-label="Public pages"><a href="/picker">Fly Picker</a> &middot; <a href="/clubs">Club calendar</a> &middot; <a href="/shops">Fly shops</a> &middot; <a href="/guides">Guides</a> &middot; <a href="/fly-board">Fly Board</a> &middot; <a href="/forum">Forum</a> &middot; <a href="/tennessee-master-angler">Master Angler</a> &middot; <a href="/news">News</a> &middot; <a href="/dove-fields">Dove fields</a> &middot; <a href="/about">About</a> &middot; <a href="/privacy">Privacy</a><p><!--INDEPENDENT--></p></nav>
 
 <datalist id="waters"></datalist>
@@ -1197,7 +1226,7 @@ function openName(why, rename, google) {
   const cur = rename ? myName() : "";
   $("#name-body").innerHTML = `<div class="sh-top"><span class="lab">${rename ? "Change name" : google ? "Sign in" : "Your name"}</span><button class="icon-btn" type="button" data-act="name-cancel" aria-label="Close">×</button></div>
     <div class="sh-scroll"><form class="f" id="name-form" autocomplete="off" novalidate>
-      <h2 style="font-size:1.45rem">${rename ? "What should we call you?" : google ? "Sign in to Tennessee Valley Angler" : "Who's fishing?"}</h2>
+      <h2 style="font-size:1.45rem">${rename ? "What should we call you?" : google ? "Join or sign in" : "Who's fishing?"}</h2>
       <p class="hint">${esc(why)}</p>
       ${google ? `<div id="nm-g" class="g-btn"></div>` : ""}
       <div class="nm-name"${google && S.auth ? " hidden" : ""}>${google ? `<div class="g-or"><span>or use just a name on this device</span></div>` : ""}
@@ -1212,6 +1241,8 @@ function openName(why, rename, google) {
   if (S.gcid && !rename) renderGoogleButton($("#nm-g"));
   return promise;
 }
+// The live chat (public/chat.js) signs people in with this page's own dialog.
+window.flySign = async (why, google) => (S.auth && S.auth.token && (!google || (S.auth.user && S.auth.user.google)) ? true : openName(why, false, !!S.gcid));
 function closeName(ok) {
   const a = nameAsk; nameAsk = null;
   const d = $("#name-dlg"); if (d.open) d.close();
@@ -1473,12 +1504,12 @@ const TOOLS = [
 ];
 const TOOL_GROUPS = [
   ["fishing", "More for fishing", "Open to anyone."],
+  ["community", "Clubs", "A shared calendar for your own crew."],
   ["hunting", "Hunting", "Seasons, permits and public land."],
   ["shops", "Shop tools", "For fly shops."],
-  ["community", "Clubs", "A shared calendar for your own crew."],
   ["soon", "Coming soon", "Still being built."],
 ];
-const TOP = /*HIGHLIGHTS*/[], COVERAGE = /*COVERAGE*/"";
+const TOP = /*HIGHLIGHTS*/[], COVERAGE = /*COVERAGE*/"", HERO = /*HERO*/"", TALK = /*TALK*/"", STRIP = /*STRIP*/"";
 function topTools() {
   return `<ul class="top-grid" id="tools">${TOP.map((x) => {
     const inner = `<span class="top-t">${esc(x.name)}</span><span class="top-d">${esc(x.text)}</span>${x.icon}`;
@@ -1514,7 +1545,7 @@ function toolsSection() {
     if (x.act) return `<li><button class="tool" ${st} type="button" data-act="${x.act}">${inner}</button></li>`;
     return `<li><button class="tool" ${st} type="button" data-tool="${x.tab}">${inner}</button></li>`;
   };
-  return (only) => TOOL_GROUPS.filter(([g]) => (g === "soon") === !!only).map(([g, title, hint]) => [g, title, hint, TOOLS.filter((x) => x.group === g && !shown.has(x.tab || x.href))]).filter(([, , , list]) => list.length).map(([, title, hint, list]) => `<section class="home-sec"><div class="sec-h"><h2 class="home-h">${esc(title)}</h2><p class="hint">${esc(hint)}</p></div><ul class="tools-grid">${list.map(card).join("")}</ul></section>`).join("");
+  return (only) => TOOL_GROUPS.filter(([g]) => (g === "soon" || g === "community" ? g : "rest") === only).map(([g, title, hint]) => [g, title, hint, TOOLS.filter((x) => x.group === g && !shown.has(x.tab || x.href))]).filter(([, , , list]) => list.length).map(([, title, hint, list]) => `<section class="home-sec"><div class="sec-h"><h2 class="home-h">${esc(title)}</h2><p class="hint">${esc(hint)}</p></div><ul class="tools-grid">${list.map(card).join("")}</ul></section>`).join("");
 }
 function openTool(tab) {
   if (PUBLIC_TABS.includes(tab)) { enterClub(null, { tab, pub: true }); return; }   // open to everyone
@@ -1529,19 +1560,32 @@ function renderHome() {
   const mine = [...S.mine.keys()].map((id) => S.clubs.get(id)).filter(Boolean);
   const others = [...S.clubs.values()].filter((c) => !S.mine.has(c.id) && !S.removed.has(c.id))
     .sort((a, b) => (a.state + a.city + a.name).localeCompare(b.state + b.city + b.name));
-  let html = `<section class="hero"><h2>Tools for Southern Appalachian anglers</h2><p>A hub for water, stocking, guides, shops, flies and news, with links to the major thinkers and doers in Southern fly fishing.</p></section>` + COVERAGE + topTools();
+  let html = HERO + COVERAGE + TALK + STRIP + topTools();
   if (mine.length) html += `<section class="home-sec"><h2 class="home-h">Your clubs</h2><ul class="rows">${mine.map((c) => clubRow(c, "Open")).join("")}</ul></section>`;
   const sections = toolsSection();
-  html += sections();
+  html += sections("community");
   html += `<section class="home-sec"><h2 class="home-h">${mine.length ? "Other clubs" : "Find your club"}</h2>${others.length
     ? `<ul class="rows">${others.map((c) => clubRow(c, "Open")).join("")}</ul>`
     : `<p class="muted" style="padding-inline:2px">${S.clubs.size ? "You're in every club so far." : "No clubs yet. Start the first one."}</p>`}</section>`;
-  html += sections(true);   // what isn't ready yet goes last
+  html += sections("rest");
+  html += sections("soon");   // what isn't ready yet goes last
   const u = S.auth && S.auth.user;
   html += u && u.name
-    ? `<p class="signout-line">${u.google ? "Signed in with Google as" : "Posting as"} ${esc(u.name)}. <button class="linkbtn" type="button" data-act="rename">Change name</button>${u.google ? ` <button class="linkbtn" type="button" data-act="signout">Sign out</button>` : ""}</p>`
+    ? `<p class="signout-line">${u.google ? "Signed in with Google as" : "Posting as"} ${esc(u.name)}. <button class="linkbtn" type="button" data-act="rename">Change name</button>${u.google ? ` <a class="linkbtn" href="/forum?profile=1">Your photo and profile</a> <button class="linkbtn" type="button" data-act="signout">Sign out</button>` : ""}</p>`
     : `<p class="signout-line">Browsing as a guest. You can use everything here without signing in; sign in to save.</p>`;
   el.innerHTML = html;
+  fillTalk();
+}
+// The two threads last posted in, the newest Fly Board photo and the newest thing for sale, read once a visit. If they can't be read, the headings and buttons still work.
+let TALKED = null;
+function fillTalk() {
+  if (!TALKED) TALKED = api("forum?op=latest").catch(() => ({ threads: [], pins: [] }));
+  TALKED.then((r) => {
+    const list = $("#v-home #talk-list"), pins = $("#v-home #talk-pins");
+    if (!list || !pins) return;
+    list.innerHTML = r.threads.map((t) => `<a class="talk-t" href="${esc(t.url)}"><b>${esc(t.title)}</b><span class="talk-q">${esc(t.text)}</span><span class="talk-m">${t.comments} ${t.comments === 1 ? "comment" : "comments"}, ${esc(ago(t.lastAt))}<em>Reply</em></span></a>`).join("") || `<p class="muted">No threads yet. Start the first one.</p>`;
+    pins.innerHTML = r.pins.map((p) => `<a class="talk-p${p.sale ? " sale" : ""}" href="${esc(p.url)}">${p.photo ? `<img src="${esc(p.photo)}" alt="${esc(p.alt)}" loading="lazy">` : ""}<span>${p.sale ? "<em>For sale</em> " : ""}${esc(p.name || "Angler")}</span><span>${esc(p.text)}</span></a>`).join("") || `<p class="muted">No photos yet. Pin the first one.</p>`;
+  });
 }
 function renderGate() {
   const c = club(), el = $("#v-gate");
