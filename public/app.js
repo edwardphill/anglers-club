@@ -188,7 +188,7 @@ const ST = {
   WV:["West Virginia",38.35,-81.63,"E","east"], WI:["Wisconsin",43.04,-87.91,"C","east"], WY:["Wyoming",42.87,-106.31,"M","west"],
 };
 // The Fly Picker itself (its data, engine and page) is public/fp.js, loaded the first time it is opened. These are the rivers it knows.
-const FP_RIVERS = {"caney_fork":{"name":"Caney Fork","region":"south"},"elk":{"name":"Elk River","region":"south"},"magalloway":{"name":"Magalloway River","region":"northeast"},"androscoggin":{"name":"Androscoggin River","region":"northeast"},"toccoa":{"name":"Toccoa River","region":"south"},"clinch":{"name":"Clinch River","region":"south"},"holston":{"name":"Holston River","region":"south"},"little_river":{"name":"Little River","region":"south"},"doe":{"name":"Doe River","region":"south"},"tellico":{"name":"Tellico River","region":"south"},"hiwassee":{"name":"Hiwassee River","region":"south"},"south_holston":{"name":"South Holston River","region":"south"},"watauga":{"name":"Watauga River","region":"south"}}, FP_SRC = "/fp.js?v=ee8805b165";
+const FP_RIVERS = {"caney_fork":{"name":"Caney Fork","region":"south"},"elk":{"name":"Elk River","region":"south"},"magalloway":{"name":"Magalloway River","region":"northeast"},"androscoggin":{"name":"Androscoggin River","region":"northeast"},"toccoa":{"name":"Toccoa River","region":"south"},"clinch":{"name":"Clinch River","region":"south"},"holston":{"name":"Holston River","region":"south"},"little_river":{"name":"Little River","region":"south"},"doe":{"name":"Doe River","region":"south"},"tellico":{"name":"Tellico River","region":"south"},"hiwassee":{"name":"Hiwassee River","region":"south"},"south_holston":{"name":"South Holston River","region":"south"},"watauga":{"name":"Watauga River","region":"south"}}, FP_SRC = "/fp.js?v=24023abf15";
 const FP_REGION = { west: "US West", northeast: "US Northeast", east: "US East & Midwest", south: "US Southeast & Gulf" };
 const KINDS_LABEL = { fish: "Fishing", hunt: "Hunting", both: "Fishing & hunting" };
 const KIND = { fish: "Fishing", hunt: "Hunting" };
@@ -700,6 +700,8 @@ function currentView() {
   return "club";
 }
 let HOME_LINKS = $("#hd-kicker").innerHTML;   // the section links above the logo, as written in the page
+// On a phone the menu is one row that slides; it opens with this page's name in view (public/signin.js does the same).
+function menuHere(n) { const a = n.querySelector('[aria-current="page"]'); if (a && n.scrollWidth > n.clientWidth) n.scrollLeft = a.offsetLeft - n.offsetLeft - 18; }
 function renderHeader(v) {
   const c = club(), inClub = (v === "club" || v === "gate") && c;
   const patch = $("#hd-patch");
@@ -716,6 +718,7 @@ function renderHeader(v) {
   document.querySelector("header.club").classList.toggle("home", !inClub && v !== "tools");
   $("#site-nav").hidden = v !== "tools";
   document.querySelectorAll("#site-nav a").forEach((a) => (a.getAttribute("href") === "/" + TOOL_PATH[S.tab] ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+  menuHere($("#site-nav"));
   const known = !!(S.auth && S.auth.user && S.auth.user.google);
   $("#who-btn").hidden = !(v === "tools" && known); $("#who-btn").textContent = known ? myName() : "";
   $("#home-btn").hidden = !inClub;
@@ -897,6 +900,8 @@ function ensureFlyPicker() {
     root.appendChild(tpl.content.cloneNode(true));
     S.fp = startFlyPicker(root, fpDefaults());
     S.fpClub = S.clubId;
+    // Someone who came back finds the river they picked last time already set.
+    if (!S.clubId) try { const r = localStorage.getItem("tv-river"); if (FP_RIVERS[r]) S.fp.set({ river: r }); } catch (e) { /* storage blocked */ }
     trackPicker(root);
     if (window.NacShops) window.NacShops.attachFlyPicker(root, S.fp);   // the shops' river reports in the results
     if (window.NacWaitlist) window.NacWaitlist.attach(root);   // "Request a river" saves to the waitlist
@@ -909,6 +914,7 @@ function trackPicker(root) {
   const at = () => ({ river: v("river") && FP_RIVERS[v("river")] ? FP_RIVERS[v("river")].name : "Other water", water_type: v("water_type"), region: v("region") });
   root.addEventListener("change", (e) => {
     const field = e.target.name || e.target.id;
+    if (field === "river" && v("river")) try { localStorage.setItem("tv-river", v("river")); } catch (err) { /* storage blocked */ }
     if (e.target.closest("#f") && !["lat", "lon", "place"].includes(field)) flyTrack("flypicker_change", { field, ...at(), month: v("date").slice(5, 7) });
   });
   root.addEventListener("click", (e) => {
@@ -2251,7 +2257,7 @@ function renderPlanner() {
   const pb = $("#tp-place"); pb.hidden = !open;
   if (open) {
     const sel = $("#tp-state");
-    if (!sel.options.length) sel.innerHTML = `<option value="">Choose a state</option>` + Object.entries(ST).sort((a, b) => a[1][0].localeCompare(b[1][0])).map(([k, v]) => `<option value="${k}">${esc(v[0])}</option>`).join("");
+    if (!sel.options.length) sel.innerHTML = `<option value="">Choose a state</option>` + Object.entries(ST).sort((a, b) => (["GA", "NC", "TN"].indexOf(b[0]) - ["GA", "NC", "TN"].indexOf(a[0])) || a[1][0].localeCompare(b[1][0])).map(([k, v]) => `<option value="${k}">${esc(v[0])}</option>`).join("");
     sel.value = pl.state; const ci = $("#tp-city"); if (document.activeElement !== ci) ci.value = pl.city;
   }
   const ta = $("#tp-q");
@@ -2337,8 +2343,9 @@ const SK = {
 // Tennessee and North Carolina share this map and list (dated schedules with a pin per water); Georgia has its own screen.
 const SK_FILES = { TN: ["/stocking-tn.js", "STOCKING"], NC: ["/stocking-nc.js", "STOCKING_NC"] };
 // Which state's schedule shows: a Georgia or North Carolina club opens on its own state, everyone else on Tennessee, until they pick.
+function lastState() { try { const s = localStorage.getItem("tv-state"); return ["TN", "NC", "GA"].includes(s) ? s : ""; } catch (e) { return ""; } }
 function skState() {
-  if (!SK.state) { const c = club(); SK.state = c && (c.state === "GA" || c.state === "NC") ? c.state : "TN"; }
+  if (!SK.state) { const c = club(); SK.state = c && (c.state === "GA" || c.state === "NC") ? c.state : (!c && lastState()) || "TN"; }
   return SK.state;
 }
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -3020,7 +3027,7 @@ function clubFields(c, isNew) {
         <input type="radio" name="kinds" id="${isNew ? "n" : "e"}k-both" value="both" ${kd === "both" ? "checked" : ""}><label for="${isNew ? "n" : "e"}k-both" class="both">Both</label>
       </div>
     </div>
-    <label>Home waters and spots <span class="sub">Comma or line separated. They show up as suggestions when someone posts a trip.</span>
+    <label>Home waters and spots (optional) <span class="sub">Comma or line separated. They show up as suggestions when someone posts a trip.</span>
       <textarea name="waters" rows="3" maxlength="2400" placeholder="e.g. Hiwassee River, Tellico River, Citico Creek">${esc((c?.waters || []).join(", "))}</textarea></label>
     <details class="adv"${custom ? " open" : ""}><summary>Time zone, location and Fly Picker region</summary><div>
       <label>Time zone<select name="tz">${zoneOptions(c?.tz || "America/Chicago")}</select></label>
@@ -3166,7 +3173,7 @@ document.addEventListener("click", async (e) => {
   const skw = e.target.closest("[data-skw]");
   if (skw) { openWater(+skw.dataset.skw); return; }
   const sksa = e.target.closest("[data-sksa]");
-  if (sksa) { flyTrack("stocking_filter", { filter: "state", choice: sksa.dataset.sksa }); SK.state = sksa.dataset.sksa; SK.sel = null; GA.sel = null; renderStockingTab(); return; }
+  if (sksa) { flyTrack("stocking_filter", { filter: "state", choice: sksa.dataset.sksa }); SK.state = sksa.dataset.sksa; try { localStorage.setItem("tv-state", SK.state); } catch (err) { /* storage blocked */ } SK.sel = null; GA.sel = null; renderStockingTab(); return; }
   const gaw = e.target.closest("[data-gaw]");
   if (gaw) { gaOpen(+gaw.dataset.gaw); return; }
   const gag = e.target.closest("[data-gag]");
