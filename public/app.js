@@ -791,7 +791,7 @@ function renderHome() {
   html += sections("soon");   // what isn't ready yet goes last
   const u = S.auth && S.auth.user;
   html += u && u.name
-    ? `<p class="signout-line">${u.google ? "Signed in with Google as" : "Posting as"} ${esc(u.name)}. <button class="linkbtn" type="button" data-act="rename">Change name</button>${u.google ? ` <button class="linkbtn" type="button" data-act="signout">Sign out</button>` : ""}</p>`
+    ? `<p class="signout-line">${u.google ? "Signed in with Google as" : "Posting as"} ${esc(u.name)}. <button class="linkbtn" type="button" data-act="rename">Change name</button>${u.google ? ` <a class="linkbtn" href="/forum?profile=1">Your photo and profile</a> <button class="linkbtn" type="button" data-act="signout">Sign out</button>` : ""}</p>`
     : `<p class="signout-line">Browsing as a guest. You can use everything here without signing in; sign in to save.</p>`;
   el.innerHTML = html;
   fillTalk();
