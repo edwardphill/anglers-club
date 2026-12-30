@@ -3829,7 +3829,7 @@ function drawChart(g, ox, oy, sc, idx, view) {
   g.restore();
 }
 // The part of the chart a card shows: the ranges of what's been caught, padded, widened or heightened to the
-// card's box and kept inside the chart. Nothing caught yet: the whole chart.
+// card's box and kept inside the chart.
 function cardView(idx, boxW, boxH) {
   const L = window.TROUT_LAND, svg = TM.svg;
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -3839,15 +3839,17 @@ function cardView(idx, boxW, boxH) {
     if (!b || !b.width) return;
     x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.width); y1 = Math.max(y1, b.y + b.height);
   });
-  if (!(x1 > x0)) return { x: 0, y: 0, w: L.w, h: L.h };
+  const want = boxW / boxH, tall = Math.min(L.w, L.h * want);   // the widest view that still fills the box
+  if (!(x1 > x0)) return { x: 0, y: 0, w: tall, h: tall / want };   // nothing caught yet: the Americas
   const pad = Math.max(x1 - x0, y1 - y0) * 0.18 + 12;
-  x0 -= pad; y0 -= pad; x1 += pad; y1 += pad;
-  let w = x1 - x0, h = y1 - y0;
-  const want = boxW / boxH;
-  if (w / h < want) { const nw = h * want; x0 -= (nw - w) / 2; w = nw; } else { const nh = w / want; y0 -= (nh - h) / 2; h = nh; }
-  w = Math.min(w, L.w); h = Math.min(h, L.h);   // a wide spread of catches shows the whole width, letterboxed
-  x0 = Math.max(0, Math.min(L.w - w, x0)); y0 = Math.max(0, Math.min(L.h - h, y0));
-  return { x: x0, y: y0, w, h };
+  let w = Math.max(x1 - x0 + pad * 2, (y1 - y0 + pad * 2) * want), mid = (x0 + x1) / 2;
+  if (w > tall) {   // ranges on two continents: go by the markers, so the map keeps its size
+    const xs = [...idx.keys()].map((id) => TM.pts.get(id)).filter(Boolean).map((q) => q[0]), a = Math.min(...xs), b = Math.max(...xs);
+    if (b - a + 60 > tall) return { x: 0, y: 0, w: L.w, h: L.h };   // most of the world: all of it
+    w = tall; mid = Math.max(b + 30 - w / 2, Math.min(a - 30 + w / 2, mid));
+  }
+  const h = w / want;
+  return { x: Math.max(0, Math.min(L.w - w, mid - w / 2)), y: Math.max(0, Math.min(L.h - h, (y0 + y1) / 2 - h / 2)), w, h };
 }
 // The site's look on a canvas: the wordmark's red, the five ridge colors (public/ridge.svg) and a beige ground.
 const TVC = { red: "#A8321F", beige: "#F4E8D0", gold: "#EBC07A", orange: "#DB7B32", teal: "#1D5C63", green: "#0F3D2E", ink: "#0A2A20" };
@@ -3905,34 +3907,35 @@ async function cardStart(W, H) {
 async function shareCard(kind) {
   const story = kind === "story", W = 1080, H = story ? 1920 : 1350, c = await cardStart(W, H);
   if (!c) return;
-  const { cv, g, ridge, idx, got, of } = c, M = 60;
-  const strip = story ? 130 : 100, ridgeH = story ? 190 : 130;
-  let y = story ? 170 : 46;
-  const s = story ? 116 : 86;
-  drawWordmark(g, W / 2, y, s, 0.5); y += Math.round(s * 3.245) + (story ? 54 : 34);
-  // the band: whose list it is, and the count
-  const band = 150;
-  g.fillStyle = TVC.red; g.fillRect(0, y, W, band);
-  g.font = tvFont(104); g.fillStyle = TVC.beige;
-  const tally = `${got}/${of}`, cw = spaced(g, tally, W - M, y + 100, 2, 1);
-  g.font = tvFont(22); g.fillStyle = TVC.gold; spaced(g, "SPECIES CAUGHT", W - M, y + 133, 2, 1);
-  spaced(g, "TROUT LIFE LIST", M, y + 44, 2, 0);
-  g.font = tvFont(66); g.fillStyle = TVC.beige; g.textAlign = "left";
-  g.fillText(fitText(g, (myName() || "My life list").toUpperCase(), W - M * 2 - Math.max(cw, 170) - 40), M, y + 120);
-  y += band;
+  const { cv, g, ridge, idx, got, of } = c, M = 48;
+  const strip = story ? 130 : 96, ridgeH = story ? 170 : 96;
+  // a slim header, the wordmark and the count, so the map leads
+  let y = story ? 150 : 34;
+  const s = story ? 42 : 31, headH = Math.round(s * 3.245);
+  drawWordmark(g, M, y, s, 0);
+  g.font = tvFont(s * 2.6); g.fillStyle = TVC.red; spaced(g, `${got}/${of}`, W - M, y + s * 2.255, 2, 1);
+  g.font = tvFont(s * 0.66); g.fillStyle = TVC.ink; spaced(g, "SPECIES CAUGHT", W - M, y + headH, 2, 1);
+  y += headH + (story ? 40 : 28);
   // most recent catches, with photos
   const recent = [...idx.entries()].map(([id, list]) => ({ x: SPM.get(id), when: firstCaught(list) || "" })).filter((r) => r.x)
     .sort((a, b) => (b.when > a.when ? 1 : b.when < a.when ? -1 : 0)).slice(0, 3);
-  const gap = 24, pw = (W - M * 2 - gap * 2) / 3, ph = Math.round(pw * 0.66), rowH = recent.length ? ph + (story ? 160 : 118) : 0;
+  const gap = 20, band = story ? 96 : 78, pw = (W - M * 2 - gap * 2) / 3, ph = story ? 210 : 156, rowH = recent.length ? ph + (story ? 146 : 108) : 0;
   // the chart, edge to edge, zoomed to where the catches are
-  const mapH = H - strip - ridgeH + (recent.length ? 0 : Math.round(ridgeH * 0.6)) - rowH - y;
+  const mapH = H - strip - ridgeH - rowH - band - y + (recent.length ? 0 : Math.round(ridgeH * 0.1));
   g.fillStyle = TVC.teal; g.fillRect(0, y, W, mapH);
   const view = cardView(idx, W, mapH), sc = Math.min(W / view.w, mapH / view.h);
-  drawChart(g, (W - view.w * sc) / 2, y + mapH - view.h * sc, sc, idx, view);
+  drawChart(g, (W - view.w * sc) / 2, y + (mapH - view.h * sc) / 2, sc, idx, view);
   y += mapH;
+  // whose list it is
+  g.fillStyle = TVC.red; g.fillRect(0, y, W, band + (recent.length ? 0 : ridgeH));
+  g.font = tvFont(24); g.fillStyle = TVC.gold;
+  const lw = spaced(g, "TROUT LIFE LIST", W - M, y + band / 2 + 11, 2, 1);
+  g.font = tvFont(story ? 58 : 48); g.fillStyle = TVC.beige; g.textAlign = "left";
+  g.fillText(fitText(g, (myName() || "My life list").toUpperCase(), W - M * 2 - lw - 40), M, y + band / 2 + (story ? 26 : 21));
+  y += band;
   const credits = [];
   if (recent.length) {
-    y += story ? 48 : 30;
+    y += story ? 36 : 24;
     const photos = await Promise.all(recent.map(async (r) => { const own = heroOf(r.x.id), src = own && (await ownPhoto(own.id).catch(() => "")); if (src) return { p: null, im: await loadImg(src) }; const p = ART[r.x.id] ? null : await wpPhoto(r.x); return { p, im: await loadImg(ART[r.x.id] || (p && p.src)) }; }));
     const x0 = (W - recent.length * pw - (recent.length - 1) * gap) / 2;
     recent.forEach((r, i) => {
@@ -3940,7 +3943,7 @@ async function shareCard(kind) {
       g.save(); g.beginPath(); g.rect(cx, y, pw, ph); g.clip();
       g.fillStyle = [TVC.gold, TVC.orange, TVC.teal][i]; g.fillRect(cx, y, pw, ph);
       if (im) { const k = Math.max(pw / im.width, ph / im.height), iw = im.width * k, ih = im.height * k; g.drawImage(im, cx + (pw - iw) / 2, y + (ph - ih) / 2, iw, ih); if (p) credits.push(photoCredit(p)); }
-      else { g.translate(cx + pw / 2 - 84, y + ph / 2 - 84); g.scale(3.5, 3.5); g.fillStyle = TVC.beige; g.fill(new Path2D(FISH_SIGN), "evenodd"); }   // no photo: the site's fish
+      else { g.translate(cx + pw / 2 - 72, y + ph / 2 - 72); g.scale(3, 3); g.fillStyle = TVC.beige; g.fill(new Path2D(FISH_SIGN), "evenodd"); }   // no photo: the site's fish
       g.restore();
       g.textAlign = "left"; g.fillStyle = TVC.ink; g.font = tvFont(30);
       g.fillText(fitText(g, r.x.name.toUpperCase(), pw), cx, y + ph + 42);
@@ -3957,17 +3960,17 @@ const FISH_SIGN = "M3 24c8-11 23-12 32-4l10-8v24l-10-8c-9 8-24 7-32-4zm10-4a2.6 
 async function saveMapImage() {
   const L = window.TROUT_LAND, W = 1920, H = 1080, c = await cardStart(W, H);
   if (!c) return;
-  const { cv, g, ridge, idx, got, of } = c, M = 64, top = 246, mapH = W * L.h / L.w;
-  drawWordmark(g, M, 34, 55, 0);
-  g.font = tvFont(150); g.fillStyle = TVC.red;
-  const cw = Math.max(spaced(g, `${got}/${of}`, W - M, 172, 3, 1), 190);
-  g.font = tvFont(24); g.fillStyle = TVC.ink; spaced(g, "SPECIES CAUGHT", W - M, 212, 2.4, 1);
-  g.font = tvFont(72);
-  spaced(g, fitText(g, (myName() || "My life list").toUpperCase(), W - M * 2 - cw - 560), W - M - cw - 50, 172, 1, 1);
-  g.font = tvFont(24); g.fillStyle = TVC.red; spaced(g, "TROUT LIFE LIST", W - M - cw - 50, 212, 2.4, 1);
-  g.fillStyle = TVC.teal; g.fillRect(0, top, W, mapH + 60);
-  drawChart(g, 0, top, W / L.w, idx);
-  drawFoot(g, W, H, ridge, 170, 100, []);
+  const { cv, g, ridge, idx, got, of } = c, M = 64, top = 190, mapH = W * L.h / L.w;
+  drawWordmark(g, M, 40, 34, 0);
+  g.font = tvFont(112); g.fillStyle = TVC.red;
+  const cw = Math.max(spaced(g, `${got}/${of}`, W - M, 128, 3, 1), 190);
+  g.font = tvFont(24); g.fillStyle = TVC.ink; spaced(g, "SPECIES CAUGHT", W - M, 162, 2.4, 1);
+  g.font = tvFont(58);
+  spaced(g, fitText(g, (myName() || "My life list").toUpperCase(), W - M * 2 - cw - 560), W - M - cw - 50, 128, 1, 1);
+  g.font = tvFont(24); g.fillStyle = TVC.red; spaced(g, "TROUT LIFE LIST", W - M - cw - 50, 162, 2.4, 1);
+  g.fillStyle = TVC.teal; g.fillRect(0, top, W, mapH + 120);
+  drawChart(g, 0, top + 56, W / L.w, idx);
+  drawFoot(g, W, H, ridge, 184, 100, []);
   await giveImage(cv, "trout-map-wide.png", "");
 }
 
