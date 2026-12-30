@@ -48,6 +48,7 @@ export default route(["GET", "POST"], async (req) => {
 
   if (b.type === "guest") {
     await limit(`guest:${clientIp(req)}`, 40, 15 * 60e3, "Too many new names from here. Wait a few minutes and try again.");
+    await limit(`guest-day:${clientIp(req)}`, 150, 24 * 3600e3, "Too many new names from here today. Try again tomorrow.");
     const links = (Array.isArray(b.link) ? b.link : []).slice(0, 20);
     let name = cleanName(b.name);
     // An older device that never typed a name here: reuse the name it went by in its club.
@@ -68,7 +69,7 @@ export default route(["GET", "POST"], async (req) => {
     );
     const token = await startSession(user.id, now);
     const linked = await linkLegacy(user.id, links);
-    return { token, user: userOut(user), linked };
+    return { token, user: userOut(user), linked, created: true };
   }
 
   if (b.type !== "google") throw new HttpError(400, "That sign-in type isn't supported.");
@@ -80,7 +81,7 @@ export default route(["GET", "POST"], async (req) => {
   const current = await currentUser(req);
   const guest = current && !current.g ? current : null;
   const [known] = await q("select id from users where google_sub = $1", [sub]);
-  let userId;
+  let userId, created = false;
   if (known) {
     userId = known.id;
     await q("update users set email = $2, picture = $3, seen = $4, name = coalesce(nullif(name, ''), $5) where id = $1", [userId, email, picture, now, gname]);
@@ -91,9 +92,13 @@ export default route(["GET", "POST"], async (req) => {
            and not exists (select 1 from members m2 where m2.club_id = members.club_id and m2.user_id = $2)`,
         [guest.id, userId],
       );
-      for (const [table, col] of [["catches", "user_id"], ["master_catches", "user_id"], ["board_pins", "author_id"], ["forum_threads", "author_id"], ["forum_posts", "author_id"], ["forum_photos", "author_id"], ["shop_threads", "from_user"], ["shop_messages", "sender"]]) {
+      for (const [table, col] of [["catches", "user_id"], ["master_catches", "user_id"], ["board_pins", "author_id"], ["forum_threads", "author_id"], ["forum_posts", "author_id"], ["forum_photos", "author_id"], ["shop_threads", "from_user"], ["shop_messages", "sender"], ["chat_msgs", "from_id"], ["chat_msgs", "to_id"]]) {
         await q(`update ${table} set ${col} = $2 where ${col} = $1`, [guest.id, userId]);
       }
+      // Blocks and a chat ban follow the person.
+      await q("insert into chat_blocks (user_id, blocked_id) select $2, blocked_id from chat_blocks where user_id = $1 and blocked_id <> $2 on conflict do nothing", [guest.id, userId]);
+      await q("insert into chat_blocks (user_id, blocked_id) select user_id, $2 from chat_blocks where blocked_id = $1 and user_id <> $2 on conflict do nothing", [guest.id, userId]);
+      await q("insert into chat_bans (user_id, at, conn) select $2, at, conn from chat_bans where user_id = $1 on conflict do nothing", [guest.id, userId]);
     }
   } else if (guest) {
     // First Google sign-in from a named device: the same person, now with an account behind the name.
@@ -104,7 +109,7 @@ export default route(["GET", "POST"], async (req) => {
       `insert into users (id, google_sub, email, name, picture, at, seen) values ($1, $2, $3, $4, $5, $6, $6) returning id`,
       [newId("u"), sub, email, gname, picture, now],
     );
-    userId = u.id;
+    userId = u.id; created = true;
   }
   if (guest && guest.id !== userId) {
     // Someone who took themselves off a leaderboard (Master Angler, Trout Map) stays off it after signing in to an older account.
@@ -115,5 +120,5 @@ export default route(["GET", "POST"], async (req) => {
   const token = await startSession(userId, now);
   const linked = await linkLegacy(userId, b.link);
   const [user] = await q("select id, email, name, picture, true as g from users where id = $1", [userId]);
-  return { token, user: userOut(user), linked };
+  return { token, user: userOut(user), linked, created };   // created: a new person, which the page reports to Analytics as sign_up
 });
