@@ -25,10 +25,11 @@ BIRDS = {
     "duck": ("plate-221-mallard-duck.jpg", WHITE, (.1005, .06, .8935, .925), (0, 0, 1, 1), (.17, .062, .56)),
     "grouse": (GROUSE, (250, 239, 221), (0, 0, 1, 1), (0, 0, 1, 1), (.20, .06, .74)),
 }
-# The head for the home page's small card: left, top and width as fractions of the card picture's width.
-HEAD = {"dove": (.06, 0, .36), "sandhill-crane": (.31, 0, .62), "duck": (.03, .24, .36), "grouse": (.30, .02, .38)}
-# The engraver's little figure numbers beside the doves, which look like dirt once the print is cropped. The whole print keeps them.
-SPECKS = {"dove": [(2600, 1480, 2670, 1540), (3885, 1725, 3925, 1775)]}
+# The painting itself, without the paper around it, for the home page's small card (left, top, right, bottom).
+WHOLE = {"dove": (.10, .10, .908, .9655), "sandhill-crane": (.142, .07, .862, .9575), "duck": (.092, .06, .905, .9605), "grouse": (0, 0, 1, 1)}
+# The engraver's little figure numbers beside the doves and the plate number over the ducks, which look like dirt once the print is cropped. The whole print keeps them.
+SPECKS = {"dove": [(2600, 1480, 2670, 1540), (3885, 1725, 3925, 1775)],
+    "duck": [(1100, 440, 1560, 720), (11600, 440, 12300, 720)]}
 def box(im, b): return im.crop(tuple(round(v * s) for v, s in zip(b, im.size * 2)))
 def tint(im, paper):
     """The print's paper becomes the page's linen. On cream paper only the light parts change, so the birds keep their warmth."""
@@ -49,5 +50,5 @@ for key, (scan, paper, w, p, c) in BIRDS.items():
     save(fit(wide, 1200, 630, {"sandhill-crane": .06, "dove": .1, "duck": 0}.get(key, .3)), key + "-share.jpg")
     x, y, cw = c[0] * im.width, c[1] * im.height, c[2] * im.width
     save(tint(im.crop((round(x), round(y), round(x + cw), round(y + cw * 5 / 8))), paper).resize((800, 500), Image.LANCZOS), key + "-card.jpg", 80)
-    hx, hy, hw = HEAD[key]; hx, hy, hw = x + hx * cw, y + hy * cw, hw * cw
-    save(tint(im.crop((round(hx), round(hy), round(hx + hw), round(hy + hw))), paper).resize((260, 260), Image.LANCZOS), key + "-head.jpg", 82)
+    whole, mat = tint(box(im, WHOLE[key]), paper), Image.new("RGB", (640, 480), LINEN)
+    whole.thumbnail((592, 440), Image.LANCZOS); mat.paste(whole, ((640 - whole.width) // 2, (480 - whole.height) // 2)); save(mat, key + "-whole.jpg", 82)
