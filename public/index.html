@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
-<script>window.flyq=window.flyq||[];function flyTrack(n,p){window.flyq.push([n,p||{}])}</script><script src="/analytics.js" defer></script><script src="/visit.js" defer></script>
+<script>window.flyq=window.flyq||[];function flyTrack(n,p){window.flyq.push([n,p||{}])}</script><script src="/analytics.js" defer></script><script src="/visit.js" defer></script><script src="/live.js" defer></script>
 <title>Tennessee Valley Angler: trout stocking maps, fly picker, fly shops and guides</title>
 <meta name="description" content="Trout stocking maps for Tennessee, North Carolina and Georgia, a fly picker for your river and date, and a map of Southeast fly shops and guides.">
 <link rel="canonical" href="https://angler-club.vercel.app/">
@@ -620,9 +620,20 @@ header.club.home .ridge{height:clamp(96px,11vw,150px);object-fit:cover;object-po
 .home .top{position:relative;min-height:142px;padding-right:18px}.home .top-t{font-weight:700;font-size:1.22rem;letter-spacing:-.03em}.home .top-d{max-width:22ch;padding-bottom:26px}
 .top-i{position:absolute;right:14px;bottom:14px;width:26px;height:26px;fill:currentColor;opacity:.9}
 @media(max-width:640px){header.club.home .club-in{padding-bottom:12px}header.club.home .ridge{margin-top:0}}
+/* An angler stands at the start of the links above the logo and casts over them when someone comes on (public/cast.js); hover, focus or a tap shows how many are on, past the end of the line (public/live.js). */
+.kick{display:contents}.live{display:none}
+header.club.home .kick{display:flex;justify-content:center;align-items:flex-end;gap:7px;margin-bottom:10px}header.club.home .kick .kicker{margin:0}
+header.club.home .live{display:block;position:relative;z-index:2;flex:none;line-height:0;margin:0 0 4px;padding:0;border:0;background:none;color:var(--muted);cursor:default;-webkit-tap-highlight-color:transparent}
+.live::after{content:"";position:absolute;left:-10px;bottom:11px;width:82px;height:26px}   /* the rod and line answer to the pointer too, clear of the links below */
+.cast{display:block;overflow:visible;fill:#0F3D2E}.cast-s{fill:none;stroke:#0F3D2E;stroke-linecap:round;stroke-linejoin:round}
+#live-n{position:absolute;left:70px;bottom:14px;font:500 .72rem/1 var(--sans);letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+.live.open #live-n,.live:focus-visible #live-n{opacity:1}@media(hover:hover){.live:hover #live-n{opacity:1}}
+.live:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:4px}
+@media(max-width:640px){header.club.home .kick{gap:5px}header.club.home .kicker{font-size:min(.66rem,2.62vw)}header.club.home .live{margin-bottom:3px}}
 </style>
 </head>
 <body>
+<script src="/cast.js" defer></script>
 <canvas id="topo" aria-hidden="true"></canvas>
 
 <header class="club home">
@@ -636,7 +647,7 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
     <div class="brand">
       <span class="patch lg" id="hd-patch" hidden></span>
       <div class="brand-t">
-        <p class="kicker" id="hd-kicker"><a href="/stocking">Trout stocking</a> · <a href="/picker">fly picker</a> · <a href="/fly-board">fly board</a> · <a href="/forum">forum</a> · <a href="/news">news</a></p>
+        <div class="kick"><button class="live" id="live" type="button" aria-label="People online"><svg class="cast" viewBox="9 24.5 14 36" width="5" height="12.9" aria-hidden="true"><g id="cast-body"><path d="M12.6 33.6Q15 32.4 17.4 33.8Q19 36 18.4 40L17.8 45.5L20.6 60.5H17.6L15.2 49.5L12.9 60.5H9.8L12 46Q10.8 38 12.6 33.6Z"/><circle cx="16" cy="29.8" r="2.7"/><path d="M12.9 28.9Q13.2 25.6 16 25.6Q18.6 25.6 19 28.3L22 29.1Q17.5 29.9 11.4 29.5Z"/><path class="cast-s" d="M15 37L18.6 43L22.4 41.4" stroke-width="2"/></g><path class="cast-s" id="cast-arm" stroke-width="2.6"/><path class="cast-s" id="cast-rod" stroke-width="2.3"/><path class="cast-s" id="cast-line" stroke-width="2"/></svg><span id="live-n" aria-hidden="true"></span></button><p class="kicker" id="hd-kicker"><a href="/stocking">Trout stocking</a> · <a href="/picker">fly picker</a> · <a href="/fly-board">fly board</a> · <a href="/forum">forum</a> · <a href="/news">news</a></p></div>
         <h1 id="hd-title" class="wordmark"><a href="/"><span>Tennessee Valley</span> <b>Angler</b></a></h1>
       </div>
     </div>

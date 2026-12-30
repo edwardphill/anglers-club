@@ -8,12 +8,13 @@
 //   POST /api/forum { op: "mod", kind, id, action: hide|unhide|delete|pin|unpin|lock|unlock }   admin only
 //   POST /api/forum { op: "mod", kind: "photo", id, action: approve|delete }   admin only
 //   GET  /forum/photo/<id>.jpg                   a photo (?on=forumphoto)
-//   anything with ?on=board is the Fly Board's (lib/board-api.js), which shares this function; ?on=master is the Master Angler tracker's, ?on=visit the daily visitor count's, ?on=admin the admin page's
+//   anything with ?on=board is the Fly Board's (lib/board-api.js), which shares this function; ?on=master is the Master Angler tracker's, ?on=visit the daily visitor count's, ?on=live the count of people on the site now, ?on=admin the admin page's
 // "website" is a field people never see: anything written in it is a bot, and the post is dropped without an error.
 import { boardApi } from "../lib/board-api.js";
 import { masterApi } from "../lib/master-api.js";
 import { troutApi } from "../lib/trout.js";
 import { visitApi } from "../lib/visits.js";
+import { liveApi } from "../lib/live.js";
 import { adminApi } from "../lib/admin.js";
 import { photosInput, screen, savePhotos, heldPhotos, judge, photoResponse } from "../lib/forum-photos.js";
 import { route, readBody, str, clientIp, HttpError } from "../lib/http.js";
@@ -74,5 +75,5 @@ async function forumPhoto(req, res) {
 
 export default (req, res) => {
   const on = req.query && req.query.on;
-  return (on === "board" ? boardApi : on === "master" ? masterApi : on === "trout" ? troutApi : on === "visit" ? visitApi : on === "admin" ? adminApi : on === "forumphoto" ? forumPhoto : forumApi)(req, res);
+  return (on === "board" ? boardApi : on === "master" ? masterApi : on === "trout" ? troutApi : on === "visit" ? visitApi : on === "live" ? liveApi : on === "admin" ? adminApi : on === "forumphoto" ? forumPhoto : forumApi)(req, res);
 };

@@ -55,6 +55,7 @@
     { "source": "/api/trout", "destination": "/api/forum?on=trout" },
     { "source": "/api/board", "destination": "/api/forum?on=board" },
     { "source": "/api/visit", "destination": "/api/forum?on=visit" },
+    { "source": "/api/live", "destination": "/api/forum?on=live" },
     { "source": "/api/admin", "destination": "/api/forum?on=admin" },
     { "source": "/admin", "destination": "/api/page?kind=admin" },
     { "source": "/news", "destination": "/api/page?kind=news" },
