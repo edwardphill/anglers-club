@@ -70,7 +70,7 @@ The leaderboard on the same page is public and lists everyone with a logged fish
 
 ## Look
 
-Off-white ground, thin lines, Inter. Dark green (`--deep`, `--green`) is the accent for buttons, links and kickers; mint is a small highlight. The home page lists the tools in three sections, Fishing, Hunting, and Forums and clubs (the forum and the club calendar), and each tool has its own color (`TOOLS` in `src/club.html`) that fills the card when it is selected.
+Off-white ground, thin lines, Inter. Dark green (`--deep`, `--green`) is the accent for buttons, links and kickers; mint is a small highlight. The home page leads with people: under the map are the two threads last posted in, the newest Fly Board photo and the newest thing for sale (`TALK` in `lib/brand.js`, filled from `/api/forum?op=latest`), then the tool cards with the forum and Fly Board first, then clubs, hunting and shop tools. `/forum?new=1&cat=rivers&title=...` opens the new-thread form filled in; the river pages and stocking maps link to it. Each tool has its own color (`TOOLS` in `src/club.html`) that fills the card when it is selected.
 
 The home page has a 1970s public-works look: the skyline of Mount Le Conte in flat color bands under the logo (`public/ridge.svg`, drawn from USGS elevations by `scripts/make_ridge.py`; the other pages carry the same skyline as a slim band), bold tight headings, and a one-color sign on each card (`ICONS` in `lib/brand.js`).
 
@@ -100,7 +100,7 @@ Google Analytics (GA4) loads on every page from `public/analytics.js`, built fro
 
 | Question | Events (parameters) |
 | --- | --- |
-| How do people get around? | `page_view`, `tool_open` (`tool`, `area`), `nav_click` (`link`, `area`), `scroll_depth` (`percent`) |
+| How do people get around? | `page_view`, `tool_open` (`tool`, `area`), `nav_click` (`link`, `area`), `scroll_depth` (`percent`). A part of a page marked `data-area` sends that as its `area`: `home_talk` (threads and photos under the home map), `fished_lately` (the ask on river pages and stocking maps) |
 | What can't they find? | `site_search` (`tool`, `results`: `0`, `1`, `2-5` or `6+`, `match`: the top result when there are three or fewer). The words typed are never sent |
 | Which waters and flies matter? | `stocking_water` (`water`, `county`, `state`), `stocking_filter` (`filter`, `choice`; `county` on River Watch), `stocking_action` (`action`), `flypicker_change` (`field`, `river`, `water_type`, `region`, `month`), `hatch_open` (`food`), `fly_feedback` (`fly`, `outcome`), `report_source_click` (`origin`), `river_request` (`origin`, `state`), `species_open` (`species`), `dove_field` (`field`), `dove_filter` (`filter`, `choice`), `trip_flies` |
 | Does the trip planner work? | `planner_blocked` (`reason`), `planner_question` (`origin`, `topic`, `state`, `follow_up`), `planner_answer` (`result`, `topic`, `seconds`, `source_count`) |

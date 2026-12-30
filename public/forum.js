@@ -73,6 +73,8 @@
     };
     return api;
   }
+  // /forum?new=1 opens the form, as the home page, the river pages and the stocking maps link to it; &cat= and &title= fill it in.
+  var ask = new URLSearchParams(location.search);
   function form(kind, mount) {
     var msg = el("div", { "class": "fx-msg", role: "status" });
     var body = el("textarea", { rows: kind === "thread" ? "7" : "4", maxlength: kind === "thread" ? "6000" : "4000", required: "" });
@@ -85,8 +87,9 @@
       cat = el("select", { required: "" });
       cat.appendChild(el("option", { value: "", text: "Choose a category" }));
       var list = []; try { list = JSON.parse(mount.getAttribute("data-cats") || "[]"); } catch (e) {}
-      list.forEach(function (c) { var o = el("option", { value: c[0], text: c[1] }); if (c[0] === mount.getAttribute("data-cat")) o.selected = true; cat.appendChild(o); });
+      list.forEach(function (c) { var o = el("option", { value: c[0], text: c[1] }); if (c[0] === (ask.get("cat") || mount.getAttribute("data-cat"))) o.selected = true; cat.appendChild(o); });
       title = el("input", { type: "text", maxlength: "120", required: "", placeholder: "What's your question or topic?" });
+      title.value = (ask.get("title") || "").slice(0, 120);
       parts.push(field("Category", cat), field("Title", title));
     }
     parts.push(field(kind === "thread" ? "Your post" : "Your reply", body), pics.node);
@@ -186,6 +189,8 @@
     if (held) main.insertBefore(el("p", { "class": "fx-note", role: "status", text: (held[1] === "1" ? "Your photo is" : held[1] + " of your photos are") + " waiting for a quick review before showing here." }), main.firstChild);
     renderWho();
     [].forEach.call(document.querySelectorAll("[data-fx]"), function (m) { m.textContent = ""; form(m.getAttribute("data-fx"), m); });
+    var fresh = document.querySelector("details.fx-new");
+    if (fresh && ask.get("new")) fresh.open = true;
     actions();
     function mine() { renderWho(); if (auth()) call("/api/forum?op=me", "GET").then(function (j) { me = j; reveal(); }).catch(function () {}); }
     A.on(mine); A.ready.then(mine);

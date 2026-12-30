@@ -196,6 +196,15 @@ assert.match((await PAGE("forum")).body, /<a href="\/forum">Forum<\/a>/);
 assert.equal(psql("select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relname like 'forum_%' and c.relkind = 'r' and c.relrowsecurity"), "4");
 ok("every forum table has row-level security");
 
+// ---- the home page's newest threads ----
+{
+  psql("update forum_threads set hidden = true where id = (select id from forum_threads where not hidden order by last_at desc limit 1)");
+  const top = psql("select title from forum_threads where not hidden order by last_at desc limit 2").split("\n").filter(Boolean), r = await GET("latest");
+  assert.equal(r.status, 200); assert.deepEqual(r.body.threads.map((t) => t.title), top);
+  assert.ok(r.body.threads.every((t) => t.url.startsWith("/forum/t/") && !("author" in t) && t.comments >= 1 && t.lastAt > 0) && Array.isArray(r.body.pins));
+  ok("anyone can read the newest threads for the home page, and a hidden one isn't among them");
+}
+
 // ---- an address can't post forever ----
 unthrottle(); psql("delete from attempts");
 let last;
