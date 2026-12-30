@@ -6319,8 +6319,9 @@ async function gaShow(s) {
 })();
 // The river waitlist in the Fly Picker's "Request a river" dialog. The embedded Fly Picker (from its own repo) would
 // have people copy a message and send it to Edward; here the same form saves to /api/rivers instead, and the dialog
-// shows the rivers people are waiting on, with "Me too". Inlined by scripts/build.mjs after the club script, so it can
-// use the page's helpers (api, esc, S, toast, ensureIdentity).
+// shows the rivers people are waiting on, with "Me too". The same list also sits at the bottom of the Fly Picker page.
+// Inlined by scripts/build.mjs after the club script, so it can use the page's helpers (api, esc, S, toast,
+// ensureIdentity).
 (function () {
   "use strict";
   const css = `
@@ -6333,6 +6334,9 @@ async function gaShow(s) {
 .wl-row button{grid-column:2;grid-row:1 / span 2;font:inherit;font-size:.85rem;background:none;border:1px solid currentColor;padding:5px 10px;cursor:pointer}
 .wl-row button[aria-pressed="true"]{background:var(--accent,#0F6B4F);color:#fff;border-color:var(--accent,#0F6B4F)}
 .wl-row .wl-more{grid-column:1 / span 2;font-size:.88rem;color:var(--muted,#555)}
+#wl-page{margin-top:18px;display:grid;gap:10px}
+#wl-page h2,#wl-page p{margin:0}
+#wl-page .linkish{margin-top:0}
 .wl-empty{color:var(--muted,#555);font-size:.92rem}`;
 
   const waterName = (root, k) => { const o = root.querySelector(`#req-form select[name="water"] option[value="${k}"]`); return o ? o.textContent : k; };
@@ -6350,26 +6354,38 @@ async function gaShow(s) {
     const box = document.createElement("section");
     box.id = "wl-box"; box.setAttribute("aria-label", "River waitlist");
     form.insertBefore(box, form.querySelector(".req-acts"));
-    let list = null, admin = false, busy = false;
+    // The page's own copy of the list, under the picks.
+    const page = document.createElement("section");
+    page.id = "wl-page"; page.className = "card"; page.setAttribute("aria-labelledby", "wl-page-h");
+    page.innerHTML = `<h2 id="wl-page-h">River waitlist</h2><p class="hint">Rivers people have asked us to add to the Fly Picker.</p>
+      <div data-wl-list></div><p class="msg" data-wl-msg aria-live="polite"></p>
+      <button type="button" class="linkish" data-wl-open>Request a river</button>`;
+    root.querySelector("main").appendChild(page);
+    const pageList = page.querySelector("[data-wl-list]"), pageMsg = page.querySelector("[data-wl-msg]");
+    let list = null, admin = false, busy = false, failed = false;
     const field = (n) => form.elements.namedItem(n);
-    const say = (text, kind) => { msg.className = "msg" + (kind ? " " + kind : ""); msg.textContent = text || ""; };
+    const sayIn = (el, text, kind) => { el.className = "msg" + (kind ? " " + kind : ""); el.textContent = text || ""; };
+    const say = (text, kind) => sayIn(msg, text, kind);
 
-    function paint() {
-      if (!list) { box.innerHTML = `<p class="wl-empty">Loading the waitlist…</p>`; return; }
-      box.innerHTML = `<h3>Waiting on</h3>` + (list.length ? list.slice(0, 15).map((r) => `<div class="wl-row">
+    const rows = (max) => list.slice(0, max).map((r) => `<div class="wl-row">
           <b>${esc(r.name)}, ${esc(r.state)}</b>
           <span class="wl-sub">${r.votes} ${r.votes === 1 ? "person wants" : "people want"} this</span>
           <button type="button" data-wl="${esc(r.key)}" aria-pressed="${r.mine ? "true" : "false"}">${r.mine ? "You asked" : "Me too"}</button>
           ${admin && (r.stretch || r.water || r.gauge || r.notes) ? `<span class="wl-more">${esc([r.stretch && "Stretch: " + r.stretch, r.water && "Water: " + waterName(root, r.water), r.gauge && "Gauge: " + r.gauge, r.notes && "Notes: " + r.notes].filter(Boolean).join(" · "))}</span>` : ""}
-        </div>`).join("") : `<p class="wl-empty">No one's waiting on a river yet. Yours will be the first.</p>`);
+        </div>`).join("");
+    function paint() {
+      const note = (t) => `<p class="wl-empty">${t}</p>`;
+      if (!list) { box.innerHTML = pageList.innerHTML = note(failed ? "The waitlist didn't load. Try again in a minute." : "Loading the waitlist…"); return; }
+      box.innerHTML = `<h3>Waiting on</h3>` + (list.length ? rows(15) : note("No one's waiting on a river yet. Yours will be the first."));
+      pageList.innerHTML = list.length ? rows(200) : note("No one's waiting on a river yet.");
     }
     async function load() {
       try {
         let r = await api("rivers");
         admin = !!r.admin;
         if (admin) r = await api("rivers?detail=1");   // the stretch, gauge and notes are for the admin who adds the river
-        list = r.waitlist;
-      } catch (e) { if (!list) list = []; }
+        list = r.waitlist; failed = false;
+      } catch (e) { failed = true; }
       paint();
     }
     async function adopt(r) {
@@ -6380,7 +6396,11 @@ async function gaShow(s) {
 
     if (openBtn) openBtn.addEventListener("click", () => { say(""); load(); });
 
-    box.addEventListener("click", async (e) => {
+    page.querySelector("[data-wl-open]").addEventListener("click", () => { sayIn(pageMsg, ""); if (openBtn) openBtn.click(); });
+    // Loads when it scrolls into view, and again on each return, so signing in or a new request shows without a reload.
+    new IntersectionObserver((seen) => { if (seen.some((x) => x.isIntersecting) && !busy) load(); }).observe(page);
+
+    const meToo = (say) => async (e) => {
       const b = e.target.closest("[data-wl]"); if (!b || busy) return;
       const mine = b.getAttribute("aria-pressed") === "true";
       if (!(await ensureIdentity("Add your name to ask for a river. It's saved on this device."))) return;
@@ -6392,7 +6412,9 @@ async function gaShow(s) {
         say(mine ? "Taken off the waitlist." : "You're on the list for it.", "ok"); paint();
       } catch (x) { if (x.status === 401) sessionEnded(); say(x.message, "err"); }
       busy = false;
-    });
+    };
+    box.addEventListener("click", meToo(say));
+    page.addEventListener("click", meToo((text, kind) => sayIn(pageMsg, text, kind)));
 
     // Captured before the Fly Picker's own handler, which would build a message to copy; this one saves the request.
     form.addEventListener("submit", async (e) => {
