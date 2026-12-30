@@ -49,6 +49,8 @@ ok("the news page shows titles and links only, drops old and unsafe items, survi
   for (const x of [...NEWS.festivals, ...NEWS.films]) assert.ok(x.length === 7 && x.every(Boolean) && /^https:\/\//.test(x[1]) && /^\d{4}-\d\d-\d\d$/.test(x[2]) && /^\d{4}-\d\d-\d\d$/.test(x[3]) && x[2] <= x[3] && /, (TN|NC|GA)$/.test(x[4]), x[0] + " is complete");
   const p = at("2026-12-30T18:00:00Z"), list = coming(NEWS.films, Date.parse("2026-12-30T18:00:00Z"));
   assert.ok(p.includes("Festival calendar") && p.includes('<time datetime="2027-01-09"><span>Jan</span> 9\u201310</time>') && p.includes("Fly Fishing &amp; Whiskey") && p.includes('<span>Apr</span> 24</time>'));
+  assert.ok(p.includes('data-fest="Fly Fishing Film Tour, Asheville, NC, 2027-03-13" data-kind="film"') && p.includes('data-fest="FLOW Fest Expo, Asheville, NC, 2027-03-13" data-kind="festival"'));
+  assert.ok([...NEWS.festivals, ...NEWS.films].every((x) => `${x[0]}, ${x[4]}, ${x[2]}`.length <= 100), "Analytics cuts a value at 100 characters");
   assert.ok(list.every((x, i) => !i || list[i - 1].from <= x.from));
   assert.ok(at("2027-01-11T03:00:00Z").includes("The Fly Fishing Show<") && !at("2027-01-11T07:00:00Z").includes("The Fly Fishing Show<"), "up through the last evening, gone the next day");
   assert.ok(!at("2027-06-15T12:00:00Z").includes("nw-cal\""), "no empty calendar");
