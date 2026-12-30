@@ -42,7 +42,9 @@ A fly shop's whole job is a photo of its weekly whiteboard (`report_photo` in `a
 
 ## Tennessee Master Angler
 
-`/tennessee-master-angler` tracks TWRA's angler recognition program (`lib/master.js`, `lib/master-api.js`, `public/master.js`): five levels and 27 species with minimum lengths, checked Dec. 27, 2026. TWRA said in April 2026 that it hopes to add species and levels, so recheck `GROUPS` and `LEVELS` each year. Each fish is not sent, mailed or certified. The official level counts only certified fish, and the 90-day mailing deadline shows until a fish is mailed. Lists are private and saved to a Google sign-in, or to a name on one device; signing in with Google later carries that list over.
+`/tennessee-master-angler` tracks TWRA's angler recognition program (`lib/master.js`, `lib/master-api.js`, `public/master.js`): five levels and 27 species with minimum lengths, checked Dec. 27, 2026. TWRA said in April 2026 that it hopes to add species and levels, so recheck `GROUPS` and `LEVELS` each year. Each fish is not sent, mailed or certified. The official level counts only certified fish, and the 90-day mailing deadline shows until a fish is mailed. Lists are private, apart from the leaderboard below, and saved to a Google sign-in, or to a name on one device; signing in with Google later carries that list over.
+
+The leaderboard on the same page is public and lists everyone with a logged fish unless they take themselves off (`users.master_hidden`): a first name, a patches percentage (each of the five is 20%, with credit for part of the next) and the share of the 27 species logged. Both count logged fish, certified or not, and `leaderboard()` sends nothing else.
 
 ## The Fly Board
 

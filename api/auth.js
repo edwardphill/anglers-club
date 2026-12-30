@@ -107,6 +107,8 @@ export default route(["GET", "POST"], async (req) => {
     userId = u.id;
   }
   if (guest && guest.id !== userId) {
+    // Someone who took themselves off the Master Angler leaderboard stays off after signing in to an older account.
+    await q("update users set master_hidden = true where id = $1 and exists (select 1 from users g where g.id = $2 and g.master_hidden)", [userId, guest.id]);
     await q("delete from sessions where user_id = $1", [guest.id]);
     await q("update users set merged = true where id = $1", [guest.id]);
   }
