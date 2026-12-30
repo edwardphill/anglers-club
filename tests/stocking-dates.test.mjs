@@ -2,7 +2,7 @@
 // format, the pages escape what is typed, and only /embed/ may be framed. No database needed.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { waterKeys, pickOf, search, datesOf, hasCalendar, calendarFile, calendarPage, boxPage, boxView, reportedFor } from "../lib/stocking-dates.js";
+import { waterKeys, pickOf, search, datesOf, hasCalendar, calendarFile, addTo, said, calendarPage, boxPage, boxView, reportedFor } from "../lib/stocking-dates.js";
 import { AREAS } from "../lib/areas.js";
 const base = "https://test.example", now = Date.UTC(2026, 11, 30, 18), today = "2026-12-30", read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 let n = 0; const ok = (t) => console.log("ok", ++n, t);
@@ -35,11 +35,24 @@ assert.ok(!hasCalendar(pickOf("north-georgia")));
 ok("calendar files follow the format, hold every date once, and a week fills Sunday to Friday");
 
 let h = calendarPage({ base, query: { for: "Townsend, TN" }, now });
-assert.ok(h.includes('href="webcal://test.example/calendar/near-townsend-tn.ics"') && h.includes("cid=webcal%3A%2F%2Ftest.example%2Fcalendar%2Fnear-townsend-tn.ics") && h.includes("<h3>Next dates</h3>"));
+assert.ok(h.includes('href="webcal://test.example/calendar/near-townsend-tn.ics"') && h.includes("/calendar/near-townsend-tn.ics?to=google") && addTo(base, pickOf("near-townsend-tn"), "google").endsWith("cid=webcal%3A%2F%2Ftest.example%2Fcalendar%2Fnear-townsend-tn.ics") && addTo(base, pickOf("near-townsend-tn"), "x") === "" && h.includes("<h3>Next dates</h3>"));
 h = calendarPage({ base, query: { pick: "western-north-carolina" }, now }); assert.ok(h.includes("No dates yet") && h.includes("hasn&#39;t posted its spring dates"));
 h = calendarPage({ base, query: { for: '"><script>x' }, now }) + boxPage({ base, query: { for: '"><script>x' } }); assert.ok(!h.includes("<script>x"));
 h = calendarPage({ base, now }); assert.ok(h.includes(`<link rel="canonical" href="${base}/stocking/calendar">`) && !h.includes('class="picked"') && !h.includes("pick=north-georgia"));
 ok("the calendar page offers the three calendars and escapes what is typed");
+
+// Analytics hears what kind of thing was picked, and never a town or the words typed.
+const sentBy = (html, click) => { const out = [], on = {}, src = /<script>(\(function\(\)\{var say[\s\S]*?)<\/script>/.exec(html)[1];
+  new Function("window", "flyTrack", "document", "navigator", src)({ flyTrack: 1 }, (a, b) => out.push([a, b]), { addEventListener: (k, f) => { on[k] = f; }, getElementById: () => ({ select() {}, value: "" }), execCommand: () => true }, {});
+  if (click) on.click({ target: { closest: (q) => (q === click[0] ? { dataset: click[1] } : null) } }); return JSON.parse(JSON.stringify(out)); };
+let sent = sentBy(calendarPage({ base, query: { for: "Townsend, TN" }, now }), ["[data-cal]", { cal: "google" }]);
+assert.deepEqual(sent, [["site_search", { tool: "stocking_calendar", results: "1" }], ["calendar_add", { method: "google", kind: "near", state: "TN" }]]);
+sent = sentBy(calendarPage({ base, query: { pick: "tn-tellico-river-monroe" }, now }), ["[data-copy]", { copy: "address" }]);
+assert.deepEqual(sent, [["calendar_add", { method: "address", kind: "water", water: "Tellico River", county: "Monroe", state: "TN" }]]);
+assert.deepEqual(sentBy(boxPage({ base, query: { pick: "smoky-mountains" } }), ["[data-copy]", { copy: "code" }]), [["box_copy", { kind: "area", choice: "Smoky Mountains" }]]);
+assert.deepEqual(sentBy(boxPage({ base, query: { for: "zzzz" } })), [["site_search", { tool: "stocking_box", results: "0" }]]);
+assert.deepEqual(said(pickOf("tn-monroe-county")), { kind: "county", county: "Monroe", state: "TN" });
+ok("Analytics gets calendar_add, box_copy and site_search, without the town or the words typed");
 
 h = boxPage({ base, query: { pick: "near-townsend-tn" } });
 assert.ok(h.includes(`&lt;iframe src=&quot;${base}/embed/stocking/near-townsend-tn&quot;`) && h.includes('<iframe src="/embed/stocking/near-townsend-tn"'));

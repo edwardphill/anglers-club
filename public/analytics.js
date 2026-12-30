@@ -56,7 +56,7 @@
     if (!t.closest) return;
     var tool = t.closest("[data-tool],.tab[data-tab],a.top,a.tool"), a = t.closest("a[href]");
     if (tool) return send(["tool_open", { tool: tool.dataset.tool || tool.dataset.tab || tool.pathname, area: tool.matches(".top") ? "home_top" : tool.matches(".tool") ? "home_tools" : "tabs" }]);
-    if (!a) return;
+    if (!a || a.dataset.cal) return;   // a calendar button says so itself, without the town in its address
     if (a.dataset.ev) return send([a.dataset.ev, { link: a.dataset.evLabel || a.textContent.trim() }]);
     if (site === "river_watch" && a.origin === location.origin && siteOf(a.pathname) === "flyfisher") return send(["to_flyfisher", { link: a.pathname }]);
     if (site === "river_watch") return;

@@ -17,7 +17,7 @@ import { LIVE_DAYS, DAY, ymd, shopOut, reportOut, REPORT_COLS } from "../lib/sho
 import { tripPlannerPage, riverReportToolPage, forShopsPage, clubsPage } from "../lib/landing.js";
 import { riverPage, shopPage, riversIndex, ownShops, guidePage, ownGuides, sitemap, robots, llms, riverKey } from "../lib/pages.js";
 import { stockingState, stockingPage } from "../lib/stocking-pages.js";
-import { pickOf, hasCalendar, calendarFile, calendarPage, boxPage, boxView } from "../lib/stocking-dates.js";
+import { pickOf, hasCalendar, calendarFile, addTo, calendarPage, boxPage, boxView } from "../lib/stocking-dates.js";
 import { readEvents } from "../lib/gastock.js";
 import { guideOut, resolveShops } from "../lib/guides.js";
 import { outfittersPage } from "../lib/outfitters.js";
@@ -120,6 +120,8 @@ async function build(req) {
   if (kind === "stockbox") return html(boxPage({ base, query: { for: str(req.query.for, 80), pick: str(req.query.pick, 120) } }));
   if (kind === "calendar") {
     const m = /^([a-z0-9-]+)\.ics$/i.exec(str(req.query.file, 120)), pick = m && pickOf(m[1]);
+    const to = pick && hasCalendar(pick) && addTo(base, pick, str(req.query.to, 10));
+    if (to) return { status: 302, type: "text/plain; charset=utf-8", cache: "no-store", location: to, robots: "noindex", body: "" };
     return pick && hasCalendar(pick) ? { status: 200, type: "text/calendar; charset=utf-8", cache: "public, s-maxage=3600", open: true, robots: "noindex", body: calendarFile({ base, pick }) } : notFound("That calendar");
   }
   if (kind === "stockembed") {
