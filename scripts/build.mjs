@@ -90,6 +90,7 @@ if (existsSync(artDir)) {
 // trip planner.
 swap("/*PAN_ZOOM*/", read("src/pan-zoom.js").trimEnd());
 swap("/*STOCKING_GA*/", read("src/stocking-ga.js").trimEnd());
+swap("/*MAP_FIND*/", read("src/map-find.js").trimEnd());
 swap("/*SHOPS_UI*/", read("src/shops-ui.js").trimEnd());
 swap("/*WAITLIST_UI*/", read("src/waitlist-ui.js").trimEnd());
 const APP_START = "<script>\n" + read("src/trout-species.js").slice(0, 60);
