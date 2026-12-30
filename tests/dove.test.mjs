@@ -47,7 +47,7 @@ try {
   let g = await get("/dove-fields");
   assert.equal(g.status, 200); assert.match(g.type, /text\/html/); assert.match(g.cache, /s-maxage=300/);
   const h = g.text;
-  assert.match(h, /<title>Public dove fields in Tennessee: 82-field TWRA map, 2026 season \| Tennessee Valley Angler<\/title>/);
+  assert.match(h, /<title>Public dove fields in Tennessee: 82-field map, 2026 season \| TVAngler<\/title>/);
   assert.ok(h.includes(`<link rel="canonical" href="${base}/dove-fields">`));
   for (const f of F) assert.ok(h.includes(f.name.replace("&", "&amp;")) && h.includes(`href="/dove-fields/${f.slug}"`), f.slug);
   assert.ok(h.includes('id="dmap"') && h.includes("data-filter=\"wma\"") && h.includes("data-filter=\"leased\""));

@@ -15,7 +15,7 @@ for (const w of D.waters) {
   assert.ok(D.regions[w.region] && w.ev.length === 1 && /^2026-11-\d\d$/.test(w.ev[0][0]), w.name);
 }
 assert.deepEqual(D.waters.filter((w) => w.countyPin).map((w) => w.name), ["Trout Lake", "Lake Coffey"], "the two lakes without a known spot say so");
-const js = read("public/stocking-nc.js"), app = read("public/index.html");
+const js = read("public/stocking-nc.js"), app = read("public/index.html") + read("public/app.js");
 assert.deepEqual(JSON.parse(js.slice(js.indexOf("window.STOCKING_NC = ") + 21).replace(/;\s*$/, "")), D, "run npm run build");
 assert.ok(app.includes('data-sksa="NC"') && app.includes("/stocking-nc.js"), "the built app has the North Carolina switch: run npm run build");
 console.log("ok stocking-nc: 33 waters in 19 counties, dated and pinned");

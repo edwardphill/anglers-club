@@ -1,6 +1,6 @@
 // Fly shops and guides in the page: the "From the shops" and "Guides" cards in the Fly Picker's results, and one panel with
 // Messages, Shops, Guides, My shop and the guide's own page. Inlined by scripts/build.mjs after the club script, so it can use the
-// page's own helpers (api, esc, S, toast, ensureIdentity, myName, todayStr, DATA).
+// page's own helpers (api, esc, S, toast, ensureIdentity, myName, todayStr, FP_RIVERS).
 (function () {
   "use strict";
   const SH = { tab: "messages", thread: null, threads: [], msgs: [], shops: null, guides: null, myGuide: null, mine: null, compose: null, draft: null, err: "", note: "", busy: false, unread: 0, last: null };
@@ -9,8 +9,8 @@
   const sget = (op, q) => api("shops?" + new URLSearchParams({ op, ...(q || {}) }).toString());
   const spost = (op, body) => api("shops", { method: "POST", body: { op, ...body } }).then((out) => { if (op !== "thread_read") flyTrack("shop_action", { action: op }); return out; });
   const signedIn = () => !!(S.auth && S.auth.token);
-  const riverName = (k) => (typeof DATA !== "undefined" && DATA.rivers && DATA.rivers[k] ? DATA.rivers[k].name : k);
-  const rivers = () => (typeof DATA !== "undefined" && DATA.rivers ? Object.entries(DATA.rivers).map(([k, r]) => [k, r.name]) : []);
+  const riverName = (k) => (FP_RIVERS[k] ? FP_RIVERS[k].name : k);
+  const rivers = () => Object.entries(FP_RIVERS).map(([k, r]) => [k, r.name]);
   const ageText = (d) => (d <= 0 ? "today" : d === 1 ? "yesterday" : d + " days ago");
   const where = (s) => [s.city, s.state].filter(Boolean).join(", ");
   const TRIPS = { wade: "Wade trips", float: "Float trips", beginner: "Beginner lessons", family: "Kids and families", multiday: "Multi-day trips" };

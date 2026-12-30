@@ -1,4 +1,4 @@
-<title>Trout fishing in Tennessee, North Carolina and Georgia | Tennessee Valley Angler</title>
+<title>Trout fishing in Tennessee, North Carolina and Georgia | TVAngler</title>
 <!--SEO_HEAD-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -887,8 +887,6 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
 <dialog class="sheet name-sheet" id="name-dlg" aria-label="Your name"><div class="sh" id="name-body"></div></dialog>
 <div id="toast" role="status" aria-live="polite" popover="manual"></div>
 
-<!--FP_TEMPLATE-->
-<!--FP_SCRIPTS-->
 <!--TROUT_SPECIES-->
 
 <script>
@@ -918,6 +916,8 @@ const ST = {
   VT:["Vermont",44.48,-73.21,"E","northeast"], VA:["Virginia",37.54,-77.44,"E","east"], WA:["Washington",47.61,-122.33,"P","west"],
   WV:["West Virginia",38.35,-81.63,"E","east"], WI:["Wisconsin",43.04,-87.91,"C","east"], WY:["Wyoming",42.87,-106.31,"M","west"],
 };
+// The Fly Picker itself (its data, engine and page) is public/fp.js, loaded the first time it is opened. These are the rivers it knows.
+const FP_RIVERS = /*FP_RIVERS*/{}, FP_SRC = "/*FP_SRC*/";
 const FP_REGION = { west: "US West", northeast: "US Northeast", east: "US East & Midwest", south: "US Southeast & Gulf" };
 const KINDS_LABEL = { fish: "Fishing", hunt: "Hunting", both: "Fishing & hunting" };
 const KIND = { fish: "Fishing", hunt: "Hunting" };
@@ -1566,11 +1566,23 @@ function nextUp(after) {
 }
 /* ---------- Fly Picker tab ---------- */
 const fpDefaults = () => ({ region: (club() && club().region) || "south", water_type: "freestone", date: todayStr() });
+function loadFlyPicker() {
+  if (typeof startFlyPicker === "function") return Promise.resolve();
+  if (!S.fpLoading) S.fpLoading = new Promise((res, rej) => {
+    const el = document.createElement("script");
+    el.src = FP_SRC; el.async = true;
+    el.onload = () => res();
+    el.onerror = () => { S.fpLoading = null; el.remove(); rej(new Error("fp")); };
+    document.head.appendChild(el);
+  });
+  return S.fpLoading;
+}
 function ensureFlyPicker() {
   if (S.fp) return S.fp;
   if (typeof startFlyPicker !== "function") return null;
-  const host = $("#fp-host"), tpl = $("#fp-tpl");
-  if (!host || !tpl) return null;
+  const host = $("#fp-host"), tpl = document.createElement("template");
+  if (!host) return null;
+  tpl.innerHTML = window.FP_TEMPLATE;
   try {
     const root = host.shadowRoot || host.attachShadow({ mode: "open" });
     root.appendChild(tpl.content.cloneNode(true));
@@ -1585,7 +1597,7 @@ function ensureFlyPicker() {
 // What people do in the Fly Picker. It listens from here because the picker's own script comes from another repo.
 function trackPicker(root) {
   const v = (id) => (root.getElementById(id) || {}).value || "";
-  const at = () => ({ river: v("river") && DATA.rivers[v("river")] ? DATA.rivers[v("river")].name : "Other water", water_type: v("water_type"), region: v("region") });
+  const at = () => ({ river: v("river") && FP_RIVERS[v("river")] ? FP_RIVERS[v("river")].name : "Other water", water_type: v("water_type"), region: v("region") });
   root.addEventListener("change", (e) => {
     const field = e.target.name || e.target.id;
     if (e.target.closest("#f") && !["lat", "lon", "place"].includes(field)) flyTrack("flypicker_change", { field, ...at(), month: v("date").slice(5, 7) });
@@ -1609,17 +1621,17 @@ function trackSearch(tool, input, rows, name) {
   }, 1200);
 }
 function flyRiverFor(t) {
-  if (typeof DATA === "undefined" || !DATA.rivers) return null;
   const c = club();
   const txt = ((t.water || "") + " " + (t.title || "")).toLowerCase();
-  for (const [id, r] of Object.entries(DATA.rivers)) {
+  for (const [id, r] of Object.entries(FP_RIVERS)) {
     if (c && r.region !== c.region) continue;
     const base = String(r.name).toLowerCase().replace(/\s+river$/, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     if (new RegExp("\\b" + base + "\\b").test(txt)) return id;
   }
   return null;
 }
-function renderFliesTab() {
+async function renderFliesTab() {
+  try { await loadFlyPicker(); } catch (e) { /* the note below says so */ }
   const fp = ensureFlyPicker();
   const note = $("#fp-note");
   if (!fp) { note.hidden = false; note.textContent = "The Fly Picker didn't load. Reload the page to try again."; return; }
@@ -1627,14 +1639,15 @@ function renderFliesTab() {
   note.hidden = !S.fpNote;
   if (S.fpNote) note.innerHTML = `<span>${esc(S.fpNote)}</span><button class="btn ghost small" type="button" data-act="fp-dismiss">Dismiss</button>`;
 }
-function openFliesForTrip(t) {
+async function openFliesForTrip(t) {
   closeSheet();
+  try { await loadFlyPicker(); } catch (e) { /* the message below says so */ }
   const fp = ensureFlyPicker();
   if (!fp) { toast("The Fly Picker didn't load. Reload the page."); return; }
   const c = club(), river = flyRiverFor(t);
   const d = fmtD(t.date, { weekday: "short", month: "short", day: "numeric" });
   S.fpClub = S.clubId;
-  if (river) { fp.set({ river, date: t.date }); S.fpNote = `Set to the ${DATA.rivers[river].name} for ${d}, from ${tripTitle(t)}.`; }
+  if (river) { fp.set({ river, date: t.date }); S.fpNote = `Set to the ${FP_RIVERS[river].name} for ${d}, from ${tripTitle(t)}.`; }
   else { fp.set({ river: "", region: c.region, date: t.date }); S.fpNote = `Set to ${FP_REGION[c.region]} waters for ${d}. Pick the water type that matches ${t.water || "where you're going"}.`; }
   S.tab = "flies"; setHash(); scheduleRender();
   window.scrollTo(0, 0);
@@ -3452,7 +3465,7 @@ function updateTripSheet() {
   if (k === "fish" && kinds() !== "hunt") {
     const river = flyRiverFor(t);
     fp = `<div class="fp-box"><p><strong>Flies for this trip</strong></p>
-      <p>${river ? `Opens the Fly Picker set to the ${esc(DATA.rivers[river].name)} for ${esc(d)}.` : `Opens the Fly Picker for ${esc(FP_REGION[c.region])} waters on ${esc(d)}.`}</p>
+      <p>${river ? `Opens the Fly Picker set to the ${esc(FP_RIVERS[river].name)} for ${esc(d)}.` : `Opens the Fly Picker for ${esc(FP_REGION[c.region])} waters on ${esc(d)}.`}</p>
       <button class="btn primary small" type="button" data-act="flies-for-trip">Pick flies</button></div>`;
   }
   tools.innerHTML = `${fp}<div class="tool-row">

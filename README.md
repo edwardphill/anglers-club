@@ -19,7 +19,7 @@ Each club also has these tabs:
 
 ## How it's built
 
-- `public/index.html`: the whole site, one page. It is generated; edit `src/` and run `npm run build`.
+- `public/index.html`: the whole site, one page. It is generated; edit `src/` and run `npm run build`. Its script is `public/app.js`, and the Fly Picker is `public/fp.js`, which loads the first time it is opened. Both are generated too, and their addresses carry a hash of the contents.
 - `src/club.html`: the page source. `src/trout-species.js` is the Trout Map checklist with approximate range circles; `src/trout-land.js` is the chart's coastlines, borders and range shapes, already projected, and loads only when the tab opens. The ranges are real watersheds (HydroBASINS level 7; coastlines, lakes and rivers are Natural Earth, public domain), picked by the rules in `scripts/trout_ranges.json` and drawn by `scripts/make_trout_land.py`, which explains the rules at the top. To regenerate the file, clone [natural-earth-vector](https://github.com/nvkelso/natural-earth-vector) and run `node scripts/make_trout_land.mjs <path>/geojson`; it stops if a unit matches nothing or a species' marker falls outside its shape. IUCN range data is not used, because its terms bar commercial use. `src/flypicker/` holds the embedded Fly Picker, built from the main branch of [edwardphill/picker](https://github.com/edwardphill/picker). To pull in Fly Picker changes, run `python3 scripts/sync_flypicker.py ../picker`, then `npm run build`.
 - `api/`: Vercel serverless functions.
   - `GET /api/auth` returns who this device is (and the Google client ID when Google is on). `POST /api/auth` gives the device a saved name (`guest`), renames it, signs in with Google (optional) or signs out.
