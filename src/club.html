@@ -596,18 +596,24 @@ body.in-tools .wrap,body.in-tools .pubnav{max-width:760px;padding-left:max(18px,
 /* The skyline closes the header on every page: tall on the home page, a slim band elsewhere (the same band as .ridge in lib/pages.js). */
 .ridge{display:block;width:100%;height:clamp(40px,4.4vw,64px);object-fit:fill}
 header.club:not(.home){border-bottom:0}header.club.tools{gap:0}header.club.tools .club-in{padding-bottom:6px}header.club.tools #hd-kicker{display:none}
-header.club.home{border-bottom:0;margin-bottom:12px;gap:0}header.club.home .club-in{position:relative;z-index:1}
-header.club.home .ridge{height:clamp(96px,11vw,150px);object-fit:cover;object-position:0 100%;margin-top:-2px}
+header.club.home{border-bottom:0;margin-bottom:12px}header.club.home .club-in{position:relative;z-index:1}
+header.club.home .ridge{height:clamp(96px,11vw,150px);object-fit:cover;object-position:0 100%;margin-top:-30px}
 @media(min-width:1360px){header.club.home .ridge{height:min(11vw,190px);object-fit:fill}}   /* wide screens stretch the skyline, so the peak is never cut off */
 .home .hero{gap:12px;max-width:none}.home .hero h2{font-size:clamp(1.9rem,5.4vw,2.9rem);line-height:1.02;letter-spacing:-.045em}.home .hero p{max-width:60ch}
 .home .home-h{font-size:1.6rem;font-weight:700;letter-spacing:-.04em}
 .home .top{position:relative;min-height:142px;padding-right:18px}.home .top-t{font-weight:700;font-size:1.22rem;letter-spacing:-.03em}.home .top-d{max-width:22ch;padding-bottom:26px}
 .top-i{position:absolute;right:14px;bottom:14px;width:26px;height:26px;fill:currentColor;opacity:.9}
-@media(max-width:640px){header.club.home .club-in{padding-bottom:12px}header.club.home .ridge{margin-top:28px}}
-/* How many people are on the site now (public/live.js), on a strip that carries the skyline's lowest ridge down. The strip is always there, so nothing moves when the number arrives. */
-.live{display:none}header.club.home .live{display:flex;align-items:center;justify-content:center;gap:9px;box-sizing:border-box;width:100%;height:34px;margin:-1px 0 0;padding-bottom:6px;background:#0F3D2E;color:#F6F8F6;font:500 .84rem/1 var(--sans);font-variant-numeric:tabular-nums}
-.live::before{content:"";width:7px;height:7px;border-radius:50%;background:#EBC07A}.live::before,.live span{opacity:0;transition:opacity .4s}.live.on span,.live.on::before{opacity:1}
-@media(prefers-reduced-motion:no-preference){.live.on::before{animation:live 2.8s ease-in-out infinite}@keyframes live{50%{opacity:.35}}}
+@media(max-width:640px){header.club.home .club-in{padding-bottom:12px}header.club.home .ridge{margin-top:0}}
+/* "Also online" in the corner of the home header; hover, focus or a tap turns the words into the number (public/live.js). Hidden until someone else is on. */
+.live{display:none}header.club.home .live.on{display:flex;align-items:center;gap:7px;position:absolute;left:max(18px,env(safe-area-inset-left,0px));top:18px;min-height:40px;padding:0;border:0;background:none;color:var(--muted);font:500 .8rem/1 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap;cursor:default}
+.live::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:#DB7B32}
+.live-t{display:grid;text-align:left}.live-t>span{grid-area:1/1;transition:opacity .2s}#live-n{opacity:0}
+.live.open .live-t>span,.live:focus-visible .live-t>span{opacity:0}.live.open #live-n,.live:focus-visible #live-n{opacity:1}
+@media(hover:hover){.live:hover .live-t>span{opacity:0}.live:hover #live-n{opacity:1}}
+.live:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
+/* On a phone it sits left of the account button, which gives way if the name on it is long. */
+@media(max-width:640px){header.club.home .live.on{top:auto;bottom:12px}header.club.home:has(.live.on) .club-acts .btn{display:block;max-width:calc(100vw - 236px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(prefers-reduced-motion:reduce){.live-t>span{transition:none}}
 </style>
 <canvas id="topo" aria-hidden="true"></canvas>
 
@@ -634,10 +640,10 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
       <button class="btn primary w" id="start-btn" type="button" hidden>Start a club</button>
       <button class="btn primary w" id="post-btn" type="button" hidden>Post a trip</button>
     </div>
+    <button class="live" id="live" type="button"><span class="live-t" aria-hidden="true"><span>Also online</span><span id="live-n"></span></span></button>
     <nav id="site-nav" aria-label="Site"><!--NAV--></nav>
   </div>
   <img class="ridge" src="/ridge.svg" width="2400" height="260" alt="">
-  <p class="live"><span id="live-n"></span></p>
 </header>
 
 <nav class="tabs" id="tabsbar" aria-label="Club views" hidden>

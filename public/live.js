@@ -13,19 +13,30 @@
     try { localStorage.setItem(KEY, JSON.stringify({ id: k, at: now })); } catch (e) {}
     return k;
   }
-  function show(n) {
-    var el = document.getElementById("live-n");
-    if (!el) return;
-    el.textContent = n > 0 ? n.toLocaleString("en-US") + (n === 1 ? " person" : " people") + " on the site right now" : "";
-    el.parentNode.classList.toggle("on", n > 0);
+  // "Also online" counts everyone else, so it stays away when there is no one else.
+  function show(others) {
+    var b = document.getElementById("live"), t = document.getElementById("live-n");
+    if (!b || !t) return;
+    var words = others > 0 ? others.toLocaleString("en-US") + (others === 1 ? " person" : " people") : "";
+    t.textContent = words;
+    b.setAttribute("aria-label", "Also online: " + words);
+    b.classList.toggle("on", others > 0);
   }
+  // Phones have no hover: a tap shows the number for a few seconds.
+  var shut = 0;
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("#live");
+    if (!b) return;
+    clearTimeout(shut);
+    if (b.classList.toggle("open")) shut = setTimeout(function () { b.classList.remove("open"); }, 4000);
+  });
   function hello() {
     clearTimeout(timer);
     if (document.visibilityState === "hidden") return;
     timer = setTimeout(hello, EVERY);
     last = Date.now();
     fetch("/api/live", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: id() }) })
-      .then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { show(d.n); })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { show((d.n || 0) - 1); })
       .catch(function () { show(0); });   // no number beats a stale one
   }
   document.addEventListener("visibilitychange", function () {
