@@ -14,6 +14,7 @@ const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const { q, ensureSchema, SCHEMA } = await import("../lib/db.js");
 const { stockingPage, stockingState } = await import("../lib/stocking-pages.js");
 const { riverPage } = await import("../lib/pages.js");
+const { riverStocking } = await import("../lib/facts.js");
 const { KEY, announce, announceChanges } = await import("../lib/indexnow.js");
 let n = 0; const ok = (label) => { n++; console.log("ok", n, label); };
 const base = "https://test.example";
@@ -54,8 +55,9 @@ assert.equal(stockingState("texas"), null);
 ok("each state's page lists every water and every date in plain text, past dates marked, Georgia's as reported");
 
 // ---- rivers ----
-const hw = riverPage({ base, key: "hiwassee", reports: [], archive: [], shops: [], now: NOW });
-assert.ok(hw.includes("What to fish on the Hiwassee River in December") && hw.includes("<h1>Hiwassee River flies and hatches</h1>"));
+const hw = riverPage({ base, key: "hiwassee", reports: [], archive: [], shops: [], stocking: riverStocking("hiwassee", "2026-12-28"), now: NOW });
+assert.ok(hw.includes("What to fish on the Hiwassee River in December") && hw.includes("<h1>Hiwassee River flies, hatches and stocking</h1>"));
+assert.ok(/<h2>Hiwassee River stocking dates<\/h2>[^]*The state lists stocking in February to August and October to November/.test(hw), "a river page says when the state stocks it");
 const months = [...hw.matchAll(/<summary><strong>(\w+)<\/strong>/g)].map((m) => m[1]);
 assert.deepEqual(months, ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November"]);
 assert.ok(hw.includes('href="/stocking/tennessee"') && hw.includes("Before you go to the Hiwassee River"));
