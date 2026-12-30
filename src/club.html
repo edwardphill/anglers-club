@@ -377,7 +377,9 @@ details.adv[open]>div{display:grid;gap:12px;margin-top:12px}
 .tm-catches li{border:1px solid var(--hair);background:var(--ground);padding:10px 14px;display:grid;gap:3px}
 .tm-catches .cm-h b{font-size:1.05rem}
 .tm-catches .cm-h button{margin-left:0;padding:8px 0;min-height:36px}.tm-catches .cm-h b{margin-right:auto}
-.tm-add{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:4;justify-self:center;min-height:50px;padding:0 26px!important;font-size:1.02rem!important;border-radius:99px!important;box-shadow:0 6px 20px rgba(12,26,20,.28)}
+.tm-dock{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:4;justify-self:center}
+@media (max-width:640px){.tm-dock{bottom:0;justify-self:stretch;margin-inline:-16px;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 10px);background:var(--ground);border-top:1px solid var(--hair)}.tm-dock .tm-add{width:100%;box-shadow:none}}
+.tm-add{min-height:50px;padding:0 26px!important;font-size:1.02rem!important;border-radius:99px!important;box-shadow:0 6px 20px rgba(12,26,20,.28)}
 #sp-hero{display:grid;gap:10px}.sp-own{display:block;width:100%;height:auto;min-height:180px;max-height:52vh;object-fit:cover;background:var(--ground);border-radius:10px}
 #sp-hero .tm-photo img{border-radius:10px}
 .sp-pics{display:flex;gap:8px;overflow-x:auto;padding:2px}.sp-pics button{flex:none;width:64px;height:64px;padding:0;border:0;border-radius:8px;overflow:hidden;background:var(--ground);color:var(--muted);font:500 .72rem/1.2 var(--sans);cursor:pointer}.sp-pics img{width:100%;height:100%;object-fit:cover;display:block}.sp-pics [aria-pressed=true]{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--green)}
@@ -484,7 +486,7 @@ body:has(.lg-bar) #toast{bottom:calc(env(safe-area-inset-bottom,0px) + 90px)}
 /* Brand layer: surfaces, labels and shapes */
 h1,h2,h3{letter-spacing:-.015em}
 .brand h1{font-size:clamp(1.8rem,5vw,2.5rem);line-height:1.1;letter-spacing:-.025em;font-weight:700}
-.view-h{font-size:clamp(1.5rem,4vw,1.9rem);letter-spacing:-.02em}
+.view-h{font-size:1.9rem;font-weight:700;letter-spacing:-.02em}
 .tv-title{font-size:clamp(1.6rem,4.5vw,2.1rem);letter-spacing:-.02em}
 .tm-big{font-size:clamp(2.6rem,8vw,3.6rem);line-height:1;font-weight:700;letter-spacing:-.03em}
 .home-h,.tm-sec-h h2,.cal-head h2{font-size:1.35rem;font-weight:600}
@@ -905,7 +907,7 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
             </div>
             <div id="tm-list"></div>
           </section>
-          <button class="btn primary tm-add" type="button" data-act="tm-log">+ Log a fish</button>
+          <div class="tm-dock"><button class="btn primary tm-add" type="button" data-act="tm-log">+ Log a fish</button></div>
         </div>
       </div>
     </div>
@@ -1329,6 +1331,7 @@ async function signOut() {
 // Where to go once the page has loaded: the club or trip a link pointed at, else the home page.
 function afterBoot() {
   if (S.wantShop) { S.wantShop = false; setTimeout(() => { if (window.NacShops) window.NacShops.open("mine"); }, 0); }
+  if (S.wantMsg) { const [, kind, slug] = S.wantMsg; S.wantMsg = null; setTimeout(() => { if (window.NacShops) window.NacShops.open("messages", { compose: { kind, slug, shop: null, report: null } }); }, 0); }
   if (S.wantStart) { S.wantStart = false; setTimeout(async () => { if (!S.readOnly && await ensureIdentity("Add your name to start a club. You'll be its organizer.")) openSheet("new"); }, 0); }
   if (S.chose || (S.pubTab && S.pub && !S.clubId)) { S.pubTab = null; scheduleRender(); return; }   // a tool link stays on the tool, and a choice made while loading wins
   const only = S.clubs.size === 1 ? [...S.clubs.keys()][0] : null;
@@ -1497,7 +1500,7 @@ const TOOLS = [
   { group: "hunting", name: "Public TN dove fields", text: "A map of TWRA's public dove fields in all four regions.", href: "/dove-fields", bird: "dove", tag: "Public page", c: "#DB7B32", ink: "#0A2A20" },
   { group: "hunting", name: "TN grouse map", text: "More than 740 ruffed grouse sightings on one map, with the public land to try first.", href: "/grouse", bird: "grouse", tag: "Map by request", c: "#A8321F", ink: "#FFFFFF" },
 /*HUNT_CARDS*/
-  { group: "shops", name: "River report tool", text: "Photograph the weekly whiteboard and publish it as a written river report.", href: "/river-report-tool", tag: "By invitation", c: "#1D5C63", ink: "#FFFFFF" },
+  { group: "shops", name: "River report tool", text: "Photograph the weekly whiteboard and publish it as a written river report.", href: "/river-report-tool", tag: "Claim your shop to use it", c: "#1D5C63", ink: "#FFFFFF" },
   { group: "community", name: "The Fly Board", text: "A cork board for your best fish. Fresh or salt. Plus local classifieds: boats, gear and events.", href: "/fly-board", tag: "Open to everyone", c: "#A8321F", ink: "#FFFFFF" },
   { group: "community", name: "Forum", text: "Freshwater, saltwater, gear, fly tying, shops and guides. Anyone can read. Add a name to post.", href: "/forum", tag: "Open to everyone", c: "#DB7B32", ink: "#0A2A20" },
   { group: "community", name: "Club calendar", text: "Start a shared trip calendar for your city. Friends can RSVP, talk about each trip and leave catch reports.", act: "new-club", tag: "Start a club", c: "#0F3D2E", ink: "#FFFFFF" },
@@ -3665,7 +3668,7 @@ function clubFields(c, isNew) {
   const custom = c && sd && (Math.abs(c.lat - sd[1]) > 0.001 || Math.abs(c.lon - sd[2]) > 0.001);
   return `
     <div class="row2">
-      <label>City<input name="city" maxlength="60" required placeholder="e.g. Bozeman" value="${esc(c?.city || "")}"></label>
+      <label>City<input name="city" maxlength="60" required placeholder="e.g. Chattanooga" value="${esc(c?.city || "")}"></label>
       <label>State<select name="state" required>${stateOptions(c?.state || "")}</select></label>
     </div>
     <label>Club name<input name="name" maxlength="80" placeholder="City Anglers Club" value="${esc(c?.name || "")}" ${isNew ? "" : 'data-touched="1"'}></label>
@@ -3677,7 +3680,7 @@ function clubFields(c, isNew) {
       </div>
     </div>
     <label>Home waters and spots <span class="sub">Comma or line separated. They show up as suggestions when someone posts a trip.</span>
-      <textarea name="waters" rows="3" maxlength="2400" placeholder="e.g. Gallatin River, Madison River, Hyalite Reservoir">${esc((c?.waters || []).join(", "))}</textarea></label>
+      <textarea name="waters" rows="3" maxlength="2400" placeholder="e.g. Hiwassee River, Tellico River, Citico Creek">${esc((c?.waters || []).join(", "))}</textarea></label>
     <details class="adv"${custom ? " open" : ""}><summary>Time zone, location and Fly Picker region</summary><div>
       <label>Time zone<select name="tz">${zoneOptions(c?.tz || "America/Chicago")}</select></label>
       <div class="lab"><span>Club location for sunrise and sunset <span class="sub">Defaults to a main city in your state. In Google Maps, long-press a spot to copy its coordinates.</span></span>
@@ -4207,6 +4210,7 @@ async function boot() {
   const pubPath = { picker: "flies", plan: "planner", stocking: "stocking", trout: "trout", "my-shop": "flies" }[(/^\/(picker|plan|stocking|trout|my-shop)\/?$/.exec(location.pathname) || [])[1]];
   if (pubPath && !want) { S.pub = true; S.tab = pubPath; S.wantTab = null; S.pubTab = pubPath; }
   S.wantShop = /^\/my-shop\/?$/.test(location.pathname) && !want;   // /my-shop: the River report tool's button opens the shop panel
+  S.wantMsg = /^message-(shop|guide)-([a-z0-9-]{1,80})$/.exec(h);   // the Message button on a shop or guide page
   S.pendingClub = want; S.pendingTrip = wantTrip; S.wantStart = h === "start";   // /#start: the Club calendar page's button
   renderAll();
   try {

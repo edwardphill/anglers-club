@@ -188,7 +188,7 @@ const ST = {
   WV:["West Virginia",38.35,-81.63,"E","east"], WI:["Wisconsin",43.04,-87.91,"C","east"], WY:["Wyoming",42.87,-106.31,"M","west"],
 };
 // The Fly Picker itself (its data, engine and page) is public/fp.js, loaded the first time it is opened. These are the rivers it knows.
-const FP_RIVERS = {"caney_fork":{"name":"Caney Fork","region":"south"},"elk":{"name":"Elk River","region":"south"},"magalloway":{"name":"Magalloway River","region":"northeast"},"androscoggin":{"name":"Androscoggin River","region":"northeast"},"toccoa":{"name":"Toccoa River","region":"south"},"clinch":{"name":"Clinch River","region":"south"},"holston":{"name":"Holston River","region":"south"},"little_river":{"name":"Little River","region":"south"},"doe":{"name":"Doe River","region":"south"},"tellico":{"name":"Tellico River","region":"south"},"hiwassee":{"name":"Hiwassee River","region":"south"},"south_holston":{"name":"South Holston River","region":"south"},"watauga":{"name":"Watauga River","region":"south"}}, FP_SRC = "/fp.js?v=eba11be3a6";
+const FP_RIVERS = {"caney_fork":{"name":"Caney Fork","region":"south"},"elk":{"name":"Elk River","region":"south"},"magalloway":{"name":"Magalloway River","region":"northeast"},"androscoggin":{"name":"Androscoggin River","region":"northeast"},"toccoa":{"name":"Toccoa River","region":"south"},"clinch":{"name":"Clinch River","region":"south"},"holston":{"name":"Holston River","region":"south"},"little_river":{"name":"Little River","region":"south"},"doe":{"name":"Doe River","region":"south"},"tellico":{"name":"Tellico River","region":"south"},"hiwassee":{"name":"Hiwassee River","region":"south"},"south_holston":{"name":"South Holston River","region":"south"},"watauga":{"name":"Watauga River","region":"south"}}, FP_SRC = "/fp.js?v=ee8805b165";
 const FP_REGION = { west: "US West", northeast: "US Northeast", east: "US East & Midwest", south: "US Southeast & Gulf" };
 const KINDS_LABEL = { fish: "Fishing", hunt: "Hunting", both: "Fishing & hunting" };
 const KIND = { fish: "Fishing", hunt: "Hunting" };
@@ -568,6 +568,7 @@ async function signOut() {
 // Where to go once the page has loaded: the club or trip a link pointed at, else the home page.
 function afterBoot() {
   if (S.wantShop) { S.wantShop = false; setTimeout(() => { if (window.NacShops) window.NacShops.open("mine"); }, 0); }
+  if (S.wantMsg) { const [, kind, slug] = S.wantMsg; S.wantMsg = null; setTimeout(() => { if (window.NacShops) window.NacShops.open("messages", { compose: { kind, slug, shop: null, report: null } }); }, 0); }
   if (S.wantStart) { S.wantStart = false; setTimeout(async () => { if (!S.readOnly && await ensureIdentity("Add your name to start a club. You'll be its organizer.")) openSheet("new"); }, 0); }
   if (S.chose || (S.pubTab && S.pub && !S.clubId)) { S.pubTab = null; scheduleRender(); return; }   // a tool link stays on the tool, and a choice made while loading wins
   const only = S.clubs.size === 1 ? [...S.clubs.keys()][0] : null;
@@ -737,7 +738,7 @@ const TOOLS = [
   { group: "hunting", name: "TN grouse map", text: "More than 740 ruffed grouse sightings on one map, with the public land to try first.", href: "/grouse", bird: "grouse", tag: "Map by request", c: "#A8321F", ink: "#FFFFFF" },
   {"group":"hunting","name":"TN sandhill crane hunting","text":"How to get drawn for a crane permit in Tennessee, with dates and rules.","href":"/hunting/sandhill-crane","bird":"sandhill-crane","tag":"Season dates","c":"#1D5C63","ink":"#FFFFFF"},
   {"group":"hunting","name":"TN duck hunting","text":"Dates, limits, licenses and how to get a blind on public land.","href":"/hunting/duck","bird":"duck","tag":"Season dates","c":"#0F3D2E","ink":"#FFFFFF"},
-  { group: "shops", name: "River report tool", text: "Photograph the weekly whiteboard and publish it as a written river report.", href: "/river-report-tool", tag: "By invitation", c: "#1D5C63", ink: "#FFFFFF" },
+  { group: "shops", name: "River report tool", text: "Photograph the weekly whiteboard and publish it as a written river report.", href: "/river-report-tool", tag: "Claim your shop to use it", c: "#1D5C63", ink: "#FFFFFF" },
   { group: "community", name: "The Fly Board", text: "A cork board for your best fish. Fresh or salt. Plus local classifieds: boats, gear and events.", href: "/fly-board", tag: "Open to everyone", c: "#A8321F", ink: "#FFFFFF" },
   { group: "community", name: "Forum", text: "Freshwater, saltwater, gear, fly tying, shops and guides. Anyone can read. Add a name to post.", href: "/forum", tag: "Open to everyone", c: "#DB7B32", ink: "#0A2A20" },
   { group: "community", name: "Club calendar", text: "Start a shared trip calendar for your city. Friends can RSVP, talk about each trip and leave catch reports.", act: "new-club", tag: "Start a club", c: "#0F3D2E", ink: "#FFFFFF" },
@@ -3008,7 +3009,7 @@ function clubFields(c, isNew) {
   const custom = c && sd && (Math.abs(c.lat - sd[1]) > 0.001 || Math.abs(c.lon - sd[2]) > 0.001);
   return `
     <div class="row2">
-      <label>City<input name="city" maxlength="60" required placeholder="e.g. Bozeman" value="${esc(c?.city || "")}"></label>
+      <label>City<input name="city" maxlength="60" required placeholder="e.g. Chattanooga" value="${esc(c?.city || "")}"></label>
       <label>State<select name="state" required>${stateOptions(c?.state || "")}</select></label>
     </div>
     <label>Club name<input name="name" maxlength="80" placeholder="City Anglers Club" value="${esc(c?.name || "")}" ${isNew ? "" : 'data-touched="1"'}></label>
@@ -3020,7 +3021,7 @@ function clubFields(c, isNew) {
       </div>
     </div>
     <label>Home waters and spots <span class="sub">Comma or line separated. They show up as suggestions when someone posts a trip.</span>
-      <textarea name="waters" rows="3" maxlength="2400" placeholder="e.g. Gallatin River, Madison River, Hyalite Reservoir">${esc((c?.waters || []).join(", "))}</textarea></label>
+      <textarea name="waters" rows="3" maxlength="2400" placeholder="e.g. Hiwassee River, Tellico River, Citico Creek">${esc((c?.waters || []).join(", "))}</textarea></label>
     <details class="adv"${custom ? " open" : ""}><summary>Time zone, location and Fly Picker region</summary><div>
       <label>Time zone<select name="tz">${zoneOptions(c?.tz || "America/Chicago")}</select></label>
       <div class="lab"><span>Club location for sunrise and sunset <span class="sub">Defaults to a main city in your state. In Google Maps, long-press a spot to copy its coordinates.</span></span>
@@ -3550,6 +3551,7 @@ async function boot() {
   const pubPath = { picker: "flies", plan: "planner", stocking: "stocking", trout: "trout", "my-shop": "flies" }[(/^\/(picker|plan|stocking|trout|my-shop)\/?$/.exec(location.pathname) || [])[1]];
   if (pubPath && !want) { S.pub = true; S.tab = pubPath; S.wantTab = null; S.pubTab = pubPath; }
   S.wantShop = /^\/my-shop\/?$/.test(location.pathname) && !want;   // /my-shop: the River report tool's button opens the shop panel
+  S.wantMsg = /^message-(shop|guide)-([a-z0-9-]{1,80})$/.exec(h);   // the Message button on a shop or guide page
   S.pendingClub = want; S.pendingTrip = wantTrip; S.wantStart = h === "start";   // /#start: the Club calendar page's button
   renderAll();
   try {
@@ -4014,7 +4016,7 @@ async function gaShow(s) {
     opts = opts || {};
     SH.err = ""; SH.note = "";
     if (opts.compose || tab === "messages" || tab === "mine" || tab === "gprofile") {
-      const ok = await ensureIdentity(tab === "mine" ? "Sign in to manage your shop. Use the Google address the shop's invite was sent to." : tab === "gprofile" ? "Add your name to start your guide page. You'll sign in with Google to publish it." : "Add your name to message a shop or guide. It's saved on this device.");
+      const ok = await ensureIdentity(tab === "mine" ? "Sign in with the Google account you used to claim your shop." : tab === "gprofile" ? "Add your name to start your guide page. You'll sign in with Google to publish it." : "Add your name to message a shop or guide. It's saved on this device.");
       if (!ok) return;
     }
     SH.tab = tab; SH.thread = null; SH.compose = opts.compose || null; SH.draft = null;
@@ -4087,7 +4089,7 @@ async function gaShow(s) {
   }
 
   function composeView() {
-    const c = SH.compose, s = c.shop;
+    const c = SH.compose, s = c.shop || ((c.kind === "guide" ? SH.guides : SH.shops) || []).find((x) => x.slug === c.slug);
     return `<div class="tool-row"><button class="btn ghost small" type="button" data-sx="back">← Back</button></div>
       <div><h2 style="font-size:1.4rem">Message ${esc(s ? s.name : c.kind === "guide" ? "the guide" : "the shop")}</h2>
         <p class="muted">${c.report ? esc(c.report.title) + " · " : ""}Replies come back here. Nobody's email or phone number is shared.</p></div>

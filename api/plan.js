@@ -9,7 +9,7 @@ import { requireUser, currentUser, limit } from "../lib/auth.js";
 import { publicPlace } from "../lib/places.js";
 import { buildContext, systemPrompt, streamAnswer, todayIn } from "../lib/planner.js";
 
-const NO_KEY = "The trip planner isn't switched on yet. The club organizer adds an Anthropic API key in Vercel (Settings, Environment Variables, ANTHROPIC_API_KEY) and redeploys.";
+const NO_KEY = "The trip planner is off right now. Try again later."; // no ANTHROPIC_API_KEY in Vercel;
 
 export default async function handler(req, res) {
   const started = Date.now();

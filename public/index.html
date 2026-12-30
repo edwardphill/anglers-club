@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
-<link rel="preload" href="/app.js?v=576d174886" as="script">
+<link rel="preload" href="/app.js?v=cf1972e525" as="script">
 <script>window.flyq=window.flyq||[];function flyTrack(n,p){if(n==="view")window.flyPage?flyPage(p.path):window.flyAt=p.path;else(window.flyC=window.flyC||[]).push(n);window.flyq.push([n,p||{},1])}</script><script src="/analytics.js" defer></script><script src="/visit.js" defer></script><script src="/chat.js" defer></script><script src="/live.js" defer></script>
 <title>Trout fishing in Tennessee, North Carolina and Georgia | TVAngler</title>
 <meta name="description" content="Trout and fly fishing in Tennessee, western North Carolina and North Georgia: stocking maps and dates, flies for your river, fly shops, guides and a forum.">
@@ -395,7 +395,9 @@ details.adv[open]>div{display:grid;gap:12px;margin-top:12px}
 .tm-catches li{border:1px solid var(--hair);background:var(--ground);padding:10px 14px;display:grid;gap:3px}
 .tm-catches .cm-h b{font-size:1.05rem}
 .tm-catches .cm-h button{margin-left:0;padding:8px 0;min-height:36px}.tm-catches .cm-h b{margin-right:auto}
-.tm-add{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:4;justify-self:center;min-height:50px;padding:0 26px!important;font-size:1.02rem!important;border-radius:99px!important;box-shadow:0 6px 20px rgba(12,26,20,.28)}
+.tm-dock{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:4;justify-self:center}
+@media (max-width:640px){.tm-dock{bottom:0;justify-self:stretch;margin-inline:-16px;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 10px);background:var(--ground);border-top:1px solid var(--hair)}.tm-dock .tm-add{width:100%;box-shadow:none}}
+.tm-add{min-height:50px;padding:0 26px!important;font-size:1.02rem!important;border-radius:99px!important;box-shadow:0 6px 20px rgba(12,26,20,.28)}
 #sp-hero{display:grid;gap:10px}.sp-own{display:block;width:100%;height:auto;min-height:180px;max-height:52vh;object-fit:cover;background:var(--ground);border-radius:10px}
 #sp-hero .tm-photo img{border-radius:10px}
 .sp-pics{display:flex;gap:8px;overflow-x:auto;padding:2px}.sp-pics button{flex:none;width:64px;height:64px;padding:0;border:0;border-radius:8px;overflow:hidden;background:var(--ground);color:var(--muted);font:500 .72rem/1.2 var(--sans);cursor:pointer}.sp-pics img{width:100%;height:100%;object-fit:cover;display:block}.sp-pics [aria-pressed=true]{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--green)}
@@ -502,7 +504,7 @@ body:has(.lg-bar) #toast{bottom:calc(env(safe-area-inset-bottom,0px) + 90px)}
 /* Brand layer: surfaces, labels and shapes */
 h1,h2,h3{letter-spacing:-.015em}
 .brand h1{font-size:clamp(1.8rem,5vw,2.5rem);line-height:1.1;letter-spacing:-.025em;font-weight:700}
-.view-h{font-size:clamp(1.5rem,4vw,1.9rem);letter-spacing:-.02em}
+.view-h{font-size:1.9rem;font-weight:700;letter-spacing:-.02em}
 .tv-title{font-size:clamp(1.6rem,4.5vw,2.1rem);letter-spacing:-.02em}
 .tm-big{font-size:clamp(2.6rem,8vw,3.6rem);line-height:1;font-weight:700;letter-spacing:-.03em}
 .home-h,.tm-sec-h h2,.cal-head h2{font-size:1.35rem;font-weight:600}
@@ -935,7 +937,7 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
             </div>
             <div id="tm-list"></div>
           </section>
-          <button class="btn primary tm-add" type="button" data-act="tm-log">+ Log a fish</button>
+          <div class="tm-dock"><button class="btn primary tm-add" type="button" data-act="tm-log">+ Log a fish</button></div>
         </div>
       </div>
     </div>
@@ -949,6 +951,6 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
 <dialog class="sheet name-sheet" id="name-dlg" aria-label="Your name"><div class="sh" id="name-body"></div></dialog>
 <div id="toast" role="status" aria-live="polite" popover="manual"></div>
 
-<script src="/app.js?v=576d174886"></script>
+<script src="/app.js?v=cf1972e525"></script>
 </body>
 </html>
