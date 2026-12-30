@@ -40,6 +40,8 @@ A fly shop's whole job is a photo of its weekly whiteboard (`report_photo` in `a
 
 `public/signin.js` is on every page `layout()` draws: a Sign in button in the header, and one dialog with Google or just a name. The forum, Fly Board and Master Angler all use it through `window.FlyAuth`. The app (`src/club.html`) has the same choice in its own dialog, on the same session. The tools the home page leads with are `HIGHLIGHTS` in `lib/brand.js`.
 
+The site's own names (`reservedName` in `lib/auth.js`: the owner's, "Admin", the site's) can only be used by a Google account in `ADMIN_EMAILS`. Anything new that takes a typed name should pass it through `ownName`.
+
 ## Tennessee Master Angler
 
 `/tennessee-master-angler` tracks TWRA's angler recognition program (`lib/master.js`, `lib/master-api.js`, `public/master.js`): five levels and 27 species with minimum lengths, checked Dec. 27, 2026. TWRA said in April 2026 that it hopes to add species and levels, so recheck `GROUPS` and `LEVELS` each year. Each fish is not sent, mailed or certified. The official level counts only certified fish, and the 90-day mailing deadline shows until a fish is mailed. Lists are private, apart from the leaderboard below, and saved to a Google sign-in, or to a name on one device; signing in with Google later carries that list over.
