@@ -2489,13 +2489,14 @@ function cardView(idx, boxW, boxH) {
   if (w > tall) {   // ranges on two continents: go by the markers, so the map keeps its size
     const xs = [...idx.keys()].map((id) => TM.pts.get(id)).filter(Boolean).map((q) => q[0]), a = Math.min(...xs), b = Math.max(...xs);
     if (b - a + 60 > tall) return { x: 0, y: 0, w: L.w, h: L.h };   // most of the world: all of it
-    w = tall; mid = Math.max(b + 30 - w / 2, Math.min(a - 30 + w / 2, mid));
+    w = tall; mid = a - 30 - (w - (b - a) - 60) * 0.7 + w / 2;   // the spare room goes to the west, where the name tags have open water
   }
   const h = w / want;
   return { x: Math.max(0, Math.min(L.w - w, mid - w / 2)), y: Math.max(0, Math.min(L.h - h, (y0 + y1) / 2 - h / 2)), w, h };
 }
 // The site's look on a canvas: the wordmark's red, the five ridge colors (public/ridge.svg) and a beige ground.
 const TVC = { red: "#A8321F", beige: "#F4E8D0", gold: "#EBC07A", orange: "#DB7B32", teal: "#1D5C63", green: "#0F3D2E", ink: "#0A2A20" };
+const plain = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "");   // the wordmark's font has no accents
 const tvFont = (px) => `400 ${px}px "Anton TV", Impact, sans-serif`;
 // Text with even letter spacing (canvas letterSpacing is missing in older Safari). align: 0 left, 0.5 center, 1 right.
 function spaced(g, text, x, y, sp, align) {
@@ -2601,6 +2602,52 @@ function previewCard() {
     } catch (e) { /* the buttons work without it */ }
   }, 600);
 }
+// A name tag for each fish caught, pinned to its marker. Tags take the nearest free spot and get a pointer line when
+// that isn't beside the marker; where a list is too long for the map, some go without.
+// ox, oy, sc, view: as given to drawChart. box: where tags may go. avoid: boxes to keep clear.
+function drawNames(g, ox, oy, sc, view, idx, box, px, avoid) {
+  const cross = (p, q, r, s) => { const d = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); return d(p, q, r) * d(p, q, s) < 0 && d(r, s, p) * d(r, s, q) < 0; };
+  const hit = (a, b, m) => a.x < b.x + b.w + m && b.x < a.x + a.w + m && a.y < b.y + b.h + m && b.y < a.y + a.h + m;
+  const through = (p, q, b) => { for (let i = 1; i < 12; i++) { const x = p[0] + (q[0] - p[0]) * i / 12, y = p[1] + (q[1] - p[1]) * i / 12; if (x > b.x - 2 && x < b.x + b.w + 2 && y > b.y - 2 && y < b.y + b.h + 2) return true; } return false; };
+  const pins = [...idx.entries()].map(([id, list]) => ({ x: SPM.get(id), when: firstCaught(list), at: TM.pts.get(id) })).filter((f) => f.x && f.at)
+    .map((f) => ({ ...f, at: [ox + (f.at[0] - view.x) * sc, oy + (f.at[1] - view.y) * sc] }))
+    .filter((f) => f.at[0] > box.x && f.at[0] < box.x + box.w && f.at[1] > box.y && f.at[1] < box.y + box.h)
+    .sort((a, b) => (b.x.id === TM.fresh) - (a.x.id === TM.fresh) || (b.when > a.when ? 1 : b.when < a.when ? -1 : 0));
+  const dots = pins.map((f) => ({ x: f.at[0] - 6, y: f.at[1] - 6, w: 12, h: 12 }));
+  const angles = [0, 16, 2, 30, 14, 18, 4, 28, 12, 20, 8, 24, 6, 26, 10, 22, 1, 31, 15, 17, 3, 29, 13, 19, 5, 27, 11, 21, 7, 25, 9, 23].map((k) => k * Math.PI / 16);
+  const place = (list, size) => {
+    const out = [], h = size * 1.42; g.font = tvFont(size);
+    list.forEach((f) => {
+      const text = plain(f.x.name.replace(/ \(.*\)$/, "")).toUpperCase(), w = g.measureText(text).width + size * 0.8, [cx, cy] = f.at;
+      for (const far of [14, 26, 40, 60, 85, 115, 150, 190, 235, 285, 340, 400]) for (const a of angles) {
+        const ex = cx + Math.cos(a) * far, ey = cy + Math.sin(a) * far, end = [ex, ey];
+        const side = Math.abs(Math.cos(a)) > 0.3 ? Math.sign(Math.cos(a)) : 0;   // the line meets the tag at the middle of an edge
+        const b = { x: ex - w / 2 + side * w / 2, y: side ? ey - h / 2 : ey - h / 2 + Math.sign(Math.sin(a)) * h / 2, w, h };
+        if (b.x < box.x + 10 || b.x + w > box.x + box.w - 10 || b.y < box.y + 10 || b.y + h > box.y + box.h - 10) continue;
+        if (dots.some((d) => hit(b, d, 2) || (Math.hypot(d.x + 6 - cx, d.y + 6 - cy) > 16 && through(f.at, end, d))) || (avoid || []).some((v) => hit(b, v, 8))) continue;
+        if (out.some((o) => hit(b, o.b, 4) || cross(f.at, end, o.at, o.end) || through(f.at, end, o.b) || through(o.at, o.end, b))) continue;
+        out.push({ b, at: f.at, end, text }); return;
+      }
+    });
+    return out;
+  };
+  // The biggest type that fits every name; a long list gets smaller tags, and the most names that fit.
+  const orders = [pins, [...pins].sort((a, b) => a.at[0] - b.at[0]), [...pins].sort((a, b) => a.at[1] - b.at[1]), [...pins].sort((a, b) => b.at[1] - a.at[1])];
+  let tags = [], size = px;
+  search: for (const s of [px, px - 3, px - 6, px - 8]) for (const o of orders) {
+    const got = place(o, s);
+    if (got.length > tags.length) { tags = got; size = s; }
+    if (tags.length === pins.length) break search;
+  }
+  const h = size * 1.42; g.font = tvFont(size);
+  g.lineCap = "round";
+  tags.forEach((o) => { g.beginPath(); g.moveTo(...o.at); g.lineTo(...o.end); g.strokeStyle = TVC.ink; g.lineWidth = 2.5; g.stroke(); });
+  tags.forEach((o) => {
+    g.beginPath(); g.arc(o.at[0], o.at[1], 6.5, 0, Math.PI * 2); g.fillStyle = TVC.red; g.fill(); g.strokeStyle = TVC.beige; g.lineWidth = 2; g.stroke();
+    g.fillStyle = TVC.ink; g.fillRect(o.b.x, o.b.y, o.b.w, o.b.h);
+    g.fillStyle = TVC.beige; g.textAlign = "center"; g.fillText(o.text, o.b.x + o.b.w / 2, o.b.y + h / 2 + size * 0.43);
+  });
+}
 async function shareCard(kind, preview) {
   const story = kind === "story", W = 1080, H = story ? 1920 : 1350, c = await cardStart(W, H, preview);
   if (!c) return;
@@ -2620,7 +2667,9 @@ async function shareCard(kind, preview) {
   const mapH = H - strip - ridgeH - rowH - keyH - y + (recent.length ? 0 : Math.round(ridgeH * 0.1));
   g.fillStyle = TVC.teal; g.fillRect(0, y, W, mapH);
   const view = cardView(idx, W, mapH), sc = Math.min(W / view.w, mapH / view.h);
-  drawChart(g, (W - view.w * sc) / 2, y + (mapH - view.h * sc) / 2, sc, idx, view);
+  const mx = (W - view.w * sc) / 2, my = y + (mapH - view.h * sc) / 2;
+  drawChart(g, mx, my, sc, idx, view);
+  drawNames(g, mx, my, sc, view, idx, { x: 0, y, w: W, h: mapH }, story ? 27 : 25);
   y += mapH;
   g.fillStyle = TVC.green; g.fillRect(0, y, W, keyH + (recent.length ? 0 : ridgeH));
   drawKey(g, W / 2, y + keyH / 2 + 8);
@@ -2641,7 +2690,7 @@ async function shareCard(kind, preview) {
       else { g.translate(cx + pw / 2 - 72, y + ph / 2 - 72); g.scale(3, 3); g.fillStyle = TVC.beige; g.fill(new Path2D(FISH_SIGN), "evenodd"); }   // no photo: the site's fish
       g.restore();
       g.textAlign = "left"; g.fillStyle = TVC.ink; g.font = tvFont(30);
-      g.fillText(fitText(g, r.x.name.toUpperCase(), pw), cx, y + ph + 42);
+      g.fillText(fitText(g, plain(r.x.name).toUpperCase(), pw), cx, y + ph + 42);
       g.fillStyle = TVC.red; g.font = "600 21px Inter, system-ui, sans-serif";
       if (r.when) g.fillText(fmtD(r.when, { month: "short", day: "numeric", year: "numeric" }), cx, y + ph + 70);
     });
@@ -2662,6 +2711,7 @@ async function saveMapImage() {
   g.fillStyle = TVC.teal; g.fillRect(0, top, W, mapH + 120);
   drawChart(g, 0, top + 24, W / L.w, idx);
   drawKey(g, M, top + 470, true);
+  drawNames(g, 0, top + 24, W / L.w, { x: 0, y: 0 }, idx, { x: 0, y: top, w: W, h: mapH - 60 }, 25, [{ x: M, y: top + 445, w: 400, h: 75 }]);
   drawFoot(g, W, H, ridge, 184, 134, []);
   await giveImage(cv, "trout-map-wide.png", "");
 }
