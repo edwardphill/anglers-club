@@ -90,6 +90,15 @@ ok("llms.txt leads with the one-line description, lists the products with links 
 assert.deepEqual(NAV.slice(0, 3).map((x) => x[0]), ["/stocking", "/picker", "/fly-board"]);   // the header opens the tools themselves
 ok("the site header leads with the three tools");
 
+// ---- the About page ----
+h = (await call({ kind: "about" })).body;
+assert.ok(h.includes("<h1>About Edward Hill</h1>") && h.includes(`<link rel="canonical" href="${base}/about">`) && h.includes("mailto:edward@tvangler.com") && !/@gmail/.test(h));
+assert.ok(/Boatsetter/.test(h) && !/guided-trips/.test(h) && /timesfreepress\.com/.test(h), "names the day job, doesn't call Edward a guide, and links the column");
+for (const p of (await import("../lib/about.js")).WORDS) assert.ok(h.includes(`<p>${p.replace(/"/g, "&quot;").replace(/'/g, "&#39;")}</p>`), p.slice(0, 40));
+const ag = ld(h)["@graph"], who = ag.find((x) => x["@type"] === "Person"); assert.equal(who.name, "Edward Hill"); assert.equal(ag.find((x) => x["@type"] === "Organization").founder["@id"], who["@id"]);
+assert.ok(sm.includes(`<loc>${base}/about</loc>`) && lt.includes(`(${base}/about)`) && h.includes('<a href="/about">About</a>'));
+ok("the About page names who runs the site, discloses the day job, gives the site's own address, and is in the footer, sitemap and llms.txt");
+
 // ---- the home page ----
 const home = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
 assert.ok(home.includes(`<title>${HOME_TITLE}</title>`));
