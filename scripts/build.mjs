@@ -11,6 +11,7 @@ import { applyLocal } from "./fp-local.mjs";
 import { mountainRise } from "./mountain-rise.mjs";
 import { toolPages } from "./tool-pages.mjs";
 import { ANALYTICS_TAG } from "../lib/analytics.js";
+import { homeCards, cardSpans } from "../lib/hunting.js";
 import { BRAND, HOME_TITLE, HOME_DESC, PRODUCTS, OTHER, HIGHLIGHTS, COVERAGE, HERO, TALK, STRIP, STRIP_CSS, iconSvg, NAV, INDEPENDENT, orgLd, siteLd, searchTitle } from "../lib/brand.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -40,7 +41,7 @@ const E = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(
 const SITE = (process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? "https://" + process.env.VERCEL_PROJECT_PRODUCTION_URL : "https://angler-club.vercel.app")).replace(/\/+$/, "");
 const homeLd = { "@context": "https://schema.org", "@graph": [orgLd(SITE), siteLd(SITE),
   { "@type": "WebApplication", "@id": SITE + "/#app", name: BRAND, url: SITE + "/", description: HOME_DESC, applicationCategory: "SportsApplication", operatingSystem: "Any (web browser)",
-    featureList: [...PRODUCTS.map((p) => p.name), "Trip calendars for fishing and hunting clubs", "Trout stocking schedule map", "Trout species life list", "Public Tennessee dove field map", "Fishing forum", "Fly Board: catch photos, gear for sale and events"], publisher: { "@id": SITE + "/#org" } }] };
+    featureList: [...PRODUCTS.map((p) => p.name), "Trip calendars for fishing and hunting clubs", "Trout stocking schedule map", "Trout species life list", "Public Tennessee dove field map", "Tennessee bird hunting seasons", "Fishing forum", "Fly Board: catch photos, gear for sale and events"], publisher: { "@id": SITE + "/#org" } }] };
 const seoHeadFor = (path, title, desc, data) => `<meta name="description" content="${E(desc)}">
 <link rel="canonical" href="${E(SITE + path)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -63,6 +64,8 @@ const seoStatic = `<section id="seo-static" class="home">
   </section>`;
 swap("/*HIGHLIGHTS*/[]", JSON.stringify(HIGHLIGHTS.map((h) => ({ ...h, icon: iconSvg(h.path) }))));
 swap("/*COVERAGE*/\"\"", JSON.stringify(COVERAGE));
+swap("/*HUNT_CARDS*/", homeCards().map((c) => "  " + JSON.stringify(c) + ",").join("\n"));
+swap("/*HUNT_SPANS*/{ birds: {}, gaps: {}, year: [] }", JSON.stringify(cardSpans()));
 swap("/*HERO*/\"\"", JSON.stringify(HERO));
 swap("/*TALK*/\"\"", JSON.stringify(TALK));
 swap("/*STRIP*/\"\"", JSON.stringify(STRIP));

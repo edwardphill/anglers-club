@@ -8,6 +8,7 @@
 //   /fly-picker  /trip-planner  /for-shops  /rivers  /rivers/south-holston  /shops  /shops/<slug>  /guides  /guides/<slug>  /dove-fields  /dove-fields/<slug>  /sitemap.xml  /robots.txt  /llms.txt
 //   /stocking/tennessee  /stocking/north-carolina  /stocking/georgia   (lib/stocking-pages.js; the map is the app, at /stocking)
 //   /fishing  /fishing/<area>   (lib/area-pages.js)
+//   /hunting  /hunting/<bird>   (lib/hunting-pages.js, from data/hunting.json)
 //   /mcp   (the MCP server, lib/mcp.js)  /data/<file>  /feed.xml  /.well-known/...   (lib/opendata.js)
 //   /photos/<id>.jpg is api/shops.js. The dove fields come from data/dove-fields.json, so those pages need no database.
 import { createRequire } from "node:module";
@@ -26,6 +27,8 @@ import { paged } from "../lib/claims.js";
 import { newsPage, headlines } from "../lib/news.js";
 import { doveIndex, doveFieldPage } from "../lib/dove.js";
 import { doveField } from "../lib/dovedata.js";
+import { huntingIndex, birdPage } from "../lib/hunting-pages.js";
+import { birdBySlug } from "../lib/hunting.js";
 import { boardPage, pinPage, listPins, getPin, recentPins } from "../lib/board.js";
 import { challengePage, badgePage, standings } from "../lib/challenge.js";
 import { grouse } from "../lib/grouse.js";
@@ -38,7 +41,7 @@ import { areaBySlug } from "../lib/areas.js";
 import { areaPage, areasIndex } from "../lib/area-pages.js";
 import { directory } from "../lib/directory.js";
 import { mcp } from "../lib/mcp.js";
-import { mcpPage, stockingJson, stockingCsv, hatchJson, eventsJson, feed, wellKnown } from "../lib/opendata.js";
+import { mcpPage, stockingJson, stockingCsv, hatchJson, eventsJson, huntingJson, feed, wellKnown } from "../lib/opendata.js";
 import { forumIndex, forumCategory, forumThread, catOf, categoryCounts, listThreads, getThread, recentThreads, idFromKey, threadPath } from "../lib/forum.js";
 
 const baseUrl = siteBase;
@@ -93,6 +96,11 @@ async function build(req) {
     const ed = edition(str(req.query.key, 40));
     return ed ? html(riverWatchPage({ base, ed, now })) : notFound("That River Watch page");
   }
+  if (kind === "hunting") return html(huntingIndex({ base, now }));
+  if (kind === "bird") {
+    const bird = birdBySlug(str(req.query.slug, 40));
+    return bird ? html(birdPage({ base, bird, now })) : notFound("That hunting page");
+  }
   if (kind === "dove") return html(doveIndex({ base }));
   if (kind === "dovefield") {
     const f = doveField(str(req.query.slug, 80));
@@ -104,11 +112,11 @@ async function build(req) {
     return doc ? { status: 200, type: str(req.query.file, 20) === "api-catalog" ? "application/linkset+json" : "application/json; charset=utf-8", cache: "public, s-maxage=3600", open: true, body: JSON.stringify(doc) } : notFound("That");
   }
   if (kind === "data") {
-    const file = str(req.query.file, 40), type = { "trout-stocking.json": "application/json", "river-hatches.json": "application/json", "fishing-events.json": "application/json", "trout-stocking.csv": "text/csv" }[file];
+    const file = str(req.query.file, 40), type = { "trout-stocking.json": "application/json", "river-hatches.json": "application/json", "fishing-events.json": "application/json", "hunting-seasons.json": "application/json", "trout-stocking.csv": "text/csv" }[file];
     if (!type) return notFound("That file");
     // Without Georgia's saved reports the files still hold the rest.
     const events = file.startsWith("trout") ? await readEvents().then((r) => r.events).catch((e) => { console.error(e); return []; }) : [];
-    return { status: 200, type: type + "; charset=utf-8", cache: "public, s-maxage=3600", open: true, body: { "trout-stocking.json": stockingJson, "trout-stocking.csv": stockingCsv, "river-hatches.json": hatchJson, "fishing-events.json": eventsJson }[file]({ base, events, now }) };
+    return { status: 200, type: type + "; charset=utf-8", cache: "public, s-maxage=3600", open: true, body: { "trout-stocking.json": stockingJson, "trout-stocking.csv": stockingCsv, "river-hatches.json": hatchJson, "fishing-events.json": eventsJson, "hunting-seasons.json": huntingJson }[file]({ base, events, now }) };
   }
 
   if (kind === "stocking") {
