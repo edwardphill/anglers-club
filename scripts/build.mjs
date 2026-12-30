@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { homeMaps } from "./home-map.mjs";
 import { applyLocal } from "./fp-local.mjs";
+import { mountainRise } from "./mountain-rise.mjs";
 import { toolPages } from "./tool-pages.mjs";
 import { ANALYTICS_TAG } from "../lib/analytics.js";
 import { BRAND, HOME_TITLE, HOME_DESC, PRODUCTS, OTHER, HIGHLIGHTS, COVERAGE, HERO, TALK, iconSvg, NAV, INDEPENDENT, orgLd, siteLd, searchTitle } from "../lib/brand.js";
@@ -67,6 +68,7 @@ swap("<!--SEO_HEAD-->", seoHead);
 swap("<!--NAV-->", NAV.map(([h, t]) => `<a href="${h}">${E(t)}</a>`).join(" "));
 swap("<!--INDEPENDENT-->", E(INDEPENDENT));
 swap("<!--SEO_STATIC-->", seoStatic);
+swap("<!--RISE-->", mountainRise(read("public/ridge.svg")));
 // The Fly Picker goes in a file of its own that loads the first time it is opened, so the pages that don't use it don't carry it.
 // A file's address ends in a hash of its contents: browsers can keep it, and fetch it again only when it changes.
 const vsrc = (name, text) => { writeFileSync(join(root, "public", name), text); return `/${name}?v=${createHash("sha256").update(text).digest("hex").slice(0, 10)}`; };
