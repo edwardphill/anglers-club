@@ -155,6 +155,8 @@ PGTEST="-h localhost -p 5432 -U postgres -d anglers_test" npm test
 
 The grouse map is shared by link, not public: `scripts/lock_grouse.mjs` seals it into `data/grouse-sealed.json`, and `lib/grouse.js` opens it for `/grouse?key=…`. Run that script with no key to change the link. It takes its look (print, plaque, tweed, Libre Caslon) from `scripts/sync_grouse.py`, so rerunning it after the report changes keeps the design.
 
+People with the link can also download the spots for onX. `scripts/lock_grouse_onx.mjs` seals that file into `data/grouse-onx-sealed.json`; its key is `GROUSE_ONX_KEY` in Vercel. Without the key the download isn't shown.
+
 ## News
 
 `/news` (`lib/news.js`) is one page of headlines and links. Feeds, columns and links are in `data/news.json`; the feeds are read about once an hour and one that is down is skipped. The admin can add a headline on the page, and the newest one becomes the top story.
