@@ -44,6 +44,16 @@ assert.ok(/nw-top"[^>]*><a href="https:\/\/www\.hatchmag\.com[^>]*>Prestigious T
 np = newsPage({ base: "https://t.example", added: [{ name: "Big <news>", website: "https://b.example/" }], feed: got, now }); assert.ok(np.includes('data-listing="Big &lt;news&gt;"'));
 np = newsPage({ base: "https://t.example", feed: [], now: now + 90 * 864e5 }); assert.ok(!np.includes("Traver") && np.includes("Shoulder season"));
 ok("the news page shows titles and links only, drops old and unsafe items, survives a feed being down, and puts an added headline on top");
+{
+  const { coming, NEWS } = await import("../lib/news.js"), at = (t) => newsPage({ base: "https://t.example", now: Date.parse(t) });
+  for (const x of [...NEWS.festivals, ...NEWS.films]) assert.ok(x.length === 7 && x.every(Boolean) && /^https:\/\//.test(x[1]) && /^\d{4}-\d\d-\d\d$/.test(x[2]) && /^\d{4}-\d\d-\d\d$/.test(x[3]) && x[2] <= x[3] && /, (TN|NC|GA)$/.test(x[4]), x[0] + " is complete");
+  const p = at("2026-12-30T18:00:00Z"), list = coming(NEWS.films, Date.parse("2026-12-30T18:00:00Z"));
+  assert.ok(p.includes("Festival calendar") && p.includes('<time datetime="2027-01-09"><span>Jan</span> 9\u201310</time>') && p.includes("Fly Fishing &amp; Whiskey") && p.includes('<span>Apr</span> 24</time>'));
+  assert.ok(list.every((x, i) => !i || list[i - 1].from <= x.from));
+  assert.ok(at("2027-01-11T03:00:00Z").includes("The Fly Fishing Show<") && !at("2027-01-11T07:00:00Z").includes("The Fly Fishing Show<"), "up through the last evening, gone the next day");
+  assert.ok(!at("2027-06-15T12:00:00Z").includes("nw-cal\""), "no empty calendar");
+  ok("the festival calendar is in date order, and each event comes off the day after it ends");
+}
 
 // ---- the grouse map, for people with the link ----
 {

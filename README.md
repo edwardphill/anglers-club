@@ -158,4 +158,4 @@ The grouse map is shared by link, not public: `scripts/lock_grouse.mjs` seals it
 
 ## News
 
-`/news` (`lib/news.js`) is one page of headlines and links. Feeds, columns and links are in `data/news.json`; the feeds are read about once an hour and one that is down is skipped. The admin can add a headline on the page, and the newest one becomes the top story.
+`/news` (`lib/news.js`) is one page of headlines and links. Feeds, columns and links are in `data/news.json`; the feeds are read about once an hour and one that is down is skipped. The admin can add a headline on the page, and the newest one becomes the top story. The festival calendar on it comes from `festivals` and `films` in the same file; each event comes off the day after it ends, so add next year's dates as they are posted.
