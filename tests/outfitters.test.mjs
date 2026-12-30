@@ -55,7 +55,7 @@ ok("the news page shows titles and links only, drops old and unsafe items, survi
   assert.ok(at("2027-01-11T03:00:00Z").includes("The Fly Fishing Show<") && !at("2027-01-11T07:00:00Z").includes("The Fly Fishing Show<"), "up through the last evening, gone the next day");
   assert.ok(!at("2027-06-15T12:00:00Z").includes("nw-cal\""), "no empty calendar");
   const ld = JSON.parse(/ld\+json">([\s\S]*?)<\/script>/.exec(p)[1]).mainEntity.itemListElement.map((x) => x.item);
-  assert.ok(ld.length === list.length && ld.every((e) => e.name && e.startDate && e.endDate && e.location.address.addressRegion && e.url)); assert.ok(/<title>([^<]*)/.exec(p)[1].length <= 65);
+  assert.ok(ld.length === list.length && ld.every((e) => e.name && e.startDate && e.endDate && e.location.address.addressRegion && e.url && /[^.]\.$|[ap]\.m\.$/.test(e.description) && !/\.\.|at downtown/.test(e.description))); assert.ok(/<title>([^<]*)/.exec(p)[1].length <= 65);
   ok("the festival calendar is in date order, and each event comes off the day after it ends");
 }
 
