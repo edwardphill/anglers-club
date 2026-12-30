@@ -31,10 +31,11 @@ const forumApi = route(["GET", "POST"], async (req, res) => {
   if (req.method === "GET") {
     const op = str(req.query && req.query.op, 20);
     if (op === "latest") {
+      // No names (Edward, 2026-12-30). The first post counts as a comment, so a new thread says 1.
       const [{ threads }, pins] = await Promise.all([listThreads(), latestPins()]);
       res.setHeader("Cache-Control", "public, s-maxage=30");
       return {
-        threads: threads.slice(0, 2).map((t) => ({ url: threadPath(t), title: t.title, text: trim(t.body, 140), author: t.author, at: t.at, replies: t.replies })),
+        threads: threads.slice(0, 2).map((t) => ({ url: threadPath(t), title: t.title, text: trim(t.body, 140), comments: t.replies + 1, lastAt: t.lastAt })),
         pins: pins.map((p) => ({ url: pinPath(p), photo: p.w ? `/fly-board/photo/${p.id}.jpg` : "", ...(p.kind === "sale" ? { sale: true, name: p.title, text: [p.price, p.place].filter(Boolean).join(", "), alt: "Photo on the flyer: " + p.title } : { name: p.name, text: [p.fish, p.river].filter(Boolean).join(", "), alt: altText(p) }) })),
       };
     }
