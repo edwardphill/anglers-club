@@ -202,7 +202,7 @@ async function build(req) {
   if (kind === "llms") {
     const shops = await activeShops();
     const latest = await latestByRiver(now);
-    return { status: 200, type: "text/plain; charset=utf-8", cache: "public, s-maxage=3600", body: llms({ base, latest, shops, guides: await guidesWhere(), threads: await recentThreads(30) }) };
+    return { status: 200, type: "text/plain; charset=utf-8", cache: "public, s-maxage=3600", body: llms({ base, latest, shops, guides: await guidesWhere(), threads: await recentThreads(30), listed: { shops: (await directory("shop")).filter((x) => !x.page), guides: (await directory("guide")).filter((x) => !x.page) } }) };
   }
   return notFound("That page");
 }

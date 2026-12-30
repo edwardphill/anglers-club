@@ -85,6 +85,9 @@ await q("update guides set status = 'active' where id = 'g1'"); for (const s of 
 assert.equal((await gStatus())["edward-hill-guided-trips"], "active", "once: the admin can put it back");
 ok("the test guide listing is hidden once, no other guide is touched, and the admin can put it back");
 
+{ const { default: pageRoute } = await import("../api/page.js"), txt = await new Promise((done) => pageRoute({ method: "GET", headers: { host: "tvangler.com" }, query: { kind: "llms" } }, { setHeader() {}, end: done }));
+  assert.ok(!/None listed yet|undefined/.test(txt) && /## Fly shops[^]*Little River Outfitters/.test(txt) && /## Fly fishing guides[^]*Music City Anglers/.test(txt)); ok("llms.txt names the fly shops and guides in the directory"); }
+
 // ---- Bing ----
 assert.equal(read(`public/${KEY}.txt`), KEY); assert.equal(readdirSync(new URL("../public", import.meta.url)).filter((f) => /^[0-9a-f]{32}\.txt$/.test(f)).length, 1);
 let sent = [], code = 200;
