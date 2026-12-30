@@ -8,7 +8,7 @@
 // POST /api/auth { type: "signout" }: ends this device's session.
 import { route, readBody, clientIp, str, HttpError } from "../lib/http.js";
 import { q, ensureSchema } from "../lib/db.js";
-import { currentUser, newId, newToken, sha, limit, userOut, cleanName, linkLegacy, newAsks, isAdmin, waitingClaims } from "../lib/auth.js";
+import { currentUser, newId, newToken, sha, limit, userOut, cleanName, linkLegacy, newAsks, isAdmin, ownName, reservedName, firstName, waitingClaims } from "../lib/auth.js";
 import { verifyGoogleIdToken } from "../lib/google.js";
 
 const bearer = (req) => String(req.headers?.authorization || "").replace(/^Bearer\s+/i, "").trim();
@@ -38,7 +38,7 @@ export default route(["GET", "POST"], async (req) => {
   if (b.type === "rename") {
     const u = await currentUser(req);
     if (!u) throw new HttpError(401, "Add your name to continue.");
-    const name = cleanName(b.name);
+    const name = ownName(u, cleanName(b.name));
     if (!name) throw new HttpError(400, "Enter a name.");
     await limit(`rename:${u.id}`, 30, 60 * 60e3, "That's a lot of name changes. Try again later.");
     await q("update users set name = $2 where id = $1", [u.id, name]);
@@ -62,6 +62,7 @@ export default route(["GET", "POST"], async (req) => {
       }
     }
     if (!name) throw new HttpError(400, "Enter a name to continue.");
+    ownName(null, name);
     const [user] = await q(
       `insert into users (id, google_sub, email, name, picture, at, seen) values ($1, null, '', $2, '', $3, $3)
        returning id, email, name, picture`,
@@ -76,8 +77,11 @@ export default route(["GET", "POST"], async (req) => {
 
   await limit(`signin:${clientIp(req)}`, 40, 15 * 60e3, "Too many sign-ins from here. Wait a few minutes and try again.");
   const c = await verifyGoogleIdToken(b.credential);
-  const email = str(c.email, 200), gname = cleanName(c.name || c.given_name || email.split("@")[0]), picture = str(c.picture, 500);
+  const email = str(c.email, 200), picture = str(c.picture, 500);
   const sub = String(c.sub);
+  // A Google account can carry any name too. Signing in still works; it just starts out under the first name.
+  let gname = cleanName(c.name || c.given_name || email.split("@")[0]);
+  if (reservedName(gname) && !isAdmin({ g: true, email })) gname = reservedName(firstName(gname)) ? "Angler" : firstName(gname);
   const current = await currentUser(req);
   const guest = current && !current.g ? current : null;
   const [known] = await q("select id from users where google_sub = $1", [sub]);
@@ -113,6 +117,8 @@ export default route(["GET", "POST"], async (req) => {
   }
   if (guest && guest.id !== userId) {
     // Someone who took themselves off a leaderboard (Master Angler, Trout Map) stays off it after signing in to an older account.
+    // The hit list picked on this device comes along when the account has none.
+    await q("update users set hit_list = g.hit_list from users g where users.id = $1 and g.id = $2 and users.hit_list = ''", [userId, guest.id]);
     for (const col of ["master_hidden", "trout_hidden"]) await q(`update users set ${col} = true where id = $1 and exists (select 1 from users g where g.id = $2 and g.${col})`, [userId, guest.id]);
     await q("delete from sessions where user_id = $1", [guest.id]);
     await q("update users set merged = true where id = $1", [guest.id]);

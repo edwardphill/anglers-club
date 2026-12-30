@@ -30,6 +30,58 @@
     paint(); board();
   }
   function guest() { A.ask(); }
+
+  /* the hit list: the species they're going after, picked all at once; logging one crosses it off */
+  var wanted = null, hd;
+  function names() { return all("[data-sp]"); }
+  function hits() {
+    var box = $("#hit-list"), l = state ? state.hits : [], got = {}, ul = el("ul", null, "ma-sp"), left; if (!box) return;
+    (state ? state.catches : []).forEach(function (c) { if (!got[c.species] || c.inches > got[c.species]) got[c.species] = c.inches; });
+    left = l.filter(function (k) { return !got[k]; });
+    box.textContent = ""; box.appendChild(el("h2", "Your hit list"));
+    box.appendChild(el("p", !l.length ? "Pick the fish you're going after next." : left.length ? "Targeting " + (left.length === 1 ? "this fish" : "these " + left.length + " fish") + "." : "You caught every fish on it. Pick some more."));
+    left.concat(l.filter(function (k) { return got[k]; })).forEach(function (k) {
+      var li = el("li", null, got[k] ? "done" : ""), n = el("span", null, "n"), name = $(".n", $('[data-sp="' + k + '"]')).firstChild.textContent; n.appendChild(el("span", name));
+      if (got[k]) n.appendChild(el("small", "Caught, " + got[k] + " in."));
+      li.appendChild(n);
+      if (!got[k]) { li.appendChild(el("span", min(k) + " in.", "in")); var b = el("button", "Log it"); b.type = "button"; b.setAttribute("data-log", k); b.setAttribute("aria-label", "Log a " + name.toLowerCase()); li.appendChild(b); }
+      ul.appendChild(li);
+    });
+    if (l.length) box.appendChild(ul);
+    var go = el("button", l.length ? "Change the list" : "Pick your fish", l.length && left.length ? "ma-link" : "cta"); go.type = "button"; go.setAttribute("data-hits", ""); box.appendChild(go);
+    if (l.length) box.appendChild(el("p", !state.user.google || !state.board ? "Only you can see this list." : "It shows on your forum profile too, if you have one.", "hint"));
+  }
+  function pickHits() {
+    var on = {}, got = {}, f, err, go;
+    (state ? state.hits : []).forEach(function (k) { on[k] = 1; }); (state ? state.catches : []).forEach(function (c) { got[c.species] = 1; });
+    hd = el("dialog", null, "ma"); hd.setAttribute("aria-labelledby", "hd-t"); f = el("form"); f.noValidate = true; hd.appendChild(f);
+    var h = el("h2", "Which fish are you after?"); h.id = "hd-t"; h.tabIndex = -1; h.setAttribute("autofocus", ""); h.style.outline = "0"; f.appendChild(h);
+    names().forEach(function (li) {
+      var g = li.parentNode, title = g.previousElementSibling.textContent, k = li.getAttribute("data-sp"), set = f.lastChild;
+      if (set.title !== title) { set = el("fieldset", null, "pk"); set.appendChild(el("legend", title)); set.appendChild(el("div")); set.title = title; f.appendChild(set); }
+      var l = el("label"), c = el("input"), s = el("span", $(".n", li).firstChild.textContent); c.type = "checkbox"; c.name = "hit"; c.value = k; c.checked = !!on[k]; c.disabled = !!got[k] && !on[k];
+      s.appendChild(el("small", got[k] ? "Caught" : min(k) + " in.")); l.appendChild(c); l.appendChild(s); set.lastChild.appendChild(l);
+    });
+    [].forEach.call(f.querySelectorAll("fieldset"), function (x) { x.removeAttribute("title"); });
+    var foot = el("div", null, "pk-f"), row = el("div", null, "row"), no = el("button", "Cancel", "cta ghost"); err = el("p", null, "ma-err"); err.setAttribute("role", "status"); go = el("button", "", "cta"); go.type = "submit"; no.type = "button"; no.onclick = function () { hd.close(); };
+    row.appendChild(go); row.appendChild(no); foot.appendChild(err); foot.appendChild(row); f.appendChild(foot);
+    function picks() { return [].map.call(f.querySelectorAll("input:checked"), function (c) { return c.value; }); }
+    function count() { var p = picks(), n = p.filter(function (k) { return !got[k]; }).length; go.textContent = n ? "Save " + n + " fish" : "Save"; go.disabled = !p.length && !(state && state.hits.length); }
+    f.onchange = count; count();
+    var d = hd; d.onclose = function () { d.remove(); if (hd === d) hd = null; };
+    f.onsubmit = function (ev) {
+      ev.preventDefault(); err.textContent = "";
+      if (!mem) { wanted = picks(); A.ask("Sign in to save your hit list.").then(function (ok) { if (!ok) wanted = null; }); return; }
+      go.disabled = true; go.textContent = "Saving\u2026"; saveHits(picks()).catch(function (e) { err.textContent = e.message; }).then(function () { count(); });
+    };
+    flyTrack("form_open", { form: "hit_list" });
+    document.body.appendChild(d); d.showModal();
+  }
+  function saveHits(list) {
+    return call("/api/master", "POST", { op: "hits", species: list }).then(function (j) {
+      flyTrack("hit_list_save", { count: j.hits.length }); if (hd) hd.close(); show(j); $("#hit-list").scrollIntoView({ block: "nearest" });
+    });
+  }
   function load() { return call("/api/master", "GET").then(show); }
 
   /* what the list adds up to */
@@ -55,7 +107,7 @@
     var me = $("#lb-me"), box = $("#lb-rows"), t = ++turn; me.textContent = "";
     if (state) {
       var l = el("label", null, "lb-on"), c = el("input"), s = el("span", "Show me on the leaderboard"); c.type = "checkbox"; c.checked = state.board;
-      s.appendChild(el("small", "Everyone can see your first name and your progress. Your fish, photos and waters stay private."));
+      s.appendChild(el("small", "Everyone can see your first name and your progress. The fish you've logged, your photos and your waters stay private."));
       if (state.board && !state.catches.length) s.appendChild(el("small", "You'll show up once you log a fish."));
       c.onchange = function () { c.disabled = true; call("/api/master", "POST", { op: "board", on: c.checked }).then(function (j) { show(j); var n = $("#lb-me input"); if (n) n.focus(); }).catch(function (e) { window.alert(e.message); board(); }); };
       l.appendChild(c); l.appendChild(s); me.appendChild(l);
@@ -79,14 +131,15 @@
     tb.appendChild(b); box.appendChild(tb);
   }
   function paint() {
+    hits();
     var o = state ? state.official : { level: 0 }, l = state ? state.logged : { level: 0 }, best = {}, list = $("#ma-log");
     all("[data-level]").forEach(function (li) {
       var n = +li.getAttribute("data-level"), st = $(".st", li), got = n <= o.level, near = !got && n <= l.level;
       li.className = got ? "got" : near ? "near" : ""; st.hidden = !(got || near); st.textContent = got ? "Earned" : near ? "Waiting on TWRA" : "";
     });
     (state ? state.catches : []).forEach(function (c) { if (!best[c.species] || c.inches > best[c.species]) best[c.species] = c.inches; });
-    all("[data-sp]").forEach(function (li) {
-      var b = best[li.getAttribute("data-sp")], s = $("small", li); li.className = b ? "got" : ""; s.hidden = !b; s.textContent = b ? "Your best: " + b + " in." : "";
+    names().forEach(function (li) {
+      var b = best[li.getAttribute("data-sp")], s = $("small", li); li.className = b ? "got" : ""; var hit = !b && state && state.hits.indexOf(li.getAttribute("data-sp")) >= 0; s.hidden = !(b || hit); s.textContent = b ? "Your best: " + b + " in." : hit ? "On your hit list" : "";
       $("button", li).textContent = b ? "Add another" : "Log one";
     });
     list.textContent = ""; $("#ma-mine").hidden = !(state && state.catches.length);
@@ -152,7 +205,7 @@
         '<p class="ma-err" role="status"></p><div class="row"><button class="cta" type="submit">Save</button><button class="cta ghost" type="button">Cancel</button></div></form>';
       document.body.appendChild(dlg);
       var f = $("form", dlg);
-      all("[data-sp]").forEach(function (li) { var o = el("option", $(".n", li).firstChild.textContent); o.value = li.getAttribute("data-sp"); f.species.appendChild(o); });
+      names().forEach(function (li) { var o = el("option", $(".n", li).firstChild.textContent); o.value = li.getAttribute("data-sp"); f.species.appendChild(o); });
       $(".ghost", dlg).onclick = function () { dlg.close(); };
       f.species.onchange = tell; f.date.addEventListener("input", function () { dated = true; });
       $(".ma-pic", dlg).onclick = function () {
@@ -175,12 +228,15 @@
     var im = el("img"); im.src = shot; im.alt = "Your photo"; b.appendChild(im); b.setAttribute("aria-label", "Change the photo");
   }
   function tell() { var k = $("form", dlg).species.value; $("#ma-min").textContent = k ? "Has to be " + min(k) + " inches or longer." : ""; }
-  document.addEventListener("click", function (ev) { var t = ev.target.closest && ev.target.closest("[data-log]"); if (t) open(t.getAttribute("data-log")); });
+  document.addEventListener("click", function (ev) { var t = ev.target.closest && ev.target.closest("[data-log],[data-hits]"); if (t) { if (t.hasAttribute("data-hits")) pickHits(); else open(t.getAttribute("data-log")); } });
 
   function start() {
     mem = A.get(); state = null;
     if (!mem) return signedOut();
-    return load().then(function () { if (pending) { var p = pending; pending = null; open(p); } })
+    return load().then(function () {
+      // Picked before signing in: added to whatever that account already had.
+      if (wanted) { var w = wanted; wanted = null; return saveHits(w.concat(state.hits.filter(function (k) { return w.indexOf(k) < 0; }))).catch(function (e) { var x = hd && $(".ma-err", hd); if (x) x.textContent = e.message; else window.alert(e.message); }); }
+    }).then(function () { if (pending) { var p = pending; pending = null; open(p); } })
       .catch(function (e) { if (mem) { var box = $("#ma-me"); box.textContent = ""; box.appendChild(el("p", e.message)); } });
   }
   A.on(start); A.ready.then(start);

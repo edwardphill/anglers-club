@@ -29,7 +29,7 @@ const guest = (await call(auth, { method: "POST", body: { type: "guest", name: "
 
 assert.equal((await P({ op: "save", first: "X" })).status, 401); assert.equal((await P({ op: "save", first: "Gus" }, guest.token)).status, 403);
 assert.deepEqual(await mine(ann.token), { google: true, profile: null, first: "Ann" });
-for (const bad of [{ first: "" }, { first: "  " }, { first: "Ann", about: "see www.spam.com" }, { first: "Ann", photo: "bm90IGEganBlZw==" }, { first: "Ann", photo: 5 }]) assert.ok((await P({ op: "save", ...bad }, ann.token)).status >= 400, JSON.stringify(bad));
+for (const bad of [{ first: "" }, { first: "  " }, { first: "Admin" }, { first: "TVAngler" }, { first: "Ann", about: "see www.spam.com" }, { first: "Ann", photo: "bm90IGEganBlZw==" }, { first: "Ann", photo: 5 }]) assert.ok((await P({ op: "save", ...bad }, ann.token)).status >= 400, JSON.stringify(bad));
 assert.equal(asked.length, 0); assert.equal(psql("select count(*) from profiles"), "0"); assert.equal((await band()).list.length, 0);
 ok("a profile needs Google and a first name, takes no links, and nobody has one until they save it");
 
@@ -41,9 +41,9 @@ r = await pic(A.photo); assert.equal(r.status, 200); assert.equal(r.headers["con
 ok("a saved one shows on the forum with a first name only, escaped, and gives away no account id, last name or email");
 
 const n0 = asked.length; await P({ op: "save", first: "Ann", about: 'Ties "parachutes" <b>& nymphs</b>' }, ann.token); assert.equal(asked.length, n0); assert.equal((await band()).list[0].photo, A.photo);
-await P({ op: "save", first: "Ann", about: "Tailwaters" }, ann.token); b = await band(); assert.equal(b.list[0].photo, A.photo); assert.equal(b.list[0].about, "Tailwaters"); assert.equal(b.list[0].id, A.id);
-await P({ op: "save", first: "Ann", about: "Tailwaters", photo: "" }, ann.token); b = await band(); assert.equal(b.list[0].photo, ""); assert.equal((await pic(A.photo)).status, 404); assert.ok(/class="av" style="background:#/.test(b.h));
-await P({ op: "save", first: "Ann", about: "Tailwaters", photo: jpg }, ann.token);
+await P({ op: "save", first: "Ann", about: "Tailwaters with Ann" }, ann.token); b = await band(); assert.equal(b.list[0].photo, A.photo); assert.equal(b.list[0].about, "Tailwaters with Ann"); assert.equal(b.list[0].id, A.id);
+await P({ op: "save", first: "Ann", about: "Tailwaters with Ann", photo: "" }, ann.token); b = await band(); assert.equal(b.list[0].photo, ""); assert.equal((await pic(A.photo)).status, 404); assert.ok(/class="av" style="background:#/.test(b.h));
+await P({ op: "save", first: "Ann", about: "Tailwaters with Ann", photo: jpg }, ann.token);
 ok("changing the words keeps the photo, taking the photo off deletes it, and saving no change isn't screened again");
 
 r = await F({ op: "thread", category: "rivers", title: "Clinch this weekend", body: "Anyone been on it lately?" }, ann.token); const tid = r.body.url.split("-").pop();
@@ -52,20 +52,21 @@ const by = (await call(forum, { query: { on: "profile", op: "thread", id: tid } 
 assert.deepEqual(Object.keys(await profilesFor([ann.user.id, guest.user.id, null])), [ann.user.id]);
 ok("their photo sits beside their posts, and people without a profile are left as they were");
 
-for (const q of [{ kind: "forum" }, { kind: "forumthread", key: r.body.url.split("/forum/t/")[1] }, { kind: "sitemap" }, { kind: "llms" }, { kind: "feed" }]) { const h = (await call(page, { query: q })).body; assert.ok(h.length > 200); assert.ok(!/Tailwaters|data-member=|\/members\//.test(h), q.kind); }
+for (const q of [{ kind: "forum" }, { kind: "forumthread", key: r.body.url.split("/forum/t/")[1] }, { kind: "sitemap" }, { kind: "llms" }, { kind: "feed" }]) { const h = (await call(page, { query: q })).body; assert.ok(h.length > 200); assert.ok(!/Tailwaters with Ann|data-member=|\/members\//.test(h), q.kind); }
 assert.equal((await call(page, { query: { kind: "robots" } })).body.match(/Disallow: \/members\//g).length > 1, true);
 ok("search engines and AI tools don't get them: not in the pages, the sitemap, llms.txt or the feed, and robots.txt closes the photos");
 
 const card = async (token) => (await call(forum, { query: { on: "profile", op: "card", id: A.id }, token })).body;
 let c = await card(); assert.deepEqual([c.you, c.tarp, c.trout, c.threadCount, c.threads.length], [false, null, null, 1, 1]); assert.equal((await card(ann.token)).you, true);
+const target = (species) => call(forum, { method: "POST", query: { on: "master" }, body: { op: "hits", species }, token: ann.token }); await target(["brown", "walleye"]); assert.deepEqual((await card()).hits, [{ name: "Brown trout", min: 26 }, { name: "Walleye", min: 28 }]);
 for (const [species, inches] of [["brook", 11], ["brook", 12], ["brown", 27], ["musky", 41], ["carp", 35]]) assert.equal((await call(forum, { method: "POST", query: { on: "master" }, body: { op: "add", species, inches, date: "2026-05-01", water: "Secret Creek" }, token: ann.token })).status, 200);
 for (const species of ["westslope-cutthroat", "westslope-cutthroat", "coastal-cutthroat"]) assert.equal((await call(forum, { method: "POST", query: { on: "trout" }, body: { op: "add", species, water: "Secret Creek" }, token: ann.token })).status, 200);
-c = await card(); assert.equal(c.tarp.level, "I"); assert.match(c.tarp.patch, /^<svg/); assert.deepEqual([c.tarp.species, c.tarp.of, c.tarp.next], [4, 27, { r: "II", left: 1, of: "species" }]); assert.equal(c.trout.caught, 2);
+c = await card(); assert.equal(c.tarp.level, "I"); assert.match(c.tarp.patch, /^<svg/); assert.deepEqual([c.tarp.species, c.tarp.of, c.tarp.next], [4, 27, { r: "II", left: 1, of: "species" }]); assert.equal(c.trout.caught, 2); assert.deepEqual(c.hits.map((x) => x.name), ["Walleye"]);
 for (const name of ["Ann", ""]) assert.equal((await call(forum, { method: "POST", query: { on: "board" }, body: { op: "pin", photo: jpg, fish: "Brown trout", name }, token: ann.token })).body.status, "live"); c = await card(); assert.equal(c.photoCount, 1); assert.equal(c.photos.length, 1); assert.equal(c.photos[0].alt, "Brown trout");
 assert.ok(!JSON.stringify(c).includes("Secret") && !JSON.stringify(c).includes(ann.user.id));
-await call(forum, { method: "POST", query: { on: "master" }, body: { op: "board", on: false }, token: ann.token }); await call(forum, { method: "POST", query: { on: "trout" }, body: { op: "board", on: false }, token: ann.token }); c = await card(); assert.equal(c.tarp, null); assert.equal(c.trout, null);
+await call(forum, { method: "POST", query: { on: "master" }, body: { op: "board", on: false }, token: ann.token }); await call(forum, { method: "POST", query: { on: "trout" }, body: { op: "board", on: false }, token: ann.token }); c = await card(); assert.equal(c.tarp, null); assert.equal(c.trout, null); assert.deepEqual(c.hits, []);
 psql("update forum_threads set hidden = true"); assert.equal((await card()).threadCount, 0); psql("update forum_threads set hidden = false");
-ok("a card shows patches, trout, named Fly Board photos and threads, never which fish or where, and nothing from a leaderboard they left");
+ok("a card shows patches, trout, named Fly Board photos and threads, and the hit list until a fish on it is logged, never which fish they caught or where, and nothing from a leaderboard they left");
 
 says = "HOLD"; r = await P({ op: "save", first: "Bo", about: "Hi", photo: jpg }, bo.token); assert.equal(r.body.status, "held"); assert.equal((await band()).list.length, 1); assert.equal((await mine(bo.token)).profile.status, "held");
 let held = (await call(forum, { query: { op: "reported" }, token: admin.token })).body.profiles; assert.deepEqual(held.map((p) => p.first), ["Bo"]); assert.equal((await pic(held[0].photo)).status, 404); assert.equal((await pic(held[0].photo, ann.token)).status, 404); assert.equal((await pic(held[0].photo, admin.token)).status, 200);
