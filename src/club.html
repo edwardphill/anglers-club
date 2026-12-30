@@ -593,12 +593,12 @@ body.in-tools .wrap,body.in-tools .pubnav{max-width:760px;padding-left:max(18px,
 .sk-say{margin:12px 0 10px;padding-inline:4px;font-size:.95rem}
 /*STRIP_CSS*/
 .top-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.top-grid>li{display:flex}
+.top-grid>li{display:flex}.top-grid>li:last-child:nth-child(4n+1){grid-column:1/-1}.top-grid>li:last-child:nth-child(4n+1) .top{min-height:0}.top-grid>li:last-child:nth-child(4n+1) .top-d{max-width:none;padding-right:44px}.top-grid>li:last-child:nth-child(4n+1) .top-i{margin-top:-26px}
 .top{display:flex;flex-direction:column;gap:5px;width:100%;min-height:128px;text-align:left;background:var(--tc);color:var(--ti,#fff);border:0;border-radius:12px;padding:16px;text-decoration:none;cursor:pointer;font:inherit}
 .top-t{font-weight:600;font-size:1.12rem;line-height:1.2;letter-spacing:-.01em}.top-d{font-size:.9rem;line-height:1.4}.top-w{margin-top:auto;align-self:flex-start;font-size:.78rem;font-weight:500;line-height:1;border:1px solid #fff;border-radius:99px;padding:5px 9px}
 .top:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 @media (hover:hover){.top:hover{filter:brightness(1.14)}}
-@media (max-width:760px){.top-grid{grid-template-columns:1fr 1fr;gap:9px}.top{padding:14px 13px;min-height:116px}.top-t{font-size:1.05rem}}
+@media (max-width:760px){.top-grid{grid-template-columns:1fr 1fr;gap:9px}.top-grid>li:last-child:nth-child(odd){grid-column:1/-1}.top{padding:14px 13px;min-height:116px}.top-t{font-size:1.05rem}}
 .sec-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding-inline:2px}
 .tools-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .tools-grid>li{display:flex}
@@ -1238,6 +1238,8 @@ function openName(why, rename, google) {
   if (S.gcid && !rename) renderGoogleButton($("#nm-g"));
   return promise;
 }
+// The live chat (public/chat.js) signs people in with this page's own dialog.
+window.flySign = async (why, google) => (S.auth && S.auth.token && (!google || (S.auth.user && S.auth.user.google)) ? true : openName(why, false, !!S.gcid));
 function closeName(ok) {
   const a = nameAsk; nameAsk = null;
   const d = $("#name-dlg"); if (d.open) d.close();

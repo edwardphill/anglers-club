@@ -118,6 +118,7 @@ Google Analytics (GA4) loads on every page from `public/analytics.js`, built fro
 | Does the three-state challenge work? | `nav_click` with `area` `challenge_strip` or `link` `/three-state-trout`, `form_open` and `photo_submit` with `origin` `challenge`, `challenge_state` (`state`, `step`: that angler's first, second or third state, `origin`: `challenge`, `fly_board` or `fill_in`), `challenge_finish` (`result`: `first` or `later`, `state`: the last one), `share` with `content_type` `challenge_badge` (`kind`: `post` or `story`). A photo that waits for the admin sends no `challenge_state` |
 | Does it match the admin page? | Each count on `/admin` has an event: signups `sign_up` (`method`, new people only; `login` also fires for returning ones), forum posts `forum_post`, Fly Board posts `photo_submit` and `flyer_submit`, trout logged `catch_logged` with `origin` `trout_map`, clubs started `club_created`, calendar dates `trip_posted`. Analytics counts tries from browsers that allow it, the admin page counts what was saved, so the numbers run close but not equal |
 | What do shops, guides and publishers get? | `listing_open`, `contact_click` (`method`, `listing`, `kind`), `listing_filter` (`state`, `kind`), `news_click` (`headline`, `origin`), `festival_click` (`headline`: the event, town and first day; `kind`: `festival` or `film`; `origin`), `share` (`content_type`, `method`) |
+| Do people talk to each other? | `chat_available` (two or more people were on), `chat_open` (`origin`: `tab`, `unread` or `page`), `chat_join` (first message in the room on this page), `chat_message` (`kind`: `room` or `private`), `chat_private_open` (`origin`), `chat_private_start`, `chat_report` (`kind`), `chat_block`, `chat_clear` |
 | What's broken? | `request_failed` (`endpoint`, `status`), `site_error` (`error`, `at`) |
 | River Watch | `stocking_map`, `dam_schedule`, `to_flyfisher`, `partner_click`, `subscribe_click`, `column_click` (`link`) |
 
@@ -130,6 +131,16 @@ In GA4: turn off "Page changes based on browser history events" under Enhanced m
 ## People on the site now
 
 When someone comes on, an angler appears at the start of the links above the home page logo, casts, and the unfurling line uncovers how many people have the site open; then it fades out (`lib/live.js`, `public/live.js`, `public/cast.js`). `SHOW` in `public/cast.js` keeps it there all the time ("always") or takes it off ("off"). Every page in view sends a random device id about once a minute (every 20 seconds on the home page); a device not heard from for two and a half minutes no longer counts, and its row is deleted by the next one that checks in. Bots are left out, and test copies of the site show the number without adding to it. Unlike the daily count, the admin is included.
+
+## Live chat
+
+While two or more people are on the site, a Chat tab sits in the corner of every page except the admin page and River Watch (`public/chat.js`, `lib/chat.js`, `/api/chat`). It opens one room everyone can read, and from there one-to-one messages. Talking takes a name, the same saved name as the rest of the site; Google is optional and is what keeps one-to-one conversations. The room's messages, and one-to-one ones between two people with only a name, are deleted after a day.
+
+- `/chat` (`lib/chat-page.js`) is the public page about it, in the sitemap, `llms.txt`, IndexNow and the footer. No message, name or count goes on that page or into any page, the feed, the open data or the MCP server; `/api/` is closed to crawlers. Any link or button with `data-chat`, and the Chat card on the home page, opens the chat where you are.
+- There is no open connection: an open chat asks for news every 4 seconds, every 20 after five quiet minutes, and not at all in a background tab. A shut one asks when `public/live.js` checks in.
+- Names show as first names. Only people with the chat open are listed. Links and slurs are refused, and messages are rate limited.
+- Blocking hides two people from each other everywhere in the chat. Reports from two different connections take a message out of the room.
+- The site admin sees reported messages (private ones only once reported) under Reported in the chat, with Delete, Keep and Ban. Banning someone also makes other people on that connection sign in with Google, so a new typed name doesn't get around it.
 
 ## River Watch
 
