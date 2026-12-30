@@ -447,6 +447,17 @@ details.adv[open]>div{display:grid;gap:12px;margin-top:12px}
 .sk-filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-bottom:10px}
 .sk-when{display:flex;align-items:center;gap:8px;font:500 .64rem/1 var(--caps);letter-spacing:.01em;color:var(--brass-ink)}
 .sk-when select{font:400 1rem var(--body);letter-spacing:0;color:var(--ink);background:var(--paper);border:1px solid var(--hair);border-bottom-color:var(--muted);padding:8px 10px}
+.find{position:relative;margin-bottom:10px}
+.find .tm-search{display:block;width:100%;max-width:none;box-sizing:border-box;font-size:16px;min-height:44px}
+.find-list{position:absolute;z-index:5;top:calc(100% + 4px);left:0;right:0;margin:0;padding:4px 0;list-style:none;background:var(--paper);border:1px solid var(--hair);border-radius:8px;box-shadow:0 8px 24px rgba(12,26,20,.16);max-height:300px;overflow:auto}
+.find-list[hidden]{display:none}
+.find-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;box-sizing:border-box;padding:6px 14px;cursor:pointer}
+.find-list li b{font:600 1rem/1.25 var(--serif)}.find-list li span{font-size:.88rem;color:var(--muted);text-align:right}
+.find-list li[aria-selected=true]{background:var(--green-wash)}
+@media (hover:hover){.find-list li[data-find]:hover{background:var(--green-wash)}}
+.find-list .none{cursor:default;color:var(--muted)}
+.map-card{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 82px);display:grid;gap:2px;text-align:left;background:var(--paper);border:1px solid var(--hair);border-radius:8px;box-shadow:0 2px 10px rgba(12,26,20,.14);padding:9px 14px;color:var(--ink);font:400 .85rem/1.3 var(--sans);cursor:pointer}
+.map-card[hidden]{display:none}.map-card b{font:600 1.05rem/1.2 var(--serif)}.map-card i{font-style:normal;color:var(--green);text-decoration:underline;text-underline-offset:2px}
 .sk-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
 .chip .sk-dot{vertical-align:1px}
 .sk-row{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:20px;align-items:start;width:100%;text-align:left;background:none;border:0;padding:14px 6px;cursor:pointer;color:inherit}
@@ -738,6 +749,10 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
           <p class="tm-lede" data-st="TN NC" id="sk-lede">The state's trout stocking schedule on a map. Tap a water to see its dates or post a trip there.</p>
           <div class="tm-score" data-st="TN NC" id="sk-score"></div>
           <div data-st="TN NC">
+            <div class="find">
+              <input class="tm-search" id="sk-find" data-finder type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sk-find-list" placeholder="Find a river, lake, town or county" aria-label="Find a river, lake, town or county" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+              <ul class="find-list" id="sk-find-list" role="listbox" aria-label="Places on the map" hidden></ul>
+            </div>
             <div class="tm-map" id="sk-map">
               <div class="tm-loading sk-loading" id="sk-map-msg">Loading the schedule…</div>
               <div class="tm-ctl" id="sk-ctl" hidden>
@@ -745,6 +760,7 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
                 <button class="icon-btn" type="button" data-act="sk-zout" aria-label="Zoom out">−</button>
                 <button class="icon-btn world" type="button" data-act="sk-all" aria-label="Show the whole state">ALL</button>
               </div>
+              <button class="map-card" id="sk-card" type="button" hidden></button>
               <div class="tm-tip" id="sk-tip" hidden></div>
             </div>
             <div class="tm-foot"><div class="tm-legend" id="sk-legend" aria-label="Map key"></div></div>
@@ -753,7 +769,7 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
           <section data-st="TN NC">
             <div class="tm-sec-h"><h2 id="sk-h">Coming up</h2><span class="hint" id="sk-count"></span></div>
             <div class="sk-filters">
-              <input class="tm-search" id="sk-q" type="search" placeholder="Find a water or county" aria-label="Find a water or county" autocomplete="off">
+              <input class="tm-search" id="sk-q" type="search" placeholder="Filter this list by name or county" aria-label="Filter this list by name or county" autocomplete="off">
               <label class="sk-when">When
                 <select id="sk-when">
                   <option value="7">Next 7 days</option>
@@ -775,6 +791,10 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
           <p class="tm-lede" data-st="GA" id="ga-lede" hidden></p>
           <div class="tm-score" data-st="GA" id="ga-score" hidden></div>
           <div data-st="GA" hidden>
+            <div class="find">
+              <input class="tm-search" id="ga-find" data-finder type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ga-find-list" placeholder="Find a river, lake, town or county" aria-label="Find a river, lake, town or county" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+              <ul class="find-list" id="ga-find-list" role="listbox" aria-label="Places on the map" hidden></ul>
+            </div>
             <div class="tm-map" id="ga-map">
               <div class="tm-loading sk-loading" id="ga-map-msg">Loading the schedule…</div>
               <div class="tm-ctl" id="ga-ctl" hidden>
@@ -782,6 +802,7 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
                 <button class="icon-btn" type="button" data-act="ga-zout" aria-label="Zoom out">−</button>
                 <button class="icon-btn world" type="button" data-act="ga-all" aria-label="Show all of north Georgia">ALL</button>
               </div>
+              <button class="map-card" id="ga-card" type="button" hidden></button>
               <div class="tm-tip" id="ga-tip" hidden></div>
             </div>
             <div class="tm-foot"><div class="tm-legend" id="ga-legend" aria-label="Map key"></div></div>
@@ -790,7 +811,7 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
           <section data-st="GA" hidden>
             <div class="tm-sec-h"><h2>Stocked recently</h2><span class="hint" id="ga-evcount"></span></div>
             <div class="sk-filters">
-              <input class="tm-search" id="ga-q" type="search" placeholder="Find a water or county" aria-label="Find a water or county" autocomplete="off">
+              <input class="tm-search" id="ga-q" type="search" placeholder="Filter this list by name or county" aria-label="Filter this list by name or county" autocomplete="off">
               <label class="sk-when">When
                 <select id="ga-when">
                   <option value="7">Last 7 days</option>
@@ -3068,6 +3089,7 @@ function renderStockingTab() {
   document.querySelectorAll("[data-sks]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sks === SK.sort)));
   document.querySelectorAll("[data-skr]").forEach((b) => b.setAttribute("aria-pressed", String(SK.regions.has(b.dataset.skr))));
   document.querySelectorAll("[data-skt]").forEach((b) => b.setAttribute("aria-pressed", String(SK.types.has(b.dataset.skt))));
+  mapCard();
   skPaint(new Set(vis.map((v) => v.L.id)), t0);
 }
 const skLast = (L) => (L.ev.length ? L.ev[L.ev.length - 1][0] : "");
@@ -3110,9 +3132,13 @@ function skBuild() {
   const m = $("#sk-map-msg"); if (m) m.remove();
   $("#sk-ctl").hidden = false;
   SK.svg = $("#sk-svg"); SK.narrow = narrow; SK.built = true; SK.H = f.H; SK.B = B;
-  SK.map = DrawnMap.start(SK.svg, f, { maxK: narrow ? 30 : 16, labelPins: true, gap: 0.02, onPin: (id) => { skHideTip(); openWater(id); }, onHover: skHover, onDraw: skClub });
+  SK.map = DrawnMap.start(SK.svg, f, { maxK: narrow ? 30 : 16, labelPins: true, labelAt: 125, blocks: (u) => overMap(SK, "sk", u), gap: 0.02, onPin: (id) => { skHideTip(); openWater(id); }, onHover: skHover, onDraw: skClub });
   SK.pz = SK.map.pz;
   skHome(false);
+}
+// The buttons and the picked water's card cover part of the map; names keep out from under them.
+function overMap(M, id, u) {
+  return ["ctl", "card"].map((k) => $(`#${id}-${k}`)).filter((el) => el && !el.hidden).map((el) => { const r = el.getBoundingClientRect(); return [...M.pz.mapOf(r.left - 4, r.top - 4), ...M.pz.mapOf(r.right + 4, r.bottom + 4)]; });
 }
 // The opening view: the whole state on wide screens; on phones, half of long Tennessee around the club, or its trout country.
 function skHome(animate) {
@@ -3740,7 +3766,7 @@ document.addEventListener("click", async (e) => {
   const skw = e.target.closest("[data-skw]");
   if (skw) { openWater(+skw.dataset.skw); return; }
   const sksa = e.target.closest("[data-sksa]");
-  if (sksa) { flyTrack("stocking_filter", { filter: "state", choice: sksa.dataset.sksa }); SK.state = sksa.dataset.sksa; SK.sel = null; GA.sel = null; renderStockingTab(); return; }
+  if (sksa) { flyTrack("stocking_filter", { filter: "state", choice: sksa.dataset.sksa }); SK.state = sksa.dataset.sksa; SK.sel = null; GA.sel = null; findClear(); renderStockingTab(); return; }
   const gaw = e.target.closest("[data-gaw]");
   if (gaw) { gaOpen(+gaw.dataset.gaw); return; }
   const gag = e.target.closest("[data-gag]");
@@ -3817,14 +3843,14 @@ document.addEventListener("click", async (e) => {
     case "tp-again": { const x = TP.items.find((y) => y.id === a.dataset.tp); if (x) tpAsk(x.q, "again"); break; }
     case "sk-zin": if (SK.pz) SK.pz.zoomStep(2); break;
     case "sk-zout": if (SK.pz) SK.pz.zoomStep(0.5); break;
-    case "sk-all": if (!SK.pz) break; SK.sel = null; renderStockingTab(); skHome(true); break;
+    case "sk-all": if (!SK.pz) break; SK.sel = null; findClear(); renderStockingTab(); skHome(true); break;
     case "sk-retry": ensureStocking().then((ok) => { if (ok) scheduleRender(); }); break;
     case "sk-post": closeSheet(); skPostTrip(+a.dataset.w); break;
     case "sk-ask": skAsk(+a.dataset.w); break;
     case "sk-show": await skShow(+a.dataset.w); break;
     case "ga-zin": if (GA.pz) GA.pz.zoomStep(2); break;
     case "ga-zout": if (GA.pz) GA.pz.zoomStep(0.5); break;
-    case "ga-all": if (!GA.pz) break; GA.county = null; GA.sel = null; renderGA(); gaHome(true); break;
+    case "ga-all": if (!GA.pz) break; GA.county = null; GA.sel = null; findClear(); renderGA(); gaHome(true); break;
     case "ga-clear": GA.county = null; renderGA(); break;
     case "ga-retry": ensureGA().then((ok) => { if (ok) scheduleRender(); }); break;
     case "ga-post": closeSheet(); gaPostTrip(gaSubj(a.dataset)); break;
@@ -4153,6 +4179,7 @@ async function boot() {
   startPolling();
 }
 /*STOCKING_GA*/
+/*MAP_FIND*/
 /*SHOPS_UI*/
 /*WAITLIST_UI*/
 boot();

@@ -154,6 +154,7 @@ function renderGA() {
   document.querySelectorAll("[data-gag]").forEach((b) => b.setAttribute("aria-pressed", String(GA.groups.has(+b.dataset.gag))));
   document.querySelectorAll("[data-gal]").forEach((b) => b.setAttribute("aria-pressed", String(GA.late)));
   document.querySelectorAll("[data-gak]").forEach((b) => b.setAttribute("aria-pressed", String(GA.kinds.has(b.dataset.gak))));
+  mapCard();
   gaPaint();
 }
 // One reported stocking, laid out like a Tennessee row: the date, the water, when it was.
@@ -198,7 +199,7 @@ function gaBuild() {
   GA.map = DrawnMap.start(GA.svg, f, {
     maxK: 12, onDraw: gaZoomed,
     // The county circles and names are this map's own: town and river names keep clear of them.
-    blocks: (u) => GA.mk.map((g) => { const r = (+g.dataset.n ? gaRad(+g.dataset.n) : 5) + 3, x = +g.dataset.x, y = +g.dataset.y, w = Math.max(r, g.dataset.c.length * 3.6), named = g.querySelector(".ga-nm").getAttribute("display") !== "none"; return [x - (named ? w : r) * u, y - r * u, x + (named ? w : r) * u, y + (r + (named ? 15 : 0)) * u]; }),
+    blocks: (u) => overMap(GA, "ga", u).concat(GA.mk.map((g) => { const r = (+g.dataset.n ? gaRad(+g.dataset.n) : 5) + 3, x = +g.dataset.x, y = +g.dataset.y, w = Math.max(r, g.dataset.c.length * 3.6), named = g.querySelector(".ga-nm").getAttribute("display") !== "none"; return [x - (named ? w : r) * u, y - r * u, x + (named ? w : r) * u, y + (r + (named ? 15 : 0)) * u]; })),
     onHoverAt: (e) => gaHover(e), onLeave: gaHideTip, onTapAt: (e) => { const c = hit(e, e.pointerType === "mouse" ? 4 : 12); if (c) { gaHideTip(); gaPickCounty(c); } },
   });
   GA.pz = GA.map.pz;
