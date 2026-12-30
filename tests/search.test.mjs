@@ -23,12 +23,13 @@ const vj = JSON.parse(read("vercel.json")), titles = new Set();
 for (const p of ["stocking", "picker", "trout"]) {
   assert.equal(vj.rewrites.find((r) => r.source === "/" + p).destination, `/${p}.html`);
   const h = read(`public/${p}.html`), t = /<title>([^<]+)<\/title>/.exec(h)[1]; titles.add(t);
-  assert.ok(t.length <= 95, t);
+  assert.ok(t.length <= 75, t);
   assert.equal((h.match(/rel="canonical"/g) || []).length, 1); assert.match(h, new RegExp(`rel="canonical" href="https://[^"/]+/${p}"`));
   assert.equal((h.match(/<meta name="description"/g) || []).length, 1); assert.equal((h.match(/<title>/g) || []).length, 1);
   const g = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(h)[1])["@graph"]; assert.ok(g.some((x) => x["@type"] === "WebApplication" && x.url.endsWith("/" + p)));
   // The app itself is the same, so a tool can't fall behind the home page.
-  assert.equal(h.slice(h.lastIndexOf("<script>")), read("public/index.html").slice(read("public/index.html").lastIndexOf("<script>")));
+  const app = /<script src="\/app\.js\?v=\w+"><\/script>/; assert.ok(app.test(h)); assert.equal(app.exec(h)[0], app.exec(read("public/index.html"))[0]);
+  assert.equal(h.includes('<link rel="preload" href="/fp.js?v='), p === "picker", "only the Fly Picker's page fetches it straight away");
 }
 assert.equal(titles.size, 3);
 assert.ok(read("public/stocking.html").includes('href="/stocking/tennessee"') && read("public/picker.html").includes('href="/rivers/hiwassee"') && !read("public/picker.html").includes('href="/rivers/magalloway"'));
@@ -95,7 +96,7 @@ const first = await announceChanges(NOW); assert.ok(first.includes("/stocking/te
 assert.equal(sent.at(-1)[1].host, "tvangler.com"); assert.ok(sent.at(-1)[1].urlList.includes("https://tvangler.com/stocking/georgia"));
 const calls = sent.length; assert.deepEqual(await announceChanges(NOW), []); assert.equal(sent.length, calls, "nothing changed, nothing sent");
 await q("insert into ga_stockings (day, county, water, seen) values ('2026-12-21', 'Rabun', 'Chattooga DH', 1)");
-assert.deepEqual(await announceChanges(NOW), ["/stocking/georgia"]);
+assert.deepEqual(await announceChanges(NOW), ["/fishing/north-georgia", "/stocking/georgia"]);
 globalThis.fetch = async () => { throw new Error("down"); }; assert.equal(await announce(["/"]), false);
 ok("Bing is told once about each page that changed, only from the live site, and a failure stops nothing");
 console.log(`\nAll ${n} checks passed.`); process.exit(0);

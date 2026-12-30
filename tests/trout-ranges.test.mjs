@@ -64,7 +64,7 @@ for (const id of ids) {
 ok("each shaped species' marker sits inside its own shape");
 
 // ---- the page uses them, and says what they are ----
-const html = read("../public/index.html");
+const html = read("../public/index.html") + read("../public/app.js");
 for (const frag of ["hasShape", "inShape", "L.ranges[x.id]", 'fill-rule="evenodd"', "new Path2D(hasShape(x)"]) assert.ok(html.includes(frag), "built page contains " + frag);
 assert.ok(html.includes("Shaded ranges follow real watersheds"), "the legend says what the shading is");
 assert.ok(html.includes("Shaded along the edges of the watersheds") && html.includes("A rough circle."), "the species sheet says whether its range is watersheds or a circle");

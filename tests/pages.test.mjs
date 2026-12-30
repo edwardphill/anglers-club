@@ -86,7 +86,7 @@ try {
   let g = await get("/rivers/south-holston");
   assert.equal(g.status, 200); assert.match(g.type, /text\/html/); assert.match(g.cache, /s-maxage=300/);
   const h = g.text;
-  assert.match(h, /<title>South Holston River fishing report and what to fish, \w+ \d{4} \| Tennessee Valley Angler<\/title>/);
+  assert.match(h, /<title>South Holston River fishing report and what to fish, \w+ \d{4} \| TVAngler<\/title>/);
   assert.ok(h.includes(`<link rel="canonical" href="${base}/rivers/south-holston">`));
   assert.ok(h.includes("<h1>South Holston River fishing report</h1>"));
   assert.ok(h.includes("Cumberland Fly Shop") && h.includes("350 cfs") && h.includes("Parachute Adams") && h.includes("#16"));
@@ -172,7 +172,7 @@ try {
   assert.equal(g.status, 200); assert.match(g.type, /application\/xml/);
   const locs = [...g.text.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   for (const p of ["/", "/rivers", "/shops", "/rivers/south-holston", "/rivers/elk", "/shops/cumberland-fly-shop"]) assert.ok(locs.includes(base + p), p);
-  assert.equal(locs.length, 5 + 5 + 11 + 5 + 1 + 1 + 1 + 1 + 1 + 82 + 6); assert.ok(locs.includes(base + "/guides") && !locs.includes(base + "/grouse") && locs.includes(base + "/forum")); assert.ok(locs.includes(base + "/dove-fields") && locs.includes(base + "/dove-fields/bark-camp-barrens-wma"));
+  assert.equal(locs.length, 5 + 5 + 11 + 5 + 1 + 1 + 1 + 1 + 1 + 82 + 6 + 1 + 6); assert.ok(locs.includes(base + "/guides") && !locs.includes(base + "/grouse") && locs.includes(base + "/forum")); assert.ok(locs.includes(base + "/dove-fields") && locs.includes(base + "/dove-fields/bark-camp-barrens-wma"));
   assert.ok(g.text.includes(`<loc>${base}/rivers/south-holston</loc><lastmod>${today}</lastmod>`));
   assert.ok(g.text.includes(`<loc>${base}/shops/cumberland-fly-shop</loc><lastmod>${today}</lastmod>`));
   assert.ok(!locs.some((l) => l.includes("_")));

@@ -19,7 +19,7 @@ Each club also has these tabs:
 
 ## How it's built
 
-- `public/index.html`: the whole site, one page. It is generated; edit `src/` and run `npm run build`.
+- `public/index.html`: the whole site, one page. It is generated; edit `src/` and run `npm run build`. Its script is `public/app.js`, and the Fly Picker is `public/fp.js`, which loads the first time it is opened. Both are generated too, and their addresses carry a hash of the contents.
 - `src/club.html`: the page source. `src/trout-species.js` is the Trout Map checklist with approximate range circles; `src/trout-land.js` is the chart's coastlines, borders and range shapes, already projected, and loads only when the tab opens. The ranges are real watersheds (HydroBASINS level 7; coastlines, lakes and rivers are Natural Earth, public domain), picked by the rules in `scripts/trout_ranges.json` and drawn by `scripts/make_trout_land.py`, which explains the rules at the top. To regenerate the file, clone [natural-earth-vector](https://github.com/nvkelso/natural-earth-vector) and run `node scripts/make_trout_land.mjs <path>/geojson`; it stops if a unit matches nothing or a species' marker falls outside its shape. IUCN range data is not used, because its terms bar commercial use. `src/flypicker/` holds the embedded Fly Picker, built from the main branch of [edwardphill/picker](https://github.com/edwardphill/picker). To pull in Fly Picker changes, run `python3 scripts/sync_flypicker.py ../picker`, then `npm run build`.
 - `api/`: Vercel serverless functions.
   - `GET /api/auth` returns who this device is (and the Google client ID when Google is on). `POST /api/auth` gives the device a saved name (`guest`), renames it, signs in with Google (optional) or signs out.
@@ -84,6 +84,15 @@ The home page has a 1970s public-works look: the skyline of Mount Le Conte in fl
 - The site lives at `https://tvangler.com`. `vercel.json` sends every page on `flyfisher.ai` and `www.flyfisher.ai` to the same path there; `/api/` is left alone so tabs already open on the old address keep working. `SITE_URL` in Vercel (Production) holds the address. It sets every canonical link, the sitemap and the JSON-LD. Without it the build falls back to Vercel's production address, then to `https://angler-club.vercel.app`.
 - `public/og.png` (share image) and `public/apple-touch-icon.png` come from `node scripts/make-brand-images.mjs`.
 - After deploying, submit `/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
+
+- `/fishing` and `/fishing/<area>` (`lib/area-pages.js`, `lib/areas.js`): the Cumberland Plateau, Smoky Mountains, western North Carolina, East Tennessee and North Georgia, built from the stocking schedules, Fly Picker, directory and sourced rules. When a rule changes, change it in `lib/areas.js` and move `RULES_CHECKED`.
+
+### For AI assistants, and open data
+- **MCP server** at `/mcp` (`lib/mcp.js`): 13 read-only tools covering everything public on the site, for Claude, ChatGPT and others to call. No sign-in, no cost per call (it never calls a model). It answers the 2026-07-28 protocol and the older ones that start with `initialize`. A person who opens `/mcp` in a browser gets a page on how to add it. Club calendars are private and are not in it. When a public tool is added to the site, add it here too.
+- `lib/facts.js` answers the questions (stocking near a place, flies for a river, closest shops) and `lib/areas.js` says which counties and rivers make up the Cumberland Plateau, the Smokies and so on, with the rules shown for each and where they came from.
+- **Open data** (`lib/opendata.js`): `/data/trout-stocking.json`, `/data/trout-stocking.csv`, `/data/river-hatches.json`, marked up as datasets on the stocking pages. `/feed.xml` is an Atom feed.
+- **Discovery files**: `/.well-known/mcp`, `/.well-known/mcp/server-card.json` and `/.well-known/api-catalog`. `llms.txt` lists all of it.
+- **MCP Registry**: `server.json` is the listing in the public MCP directory (registry.modelcontextprotocol.io), and `public/.well-known/mcp-registry-auth` is the public key that proves the domain is ours. To publish a new version, raise `version`, make a new Ed25519 key, put its public half in that file, deploy, then run `mcp-publisher login http --domain tvangler.com` and `mcp-publisher publish`. Never commit the private key.
 
 ## Analytics
 

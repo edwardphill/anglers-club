@@ -1,11 +1,12 @@
 // The product pages (AI fly fishing picker, trip planner, river report tool, fly shop discoverability), the home page's search metadata, and the
 // site-wide discoverability files. These pages need no database. Run: node tests/landing.test.mjs
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const page = (await import("../api/page.js")).default;
 const { robots, llms, sitemap, NAV } = await import("../lib/pages.js");
-const { BRAND, PRODUCTS, HOME_DESC, HOME_TITLE } = await import("../lib/brand.js");
+const { BRAND, PRODUCTS, HOME_DESC, HOME_TITLE, searchTitle } = await import("../lib/brand.js");
 const FPD = JSON.parse(readFileSync(new URL("../data/flypicker.json", import.meta.url), "utf8"));
 
 const call = (query) => new Promise((resolve) => {
@@ -25,7 +26,7 @@ for (const [kind, path, h1] of pages) {
   assert.equal((h.match(/<h1>/g) || []).length, 1, "one h1");
   assert.ok(h.includes(`<link rel="canonical" href="${base}${path}">`));
   assert.ok(h.includes("index,follow"));
-  assert.match(h, /<title>[^<]{20,75}\| Tennessee Valley Angler<\/title>/);
+  assert.match(h, /<title>[^<]{14,58}\| (Tennessee Valley Angler|TVAngler)<\/title>/);
   const d = /<meta name="description" content="([^"]+)"/.exec(h)[1]; assert.ok(d.length >= 90 && d.length <= 175, `description length ${d.length}`);
   assert.equal((h.match(/<meta name="description"/g) || []).length, 1);
   assert.ok(h.includes(`<meta property="og:image" content="${base}/og.png">`) && h.includes('name="twitter:card" content="summary_large_image"'));
@@ -101,8 +102,12 @@ assert.ok(sm.includes(`<loc>${base}/about</loc>`) && lt.includes(`(${base}/about
 ok("the About page names who runs the site, discloses the day job, gives the site's own address, and is in the footer, sitemap and llms.txt");
 
 // ---- the home page ----
-const home = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
-assert.ok(home.includes(`<title>${HOME_TITLE}</title>`));
+const homeHtml = readFileSync(new URL("../public/index.html", import.meta.url), "utf8"), appJs = readFileSync(new URL("../public/app.js", import.meta.url), "utf8"), home = homeHtml + appJs;
+assert.ok(home.includes(`<title>${searchTitle(HOME_TITLE)}</title>`));
+assert.equal(searchTitle(HOME_TITLE), "Trout fishing in Tennessee, North Carolina and Georgia | TVAngler"); assert.equal(searchTitle("Fly shops | " + BRAND), "Fly shops | " + BRAND);
+// The app and the Fly Picker are files of their own, so the page itself stays small.
+assert.ok(homeHtml.length < 120000, "index.html is " + homeHtml.length + " bytes"); assert.ok(!homeHtml.includes("const DATA = ") && !appJs.includes("const DATA = "), "the Fly Picker loads when it is opened");
+for (const f of ["app", "fp"]) { const src = readFileSync(new URL(`../public/${f}.js`, import.meta.url)), v = createHash("sha256").update(src).digest("hex").slice(0, 10); assert.ok(home.includes(`"/${f}.js?v=${v}"`), `${f}.js is the file the page asks for: run npm run build`); }
 assert.equal((home.match(/<meta name="description"/g) || []).length, 1, "one description");
 assert.equal((home.match(/rel="canonical"/g) || []).length, 1);
 assert.ok(/<link rel="canonical" href="https:\/\/[^"]+\/">/.test(home));
