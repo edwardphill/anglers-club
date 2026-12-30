@@ -46,7 +46,8 @@ await setup.q("insert into forum_threads (id, category, title, body, author_id, 
 const calls = [["plan_a_trip", { where: "Crossville, TN", date: "2027-01-09" }], ["find_trout_stocking", { near: "Smoky Mountains" }], ["pick_flies", { river: "South Holston", date: "2027-04-10" }], ["river_guide", { river: "Hiwassee" }], ["area_guide", { area: "Cumberland Plateau" }], ["find_shops_and_guides", { near: "Asheville, NC" }],
   ["search_forum", { query: "zebra midge" }], ["read_forum_thread", { thread: "https://tvangler.com/forum/t/midges-on-the-clinch-t1abc" }], ["fly_board", {}], ["trout_species", { query: "brook" }], ["master_angler", { species: "brown trout", inches: 25.5 }], ["dove_fields", { near: "Dunlap, TN" }]];
 const got = {};
-for (const [name, a] of calls) { got[name] = await T(name, a); assert.ok(got[name].page.startsWith(base + "/"), name); assert.ok(!JSON.stringify(got[name]).includes("Name\""), name); }
+const tagged = (v) => (Array.isArray(v) ? v.every(tagged) : v && typeof v === "object" ? Object.entries(v).every(([k, x]) => (k === "page" ? /^https?:\/\/[^?#]+\?utm_source=mcp&utm_medium=assistant(#[^?]+)?$/.test(x) : tagged(x))) : true);
+for (const [name, a] of calls) { got[name] = await T(name, a); assert.ok(got[name].page.startsWith(base + "/"), name); assert.ok(tagged(got[name]), name + ": visits from its links can be counted"); assert.ok(!JSON.stringify(got[name]).includes("Name\""), name); }
 assert.deepEqual(TOOL_LIST.map((t) => t.name).filter((x) => !got[x]), ["fishing_news"]);   // that one reads other sites' feeds
 assert.ok(got.plan_a_trip.rivers[0].flies.picks.length >= 2 && got.plan_a_trip.fly_shops && /wade/.test(got.plan_a_trip.check_first));
 assert.equal(got.search_forum.threads.length, 1);

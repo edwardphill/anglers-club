@@ -92,11 +92,13 @@ globalThis.fetch = async (url, init) => { sent.push([url, JSON.parse(init.body)]
 assert.equal(await announce(["/rivers/elk"]), false); assert.equal(sent.length, 0, "a preview or a test sends nothing");
 process.env.VERCEL_ENV = "production"; process.env.SITE_URL = "https://tvangler.com";
 code = 429; assert.deepEqual(await announceChanges(NOW), []); code = 200;
+const { default: pageRoute } = await import("../api/page.js"), sitemapNow = await new Promise((done) => pageRoute({ method: "GET", headers: { host: "tvangler.com" }, query: { kind: "sitemap" } }, { setHeader() {}, end: done }));
 const first = await announceChanges(NOW); assert.ok(first.includes("/stocking/tennessee") && first.includes("/rivers/elk") && !first.includes("/rivers/magalloway"), "a refused notice is sent again");
+for (const [, path] of sitemapNow.matchAll(/<loc>https:\/\/tvangler\.com([^<]*)<\/loc>/g)) assert.ok(first.includes(path), path + " is in the sitemap but Bing isn't told"); assert.ok(first.includes("/trip-planner") && first.includes("/dove-fields") && first.some((p) => p.startsWith("/dove-fields/")) && first.includes("/guides/real-guide"));
 assert.equal(sent.at(-1)[1].host, "tvangler.com"); assert.ok(sent.at(-1)[1].urlList.includes("https://tvangler.com/stocking/georgia"));
 const calls = sent.length; assert.deepEqual(await announceChanges(NOW), []); assert.equal(sent.length, calls, "nothing changed, nothing sent");
 await q("insert into ga_stockings (day, county, water, seen) values ('2026-12-21', 'Rabun', 'Chattooga DH', 1)");
-assert.deepEqual(await announceChanges(NOW), ["/fishing/north-georgia", "/stocking/georgia"]);
+assert.deepEqual((await announceChanges(NOW)).sort(), ["/fishing/north-georgia", "/stocking/georgia"]);
 globalThis.fetch = async () => { throw new Error("down"); }; assert.equal(await announce(["/"]), false);
 ok("Bing is told once about each page that changed, only from the live site, and a failure stops nothing");
 console.log(`\nAll ${n} checks passed.`); process.exit(0);
