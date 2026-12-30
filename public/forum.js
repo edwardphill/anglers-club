@@ -73,6 +73,8 @@
     };
     return api;
   }
+  // /forum?new=1 opens the form, as the home page, the river pages and the stocking maps link to it; &cat= and &title= fill it in.
+  var ask = new URLSearchParams(location.search);
   function form(kind, mount) {
     var msg = el("div", { "class": "fx-msg", role: "status" });
     var body = el("textarea", { rows: kind === "thread" ? "7" : "4", maxlength: kind === "thread" ? "6000" : "4000", required: "" });
@@ -85,8 +87,9 @@
       cat = el("select", { required: "" });
       cat.appendChild(el("option", { value: "", text: "Choose a category" }));
       var list = []; try { list = JSON.parse(mount.getAttribute("data-cats") || "[]"); } catch (e) {}
-      list.forEach(function (c) { var o = el("option", { value: c[0], text: c[1] }); if (c[0] === mount.getAttribute("data-cat")) o.selected = true; cat.appendChild(o); });
+      list.forEach(function (c) { var o = el("option", { value: c[0], text: c[1] }); if (c[0] === (ask.get("cat") || mount.getAttribute("data-cat"))) o.selected = true; cat.appendChild(o); });
       title = el("input", { type: "text", maxlength: "120", required: "", placeholder: "What's your question or topic?" });
+      title.value = (ask.get("title") || "").slice(0, 120);
       parts.push(field("Category", cat), field("Title", title));
     }
     parts.push(field(kind === "thread" ? "Your post" : "Your reply", body), pics.node);
@@ -137,14 +140,15 @@
       } else {
         var act = b.getAttribute("data-act");
         if (act === "delete" && !window.confirm("Delete this for good?")) return;
-        post({ op: "mod", kind: kind, id: id, action: act }).then(function () {
+        post({ op: "mod", kind: kind, id: id, action: act, v: Number(b.closest("[data-mod]").getAttribute("data-v")) || undefined }).then(function () {
           if (kind === "thread" && act === "delete") location.href = "/forum"; else location.reload();
         }).catch(function (e) { window.alert(e.message); });
       }
     });
   }
   function reveal() {
-    var own = {};
+    var own = {}, yours = document.querySelector("[data-profile-open] > span");
+    if (yours) { yours.textContent = me.profile ? "Edit yours" : "Add yours"; document.querySelector(".mb .plus").textContent = me.profile ? "✎" : "+"; }
     me.own.threads.concat(me.own.posts).forEach(function (id) { own[id] = true; });
     [].forEach.call(document.querySelectorAll("button[data-own]"), function (b) { if (own[b.getAttribute("data-id")] || me.admin) b.hidden = false; });
     if (me.admin) {
@@ -161,7 +165,12 @@
             fetch("/forum/photo/" + p.id + ".jpg", { headers: { Authorization: "Bearer " + auth().token } }).then(function (r) { return r.blob(); }).then(function (b) { im.src = URL.createObjectURL(b); });
             list.appendChild(el("div", {}, [el("b", { text: p.author + "'s photo is waiting" }), im, el("span", { "data-mod": "photo", "data-id": p.id }, [el("button", { type: "button", "data-act": "approve", text: "Show it" }), " ", el("button", { type: "button", "data-act": "delete", text: "Delete" })])]));
           });
-          if (!rows.length) { if (!(j.photos || []).length) list.textContent = "Nothing hidden or reported."; panel.hidden = false; return; }
+          (j.profiles || []).forEach(function (p) {
+            var im = p.photo && el("img", { alt: p.first + "'s profile photo", style: "display:block;width:120px;height:120px;border-radius:50%;object-fit:cover;margin:6px 0" });
+            if (im) fetch(p.photo, { headers: { Authorization: "Bearer " + auth().token }, cache: "no-store" }).then(function (r) { return r.blob(); }).then(function (b) { im.src = URL.createObjectURL(b); });
+            list.appendChild(el("div", {}, [el("b", { text: p.first + "'s profile " + (p.hidden ? "is waiting" : "is up") + (p.reports ? " (" + p.reports + (p.reports === 1 ? " report)" : " reports)") : "") }), im || "", el("p", { text: p.about }), el("span", { "data-mod": "profile", "data-id": p.id, "data-v": p.v }, [el("button", { type: "button", "data-act": "approve", text: p.hidden ? "Show it" : "Keep it" }), " ", el("button", { type: "button", "data-act": "delete", text: "Delete" })])]));
+          });
+          if (!rows.length) { if (!(j.photos || []).length && !(j.profiles || []).length) list.textContent = "Nothing hidden or reported."; panel.hidden = false; return; }
           var ul = el("ul");
           rows.forEach(function (r) {
             var li = el("li", {}, [el("b", { text: r.author + ": " }), r.text.slice(0, 160), " ", el("span", { "class": "muted", text: "(" + r.reports + " reports" + (r.hidden ? ", hidden" + (r.by ? " by " + r.by : "") : "") + ") " })]);
@@ -176,17 +185,37 @@
     }
   }
 
+  /* ---------- members (lib/profiles.js) ---------- */
+  function people() {
+    document.addEventListener("click", function (ev) {
+      var b = ev.target.closest && ev.target.closest("[data-member],[data-profile-open]"); if (!b) return;
+      A.profile().then(function (P) {
+        return b.hasAttribute("data-member") ? P.card(JSON.parse(b.getAttribute("data-member")), { origin: b.closest(".mb") ? "members" : "thread", admin: me.admin }) : P.edit("forum");
+      }).catch(function (e) { window.alert(e.message); });
+    });
+    // Members are asked for here, not written in the page, so search engines and AI tools don't get them.
+    var ul = document.querySelector(".mb ul"), t = document.getElementById("fx-thread");
+    if (ul) call("/api/profile?op=members", "GET").then(function (j) { ul.insertAdjacentHTML("beforeend", j.html); }).catch(function () {});
+    if (t) call("/api/profile?op=thread&id=" + encodeURIComponent(t.getAttribute("data-id")), "GET").then(function (j) {
+      Object.keys(j.by).forEach(function (id) { var p = document.getElementById(id), by = p && p.querySelector(".fx-by"); if (by) by.insertAdjacentHTML("afterbegin", j.by[id]); });
+    }).catch(function () {});
+    if (/[?&]profile=1/.test(location.search)) A.profile().then(function (P) { P.edit("app"); }).catch(function () {});   // from the app's home page
+  }
+
   function start() {
     var main = document.querySelector("main");
     if (!main) return;
     if (!document.querySelector("[data-fx]") && !document.querySelector("[data-report]")) return;
+    var band = document.querySelector(".mb"), top = band ? band.nextSibling : main.firstChild;
     who = el("div", { "class": "fx-who" });
-    main.insertBefore(who, main.firstChild);
+    main.insertBefore(who, top);
     var held = /[?&]held=(\d)/.exec(location.search);
-    if (held) main.insertBefore(el("p", { "class": "fx-note", role: "status", text: (held[1] === "1" ? "Your photo is" : held[1] + " of your photos are") + " waiting for a quick review before showing here." }), main.firstChild);
+    if (held) main.insertBefore(el("p", { "class": "fx-note", role: "status", text: (held[1] === "1" ? "Your photo is" : held[1] + " of your photos are") + " waiting for a quick review before showing here." }), who);
     renderWho();
     [].forEach.call(document.querySelectorAll("[data-fx]"), function (m) { m.textContent = ""; form(m.getAttribute("data-fx"), m); });
-    actions();
+    var fresh = document.querySelector("details.fx-new");
+    if (fresh && ask.get("new")) fresh.open = true;
+    actions(); people();
     function mine() { renderWho(); if (auth()) call("/api/forum?op=me", "GET").then(function (j) { me = j; reveal(); }).catch(function () {}); }
     A.on(mine); A.ready.then(mine);
   }

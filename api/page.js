@@ -3,10 +3,12 @@
 // /api/page?kind=...; the markup lives in lib/pages.js. Only published reports from active shops appear.
 //
 //   /fly-board  /fly-board/<id>   (the Fly Board; pinning is lib/board-api.js)
+//   /three-state-trout  /three-state-trout/<id>   (the challenge and a finisher's badge, lib/challenge.js)
 //   /forum  /forum/c/<category>  /forum/t/<slug>-<id>   (the forum; posting is api/forum.js)
 //   /fly-picker  /trip-planner  /for-shops  /rivers  /rivers/south-holston  /shops  /shops/<slug>  /guides  /guides/<slug>  /dove-fields  /dove-fields/<slug>  /sitemap.xml  /robots.txt  /llms.txt
 //   /stocking/tennessee  /stocking/north-carolina  /stocking/georgia   (lib/stocking-pages.js; the map is the app, at /stocking)
 //   /fishing  /fishing/<area>   (lib/area-pages.js)
+//   /hunting  /hunting/<bird>   (lib/hunting-pages.js, from data/hunting.json)
 //   /mcp   (the MCP server, lib/mcp.js)  /data/<file>  /feed.xml  /.well-known/...   (lib/opendata.js)
 //   /photos/<id>.jpg is api/shops.js. The dove fields come from data/dove-fields.json, so those pages need no database.
 import { createRequire } from "node:module";
@@ -24,17 +26,21 @@ import { paged } from "../lib/claims.js";
 import { newsPage, headlines } from "../lib/news.js";
 import { doveIndex, doveFieldPage } from "../lib/dove.js";
 import { doveField } from "../lib/dovedata.js";
+import { huntingIndex, birdPage } from "../lib/hunting-pages.js";
+import { birdBySlug } from "../lib/hunting.js";
 import { boardPage, pinPage, listPins, getPin, recentPins } from "../lib/board.js";
+import { challengePage, badgePage, standings } from "../lib/challenge.js";
 import { grouse } from "../lib/grouse.js";
 import { edition, riverWatchPage } from "../lib/riverwatch.js";
 import { aboutPage } from "../lib/about.js";
+import { chatPage } from "../lib/chat-page.js";
 import { adminPage } from "../lib/admin.js";
 import { masterPage } from "../lib/master.js";
 import { areaBySlug } from "../lib/areas.js";
 import { areaPage, areasIndex } from "../lib/area-pages.js";
 import { directory } from "../lib/directory.js";
 import { mcp } from "../lib/mcp.js";
-import { mcpPage, stockingJson, stockingCsv, hatchJson, feed, wellKnown } from "../lib/opendata.js";
+import { mcpPage, stockingJson, stockingCsv, hatchJson, eventsJson, huntingJson, feed, wellKnown } from "../lib/opendata.js";
 import { forumIndex, forumCategory, forumThread, catOf, categoryCounts, listThreads, getThread, recentThreads, idFromKey, threadPath } from "../lib/forum.js";
 
 const baseUrl = siteBase;
@@ -83,10 +89,16 @@ async function build(req) {
   if (kind === "clubs") return html(clubsPage({ base }));
   if (kind === "admin") return html(adminPage({ base }));   // no numbers in it; they come from /api/admin
   if (kind === "about") return html(aboutPage({ base }));
+  if (kind === "chat") return html(chatPage({ base }));
   if (kind === "forshops") return html(forShopsPage({ base }));
   if (kind === "riverwatch") {
     const ed = edition(str(req.query.key, 40));
     return ed ? html(riverWatchPage({ base, ed, now })) : notFound("That River Watch page");
+  }
+  if (kind === "hunting") return html(huntingIndex({ base, now }));
+  if (kind === "bird") {
+    const bird = birdBySlug(str(req.query.slug, 40));
+    return bird ? html(birdPage({ base, bird, now })) : notFound("That hunting page");
   }
   if (kind === "dove") return html(doveIndex({ base }));
   if (kind === "dovefield") {
@@ -99,11 +111,11 @@ async function build(req) {
     return doc ? { status: 200, type: str(req.query.file, 20) === "api-catalog" ? "application/linkset+json" : "application/json; charset=utf-8", cache: "public, s-maxage=3600", open: true, body: JSON.stringify(doc) } : notFound("That");
   }
   if (kind === "data") {
-    const file = str(req.query.file, 40), type = { "trout-stocking.json": "application/json", "river-hatches.json": "application/json", "trout-stocking.csv": "text/csv" }[file];
+    const file = str(req.query.file, 40), type = { "trout-stocking.json": "application/json", "river-hatches.json": "application/json", "fishing-events.json": "application/json", "hunting-seasons.json": "application/json", "trout-stocking.csv": "text/csv" }[file];
     if (!type) return notFound("That file");
     // Without Georgia's saved reports the files still hold the rest.
     const events = file.startsWith("trout") ? await readEvents().then((r) => r.events).catch((e) => { console.error(e); return []; }) : [];
-    return { status: 200, type: type + "; charset=utf-8", cache: "public, s-maxage=3600", open: true, body: { "trout-stocking.json": stockingJson, "trout-stocking.csv": stockingCsv, "river-hatches.json": hatchJson }[file]({ base, events, now }) };
+    return { status: 200, type: type + "; charset=utf-8", cache: "public, s-maxage=3600", open: true, body: { "trout-stocking.json": stockingJson, "trout-stocking.csv": stockingCsv, "river-hatches.json": hatchJson, "fishing-events.json": eventsJson, "hunting-seasons.json": huntingJson }[file]({ base, events, now }) };
   }
 
   if (kind === "stocking") {
@@ -166,6 +178,11 @@ async function build(req) {
     const page = Math.min(500, Math.max(1, parseInt(str(req.query.page, 4), 10) || 1));
     return forumHtml(boardPage({ base, ...(await listPins({ sort, page })), sort, flies: FLY_NAMES }));
   }
+  if (kind === "challenge") return forumHtml(challengePage({ base, rows: await standings(), flies: FLY_NAMES }));
+  if (kind === "challengebadge") {
+    const id = str(req.query.id, 40), row = (await standings()).find((r) => r.no && r.id === id);
+    return row ? forumHtml(badgePage({ base, row })) : notFound("That badge");
+  }
   if (kind === "boardpin") {
     const pin = await getPin(str(req.query.id, 40));
     return pin ? forumHtml(pinPage({ base, pin })) : notFound("That");
@@ -202,7 +219,7 @@ async function build(req) {
   if (kind === "llms") {
     const shops = await activeShops();
     const latest = await latestByRiver(now);
-    return { status: 200, type: "text/plain; charset=utf-8", cache: "public, s-maxage=3600", body: llms({ base, latest, shops, guides: await guidesWhere(), threads: await recentThreads(30) }) };
+    return { status: 200, type: "text/plain; charset=utf-8", cache: "public, s-maxage=3600", body: llms({ base, latest, shops, guides: await guidesWhere(), threads: await recentThreads(30), now }) };
   }
   return notFound("That page");
 }

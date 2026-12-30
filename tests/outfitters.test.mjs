@@ -44,6 +44,20 @@ assert.ok(/nw-top"[^>]*><a href="https:\/\/www\.hatchmag\.com[^>]*>Prestigious T
 np = newsPage({ base: "https://t.example", added: [{ name: "Big <news>", website: "https://b.example/" }], feed: got, now }); assert.ok(np.includes('data-listing="Big &lt;news&gt;"'));
 np = newsPage({ base: "https://t.example", feed: [], now: now + 90 * 864e5 }); assert.ok(!np.includes("Traver") && np.includes("Shoulder season"));
 ok("the news page shows titles and links only, drops old and unsafe items, survives a feed being down, and puts an added headline on top");
+{
+  const { coming, EVENTS } = await import("../lib/events.js"), at = (t) => newsPage({ base: "https://t.example", now: Date.parse(t) });
+  for (const x of EVENTS) assert.ok(x.name && x.place && x.hours && /^https:\/\//.test(x.url) && [x.from, x.to, x.listed].every((d) => /^\d{4}-\d\d-\d\d$/.test(d)) && x.from <= x.to && /, (TN|NC|GA)$/.test(x.town), x.name + " is complete");
+  const p = at("2026-12-30T18:00:00Z"), list = coming(Date.parse("2026-12-30T18:00:00Z"));
+  assert.ok(p.includes("Festival calendar") && p.includes('<time datetime="2027-01-09"><span>Jan</span> 9\u201310</time>') && p.includes("Fly Fishing &amp; Whiskey") && p.includes('<span>Apr</span> 24</time>'));
+  assert.ok(p.includes('data-fest="Fly Fishing Film Tour, Asheville, NC, 2027-03-13" data-kind="film"') && p.includes('data-fest="FLOW Fest Expo, Asheville, NC, 2027-03-13" data-kind="festival"'));
+  assert.ok(EVENTS.every((x) => `${x.name}, ${x.town}, ${x.from}`.length <= 100), "Analytics cuts a value at 100 characters");
+  assert.ok(list.every((x, i) => !i || list[i - 1].from <= x.from));
+  assert.ok(at("2027-01-11T03:00:00Z").includes("The Fly Fishing Show<") && !at("2027-01-11T07:00:00Z").includes("The Fly Fishing Show<"), "up through the last evening, gone the next day");
+  assert.ok(!at("2027-06-15T12:00:00Z").includes("nw-cal\""), "no empty calendar");
+  const ld = JSON.parse(/ld\+json">([\s\S]*?)<\/script>/.exec(p)[1]).mainEntity.itemListElement.map((x) => x.item);
+  assert.ok(ld.length === list.length && ld.every((e) => e.name && e.startDate && e.endDate && e.location.address.addressRegion && e.url && /[^.]\.$|[ap]\.m\.$/.test(e.description) && !/\.\.|at downtown/.test(e.description))); assert.ok(/<title>([^<]*)/.exec(p)[1].length <= 65);
+  ok("the festival calendar is in date order, and each event comes off the day after it ends");
+}
 
 // ---- the grouse map, for people with the link ----
 {

@@ -48,7 +48,7 @@ assert.ok((await PAGE("sitemap")).body.includes("/fly-board/" + id) && (await PA
 r = await B({ op: "pin", photo, name: "" }, cy.token); assert.equal(r.body.status, "live"); const bare = r.body.url.split("/").pop();
 r = await PAGE("board"); assert.ok(r.body.includes("/fly-board/" + bare) && !/undefined|null|NaN|Invalid/.test(r.body.split('class="wall"')[1])); assert.ok(r.body.includes('<span class="ink h0"></span>'));
 r = await PAGE("boardpin", { id: bare }); assert.equal(r.status, 200); assert.ok(r.body.includes("A catch") && !/undefined|NaN|Invalid Date|creditText/.test(r.body)); assert.equal((await PAGE("sitemap")).status, 200);
-r = await B({ op: "pin", photo, name: "Cy", river: "Elk River" }, cy.token); r = await PAGE("boardpin", { id: r.body.url.split("/").pop() }); assert.ok(r.body.includes("<b>Cy</b><span>Elk River</span></span>")); ok("a photo is enough on its own, and any line can be left off");
+r = await B({ op: "pin", photo, name: "Cy", river: "Elk River" }, cy.token); r = await PAGE("boardpin", { id: r.body.url.split("/").pop() }); assert.ok(r.body.includes("<b>Cy</b><span>Elk River, TN</span></span>")); ok("a photo is enough on its own, and any line can be left off");
 says = "HOLD"; r = await B({ ...good, fly: "<script>alert(1)</script>" }, bo.token); assert.equal(r.body.status, "held"); const held = r.body.url.split("/").pop();
 assert.equal((await PIC(held)).status, 404); assert.equal((await PIC(held, ann.token)).status, 404); r = await PIC(held, bo.token); assert.equal(r.status, 200); assert.match(r.headers["cache-control"], /no-store/);
 assert.equal((await PAGE("boardpin", { id: held })).status, 404); assert.ok(!(await PAGE("board")).body.includes(held)); ok("a photo the check doubts waits, and only its owner can see it");
@@ -59,8 +59,8 @@ assert.equal((await B({ op: "approve", id: held }, fake.token)).status, 403); as
 assert.equal((await PIC(held, admin.token)).status, 200); assert.equal((await B({ op: "approve", id: held }, admin.token)).status, 200);
 r = await PAGE("board"); assert.ok(r.body.includes("&lt;script&gt;alert(1)") && !r.body.includes("<script>alert(1)")); ok("only the admin can put a waiting photo up, and its words are escaped");
 
-for (const u of [bo, bo, cy]) await B({ op: "report", id }, u.token); assert.ok((await PAGE("board")).body.includes(id)); assert.equal((await B({ op: "report", id }, ann.token)).status, 400);
-r = await B({ op: "report", id }, di.token); assert.equal(r.body.hidden, true); assert.ok(!(await PAGE("board")).body.includes(id)); assert.equal((await PIC(id)).status, 404); ok("three different people reporting a photo takes it off the board");
+for (const [u, ip] of [[bo, "10.77.0.1"], [bo, "10.77.0.1"], [cy, "10.77.0.2"], [admin, "10.77.0.2"]]) await B({ op: "report", id }, u.token, ip); assert.ok((await PAGE("board")).body.includes(id)); assert.equal((await B({ op: "report", id }, ann.token)).status, 400);
+r = await B({ op: "report", id }, di.token, "10.77.1.1"); assert.equal(r.body.hidden, true); assert.ok(!(await PAGE("board")).body.includes(id)); assert.equal((await PIC(id)).status, 404); ok("three different people reporting a photo takes it off the board");
 await B({ op: "approve", id }, admin.token); assert.equal((await B({ op: "remove", id }, bo.token)).status, 403); assert.equal((await B({ op: "remove", id }, ann.token)).status, 200); assert.equal(psql(`select count(*) from board_pins where id='${id}'`), "0"); ok("people can take down their own photos and nobody else's, and it is deleted");
 says = "OK"; for (let i = 0; i < 7; i++) assert.equal((await B({ ...good, inches: String(10 + i) }, ann.token)).status, 200, String(i)); assert.equal((await B(good, ann.token)).status, 429); ok("eight photos a day for each name");
 r = await PAGE("board", { sort: "big" }); assert.ok(r.body.indexOf('16&quot;') < r.body.indexOf('10&quot;') && /noindex/.test(r.body)); ok("Biggest sorts by length");

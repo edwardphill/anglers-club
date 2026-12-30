@@ -1,43 +1,57 @@
 // The forum's API. Reading is open (the pages are server-rendered in api/page.js); posting needs a name.
 //   GET  /api/forum?op=me                        what the caller may do (admin buttons, which posts are theirs)
+//   GET  /api/forum?op=latest                    the two threads last posted in, the newest Fly Board photo and the newest thing for sale, for the home page (open to everyone)
 //   GET  /api/forum?op=reported                  admin: hidden and reported posts
 //   POST /api/forum { op: "thread", category, title, body, photos, website }     photos: up to four JPEGs, base64
 //   POST /api/forum { op: "reply", thread, body, photos, website }               with a photo, the words are optional
 //   POST /api/forum { op: "report", kind, id, reason }
 //   POST /api/forum { op: "remove", kind, id }   the author hides their own post (an admin may too)
 //   POST /api/forum { op: "mod", kind, id, action: hide|unhide|delete|pin|unpin|lock|unlock }   admin only
-//   POST /api/forum { op: "mod", kind: "photo", id, action: approve|delete }   admin only
+//   POST /api/forum { op: "mod", kind: "photo" | "profile", id, action: approve|delete }   admin only
 //   GET  /forum/photo/<id>.jpg                   a photo (?on=forumphoto)
-//   anything with ?on=board is the Fly Board's (lib/board-api.js), which shares this function; ?on=master is the Master Angler tracker's, ?on=visit the daily visitor count's, ?on=live the count of people on the site now, ?on=admin the admin page's
+//   anything with ?on=board is the Fly Board's (lib/board-api.js), which shares this function; ?on=master is the Master Angler tracker's, ?on=visit the daily visitor count's, ?on=live the count of people on the site now, ?on=chat the live chat's, ?on=admin the admin page's, ?on=profile people's profiles (lib/profiles.js)
 // "website" is a field people never see: anything written in it is a bot, and the post is dropped without an error.
 import { boardApi } from "../lib/board-api.js";
 import { masterApi } from "../lib/master-api.js";
 import { troutApi } from "../lib/trout.js";
 import { visitApi } from "../lib/visits.js";
 import { liveApi } from "../lib/live.js";
+import { chatApi } from "../lib/chat.js";
 import { adminApi } from "../lib/admin.js";
+import { profileApi, heldProfiles, judgeProfile, ownStatus } from "../lib/profiles.js";
 import { photosInput, screen, savePhotos, heldPhotos, judge, photoResponse } from "../lib/forum-photos.js";
 import { route, readBody, str, clientIp, HttpError } from "../lib/http.js";
 import { ensureSchema, q } from "../lib/db.js";
-import { requireUser, currentUser, limit } from "../lib/auth.js";
+import { requireUser, currentUser, limit, keyed } from "../lib/auth.js";
 import { isAdmin } from "../lib/shops.js";
-import { threadInput, replyInput, createThread, createReply, report, removeOwn, moderate, reported, threadPath } from "../lib/forum.js";
+import { latestPins, pinPath, altText } from "../lib/board.js";
+import { trim } from "../lib/pages.js";
+import { threadInput, replyInput, createThread, createReply, report, removeOwn, moderate, reported, threadPath, listThreads } from "../lib/forum.js";
 
-const forumApi = route(["GET", "POST"], async (req) => {
+const forumApi = route(["GET", "POST"], async (req, res) => {
   await ensureSchema();
   if (req.method === "GET") {
     const op = str(req.query && req.query.op, 20);
+    if (op === "latest") {
+      // No names (Edward, 2026-12-30). The first post counts as a comment, so a new thread says 1.
+      const [{ threads }, pins] = await Promise.all([listThreads(), latestPins()]);
+      res.setHeader("Cache-Control", "public, s-maxage=30");
+      return {
+        threads: threads.slice(0, 2).map((t) => ({ url: threadPath(t), title: t.title, text: trim(t.body, 140), comments: t.replies + 1, lastAt: t.lastAt })),
+        pins: pins.map((p) => ({ url: pinPath(p), photo: p.w ? `/fly-board/photo/${p.id}.jpg` : "", ...(p.kind === "sale" ? { sale: true, name: p.title, text: [p.price, p.place].filter(Boolean).join(", "), alt: "Photo on the flyer: " + p.title } : { name: p.name, text: [p.fish, p.river].filter(Boolean).join(", "), alt: altText(p) }) })),
+      };
+    }
     const user = await currentUser(req);
     if (op === "me") {
       const own = user ? {
         threads: (await q("select id from forum_threads where author_id = $1 and not hidden order by at desc limit 200", [user.id])).map((r) => r.id),
         posts: (await q("select id from forum_posts where author_id = $1 and not hidden order by at desc limit 400", [user.id])).map((r) => r.id),
       } : { threads: [], posts: [] };
-      return { user: user ? { name: user.name } : null, admin: isAdmin(user), own };
+      return { user: user ? { name: user.name } : null, admin: isAdmin(user), own, profile: user && user.g ? await ownStatus(user) : "" };
     }
     if (op === "reported") {
       if (!isAdmin(user)) throw new HttpError(403, "Only the site admin can see that.");
-      return { ...(await reported()), photos: await heldPhotos() };
+      return { ...(await reported()), photos: await heldPhotos(), profiles: await heldProfiles() };
     }
     throw new HttpError(400, "That isn't something the forum does.");
   }
@@ -59,11 +73,11 @@ const forumApi = route(["GET", "POST"], async (req) => {
     const [t] = await q("select id, title from forum_threads where id = $1", [id]);
     return { ok: true, url: threadPath(t) + "#" + r.id, held };
   }
-  if (op === "report") return await report(user, str(b.kind, 10), str(b.id, 40), b.reason);
+  if (op === "report") return await report(user, str(b.kind, 10), str(b.id, 40), b.reason, keyed("report:" + clientIp(req)));
   if (op === "remove") return await removeOwn(user, str(b.kind, 10), str(b.id, 40));
-  if (op === "mod" && b.kind === "photo") {
+  if (op === "mod" && (b.kind === "photo" || b.kind === "profile")) {
     if (!isAdmin(user)) throw new HttpError(403, "Only the site admin can do that.");
-    return await judge(str(b.id, 40), str(b.action, 20));
+    return await (b.kind === "photo" ? judge : judgeProfile)(str(b.id, 40), str(b.action, 20), b.v);
   }
   if (op === "mod") return await moderate(user, b);
   throw new HttpError(400, "That isn't something the forum does.");
@@ -75,5 +89,5 @@ async function forumPhoto(req, res) {
 
 export default (req, res) => {
   const on = req.query && req.query.on;
-  return (on === "board" ? boardApi : on === "master" ? masterApi : on === "trout" ? troutApi : on === "visit" ? visitApi : on === "live" ? liveApi : on === "admin" ? adminApi : on === "forumphoto" ? forumPhoto : forumApi)(req, res);
+  return (on === "board" ? boardApi : on === "master" ? masterApi : on === "trout" ? troutApi : on === "visit" ? visitApi : on === "live" ? liveApi : on === "chat" ? chatApi : on === "admin" ? adminApi : on === "profile" ? profileApi : on === "forumphoto" ? forumPhoto : forumApi)(req, res);
 };
