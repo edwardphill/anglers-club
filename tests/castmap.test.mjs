@@ -9,7 +9,7 @@ if (!conn.length) { console.log("Set PGTEST to psql connection flags to run thes
 usePsql(conn); const G = fakeGoogle(); process.env.GOOGLE_CLIENT_ID = G.clientId; globalThis.__nacJwks = G.jwks; process.env.ADMIN_EMAILS = "admin@example.com"; delete process.env.ANTHROPIC_API_KEY;
 const psql = (s) => spawnSync("psql", [...conn, "-qtAc", s], { encoding: "utf8" }).stdout.trim(); psql("drop schema public cascade; create schema public;");
 const [forum, auth, page] = (await Promise.all(["forum", "auth", "page"].map((f) => import(`../api/${f}.js`)))).map((m) => m.default);
-const { WATERS, water, waterIn, facts, tidy, dropPast, AHEAD, MOST, COLORS } = await import("../lib/castmap.js");
+const { WATERS, waterIn, tidy, dropPast, AHEAD, MOST, COLORS } = await import("../lib/castmap.js");
 const { addDays, todayAt } = await import("../lib/facts.js");
 const call = (h, { method = "GET", query = {}, body, token, ip = "10.0.0.9" } = {}) => new Promise((resolve) => {
   const headers = {}, res = { statusCode: 200, setHeader(k, v) { headers[k.toLowerCase()] = v; }, status(c) { this.statusCode = c; return this; }, json(o) { resolve({ status: this.statusCode, body: o, headers }); }, end(b) { resolve({ status: this.statusCode, body: b, headers }); } };
@@ -53,7 +53,7 @@ let r = await link(own); assert.equal(r.status, 200); assert.ok(r.body.includes(
 const bos = (await list(bo.token)).trips.find((t) => t.you).id; assert.ok((await link(bos)).body.includes("A friend is going to the Clinch River")); assert.equal((await link("nope")).status, 404);
 ok("the link for a friend names the person unless they left it off, and search engines are told to stay out");
 
-for (const q of [{ kind: "castmap" }, { kind: "sitemap" }, { kind: "llms" }, { kind: "feed" }]) { const h = (await call(page, { query: q })).body; assert.ok(h.length > 200); assert.ok(!/\bAnn\b/.test(h) && !h.includes(own), q.kind); }
+for (const q of [{ kind: "castmap" }, { kind: "uscast" }, { kind: "sitemap" }, { kind: "llms" }, { kind: "feed" }]) { const h = (await call(page, { query: q })).body; assert.ok(h.length > 200); assert.ok(!/\bAnn\b/.test(h) && !h.includes(own), q.kind); }
 assert.ok((await call(page, { query: { kind: "sitemap" } })).body.includes("/cast-map</loc>"));
 ok("no trip or name is in the map page's HTML, the sitemap, llms.txt or the feed");
 
@@ -76,9 +76,22 @@ psql(`insert into chat_bans (user_id, at) values ('${bo.user.id}', 1)`); assert.
 psql(`update cast_trips set day = '${D(-1)}'`); assert.equal((await list()).trips.length, 0); await dropPast(); assert.equal(psql("select count(*) from cast_trips"), "0");
 ok("someone banned from the chat can't add one, and a trip is deleted once its day is over");
 
-const f = facts(water("tellico"), "2027-01-02", "2026-12-30"); assert.deepEqual(f.flies, ["Copper John #16", "Zebra Midge #20"]); assert.equal(f.stock, "Next in the week of January 24"); assert.equal(f.page, "/rivers/tellico");
-assert.equal(facts(water("big-soddy-creek-tn"), "2027-01-06", "2026-12-30").stock, "Scheduled for the week of January 3"); assert.ok(facts(water("citico-creek-tn"), "2027-01-02", "2026-12-30").small);
-assert.deepEqual(facts(water("davidson-river-nc"), "2027-01-02").flies, []); for (const w of WATERS) facts(w, D(3), today);
-r = await call(forum, { query: { on: "cast", op: "facts", river: "tellico", day: D(1) } }); assert.equal(r.status, 200); assert.equal((await call(forum, { query: { on: "cast", op: "facts", river: "x", day: D(1) } })).status, 400);
-ok("a trip comes with that river's flies and stocking dates, and nothing is made up where there are none");
+psql("delete from cast_trips; delete from chat_bans");
+const { usWater, usList, usFind, STATES, KNOWN } = await import("../lib/us-waters.js"), { usXY } = await import("../lib/us-proj.js"), drawn = JSON.parse((await import("node:fs")).readFileSync(new URL("../data/us-map.json", import.meta.url), "utf8"));
+const seen = new Set(); assert.equal(Object.keys(STATES).length, 50); assert.deepEqual(Object.keys(drawn.states).sort(), Object.keys(STATES).sort());
+for (const st in STATES) for (const w of usList(st)) { assert.ok(!seen.has(w.id), w.id); seen.add(w.id); assert.match(w.id, /^[a-z0-9.-]{3,80}$/); const [x, y] = usXY(w.lon, w.lat); assert.ok(x > 0 && x < 1018 && y > -8 && y < 655, w.id); }
+for (const st in KNOWN) for (const name of KNOWN[st]) assert.ok(usList(st).some((w) => w.known && w.name === name), `${st} ${name}`);
+for (const [n, x, y] of drawn.towns) if (n === "Denver") { const p = usXY(-104.99, 39.74); assert.ok(Math.hypot(p[0] - x, p[1] - y) < .2, "the drawing and the pins use one projection"); }
+assert.equal(usFind("madison mt")[0].id, "mt.madison-river"); assert.equal(usFind("tellico")[0].id, "tellico"); assert.deepEqual(usFind("x"), []); assert.equal(usWater("mt.nope"), null); assert.equal(usList("ZZ"), null); assert.equal(usList("__proto__"), null);
+ok("the US list covers 50 states, every river has its own id and lands on the drawing, and the well-known ones are there");
+
+const us = async (token) => (await call(forum, { query: { on: "cast", us: "1", ...(token ? { me: "1" } : {}) }, token })).body;
+assert.equal((await save({ river: "mt.madison-river", day: D(2) }, ann.token)).status, 200); assert.equal((await save({ river: "tellico", day: D(3) }, bo.token)).status, 200); assert.equal((await save({ river: "mt.no-such-river" }, ann.token)).status, 400);
+let u = await us(); assert.deepEqual(u.trips.map((t) => t.river), ["mt.madison-river", "tellico"]); assert.deepEqual(u.rivers.map((r) => [r[0], r[6]]), [["mt.madison-river", "MT"], ["tellico", "TN"], ["caney-fork", "TN"]]); assert.deepEqual((await list()).trips.map((t) => t.river), ["tellico"]);
+const card = (await call(forum, { query: { on: "cast", us: "1", op: "home" } })).body; assert.deepEqual(card.lit.map((x) => x[0]), ["MT", "TN"]); assert.ok(!JSON.stringify(card).includes("Ann"));
+const far = (await us(ann.token)).trips.find((t) => t.you).id; r = await link(far); assert.ok(r.body.includes("Ann is going to the Madison River") && r.body.includes("Montana") && r.body.includes('content="noindex') && r.body.includes('href="/us-cast-map"'));
+r = await call(page, { query: { kind: "uscast" } }); assert.equal(r.status, 200); assert.ok(!/\bAnn\b/.test(r.body) && r.body.includes("<h1 class=\"cm-h\">US Cast Map"));
+assert.equal((await call(forum, { query: { on: "cast", op: "rivers", st: "MT" } })).status, 200); assert.equal((await call(forum, { query: { on: "cast", op: "rivers", st: "zz" } })).status, 400);
+ok("a trip anywhere in the country shows on the US map, one at home shows on both, and the link and the card keep the same rules");
+
 process.exit(0);

@@ -69,6 +69,7 @@
     { "source": "/for-shops", "destination": "/api/page?kind=forshops" },
     { "source": "/about", "destination": "/api/page?kind=about" },
     { "source": "/chat", "destination": "/api/page?kind=chat" },
+    { "source": "/us-cast-map", "destination": "/api/page?kind=uscast" },
     { "source": "/cast-map", "destination": "/api/page?kind=castmap" },
     { "source": "/cast-map/:id", "destination": "/api/page?kind=casttrip&id=:id" },
     { "source": "/clubs", "destination": "/api/page?kind=clubs" },
