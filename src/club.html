@@ -613,7 +613,7 @@ header.club.home .club-in{width:100%;box-sizing:border-box}@media(min-width:641p
 .tools-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .tools-grid>li{display:flex}
 /* Four across, two on a tablet, one on a phone, so a row is never left part empty. */
-.tools-grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:899px){.tools-grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.tools-grid.four{grid-template-columns:minmax(0,1fr)}}
+.tools-grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:899px){.tools-grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.tools-grid.four{grid-template-columns:minmax(0,1fr)}.away .tools-grid.four{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.away .tool{padding:14px 13px}}
 .tool{--tc:#0F3D2E;--tci:#fff;display:grid;grid-template-rows:auto auto 1fr auto;gap:8px;width:100%;text-align:left;background:var(--paper);border:1px solid var(--hair);border-radius:12px;padding:18px 18px 16px;color:var(--ink);text-decoration:none;cursor:pointer;font:inherit;transition:background-color .15s,border-color .15s,color .15s,transform .15s}
 .tool::before{content:"";width:26px;height:4px;border-radius:99px;background:var(--tc);transition:background-color .15s}
 .tool.bird{grid-template-rows:auto auto 1fr auto;gap:7px;padding:0 14px 15px;overflow:hidden}.tool.bird::before{display:none}.tool.bird .tool-t{font-size:1rem;text-wrap:balance}.tool.bird .tool-tag{margin:0;text-wrap:balance;align-self:end;line-height:1.3}.tool.bird .tool-s{margin:3px 0 1px}.tool-p{display:block;width:calc(100% + 28px);max-width:none;height:auto;margin:0 -14px 5px;background:#e6e7dd}.tools-grid.tools-grid:has(.bird){grid-template-columns:repeat(2,1fr)}@media(min-width:760px){.tools-grid.tools-grid:has(.bird){grid-template-columns:repeat(4,1fr)}}.tool-s{display:block;position:relative;height:4px;margin-top:10px;background:var(--hair)}.tool-s i{position:absolute;top:0;bottom:0;background:var(--tc)}.tool-s b{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink)}.tool .tool-now{color:var(--ink);font-weight:600}.tool:has(.tool-p)::before{display:none}.tools-grid:has(.tool-p){grid-template-columns:repeat(auto-fill,minmax(225px,1fr))}
@@ -1523,7 +1523,7 @@ const TOOL_GROUPS = [
   [["fishing", "community", "shops", "soon"], "More tools", "For trips, clubs and fly shops."],
   [["hunting"], "Hunting", "Seasons, permits and public land."],
 ];
-const TOP = /*HIGHLIGHTS*/[], CASTCARD = /*CASTCARD*/"", COVERAGE = /*COVERAGE*/"", HERO = /*HERO*/"", TALK = /*TALK*/"", STRIP = /*STRIP*/"";
+const TOP = /*HIGHLIGHTS*/[], CASTCARD = /*CASTCARD*/"", COVERAGE = /*COVERAGE*/"", HERO = /*HERO*/"", TALK = /*TALK*/"", AWAY = /*AWAY*/"", STRIP = /*STRIP*/"";
 function topTools() {
   return `<ul class="top-grid" id="tools">${CASTCARD}${TOP.map((x) => {
     const inner = `<span class="top-t">${esc(x.name)}</span><span class="top-d">${esc(x.text)}</span>${x.icon}`;
@@ -1577,7 +1577,7 @@ function renderHome() {
   const mine = [...S.mine.keys()].map((id) => S.clubs.get(id)).filter(Boolean);
   const others = [...S.clubs.values()].filter((c) => !S.mine.has(c.id) && !S.removed.has(c.id))
     .sort((a, b) => (a.state + a.city + a.name).localeCompare(b.state + b.city + b.name));
-  let html = HERO + COVERAGE + TALK + STRIP + topTools();
+  let html = HERO + COVERAGE + TALK + STRIP + topTools() + AWAY;
   if (mine.length) html += `<section class="home-sec"><h2 class="home-h">Your clubs</h2><ul class="rows">${mine.map((c) => clubRow(c, "Open")).join("")}</ul></section>`;
   const sections = toolsSection();
   html += sections("fishing");
