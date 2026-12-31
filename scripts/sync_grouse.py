@@ -118,7 +118,7 @@ head = "\n".join([
     f'<link rel="canonical" href="{base}/grouse">',
     f'<meta property="og:type" content="article"><meta property="og:site_name" content="Tennessee Valley Angler"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{base}/grouse"><meta property="og:image" content="{base}/grouse/img/ruffed-grouse-1200.jpg"><meta name="twitter:card" content="summary_large_image">',
     f'<script type="application/ld+json">{ld_json}</script>',
-    '<meta name="theme-color" content="#2b3527"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">',
+    '<meta name="theme-color" content="#2b3527"><link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">',
 ]) + "\n"
 html = sub(r"(<title>.*?</title>)", lambda m: m.group(1) + head, html, flags=re.S)
 # the report loads its serif from Google; this page serves Libre Caslon itself

@@ -30,6 +30,7 @@ for (const [kind, path, h1] of pages) {
   assert.equal((h.match(/<meta name="description"/g) || []).length, 1);
   assert.ok(h.includes(`<meta property="og:image" content="${base}/og.png">`) && h.includes('name="twitter:card" content="summary_large_image"'));
   assert.ok(h.includes('<link rel="icon" href="/favicon.svg"'));
+  assert.ok(h.includes('<link rel="icon" href="/icon-192.png" type="image/png"'), "Google's list of icon types has no SVG");
   const g = ld(h)["@graph"]; const types = g.map((x) => x["@type"]);
   assert.ok(types.includes("Organization") && types.includes("WebSite") && types.includes("WebPage") && types.includes("FAQPage"), types.join());
   const faq = g.find((x) => x["@type"] === "FAQPage"); assert.ok(faq.mainEntity.length >= 4);
