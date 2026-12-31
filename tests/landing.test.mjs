@@ -17,7 +17,7 @@ const base = "https://test.example";
 const ld = (html) => JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(html)[1]);
 let n = 0; const ok = (label) => { n++; console.log("ok", n, label); };
 
-const pages = [["tripplanner", "/trip-planner", "Trip planner"], ["rivertool", "/river-report-tool", "River report tool"], ["forshops", "/for-shops", "Fly shop AI discoverability"]];
+const pages = [["tripplanner", "/trip-planner", "Trip Planner"], ["rivertool", "/river-report-tool", "River Report Tool"], ["forshops", "/for-shops", "Fly Shop AI Discoverability"]];
 for (const [kind, path, h1] of pages) {
   const r = await call({ kind }); assert.equal(r.status, 200, kind);
   const h = r.body;
@@ -119,30 +119,37 @@ ok("the home page has the title, one description, a canonical, Open Graph image,
 
 const TOOLS_SRC = /const TOOLS = \[(.*?)\n\];/s.exec(home)[1];
 const toolGroup = (name) => (new RegExp(`\\{ group: "(\\w+)", name: "${name}"`).exec(TOOLS_SRC) || [])[1];
-assert.equal(toolGroup("Public TN dove fields"), "hunting"); assert.equal(toolGroup("TN grouse map"), "hunting");
-for (const n of ["Fly Picker", "Trip planner", "Trout map", "Fly shops and guides"]) assert.equal(toolGroup(n), "fishing", n);
-assert.equal(toolGroup("River reports"), "soon");
-assert.equal(toolGroup("River report tool"), "shops"); assert.ok(!/logbook/i.test(TOOLS_SRC));
+assert.equal(toolGroup("Public TN Dove Fields"), "hunting"); assert.equal(toolGroup("TN Grouse Map"), "hunting");
+for (const n of ["Fly Picker", "Trip Planner", "Trout Map", "Fly Shops and Guides"]) assert.equal(toolGroup(n), "fishing", n);
+assert.equal(toolGroup("River Reports"), "soon");
+assert.equal(toolGroup("River Report Tool"), "shops"); assert.ok(!/logbook/i.test(TOOLS_SRC));
 assert.ok(home.includes('[["fishing", "community", "shops", "soon"], "More tools"'), "one row of four, and what isn't ready goes last in it");
 {
   const top = await import("../lib/brand.js"), listed = new Set(top.HIGHLIGHTS.map((h) => h.name));
-  const lone = ["Trip planner", "Club calendar", "River report tool", "River reports"];
+  const lone = ["Trip Planner", "Club Calendar", "River Report Tool", "River Reports"];
   assert.ok(lone.every((n) => toolGroup(n) && !listed.has(n)), "the four cards of that row are the ones the top of the page doesn't show");
 }
 assert.ok(home.includes('"Hunting"') && /\.tool:hover\{background:var\(--tc\)/.test(home), "two sections, and a selected card fills with its own color");
-assert.equal(toolGroup("Forum"), "community"); assert.equal(toolGroup("Club calendar"), "community");
+assert.equal(toolGroup("Forum"), "community"); assert.equal(toolGroup("Club Calendar"), "community");
 assert.ok(!/group: "clubs"/.test(TOOLS_SRC) && home.indexOf('"Find your club"') < home.indexOf('sections("hunting")') && home.indexOf('], "More tools"') < home.indexOf('], "Hunting"'), "clubs come before hunting");
 assert.ok(JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8")).redirects.some((r) => r.source === "/fly-picker" && r.destination === "/picker"));
 assert.ok(JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8")).redirects.some((r) => r.source === "/ai-fly-guide" && r.destination === "/trip-planner" && r.permanent), "the old trip planner address redirects for good");
 ok("the home page splits the tools into fishing and hunting (dove and grouse under hunting), puts everything else in one row under More tools, and fills a selected card with its own color");
 
 const { HIGHLIGHTS } = await import("../lib/brand.js");
-assert.deepEqual(HIGHLIGHTS.map((x) => x.name), ["Forum", "Fly Board", "Trout stocking", "Fly Picker", "Shops & guides", "Trout map", "Festivals", "News", "Master Angler", "Chat"]);
+assert.deepEqual(HIGHLIGHTS.map((x) => x.name), ["Forum", "Fly Board", "Trout Stocking", "Fly Picker", "Shops & Guides", "Trout Map", "Festivals", "News", "Master Angler", "Chat"]);
 assert.ok(HIGHLIGHTS.every((x) => home.includes(`href="${x.path}"><span class="top-t">${x.name.replace("&", "&amp;")}<`)) && home.includes("const TOP = [{"), "the static copy and the app both lead with the most useful tools: run npm run build");
 ok("the home page leads with the six most useful tools");
 assert.ok(HIGHLIGHTS.length % 5 === 0 && home.includes("grid-template-columns:repeat(5,1fr)"), "the home page cards fill whole rows on a computer: after adding or removing one, change .top-grid's columns in src/club.html");
 for (const across of [5, 2]) HIGHLIGHTS.forEach((x, i) => { for (const j of [(i + 1) % across ? i + 1 : -1, i + across]) if (HIGHLIGHTS[j]) assert.notEqual(x.c, HIGHLIGHTS[j].c, `${x.name} and ${HIGHLIGHTS[j].name} touch and share a color, ${across} across`); });
 ok("the cards fill whole rows, and no two that touch share a color");
+{
+  const { AWAY, AWAY_TOOLS } = await import("../lib/brand.js");
+  assert.deepEqual(AWAY_TOOLS.map((t) => t.path), ["/picker", "/clubs", "/forum", "/trout"], "four, so the row is full");
+  assert.ok(home.includes(AWAY) && home.includes("topTools() + AWAY"), "in the page from the start and in the app: run npm run build");
+  assert.ok(/anywhere in the US/.test(AWAY_TOOLS[0].text) && !/\bTVA\b/.test(AWAY), "the Fly Picker claims the US and no more");
+  ok("people outside the area get a row of the four tools that work where they are");
+}
 assert.ok(home.includes('src="/ridge.svg"') && readFileSync(new URL("../public/ridge.svg", import.meta.url), "utf8").startsWith("<svg"));
 ok("the home page has the Le Conte skyline under the logo");
 assert.equal((home.match(/<svg class="r\d"/g) || []).length, 5, "the rising mountain has the ridge's five bands");
