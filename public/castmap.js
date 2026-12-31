@@ -10,11 +10,11 @@
   function track(n, p) { if (window.flyTrack) window.flyTrack(n, p || {}); }
 
   /* ---------- the figure: the home page header's angler (public/cast.js), the same size, but with its own timing: the line comes off the water quickly and goes out slowly (Edward, 2026-12-30) ---------- */
-  var ROD = 43, LINE = 190, STOP = Math.PI / 3, SWINGS = [{ t: .04, d: .46, side: -1 }, { t: .86, d: .95, side: 1 }], ROLLS = [{ t: 0, d: 1, side: 1, from: 1 }, { t: .28, d: .66, side: -1, from: 0 }, { t: 1.4, d: 1.75, side: 1, from: 0 }], TOTAL = 3.15;
+  var ROD = 43, LINE = 190, STOP = Math.PI / 3, SWINGS = [{ t: .04, d: .46, side: -1 }, { t: .86, d: .95, side: 1 }], ROLLS = [{ t: 0, d: 1, side: 1, from: 1 }, { t: .28, d: .66, side: -1, from: 0 }, { t: 1.4, d: 1.5, side: 1, from: 0 }], TOTAL = 2.9;
   var SMALL = .358;   // its size on the map: exactly the header's person, 12 pixels tall, with 68 pixels of line
   var cl = function (p) { return p < 0 ? 0 : p > 1 ? 1 : p; }, ez = function (p) { return p * p * p * (p * (6 * p - 15) + 10); }, f2 = function (n) { return n.toFixed(2); };
   // Steady through the middle, soft at both ends.
-  var glide = function (p) { var i = .3, o = .22, v = 1 / (1 - (i + o) / 2); return p < i ? v * p * p / (2 * i) : p > 1 - o ? 1 - v * (1 - p) * (1 - p) / (2 * o) : v * (p - i / 2); };
+  var glide = function (p, o) { var i = .3, v = 1 / (1 - (i + o) / 2); return p < i ? v * p * p / (2 * i) : p > 1 - o ? 1 - v * (1 - p) * (1 - p) / (2 * o) : v * (p - i / 2); };
   function pose(t) {
     var side = 1, bend = 0;
     SWINGS.forEach(function (s) {
@@ -25,11 +25,13 @@
     var a = side * STOP, lag = a - bend * .42, lean = side * .04, hx = 22 + side * 2.5 + lean * 27, hy = 32.5 - (1 - side * side) * 1.5 + side * .8;
     return { side: side, lean: lean, a: a, hx: hx, hy: hy, x: hx + Math.sin(lag) * ROD * .97, y: hy - Math.cos(lag) * ROD * .97 };
   }
+  // The line never hangs still out front: it starts to fall as it straightens, and the next pickup lifts it (Edward, 2026-12-30).
+  var FALL = 2.45, LIFT = TOTAL + .34, fall = function (t) { if (t < .34) t += TOTAL; return t <= FALL ? 0 : 24 * Math.pow(Math.sin(Math.PI * cl((t - FALL) / (LIFT - FALL))), 2); };
   // The moving parts at one moment: how far the body leans, then the arm, the rod and the line.
   function parts(t) {
     var o = pose(t), q = ROLLS[0]; ROLLS.forEach(function (x) { if (t >= x.t) q = x; });
-    var roll = q.from + (1 - q.from) * glide(cl((t - q.t) / q.d)), n = LINE * roll, h = 15 * Math.pow(Math.sin(Math.PI * cl(roll)), .8), c = Math.min(h * .75, n, LINE - n), sag = 6 * Math.pow(Math.cos(Math.PI * cl(roll)), 2), p = [[o.x, o.y]], k, u, v;
-    var high = function (v) { return pose(t - v / LINE * .28).y + sag * v * v / LINE / LINE; }, x = function (v) { return o.x + q.side * (v < n ? v : 2 * n - v); };
+    var roll = q.from + (1 - q.from) * glide(cl((t - q.t) / q.d), q.t > 1 ? .08 : .22), n = LINE * roll, h = 15 * Math.pow(Math.sin(Math.PI * cl(roll)), .8), c = Math.min(h * .75, n, LINE - n), sag = 6 * Math.pow(Math.cos(Math.PI * cl(roll)), 2), p = [[o.x, o.y]], down = fall(t), k, u, v;
+    var high = function (v) { return pose(t - v / LINE * .28).y + sag * v * v / LINE / LINE + down * Math.pow(v / LINE, 1.6); }, x = function (v) { return o.x + q.side * (v < n ? v : 2 * n - v); };
     for (k = 1; k <= 6 && n - c > .5; k++) { v = (n - c) * k / 6; p.push([x(v), high(v)]); }
     for (k = 1; k < 8 && c > .05; k++) { u = Math.PI * k / 8; v = n - c + 2 * c * k / 8; p.push([o.x + q.side * (n - c + Math.sin(u) * c * 1.3), high(v) - h * (1 - Math.cos(u)) / 2]); }
     for (k = 0; k <= 12; k++) { v = n + c + (LINE - n - c) * k / 12; p.push([x(v), high(v) - h * (1 - .25 * k * k / 144)]); if (LINE - n - c < .05) break; }
