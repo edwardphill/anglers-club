@@ -8,6 +8,7 @@
 //   /fly-picker  /trip-planner  /for-shops  /rivers  /rivers/south-holston  /shops  /shops/<slug>  /guides  /guides/<slug>  /dove-fields  /dove-fields/<slug>  /sitemap.xml  /robots.txt  /llms.txt
 //   /stocking/tennessee  /stocking/north-carolina  /stocking/georgia   (lib/stocking-pages.js; the map is the app, at /stocking)
 //   /stocking/calendar  /stocking/box  /calendar/<key>.ics  /embed/stocking/<key>   (lib/stocking-dates.js)
+//   /cast-map  /cast-map/<id>   (who's fishing where, lib/castmap.js)
 //   /fishing  /fishing/<area>   (lib/area-pages.js)
 //   /fishing/near/<town>   (lib/town-pages.js)
 //   /hunting  /hunting/<bird>   (lib/hunting-pages.js, from data/hunting.json)
@@ -38,6 +39,7 @@ import { grouse } from "../lib/grouse.js";
 import { edition, riverWatchPage } from "../lib/riverwatch.js";
 import { aboutPage } from "../lib/about.js";
 import { chatPage } from "../lib/chat-page.js";
+import { castMapPage, tripPage, getTrip } from "../lib/castmap.js";
 import { adminPage } from "../lib/admin.js";
 import { masterPage } from "../lib/master.js";
 import { areaBySlug } from "../lib/areas.js";
@@ -96,6 +98,7 @@ async function build(req) {
   if (kind === "admin") return html(adminPage({ base }));   // no numbers in it; they come from /api/admin
   if (kind === "about") return html(aboutPage({ base }));
   if (kind === "chat") return html(chatPage({ base }));
+  if (kind === "castmap") return html(castMapPage({ base }));   // no trips in it; they come from /api/cast
   if (kind === "forshops") return html(forShopsPage({ base }));
   if (kind === "riverwatch") {
     const ed = edition(str(req.query.key, 40));
@@ -215,6 +218,11 @@ async function build(req) {
   if (kind === "boardpin") {
     const pin = await getPin(str(req.query.id, 40));
     return pin ? forumHtml(pinPage({ base, pin })) : notFound("That");
+  }
+  if (kind === "casttrip") {
+    // Someone's own link to a friend, so it's never kept: a trip taken off is gone at once.
+    const id = str(req.query.id, 40), trip = await getTrip(id);
+    return { ...html(tripPage({ base, id, trip })), status: trip ? 200 : 404, cache: "no-store", robots: "noindex" };
   }
   if (kind === "forum") {
     const counts = await categoryCounts();

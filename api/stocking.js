@@ -9,6 +9,7 @@ import { currentUser } from "../lib/auth.js";
 import { isAdmin } from "../lib/shops.js";
 import { readEvents, refresh } from "../lib/gastock.js";
 import { announceChanges } from "../lib/indexnow.js";
+import { dropPast } from "../lib/castmap.js";
 
 function fromSchedule(req) {
   const h = req.headers || {};
@@ -23,7 +24,8 @@ export default route(["GET"], async (req) => {
     const admin = isAdmin(await currentUser(req));
     if (!admin && !fromSchedule(req)) throw new HttpError(403, "Only the site admin or the daily schedule can read the stocking report.");
     const read = await refresh({ force: admin && u.searchParams.get("force") === "1" });
-    // The same daily run tells Bing which pages changed. A problem there doesn't undo the read.
+    // The same daily run deletes yesterday's trips from the Cast Map and tells Bing which pages changed. A problem there doesn't undo the read.
+    await dropPast().catch((e) => { console.error(e); });
     const told = await announceChanges().catch((e) => { console.error(e); return []; });
     return { ...read, told };
   }
