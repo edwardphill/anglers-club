@@ -63,22 +63,24 @@
       if (t < TOTAL) requestAnimationFrame(step); else busy = false;
     });
   }
+  // Whether a map is on the screen, by its frame's place on the page. The home page's figures sit in a span with no size of its own,
+  // and an IntersectionObserver on that left them standing still on an iPhone (Edward, 2026-12-30).
+  function onScreen(root) { var b = (root.offsetHeight ? root : root.parentNode).getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; }
   // Someone is always casting: the first starts as soon as the map is up, and each cast runs into the next (Edward, 2026-12-30:
   // no wait with the line lying out front). It rests while the map is off the screen or being moved.
   function takeTurns(root, idle) {
-    var n = 0, seen = true;
-    if (window.IntersectionObserver) new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; }).observe(root);
-    return setInterval(function () { if (busy || !root.isConnected || !seen || (idle && idle())) return; var all = root.querySelectorAll("[data-c]"); if (all.length) cast(all[n++ % all.length]); }, 80);
+    var n = 0;
+    return setInterval(function () { if (busy || !root.isConnected || !onScreen(root) || (idle && idle())) return; var all = root.querySelectorAll("[data-c]"); if (all.length) cast(all[n++ % all.length]); }, 80);
   }
 
   // On the country's maps everyone casts at once, a wave from west to east: anglers all over the US (Edward, 2026-12-30). The first
   // dozen move and the rest stand, so a phone keeps up. across: how far over someone stands, 0 to 1.
   function wave(root, idle) {
-    var seen = true, all = [], at = 0, stop = false;
+    var seen = true, all = [], at = 0, look = 0, stop = false;
     if (calm.matches) return function () {};
-    if (window.IntersectionObserver) new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; }).observe(root);
     requestAnimationFrame(function step(now) {
       if (stop) return; requestAnimationFrame(step);
+      if (now - look > 200) { look = now; seen = root.isConnected && onScreen(root); }
       if (!seen || (idle && idle())) return;
       if (now - at > 400) { at = now; all = [].slice.call(root.querySelectorAll("[data-c]"), 0, 12).map(function (g) { return { b: g.querySelectorAll("[data-b]"), p: g.querySelectorAll("[data-p]"), x: +g.getAttribute("data-across") || 0 }; }); }
       all.forEach(function (o) {
@@ -165,7 +167,7 @@
     if (ONE) { var r = R[ONE.river]; B = { x0: r.lon - 1, x1: r.lon + 1, y0: r.lat - .7, y1: r.lat + .7 }; }
     var mid = (B.y0 + B.y1) / 2, tall = (B.x1 - B.x0) * .813 * h / w / 2; B = { x0: B.x0, x1: B.x1, y0: mid - tall, y1: mid + tall };   // fills the frame
     var f = US ? US.frame(w, h) : window.DrawnMap.frame(B, w, h), old = mapBox.querySelector("svg.dm"); if (old) old.remove();
-    mapBox.insertAdjacentHTML("afterbegin", US ? US.markup("cm-svg", f, "Map of the United States and who is going fishing where") : window.DrawnMap.markup("cm-svg", f, ["TN", "NC", "GA"], "Map of trout rivers and who is going to them", ""));
+    mapBox.insertAdjacentHTML("afterbegin", US ? US.markup("cm-svg", f, "Map of the United States and who is fishing where") : window.DrawnMap.markup("cm-svg", f, ["TN", "NC", "GA"], "Map of trout rivers and who is fishing them", ""));
     svg = mapBox.querySelector("svg.dm");
     // The area we cover, drawn as on the home page: what is outside it fades back.
     if (!US) svg.querySelector(".names").insertAdjacentHTML("beforebegin", '<g transform="translate(' + f.tx.toFixed(3) + " " + f.ty.toFixed(3) + ") scale(" + f.s.toFixed(5) + ')"><path class="cm-out" fill-rule="evenodd" d="M-3000-3000H6000V6000H-3000Z' + D.zone + '"/><path class="cm-zone" d="' + D.zone + '"/></g>');
@@ -205,9 +207,8 @@
   }
   // You're on: the map goes to your state and the light spreads out from your river.
   function celebrate(t, first) {
-    var r = R[t.river], n = lit(), name = US.names[r.st], f = map.f, p = f.proj(r.lon, r.lat), b = stateBox(r.st), path = svg.querySelector('.us-lit [data-st="' + r.st + '"]'), old = mapBox.querySelector(".cm-yay"); if (old) old.remove();
-    mapBox.insertAdjacentHTML("beforeend", '<div class="cm-yay" role="status"><b>' + (first ? "First one in " + esc(name) : n[r.st] + " going in " + esc(name)) + "</b><span>" + esc(r.name) + "</span></div>");
-    var yay = mapBox.lastChild; setTimeout(function () { yay.classList.add("gone"); setTimeout(function () { yay.remove(); }, 500); }, 6000);
+    var r = R[t.river], n = lit(), name = US.names[r.st], f = map.f, p = f.proj(r.lon, r.lat), b = stateBox(r.st), path = svg.querySelector('.us-lit [data-st="' + r.st + '"]');
+    toast(first ? "First one in " + name : n[r.st] + " fishing in " + name, r.name + (S.won ? ", +" + S.won + " points" : ""));
     toState(r.st); if (calm.matches || !path) return;
     var clip = document.createElementNS("http://www.w3.org/2000/svg", "clipPath"), c = document.createElementNS("http://www.w3.org/2000/svg", "circle"), far = Math.hypot(b.width, b.height) * 1.05, t0 = 0;
     clip.id = "cm-spread"; c.setAttribute("cx", (p[0] - f.tx) / f.s); c.setAttribute("cy", (p[1] - f.ty) / f.s); c.setAttribute("r", 0); clip.appendChild(c); path.parentNode.appendChild(clip); path.setAttribute("clip-path", "url(#cm-spread)");
@@ -291,7 +292,7 @@
       var you = s.who.filter(function (t) { return t.you; }), shown = you.concat(s.who.filter(function (t) { return !t.you; })).slice(0, 3), n = s.who.length, g = document.createElementNS("http://www.w3.org/2000/svg", "g");
       // Face inward, away from the edge; two people cast away from each other.
       s.dir = s.at[0] > map.pz.W * .62 ? -1 : 1;
-      var label = n > 1 ? (you.length ? "You + " + (n - 1) : n + " going") : s.who[0].you ? "You" : s.who[0].club ? "Club trip" : s.who[0].name || ""; if (label.length > 13) label = label.slice(0, 12) + "…";
+      var label = n > 1 ? (you.length ? "You + " + (n - 1) : n + " fishing") : s.who[0].you ? "You" : s.who[0].club ? "Club trip" : s.who[0].name || ""; if (label.length > 13) label = label.slice(0, 12) + "…";
       var on = split && n === 1 && s.who[0].club ? " " + short(s.who[0].day) : "";
       s.side = s.dir; s.wide = label.length * 7.6 + on.length * 6.6 + 6;
       g.setAttribute("class", "fg"); g.setAttribute("data-river", s.id);
@@ -325,16 +326,26 @@
   // One bar under the map. Before you're on: the button, with your figure on it to drag. After: text a friend, or change it.
   function bar() {
     var my = mine()[0], box = $("cm-bar"), key = my ? my.id : "go"; if (!S.d || box.getAttribute("data-is") === key) return; box.setAttribute("data-is", key); box.classList.toggle("on", !!my);
-    if (my) { box.innerHTML = '<button type="button" class="cm-b" data-send="' + esc(my.id) + '">Text it to a friend</button><button type="button" class="cm-ln" data-edit="' + esc(my.id) + '">Change</button>'; return; }
-    box.innerHTML = '<button type="button" class="cta" id="cm-add">I\'m going fishing</button><button type="button" class="cm-tray" aria-label="Drag yourself onto the map">' + small(color()) + "</button>";
+    if (my) { box.innerHTML = '<button type="button" class="cm-b" data-send="' + esc(my.id) + '">Text it to a friend</button><button type="button" class="cm-ln" data-edit="' + esc(my.id) + '">Move spots</button>'; return; }
+    box.innerHTML = '<button type="button" class="cta" id="cm-add">I\'m fishing</button><button type="button" class="cm-tray" aria-label="Drag yourself onto the map">' + small(color()) + "</button>";
     $("cm-add").onclick = function () { form(); }; draggable(box.lastChild);
+  }
+  // Under the bar: what the button does, and once you're on, your points.
+  function tip() {
+    var p; if (!S.d) return; p = S.d.me && S.d.me.score; $("cm-tip").innerHTML = mine().length ? "<b>" + p.points + " points.</b> " + (p.more ? "Move to a new spot for 10 more." : "That's 2 new spots today. More count tomorrow.") : (p && p.points ? "<b>" + p.points + " points.</b> " : "") + "Add yourself to the map to claim your spot.";
+  }
+  // What you just got, over the map for a few seconds.
+  function toast(big, small) {
+    var old = mapBox.querySelector(".cm-yay"), n; if (old) old.remove();
+    mapBox.insertAdjacentHTML("beforeend", '<div class="cm-yay" role="status"><b>' + esc(big) + "</b><span>" + esc(small) + "</span></div>");
+    n = mapBox.lastChild; setTimeout(function () { n.classList.add("gone"); setTimeout(function () { n.remove(); }, 500); }, 6000);
   }
   // Your color is picked for you the first time; the dots behind Change set another.
   var luck = D.colors[Math.floor(Math.random() * D.colors.length)];
   function color() { return (S.d && S.d.me && S.d.me.color) || read("tv-cast-color") || luck; }
-  function draw() { build(going()); if (US) { light(); meter(); } drawFigures(); below(); bar(); }
+  function draw() { build(going()); if (US) drawBack(); if (US) { light(); meter(); } drawFigures(); below(); bar(); tip(); }
   function load() {
-    return call().then(function (d) { var was = US && S.fresh ? lit() : null, r; (d.rivers || []).forEach(add); S.d = d; S.today = d.today; draw(); r = was && mine().filter(function (t) { return t.river === S.fresh; })[0]; if (r) celebrate(r, !was[R[r.river].st]); var y = S.fresh && mapBox.querySelector("[data-you]"); S.fresh = ""; if (y && !US) { busy = false; cast(y); } });
+    return call().then(function (d) { var was = US && S.fresh ? lit() : null, r; (d.rivers || []).forEach(add); S.d = d; S.today = d.today; draw(); r = was && mine().filter(function (t) { return t.river === S.fresh; })[0]; if (r) celebrate(r, !was[R[r.river].st]); else if (S.won) toast("+" + S.won + " points", R[S.fresh].name); S.won = 0; var y = S.fresh && mapBox.querySelector("[data-you]"); S.fresh = ""; if (y && !US) { busy = false; cast(y); } });
   }
 
   $("cm-below").addEventListener("click", act); $("cm-bar").addEventListener("click", act);
@@ -347,7 +358,7 @@
     else if (v("off")) { b.disabled = true; call({ op: "remove", id: v("off") }).then(function () { track("cast_remove"); close(); return load(); }).catch(function (x) { b.disabled = false; window.alert(x.message); }); }
   }
   function send(id) {
-    var t = mine().filter(function (x) { return x.id === id; })[0], url = location.origin + "/cast-map/" + id, text = "I'm going to " + the(R[t.river].name) + ". Want to come?";
+    var t = mine().filter(function (x) { return x.id === id; })[0], url = location.origin + "/cast-map/" + id, text = "I'm fishing " + the(R[t.river].name) + ". Want to come?";
     if (navigator.share) { navigator.share({ text: text, url: url }).then(function () { track("share", { method: "sheet", content_type: "cast" }); }).catch(function () {}); return; }
     var done = function (ok) { var b = document.querySelector((dlg ? ".cm-d " : "") + '[data-send="' + id + '"]'); if (b) b.textContent = ok ? "Link copied" : url; };
     if (navigator.clipboard) navigator.clipboard.writeText(text + " " + url).then(function () { track("share", { method: "copy", content_type: "cast" }); done(true); }, function () { done(false); }); else done(false);
@@ -366,7 +377,7 @@
   function tapRiver(id) {
     var here = going().filter(function (t) { return t.river === id; }), me = here.filter(function (t) { return t.you; })[0];
     var d = sheet('<h2 tabindex="-1" autofocus>' + esc(R[id].name) + "</h2>" + (here.length ? '<ul class="cm-list">' + here.map(function (t) { return row(t, true); }).join("") + "</ul>" : "") +
-      (me ? "" : '<div class="cm-pick"><button type="button" class="cta" id="cm-put">I\'m going</button><p class="cm-err" role="alert"></p><label class="cm-sw"><input type="checkbox" id="cm-nm"' + (read(NAMED) !== "no" ? " checked" : "") + '> Show my first name</label><p class="muted" id="cm-say"></p></div>'), R[id].name);
+      (me ? "" : '<div class="cm-pick"><button type="button" class="cta" id="cm-put">I\'m fishing here</button><p class="cm-err" role="alert"></p><label class="cm-sw"><input type="checkbox" id="cm-nm"' + (read(NAMED) !== "no" ? " checked" : "") + '> Show my first name</label><p class="muted" id="cm-say"></p></div>'), R[id].name);
     track("form_open", { form: "cast", origin: "river" }); d.addEventListener("click", act); if (me) return;
     var el = function (q) { return d.querySelector(q); }, nm = el("#cm-nm"), put = el("#cm-put"), say = function () { promise(el("#cm-say"), nm.checked); };
     say(); nm.onchange = function () { keep(NAMED, nm.checked ? "yes" : "no"); say(); };
@@ -390,12 +401,12 @@
       if (spot && US) return s.spots || [];
       if (spot) { rivers.map(function (r) { return [r, Math.hypot((r.lon - spot[0]) * .813, r.lat - spot[1]) * 69]; }).sort(function (a, b) { return a[1] - b[1]; }).slice(0, 5).forEach(function (x) { add(x[0].id, Math.round(x[1]) + " miles"); }); return out.slice(0, 5); }
       if (last) add(last, "Last time");
-      S.d && S.d.trips.forEach(function (t) { if (out.length < 3 && !t.you) add(t.river, "Someone's going"); });
+      S.d && S.d.trips.forEach(function (t) { if (out.length < 3 && !t.you) add(t.river, "Someone's fishing it"); });
       (US ? ["mt.madison-river", "tellico", "pa.penns-creek"] : ["tellico", "hiwassee", "clinch"]).forEach(function (id) { if (out.length < 3) add(id, R[id].where); });
       return out.slice(0, 3);
     }
     var d = sheet('<form novalidate><h2 tabindex="-1" autofocus>Where to?</h2><div class="cm-opts" id="cm-opts"></div><div class="cm-find"><input id="cm-q" type="search" placeholder="Another river" aria-label="Another river" autocomplete="off" enterkeyhint="search"><button type="button" class="cm-b" id="cm-near">Near me</button></div><p class="cm-err" role="alert"></p>' + (!old ? "" : '' + dots(s.color) +
-      '<div><label class="cm-sw"><input type="checkbox" id="cm-co"' + (s.company ? " checked" : "") + '> Happy to have company</label><label class="cm-sw"><input type="checkbox" id="cm-nm"' + (s.named ? " checked" : "") + '> Show my first name</label></div><button class="cta" type="submit">Save</button><p class="cm-two"><button type="button" data-off="' + esc(old.id) + '">Take me off</button></p><p class="muted" id="cm-say"></p>') + "</form>", "I'm going fishing");
+      '<div><label class="cm-sw"><input type="checkbox" id="cm-co"' + (s.company ? " checked" : "") + '> Happy to have company</label><label class="cm-sw"><input type="checkbox" id="cm-nm"' + (s.named ? " checked" : "") + '> Show my first name</label></div><button class="cta" type="submit">Save</button><p class="cm-two"><button type="button" data-off="' + esc(old.id) + '">Take me off</button></p><p class="muted" id="cm-say"></p>') + "</form>", "I'm fishing");
     var el = function (q) { return d.querySelector(q); }, err = el(".cm-err");
     function rows() { var l = choices(); el("#cm-opts").innerHTML = l.map(function (x) { return '<button type="button" class="cm-opt" data-r="' + x[0].id + '" aria-pressed="' + (x[0].id === s.river) + '">' + esc(x[0].name) + "<small>" + esc(x[1]) + "</small></button>"; }).join("") || '<p class="muted">That one isn\'t on the map.</p>'; }
     rows();
@@ -431,11 +442,11 @@
   function save(s, old) {
     return A.ask("Sign in with Google to put yourself on the map. Anyone can see " + (s.named ? "your first name and " : "") + "the river.", true).then(function (ok) {
       var a = A.get(); if (!ok || !a || !a.user || !a.user.google) return false;
-      return call({ op: "save", river: s.river, color: s.color, company: s.company, named: s.named }).then(function () {
+      return call({ op: "save", river: s.river, color: s.color, company: s.company, named: s.named }).then(function (got) {
         keep(LAST, s.river); keep("tv-cast-color", s.color);
-        track("cast_save", { kind: old ? "edit" : "new", named: s.named ? "yes" : "no" });
+        track("cast_save", { kind: old ? "edit" : "new", named: s.named ? "yes" : "no", points: got.won ? "yes" : "no" });
         if (!S.d) return true;
-        S.fresh = s.river; return load().then(function () { return true; });
+        S.fresh = s.river; S.won = got.won || 0; return load().then(function () { return true; });
       });
     });
   }
@@ -483,7 +494,35 @@
   }
 
   mapBox.insertAdjacentHTML("beforeend", '<div class="cm-zoom"><button type="button" aria-label="Zoom in">+</button><button type="button" aria-label="Zoom out">−</button></div>');
-  mapBox.querySelector(".cm-zoom").onclick = function (e) { var b = e.target.closest("button"); if (b) map.pz.zoomStep(b.nextSibling ? 1.8 : 1 / 1.8); };
+  mapBox.querySelector(".cm-zoom").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; if (!b.nextSibling && whole()) toCountry(); else map.pz.zoomStep(b.nextSibling ? 1.8 : 1 / 1.8); };
+
+  /* ---------- zooming out past the whole map opens the country's (Edward, 2026-12-30) ---------- */
+  // Only a pinch or a scroll that starts with the map already all the way out counts, so zooming back out never overshoots.
+  function whole() { return !US && !!map && map.pz.Z.k < 1.01; }
+  var leaving = false;
+  function toCountry() {
+    if (leaving) return; leaving = true; track("cast_zoom_out"); mapBox.classList.add("leave");
+    setTimeout(function () { location.href = "/us-cast-map#out"; }, calm.matches ? 0 : 300);
+  }
+  window.addEventListener("pageshow", function () { leaving = false; mapBox.classList.remove("leave"); });   // back from there
+  if (!US) (function () {
+    var at = {}, from = 0, last = 0, sum = 0, ok = false;
+    function gap() { var k = Object.keys(at); return k.length === 2 ? Math.hypot(at[k[0]][0] - at[k[1]][0], at[k[0]][1] - at[k[1]][1]) : 0; }
+    function lift(e) { delete at[e.pointerId]; from = 0; }
+    mapBox.addEventListener("pointerdown", function (e) { if (e.isPrimary) at = {}; at[e.pointerId] = [e.clientX, e.clientY]; from = whole() ? gap() : 0; });
+    mapBox.addEventListener("pointermove", function (e) { if (!at[e.pointerId]) return; at[e.pointerId] = [e.clientX, e.clientY]; if (from > 60 && whole() && gap() < from * .72) toCountry(); });
+    mapBox.addEventListener("pointerup", lift); mapBox.addEventListener("pointercancel", lift);
+    mapBox.addEventListener("wheel", function (e) {
+      if (!e.ctrlKey) return; if (e.timeStamp - last > 250) { ok = whole(); sum = 0; } last = e.timeStamp;
+      if (ok && whole()) { sum += e.deltaY; if (sum > 40) toCountry(); } else ok = false;
+    }, { passive: true });
+  })();
+  // Coming from there: start on the Tennessee Valley and draw back to all 50 states.
+  function drawBack() {
+    if (location.hash !== "#out") return; history.replaceState(null, "", location.pathname);
+    var pz = map.pz, p = map.proj(-84.3, 35.7), k = Math.min(FAR, mapBox.clientWidth ? 8 : 1); if (calm.matches) return;
+    pz.set({ k: k, x: pz.W / 2 - p[0] * k, y: pz.H / 2 - p[1] * k }); setTimeout(function () { pz.animateTo({ k: 1, x: 0, y: 0 }); }, 250);
+  }
   draw();
   (US ? wave : takeTurns)(mapBox, function () { return dlg; });
   (A ? A.ready : Promise.resolve()).then(load).catch(function (e) { $("cm-below").innerHTML = '<p class="cm-err" role="alert">' + esc(e.message) + "</p>"; });

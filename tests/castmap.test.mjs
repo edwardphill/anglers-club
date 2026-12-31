@@ -50,8 +50,8 @@ assert.equal(psql(`select string_agg(id || ' ' || day, ',') from cast_trips wher
 ok("one figure a person: another river moves it, the friend's link stays the same, and it is up for 90 days from the last move");
 
 const link = (id) => call(page, { query: { kind: "casttrip", id } }); const own = (await list(ann.token)).trips.find((t) => t.you).id;
-let r = await link(own); assert.equal(r.status, 200); assert.ok(r.body.includes("Ann is going to the Hiwassee River")); assert.ok(r.body.includes('content="noindex') && r.headers["x-robots-tag"] === "noindex" && r.headers["cache-control"] === "no-store"); assert.ok(!r.body.includes("Smith") && !r.body.includes(ann.user.id));
-const bos = (await list(bo.token)).trips.find((t) => t.you).id; assert.ok((await link(bos)).body.includes("A friend is going to the Clinch River")); assert.equal((await link("nope")).status, 404);
+let r = await link(own); assert.equal(r.status, 200); assert.ok(r.body.includes("Ann is fishing the Hiwassee River")); assert.ok(r.body.includes('content="noindex') && r.headers["x-robots-tag"] === "noindex" && r.headers["cache-control"] === "no-store"); assert.ok(!r.body.includes("Smith") && !r.body.includes(ann.user.id));
+const bos = (await list(bo.token)).trips.find((t) => t.you).id; assert.ok((await link(bos)).body.includes("A friend is fishing the Clinch River")); assert.equal((await link("nope")).status, 404);
 ok("the link for a friend names the person unless they left it off, and search engines are told to stay out");
 
 for (const q of [{ kind: "castmap" }, { kind: "uscast" }, { kind: "sitemap" }, { kind: "llms" }, { kind: "feed" }]) { const h = (await call(page, { query: q })).body; assert.ok(h.length > 200); assert.ok(!/\bAnn\b/.test(h) && !h.includes(own), q.kind); }
@@ -90,9 +90,21 @@ const us = async (token) => (await call(forum, { query: { on: "cast", us: "1", .
 assert.equal((await save({ river: "mt.madison-river" }, ann.token)).status, 200); assert.equal((await save({ river: "tellico" }, bo.token)).status, 200); assert.equal((await save({ river: "mt.no-such-river" }, ann.token)).status, 400);
 let u = await us(); assert.deepEqual(u.trips.map((t) => t.river), ["tellico", "mt.madison-river"]); assert.deepEqual(u.rivers.map((r) => [r[0], r[6]]), [["tellico", "TN"], ["mt.madison-river", "MT"], ["caney-fork", "TN"]]); assert.deepEqual((await list()).trips.map((t) => t.river), ["tellico"]);
 const card = (await call(forum, { query: { on: "cast", us: "1", op: "home" } })).body; assert.deepEqual(card.lit.map((x) => x[0]), ["TN", "MT"]); assert.ok(!JSON.stringify(card).includes("Ann"));
-const far = (await us(ann.token)).trips.find((t) => t.you).id; r = await link(far); assert.ok(r.body.includes("Ann is going to the Madison River") && r.body.includes("Montana") && r.body.includes('content="noindex') && r.body.includes('href="/us-cast-map"'));
+const far = (await us(ann.token)).trips.find((t) => t.you).id; r = await link(far); assert.ok(r.body.includes("Ann is fishing the Madison River") && r.body.includes("Montana") && r.body.includes('content="noindex') && r.body.includes('href="/us-cast-map"'));
 r = await call(page, { query: { kind: "uscast" } }); assert.equal(r.status, 200); assert.ok(!/\bAnn\b/.test(r.body) && r.body.includes("<h1 class=\"cm-h\">US Cast Map"));
 assert.equal((await call(forum, { query: { on: "cast", op: "rivers", st: "MT" } })).status, 200); assert.equal((await call(forum, { query: { on: "cast", op: "rivers", st: "zz" } })).status, 400);
 ok("a trip anywhere in the country shows on the US map, one at home shows on both, and the link and the card keep the same rules");
+
+psql("delete from cast_spots; delete from cast_trips; delete from attempts; update profiles set status = 'live'");
+psql(`insert into cast_trips (id, user_id, river, day, at) values ('early', '${bo.user.id}', 'tellico', '${D(9)}', 1)`);
+const score = async (t) => (await call(forum, { query: { on: "profile", op: "card", id: "pfbo" }, token: t })).body.cast, points = async () => (await list(bo.token)).me.score.points, go = async (river, named = true) => (await save({ river, named }, bo.token)).body.won;
+assert.equal(await points(), 10); assert.deepEqual(await score(), { spots: 1, points: 10 });
+assert.equal(await go("tellico"), 0); assert.equal(await go("clinch"), 10); assert.equal(await go("tellico"), 0); assert.equal(await go("clinch"), 0); assert.equal(await go("hiwassee"), 10); assert.equal((await list(bo.token)).me.score.more, false); assert.equal(await go("elk"), 0); assert.equal(await points(), 30);
+psql(`update cast_spots set day = '${D(-1)}'`); const both = await Promise.all(["elk", "caney-fork", "doe", "mt.madison-river"].map((x) => go(x))); assert.equal(both.reduce((a, b) => a + b), 20); assert.equal(await points(), 50);
+assert.ok(!/tellico|clinch|hiwassee/.test(psql("select string_agg(spot, ',') from cast_spots")));
+ok("a new spot earns points, two a day at most even all at once, going back earns none, and a figure from before counts as the first");
+await go("clinch", false); assert.equal((await score()).points, 40); assert.equal((await score(bo.token)).points, 50);
+psql(`update users set trout_hidden = true where id = '${bo.user.id}'`); assert.equal(await score(), null); assert.equal((await score(bo.token)).points, 50); assert.ok(!JSON.stringify((await list()).trips).includes("points"));
+ok("the score is on the profile, without spots their name was off, and only for them when they left a leaderboard");
 
 process.exit(0);
