@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
-<link rel="preload" href="/app.js?v=bfbcc09ee2" as="script">
+<link rel="preload" href="/app.js?v=2526828656" as="script">
 <script>window.flyq=window.flyq||[];function flyTrack(n,p){if(n==="view")window.flyPage?flyPage(p.path):window.flyAt=p.path;else(window.flyC=window.flyC||[]).push(n);window.flyq.push([n,p||{},1])}</script><script src="/analytics.js" defer></script><script src="/visit.js" defer></script><script src="/chat.js" defer></script><script src="/live.js" defer></script><script src="/tap.js" defer></script>
 <title>Trout fishing in Tennessee, North Carolina and Georgia | TVAngler</title>
 <meta name="description" content="Trout and fly fishing in Tennessee, western North Carolina and North Georgia: stocking maps and dates, flies for your river, fly shops, guides and a forum.">
@@ -408,7 +408,7 @@ details.adv[open]>div{display:grid;gap:12px;margin-top:12px}
 #lg-q{width:100%;max-width:none;box-sizing:border-box;font-size:1.05rem;padding:13px 14px}.lg-list{list-style:none;margin:0;padding:0}.lg-list .tm-row{min-height:56px;align-items:center;border-bottom:1px solid var(--hair)}.lg-list .tm-box{margin:0}
 #catch-form input,#catch-form textarea{font-size:16px}#catch-form .k-day{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .tm-empty{color:var(--muted);padding:14px 4px}
-.lb table{width:100%;border-collapse:collapse;background:var(--paper);border-top:4px solid #DB7B32}.lb th,.lb td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--hair);vertical-align:top}.lb thead th{font-size:.84rem;font-weight:600;color:var(--muted)}
+.lb-p{background:none;border:0;padding:12px 0;margin:-12px 0;font:inherit;color:#0F6B4F;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.lb table{width:100%;border-collapse:collapse;background:var(--paper);border-top:4px solid #DB7B32}.lb th,.lb td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--hair);vertical-align:top}.lb thead th{font-size:.84rem;font-weight:600;color:var(--muted)}
 .lb .rk{width:1%;padding-right:0;color:var(--muted);font-variant-numeric:tabular-nums}.lb tbody th{font-weight:600;overflow-wrap:anywhere}.lb td:last-child{width:55%}.lb td b{font-variant-numeric:tabular-nums}.lb small{display:block;color:var(--muted);font-weight:400;font-size:.84rem}
 .lb-bar{display:block;height:8px;background:#E8EDEA;margin:6px 0 2px}.lb-bar i{display:block;height:100%;background:#1D5C63}.lb tr.you{background:#FBF3E4}
 .lb-say{color:var(--muted);max-width:62ch;padding:0 2px 12px}.lb-on{display:flex;gap:12px;align-items:flex-start;padding:14px 2px 0;cursor:pointer}.lb-on input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:#1D5C63}.lb-on small{margin-top:2px}.lb #lb-me .btn{margin-top:14px}
@@ -605,6 +605,7 @@ header.club:is(.tools,.home) #site-nav{display:flex;flex-wrap:wrap;gap:4px 16px}
 body.in-tools .pubnav{text-align:left}body.in-tools .pubnav a{color:var(--muted);text-decoration:underline;border-bottom:0}
 body.in-tools .wrap:not(.club-in),body.in-tools .pubnav{max-width:760px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
 /* Home on a wider screen: the logo stays centered and the account button sits in the top right corner, as on the other pages. */
+#who-btn.pic{display:flex;align-items:center;gap:8px;padding:0 14px 0 6px;border-radius:999px}#who-btn img{display:block;width:32px;height:32px;border-radius:50%;object-fit:cover}
 header.club.home .club-in{width:100%;box-sizing:border-box}@media(min-width:641px){header.club.home .club-acts{position:absolute;top:76px;right:max(18px,env(safe-area-inset-right,0px))}header.club.home .club-acts .btn{min-height:40px;border-color:#B9C7BF;background:var(--paper)}}
 /* Home: what people are asking and catching, right under the map. The lists hold their height while they load. */
 .talk{display:grid;grid-template-columns:3fr 2fr;gap:18px 32px;padding:8px 0 14px}.talk>div{display:flex;flex-direction:column;gap:10px;min-width:0}.talk .btn{align-self:flex-start;text-decoration:none;display:inline-flex;align-items:center;margin-top:auto}
@@ -711,7 +712,7 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
       </div>
     </div>
     <div class="club-acts">
-      <button class="btn ghost" id="who-btn" type="button" data-act="rename" hidden></button>
+      <button class="btn ghost" id="who-btn" type="button" data-act="me" hidden></button>
       <button class="btn ghost" id="signin-btn" type="button" data-act="signin" hidden>Join or sign in</button>
       <button class="btn ghost" id="home-btn" type="button" hidden>All clubs</button>
       <button class="btn ghost" id="invite-btn" type="button" hidden>Invite</button>
@@ -963,6 +964,6 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
 <dialog class="sheet name-sheet" id="name-dlg" aria-label="Your name"><div class="sh" id="name-body"></div></dialog>
 <div id="toast" role="status" aria-live="polite" popover="manual"></div>
 
-<script src="/app.js?v=bfbcc09ee2"></script>
+<script src="/app.js?v=2526828656"></script>
 </body>
 </html>

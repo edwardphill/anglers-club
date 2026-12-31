@@ -95,7 +95,7 @@
     else box.appendChild(el("p", "You have the fish for all five levels."));
     var b = el("button", "Log a fish", "cta"); b.type = "button"; b.onclick = function () { open(""); }; box.appendChild(b);
     var w = el("p", (j.user.google ? "Signed in as " + j.user.name + ". " : "Saved as " + j.user.name + ", on this device only. "), "hint"); w.style.marginTop = "12px";
-    var x = el("button", j.user.google ? "Account" : "Change", "ma-link"); x.type = "button"; x.style.padding = "0"; x.onclick = function () { document.getElementById("fly-me").click(); };
+    var x = el("button", j.user.google ? "Account" : "Change", "ma-link"); x.type = "button"; x.style.padding = "0"; x.onclick = function () { A.account(); };
     w.appendChild(x); box.appendChild(w);
     if (!j.user.google && A.hasGoogle()) { box.appendChild(el("p", "Sign in with Google to keep it on every device.", "hint")); var g = el("div"); g.style.marginTop = "8px"; box.appendChild(g); A.google(g); }
     paint(); board();
@@ -120,7 +120,8 @@
     var tb = el("table"), h = el("tr"), th = el("thead"), b = el("tbody"), rank = 0;
     ["", "Angler", "Patches", "Fish caught"].forEach(function (x, i) { var c = el(i ? "th" : "td", x, i ? "" : "rk"); if (i) c.scope = "col"; h.appendChild(c); }); th.appendChild(h); tb.appendChild(th);
     list.forEach(function (r, i) {
-      var p = list[i - 1], tr = el("tr", null, r.you ? "you" : ""), n = el("th", r.name); n.scope = "row"; if (!p || p.program !== r.program || p.caught !== r.caught) rank = i + 1;
+      var p = list[i - 1], tr = el("tr", null, r.you ? "you" : ""), n = el("th", r.member ? null : r.name); n.scope = "row"; if (!p || p.program !== r.program || p.caught !== r.caught) rank = i + 1;
+      if (r.member) { var pb = el("button", r.name, "lb-p"); pb.type = "button"; pb.setAttribute("aria-label", r.name + "'s profile"); pb.onclick = function () { A.profile().then(function (P) { P.card(r.member, { origin: "leaderboard" }); }).catch(function (e) { window.alert(e.message); }); }; n.appendChild(pb); }
       if (r.you) n.appendChild(el("small", "You")); tr.appendChild(el("td", rank, "rk")); tr.appendChild(n);
       [[r.program, r.patches + " of 5"], [r.caught, r.species + " of 27"]].forEach(function (v) {
         var c = el("td"), bar = el("span", null, "lb-bar"), f = el("i"); f.style.width = v[0] + "%"; bar.appendChild(f);

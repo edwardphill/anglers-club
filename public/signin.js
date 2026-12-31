@@ -4,14 +4,15 @@
 //   ask(why, g)    opens the dialog if nobody is signed in (g: with Google); resolves true once someone is
 //   google(box)    draws Google's button in box    on(fn)       runs fn(get()) after every change
 //   profile()      loads public/profile.js: the profile form and cards
+//   mine()         the caller's own profile if it's up, or null      account()   the dialog with their name and signing out
 //   post(body)     POST /api/auth                  set(auth)    saves or clears the session
 (function () {
   "use strict";
-  var KEY = "nac-auth", mem = null, gcid = "", subs = [], dlg, waiting = null, asked = false, gsi, NONAME = "Angler";
+  var KEY = "nac-auth", mem = null, gcid = "", subs = [], dlg, waiting = null, me = null, asked = false, gsi, NONAME = "Angler";
   try { var a = JSON.parse(localStorage.getItem(KEY) || "null"); if (a && a.token) mem = a; } catch (e) {}
   function el(tag, text, cls) { var n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
   function set(a) {
-    mem = a && a.token ? { token: a.token, user: a.user } : null;
+    mem = a && a.token ? { token: a.token, user: a.user } : null; if (!mem) me = null;
     try { mem ? localStorage.setItem(KEY, JSON.stringify(mem)) : localStorage.removeItem(KEY); } catch (e) {}
     header(); subs.forEach(function (f) { f(mem); });
   }
@@ -21,7 +22,7 @@
       return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || "Something went wrong. Try again."); return j; });
     });
   }
-  function enter(body) { return post(body).then(function (j) { asked = false; var how = body.type === "google" ? "google" : "name"; if (j.created) flyTrack("sign_up", { method: how }); flyTrack("login", { method: how }); set({ token: j.token, user: j.user }); return j; }); }
+  function enter(body) { return post(body).then(function (j) { asked = false; var how = body.type === "google" ? "google" : "name"; if (j.created) flyTrack("sign_up", { method: how }); flyTrack("login", { method: how }); set({ token: j.token, user: j.user }); return who().then(function () { return j; }); }); }
   function google(box) {
     if (!gcid) { box.hidden = true; return; }
     gsi = gsi || new Promise(function (ok, no) {
@@ -51,7 +52,7 @@
     dlg.textContent = ""; dlg.appendChild(box); box.appendChild(t);
     box.appendChild(el("p", why || (isG ? "Signed in with Google. What you save follows you to any device." : mem ? "You're " + (known() || "using this device without a name") + ", on this device only. Sign in with Google and everything you've saved comes with you." : "One sign-in for the whole site. What you save follows you to any device."), "muted"));
     if (!isG && gcid) { var g = el("div", null, "si-g"); box.appendChild(g); google(g); }
-    if (isG) { var pb = el("button", "Your photo and profile", "cta"); pb.type = "button"; pb.onclick = function () { dlg.close(); profile().then(function (P) { return P.edit("account"); }).catch(function (e) { window.alert(e.message); }); }; box.appendChild(pb); }
+    if (isG) { var pb = el("button", me ? "Edit your profile" : "Add your photo and profile", "cta"); pb.type = "button"; pb.onclick = function () { dlg.close(); profile().then(function (P) { return P.edit("account"); }).catch(function (e) { window.alert(e.message); }); }; box.appendChild(pb); }
     var f = el("form"), l = el("label", isG || mem ? "Name on your posts" : gcid ? "Or use just a name, on this device" : "Your name"), i = el("input"), b = el("button", "Save name", "cta" + (gcid || isG ? " ghost" : "")), x = el("button", mem || onlyG ? "Close" : "Not now", "si-x");
     i.maxLength = 30; i.autocomplete = "given-name"; i.enterKeyHint = "done"; i.value = known(); l.appendChild(i); b.type = "submit"; x.type = "button"; x.onclick = function () { dlg.close(); };
     f.appendChild(l); f.appendChild(b); if (!onlyG) box.appendChild(f); var err = el("p", "", "si-err"); err.setAttribute("role", "status"); box.appendChild(err);
@@ -81,15 +82,26 @@
   var menu = document.querySelector("header.site nav"), here = menu && menu.querySelector('[aria-current="page"]');
   if (here && menu.scrollWidth > menu.clientWidth) menu.scrollLeft = here.offsetLeft - menu.offsetLeft - 18;
   var btn = document.getElementById("fly-me");
-  function header() { if (btn) { btn.hidden = false; btn.textContent = known() || (mem ? "Your account" : "Join or sign in"); btn.setAttribute("aria-label", mem ? "Your account" : "Join or sign in"); } }
-  if (btn) btn.onclick = function () { ready.then(function () { open(); }); };
+  // Someone with a profile sees their photo and first name, and one tap opens it. Anyone else gets the account dialog.
+  function header() {
+    if (!btn) return; btn.hidden = false; btn.textContent = "";
+    if (me && me.photo) { var i = el("img"); i.src = me.photo; i.alt = ""; i.width = i.height = 28; btn.appendChild(i); }
+    btn.classList.toggle("pic", !!(me && me.photo)); btn.appendChild(el("span", me ? me.first : known() || (mem ? "Your account" : "Join or sign in")));
+    btn.setAttribute("aria-label", me ? me.first + ", your profile" : mem ? (known() ? known() + ", your account" : "Your account") : "Join or sign in");
+  }
+  if (btn) btn.onclick = function () { ready.then(function () { if (!me) return open(); return profile().then(function (P) { P.card(me, { origin: "header" }); }).catch(function (e) { window.alert(e.message); }); }); };
+  // After signing in or saving a profile: whose name goes in the header.
+  function who() {
+    if (!mem || !mem.user || !mem.user.google) return Promise.resolve();
+    return fetch("/api/auth", { headers: { Authorization: "Bearer " + mem.token } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && mem) { me = j.member || null; header(); } }).catch(function () {});
+  }
   header();
   var ready = fetch("/api/auth", { headers: mem ? { Authorization: "Bearer " + mem.token } : {} }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-    if (!j) return; gcid = j.googleClientId || "";
+    if (!j) return; gcid = j.googleClientId || ""; me = (mem && j.member) || null;
     var fb = j.asks && document.querySelector('header.site a[href="/fly-board"]'); if (fb) fb.textContent = "Fly Board (" + j.asks + " new)";   // messages about their flyers
     var sh = j.claims && document.querySelector('header.site a[href="/shops"]'); if (sh) { sh.textContent = "Shops & Guides (" + j.claims + " to approve)"; sh.href = "/my-shop"; }   // the admin's: someone asked for a listing
     var nav = "claims" in j && document.querySelector("header.site nav"); if (nav) { var ad = el("a", "Admin" + (j.ideas ? " (" + j.ideas + " new)" : "")); ad.href = "/admin"; if (location.pathname === "/admin") ad.setAttribute("aria-current", "page"); nav.appendChild(document.createTextNode(" ")); nav.appendChild(ad); }   // the server sends claims only to the admin
     if (mem) { if (!j.user) set(null); else { mem.user = j.user; try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} header(); } }
   }).catch(function () {});
-  window.FlyAuth = { get: function () { return mem; }, set: set, post: post, enter: enter, ask: ask, google: google, profile: profile, known: known, ready: ready, hasGoogle: function () { return !!gcid; }, on: function (f) { subs.push(f); }, NONAME: NONAME };
+  window.FlyAuth = { get: function () { return mem; }, set: set, post: post, enter: enter, ask: ask, google: google, profile: profile, mine: function () { return me; }, account: function () { open(); }, again: who, known: known, ready: ready, hasGoogle: function () { return !!gcid; }, on: function (f) { subs.push(f); }, NONAME: NONAME };
 })();

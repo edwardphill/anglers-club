@@ -416,7 +416,7 @@ async function api(path, { method = "GET", body } = {}) {
 }
 // The session ended (signed out, or the server forgot it): back to browsing. The next write asks for a name again.
 function sessionEnded(msg) {
-  S.auth = null; saveAuth();
+  S.auth = null; S.member = null; saveAuth();
   S.mine = new Map();
   S.me = { id: null, role: "" };
   setCatches([]);
@@ -471,7 +471,7 @@ function openName(why, rename, google) {
       <div class="nm-name"${google && S.auth ? " hidden" : ""}>${google ? `<div class="g-or"><span>or use just a name on this device</span></div>` : ""}
       <label>Your name<span class="sub">Nicknames welcome. The crew sees it on your trips, RSVPs and messages.</span><input id="nm-input" maxlength="30" value="${esc(cur)}" placeholder="e.g. Hutch" autocomplete="nickname"></label>
       <p class="err" id="nm-err" aria-live="polite"></p>
-      <div class="form-acts"><button class="btn primary" type="submit">Save name</button><button class="btn ghost" type="button" data-act="name-cancel">Not now</button></div></div>
+      <div class="form-acts"><button class="btn primary" type="submit">Save name</button><button class="btn ghost" type="button" data-act="name-cancel">Not now</button></div>${rename && S.auth && S.auth.user && S.auth.user.google ? `<p><button class="linkbtn" type="button" data-act="signout">Sign out</button></p>` : ""}</div>
       ${S.gcid && !rename && !google ? `<div class="g-or"><span>or sign in with Google</span></div><div id="nm-g" class="g-btn"></div>` : ""}
     </form></div>`;
   const d = $("#name-dlg");
@@ -480,6 +480,25 @@ function openName(why, rename, google) {
   if (S.gcid && !rename) renderGoogleButton($("#nm-g"));
   return promise;
 }
+/* Your own profile, from the header, and anyone's on the leaderboard (public/profile.js, the same one the other pages use;
+   flyApp is what it asks of the page it's on). */
+let profs = null;
+function loadProfiles() {
+  return profs = profs || new Promise((ok, no) => {
+    const s = document.createElement("script"); s.src = "/profile.js";
+    s.onload = () => ok(window.FlyProfile); s.onerror = () => { profs = null; s.remove(); no(new Error("That didn't load. Check your connection and try again.")); };
+    document.head.appendChild(s);
+  });
+}
+const openMe = () => loadProfiles().then((P) => (S.member ? P.card(S.member, { origin: "header" }) : P.edit("account"))).catch((e) => toast(e.message));
+async function freshMember() { try { const a = await api("auth"); S.member = (S.auth && a.member) || null; } catch (e) {} scheduleRender(); }
+function paintMe() {
+  const m = S.member, b = $("#who-btn");
+  setHTML(b, `${m && m.photo ? `<img src="${esc(m.photo)}" width="28" height="28" alt="">` : ""}<span>${esc(m ? m.first : myName())}</span>`);
+  b.classList.toggle("pic", !!(m && m.photo)); b.setAttribute("aria-label", `${m ? m.first : myName()}, your profile`);
+}
+window.flyApp = { get: () => S.auth, set: () => sessionEnded("You've been signed out."), ask: (why, g) => window.flySign(why, g), mine: () => S.member, again: freshMember,
+  account: () => openName("This changes the name on your trips, RSVPs and messages in every club.", true) };
 // The live chat (public/chat.js) signs people in with this page's own dialog.
 window.flySign = async (why, google) => (S.auth && S.auth.token && (!google || (S.auth.user && S.auth.user.google)) ? true : openName(why, false, !!S.gcid));
 function closeName(ok) {
@@ -551,7 +570,7 @@ async function onGoogle(resp) {
     const out = await api("auth", { method: "POST", body: { type: "google", credential: resp && resp.credential, link: legacySessions() } });
     if (out.created) flyTrack("sign_up", { method: "google" });
     flyTrack("login", { method: "google" });
-    await adopt(out);
+    await adopt(out); freshMember();
     toast("Signed in as " + (out.user.name || out.user.email));
     if (window.NacShops) window.NacShops.refresh();
     if (nameAsk) closeName(true);
@@ -719,7 +738,7 @@ function renderHeader(v) {
   document.querySelectorAll("#site-nav a").forEach((a) => (v === "tools" && a.getAttribute("href") === "/" + TOOL_PATH[S.tab] ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
   menuHere($("#site-nav"));
   const known = !!(S.auth && S.auth.user && S.auth.user.google);
-  $("#who-btn").hidden = !(!inClub && known); $("#who-btn").textContent = known ? myName() : "";
+  $("#who-btn").hidden = !(!inClub && known); if (known) paintMe();
   $("#home-btn").hidden = !inClub;
   $("#invite-btn").hidden = v !== "club";
   $("#start-btn").hidden = true;
@@ -818,7 +837,7 @@ function renderHome() {
   html += sections("hunting");
   const u = S.auth && S.auth.user;
   html += u && u.name
-    ? `<p class="signout-line">${u.google ? "Signed in with Google as" : "Posting as"} ${esc(u.name)}. <button class="linkbtn" type="button" data-act="rename">Change name</button>${u.google ? ` <a class="linkbtn" href="/forum?profile=1">Your photo and profile</a> <button class="linkbtn" type="button" data-act="signout">Sign out</button>` : ""}</p>`
+    ? `<p class="signout-line">${u.google ? "Signed in with Google as" : "Posting as"} ${esc(u.name)}. <button class="linkbtn" type="button" data-act="rename">Change name</button>${u.google ? ` <button class="linkbtn" type="button" data-act="me">Your photo and profile</button> <button class="linkbtn" type="button" data-act="signout">Sign out</button>` : ""}</p>`
     : `<p class="signout-line">Browsing as a guest. You can use everything here without signing in; sign in to save.</p>`;
   el.innerHTML = html;
   if (window.FlyCastMap) window.FlyCastMap.card($("#v-home #cast-figs"));
@@ -1431,7 +1450,7 @@ function paintLeaders() {
     : !rows.length ? `<p class="tm-empty">Nobody is on the leaderboard yet.</p>`
     : `<table><thead><tr><td class="rk"></td><th scope="col">Angler</th><th scope="col">Trout caught</th></tr></thead><tbody>${rows.map((r, i) => {
       if (!i || rows[i - 1].caught !== r.caught) rank = i + 1;
-      return `<tr${r.you ? ` class="you"` : ""}><td class="rk">${rank}</td><th scope="row">${esc(r.name)}${r.you ? "<small>You</small>" : ""}</th><td><b>${r.caught}</b> of ${LB.out.of}<span class="lb-bar" aria-hidden="true"><i style="width:${(r.caught / LB.out.of) * 100}%"></i></span></td></tr>`;
+      return `<tr${r.you ? ` class="you"` : ""}><td class="rk">${rank}</td><th scope="row">${r.member ? `<button class="lb-p" type="button" data-member="${esc(JSON.stringify(r.member))}" aria-label="${esc(r.name)}'s profile">${esc(r.name)}</button>` : esc(r.name)}${r.you ? "<small>You</small>" : ""}</th><td><b>${r.caught}</b> of ${LB.out.of}<span class="lb-bar" aria-hidden="true"><i style="width:${(r.caught / LB.out.of) * 100}%"></i></span></td></tr>`;
     }).join("")}</tbody></table>`);
   setHTML($("#lb-me"), !authToken() ? `<button class="btn ghost small" type="button" data-act="lb-join">Sign in to join the leaderboard</button>`
     : `<label class="lb-on"><input type="checkbox" id="lb-on"><span>Show me on the leaderboard<small>Everyone can see your first name and how many you've caught. Which fish, your photos and your waters stay private.</small>${LB.on && !catchIdx().size ? "<small>You'll show up once you log a fish.</small>" : ""}</span></label>`);
@@ -3221,6 +3240,8 @@ document.addEventListener("click", async (e) => {
   if (tb) { focusBoard(tb.dataset.tmb); return; }
   const tf = e.target.closest("[data-tmf]");
   if (tf) { TM.filter = tf.dataset.tmf; document.querySelectorAll("[data-tmf]").forEach((b) => b.setAttribute("aria-pressed", String(b === tf))); renderChecklist(); return; }
+  const mb = e.target.closest("[data-member]");
+  if (mb) { loadProfiles().then((P) => P.card(JSON.parse(mb.dataset.member), { origin: "leaderboard" })).catch((x) => toast(x.message)); return; }
   const cr = e.target.closest(".club-row[data-club]");
   if (cr) { enterClub(cr.dataset.club); return; }
   const r = e.target.closest("[data-rsvp]");
@@ -3259,10 +3280,11 @@ document.addEventListener("click", async (e) => {
     case "invite": openSheet("invite"); break;
     case "retry": location.reload(); break;
     case "inv-copy": copyText($("#inv-text").value, $("#inv-tools"), "Invite copied. Paste it into a text."); break;
-    case "signout": closeSheet(); await signOut(); break;
+    case "signout": closeSheet(); if (nameAsk) closeName(false); await signOut(); break;
     case "ask-signout": $("#signout-confirm").hidden = false; break;
     case "no-signout": $("#signout-confirm").hidden = true; break;
     case "signin": openName(S.auth ? `You're ${myName()}, on this device only. Sign in with Google and everything you've saved comes with you.` : "One sign-in for the whole site. What you save follows you to any device.", false, true); break;
+    case "me": openMe(); break;
     case "rename": openName("This changes the name on your trips, RSVPs and messages in every club.", true); break;
     case "name-cancel": closeName(false); break;
     case "inv-share": { try { await navigator.share({ title: club().name, text: $("#inv-text").value }); } catch (err) { /* closed the share sheet */ } break; }
@@ -3584,7 +3606,7 @@ async function boot() {
   renderAll();
   try {
     const a = await api("auth");
-    S.gcid = a.googleClientId || ""; S.connected = true;
+    S.gcid = a.googleClientId || ""; S.connected = true; S.member = (S.auth && a.member) || null;
     if (a.asks) {   // unread messages about their Fly Board flyers
       $('#site-nav a[href="/fly-board"]').textContent = `Fly Board (${+a.asks} new)`;
     }
