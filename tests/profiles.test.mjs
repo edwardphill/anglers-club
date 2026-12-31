@@ -20,7 +20,7 @@ const call = (h, { method = "GET", query = {}, body, token, ip = "10.0.0.9" } = 
   h({ method, query, body, headers: { authorization: token ? `Bearer ${token}` : "", "x-forwarded-for": ip, host: "test.example" } }, res);
 });
 const P = (body, token, ip) => call(forum, { method: "POST", query: { on: "profile" }, body, token, ip }), mine = async (token) => (await call(forum, { query: { on: "profile" }, token })).body;
-const F = (body, token) => call(forum, { method: "POST", body, token }), pic = (url, token) => call(forum, { query: { on: "profile", photo: url.split("/").pop() }, token });
+const F = (body, token) => call(forum, { method: "POST", body, token }), pic = (url, token) => call(forum, { query: { on: "profile", photo: url.split("/").pop().split("?")[0] }, token });
 const google = async (sub, name) => (await call(auth, { method: "POST", body: { type: "google", credential: G.mint({ sub, email: `${sub}@example.com`, name }) } })).body;
 const band = async () => { const h = (await call(forum, { query: { on: "profile", op: "members" } })).body.html; return { h, list: [...h.matchAll(/data-member="([^"]+)"/g)].map((m) => JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&"))) }; };
 let n = 0; const ok = (s) => console.log("ok", ++n, s);

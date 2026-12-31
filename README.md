@@ -2,7 +2,7 @@
 
 The code behind [tvangler.com](https://tvangler.com): trout stocking maps, a fly picker, an AI trip planner, a forum, a photo board, river reports from fly shops and hunting season pages for Tennessee, western North Carolina and North Georgia.
 
-It is plain JavaScript on Node 22, with no framework and one runtime dependency (`postgres`). Vercel serves the pages and functions, Supabase Postgres holds the data, and Claude answers the trip planner and screens photos.
+It is plain JavaScript on Node 22, with no framework and two runtime dependencies (`postgres`, and `sharp` for photo sizes). Vercel serves the pages and functions, Supabase Postgres holds the data, and Claude answers the trip planner and screens photos.
 
 ## Start here
 

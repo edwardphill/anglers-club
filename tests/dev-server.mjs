@@ -34,9 +34,10 @@ function rewrite(url) {
 }
 
 // Its headers too, in order, the last one winning, so a page the security policy would break breaks here first.
-const headers = JSON.parse(readFileSync(join(root, "vercel.json"), "utf8")).headers.map((h) => ({ re: new RegExp("^" + h.source + "$"), set: h.headers }));
+const headers = JSON.parse(readFileSync(join(root, "vercel.json"), "utf8")).headers.map((h) => ({ re: new RegExp("^" + h.source.replace(/:\w+\(/g, "(") + "$"), has: h.has, set: h.headers }));
 http.createServer(async (req, res) => {
-  for (const h of headers) if (h.re.test(req.url.split("?")[0])) for (const { key, value } of h.set) if (key !== "Strict-Transport-Security") res.setHeader(key, value);
+  const at = new URL(req.url, "http://localhost");
+  for (const h of headers) if (h.re.test(at.pathname) && (h.has || []).every((x) => at.searchParams.has(x.key))) for (const { key, value } of h.set) if (key !== "Strict-Transport-Security") res.setHeader(key, value);
   const url = rewrite(new URL(req.url, "http://localhost"));
   if (G && url.pathname === "/test/google-token") {
     const p = Object.fromEntries(url.searchParams);

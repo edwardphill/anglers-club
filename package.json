@@ -11,7 +11,8 @@
     "check": "npm run lint && npm run build && npm test"
   },
   "dependencies": {
-    "postgres": "^3.4.5"
+    "postgres": "^3.4.5",
+    "sharp": "^0.34.0"
   },
   "engines": {
     "node": "22.x"

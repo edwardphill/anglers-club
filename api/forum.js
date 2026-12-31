@@ -38,7 +38,7 @@ const forumApi = route(["GET", "POST"], async (req, res) => {
       res.setHeader("Cache-Control", "public, s-maxage=30");
       return {
         threads: threads.slice(0, 2).map((t) => ({ url: threadPath(t), title: t.title, text: trim(t.body, 140), comments: t.replies + 1, lastAt: t.lastAt })),
-        pins: pins.map((p) => ({ url: pinPath(p), photo: p.w ? `/fly-board/photo/${p.id}.jpg` : "", ...(p.kind === "sale" ? { sale: true, name: p.title, text: [p.price, p.place].filter(Boolean).join(", "), alt: "Photo on the flyer: " + p.title } : { name: p.fish || "A catch", text: p.river, alt: altText({ ...p, name: "" }) }) })),
+        pins: pins.map((p) => ({ url: pinPath(p), photo: p.w ? `/fly-board/photo/${p.id}.jpg?w=640` : "", ...(p.kind === "sale" ? { sale: true, name: p.title, text: [p.price, p.place].filter(Boolean).join(", "), alt: "Photo on the flyer: " + p.title } : { name: p.fish || "A catch", text: p.river, alt: altText({ ...p, name: "" }) }) })),
       };
     }
     const user = await currentUser(req);

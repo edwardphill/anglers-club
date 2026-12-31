@@ -16,6 +16,8 @@ visitor ──► Vercel ──► public/          files: the app, scripts, pic
 
 **Data in files, posts in the database.** Schedules, seasons and the directory change a few times a year and are reviewed like code, so they are in `data/`. If the database is down, the stocking, hunting, area and Fly Picker pages still work.
 
+**Taps react at once.** Every page loads `public/tap.js`: whatever is touched dims, the next page is fetched while the finger is down, a line runs along the top until it arrives, and Android phones buzz. iPhones only buzz for Apple's own switch control, so `public/buzz.js` is a trial that puts one over each button; `?buzz=1` turns it on for that device, `?buzz=0` off. Posted photos take `?w=400`, `640` or `960` for a smaller copy. On a deploy, script addresses carry `?v=<commit>` (`stamp` in `lib/analytics.js`), so browsers keep them; `vercel.json` sets how long everything else is kept. `tests/speed.test.mjs` covers these.
+
 **Things that cost money are capped.** Each call to Claude is behind a limit by person, by connection and for the whole site.
 
 ## api/
@@ -41,7 +43,7 @@ visitor ──► Vercel ──► public/          files: the app, scripts, pic
 | `db.js`, `db-ca.js` | the database: `q()`, `tx()`, the table list; the authority that signs its certificate |
 | `auth.js`, `google.js` | sessions, names, who may do what, limits; checking a Google token |
 | `http.js` | routes, request bodies, connections, logging |
-| `jpeg.js` | strips a photo down to its picture |
+| `jpeg.js`, `resize.js` | strips a photo down to its picture; smaller copies of one |
 | `pages.js`, `brand.js`, `analytics.js` | the frame every page shares, river and shop pages; names and words; the tracking tag |
 
 **Community**
