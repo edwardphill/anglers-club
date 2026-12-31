@@ -10,8 +10,8 @@
   function track(n, p) { if (window.flyTrack) window.flyTrack(n, p || {}); }
 
   /* ---------- the figure: the home page header's angler (public/cast.js), the same size, with the same cast and line ---------- */
-  var ROD = 43, LINE = 230, STOP = Math.PI / 3, SWING = .68, SWINGS = [{ t: .15, side: -1 }, { t: .99, side: 1 }], ROLLS = [{ t: 0, d: 1, side: 1, from: 1 }, { t: .49, d: 1, side: -1, from: 0 }, { t: 1.33, d: 1.35, side: 1, from: 0 }], TOTAL = 2.68;
-  var SMALL = .358;   // its size on the map: exactly the header's, a person 12 pixels tall and 82 pixels of line
+  var ROD = 43, LINE = 190, STOP = Math.PI / 3, SWING = .68, SWINGS = [{ t: .15, side: -1 }, { t: .99, side: 1 }], ROLLS = [{ t: 0, d: 1, side: 1, from: 1 }, { t: .49, d: 1, side: -1, from: 0 }, { t: 1.33, d: 1.35, side: 1, from: 0 }], TOTAL = 2.68;
+  var SMALL = .358;   // its size on the map: exactly the header's person, 12 pixels tall, with 68 pixels of line
   var cl = function (p) { return p < 0 ? 0 : p > 1 ? 1 : p; }, ez = function (p) { return p * p * p * (p * (6 * p - 15) + 10); }, f2 = function (n) { return n.toFixed(2); };
   // Steady through the middle, soft at both ends.
   var glide = function (p) { var i = .3, o = .22, v = 1 / (1 - (i + o) / 2); return p < i ? v * p * p / (2 * i) : p > 1 - o ? 1 - v * (1 - p) * (1 - p) / (2 * o) : v * (p - i / 2); };
@@ -47,7 +47,7 @@
     };
     return '<g transform="scale(' + (dir || 1) + ' 1) translate(-15 0)" stroke-linecap="round" stroke-linejoin="round">' + (halo ? one("#FCFAF2", 4) : "") + one(c, 0) + "</g>";
   }
-  var small = function (c) { return '<svg viewBox="-10 8 290 56" aria-hidden="true">' + figure(c, 1) + "</svg>"; };
+  var small = function (c) { return '<svg viewBox="-10 8 250 56" aria-hidden="true">' + figure(c, 1) + "</svg>"; };
   // One cast, then still again. `busy` keeps it to one at a time. Only the moving parts are touched, so it stays smooth on a phone.
   var busy = false;
   function cast(g) {
@@ -67,23 +67,25 @@
     return setInterval(function () { if (!root.isConnected || !seen || (idle && idle())) return; var all = root.querySelectorAll("[data-c]"); if (all.length) cast(all[n++ % all.length]); }, 4200);
   }
 
-  /* ---------- the home page card ---------- */
-  // Its picture is scripts/home-map.mjs's map; BOX is the part of the drawn map it shows, so a longitude and latitude land in the right place.
-  var BOX = [214, 84, 290, 165], kept = null, turns = 0;
+  /* ---------- the home page map ---------- */
+  // Its pictures are scripts/home-map.mjs's, one for a phone and one wider; the box is the part of the drawn map each one shows.
+  var kept = null, turns = 0, phone = window.matchMedia("(max-width:640px)");
   function card(box) {
     if (!box || box.firstChild) return;
     (kept || (kept = fetch("/api/cast?op=home").then(function (r) { if (!r.ok) throw 0; return r.json(); }))).then(function (d) {
       if (!box.isConnected || box.firstChild) return;
+      var B = phone.matches ? [36, 62, 536, 272] : [-60, 62, 720, 272], size = SMALL * B[2] / (box.parentNode.clientWidth || (phone.matches ? 354 : 964));
       var at = {}, list = d.trips.map(function (t) { return { at: t.at, c: t.color }; }).concat(d.clubs.map(function (t) { return { at: t.at, c: CLUB }; }));
-      box.innerHTML = '<svg viewBox="' + BOX.join(" ") + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + list.map(function (t) {
+      box.innerHTML = '<svg viewBox="' + B.join(" ") + '" aria-hidden="true">' + list.map(function (t) {
         var x = (t.at[0] + 88) * 81.3101, y = (37.6 - t.at[1]) * 100, n = at[t.at] = (at[t.at] || 0) + 1;
-        if (n > 3 || x < BOX[0] || x > BOX[0] + BOX[2] || y < BOX[1] + 20 || y > BOX[1] + BOX[3]) return "";
-        var dir = x > 420 ? -1 : n === 2 ? -1 : 1;
-        return '<g transform="translate(' + f2(x + (n - 1) * 4 * (n === 2 ? -1 : 1)) + " " + f2(y) + ') scale(.3) translate(0 -61)"><g data-c="' + t.c + '">' + figure(t.c, dir, true) + "</g></g>";
+        if (n > 3 || x < B[0] || x > B[0] + B[2] || y < B[1] + 20 || y > B[1] + B[3]) return "";
+        var dir = x > 420 ? -1 : 1; if (n === 2) dir = -dir;
+        return '<g transform="translate(' + f2(x + [0, 4, -4][n - 1] * size / SMALL) + " " + f2(y) + ") scale(" + size.toFixed(4) + ') translate(0 -61)"><g data-c="' + t.c + '">' + figure(t.c, dir, true) + "</g></g>";
       }).join("") + "</svg>";
       clearInterval(turns); turns = takeTurns(box);
-    }).catch(function () { kept = null; });   // the card still opens the map without them
+    }).catch(function () { kept = null; });   // the map still opens the Cast Map without them
   }
+  if (phone.addEventListener) phone.addEventListener("change", function () { var b = document.getElementById("cast-figs"); if (b) { b.textContent = ""; card(b); } });
   window.FlyCastMap = { card: card };
   card(document.getElementById("cast-figs"));
 
@@ -156,7 +158,7 @@
   }
   // Room the figures and their names take, so the map's own names stay out of it.
   function held(u) {
-    var b = []; stands.forEach(function (s) { var w = s.w || 0; b.push([s.at[0] + (s.dir > 0 ? 8 : -100) * u, s.at[1] - 25 * u, s.at[0] + (s.dir > 0 ? 100 : -8) * u, s.at[1] - 17 * u], [s.at[0] - 12 * u, s.at[1] - 20 * u, s.at[0] + 12 * u, s.at[1] + 20 * u], nameBox(s, s.side, w, u)); });
+    var b = []; stands.forEach(function (s) { var w = s.w || 0; b.push([s.at[0] + (s.dir > 0 ? 8 : -86) * u, s.at[1] - 25 * u, s.at[0] + (s.dir > 0 ? 86 : -8) * u, s.at[1] - 17 * u], [s.at[0] - 12 * u, s.at[1] - 20 * u, s.at[0] + 12 * u, s.at[1] + 20 * u], nameBox(s, s.side, w, u)); });
     return b;
   }
   function nameBox(s, side, w, u) { return [s.at[0] + (side > 0 ? 8 : -8 - w) * u, s.at[1] - 16 * u, s.at[0] + (side > 0 ? 8 + w : -8) * u, s.at[1] - u]; }
