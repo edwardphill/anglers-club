@@ -1,6 +1,6 @@
 // The map at the top of the home page: the site's drawn map with the area it covers brought forward, from Nashville and
 // Chattanooga to North Georgia, western North Carolina and Knoxville. A still picture with no pins (the pins are on /shops),
-// so it needs no script. npm run build writes public/coverage-wide.svg and public/coverage-phone.svg.
+// so it needs no script. npm run build writes public/coverage-wide.svg, public/coverage-phone.svg and public/cast-map-base.svg.
 const AREA = [[50, 145], [82, 110], [170, 96], [280, 98], [380, 86], [470, 74], [540, 98], [558, 146], [528, 204], [470, 262], [404, 304], [330, 322], [258, 318], [186, 294], [116, 246], [64, 194]];
 const curve = (p) => p.map((b, i) => {
   const n = p.length, a = p[(i + n - 1) % n], c = p[(i + 1) % n], d = p[(i + 2) % n], f = (v) => v.toFixed(1);
@@ -40,5 +40,7 @@ ${names.map(([t, dx, dy, anchor, s]) => { const [a, b] = town[t]; return `<circl
 export function homeMaps(M, font) {
   const names = (big, small, k) => [["Nashville", 0, -9 * k, "middle", big], ["Chattanooga", -7 * k, 5 * k, "end", big], ["Knoxville", 0, -9 * k, "middle", big], ["Asheville", 8 * k, 1, "start", big], ["Boone", 0, 17 * k, "middle", small], ["Bristol", 0, 17 * k, "middle", small]];
   const regions = (s) => [["Middle Tennessee", 128, 186, s], ["North Georgia", 318, 299, s], ["Western North Carolina", 432, 243, s]];
-  return { wide: draw(M, font, [-60, 62, 720, 272], .74, names(17, 15, 1.1), regions(14)), phone: draw(M, font, [36, 62, 536, 272], 1.5, names(13, 12, .9), regions(11)) };
+  return { wide: draw(M, font, [-60, 62, 720, 272], .74, names(17, 15, 1.1), regions(14)), phone: draw(M, font, [36, 62, 536, 272], 1.5, names(13, 12, .9), regions(11)),
+    // Under the figures on the Cast Map's card. The box is BOX in public/castmap.js.
+    cast: draw(M, font, [214, 84, 290, 165], .5, [["Knoxville", 0, 20, "middle", 17], ["Asheville", 0, 21, "middle", 17], ["Bristol", -8, 4, "end", 15]], []) };
 }

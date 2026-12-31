@@ -25,7 +25,7 @@ visitor ──► Vercel ──► public/          files: the app, scripts, pic
 | File | What it serves |
 | --- | --- |
 | `page.js` | every server-drawn page, the sitemap, robots, feed, open data and the MCP server, by `kind` |
-| `forum.js` | the forum, and by `on`: the Fly Board, Master Angler, trout list, chat, profiles, visits, live count and admin |
+| `forum.js` | the forum, and by `on`: the Fly Board, Master Angler, trout list, chat, profiles, visits, live count, the Cast Map and admin |
 | `shops.js` | shops, guides, river reports, claims and messages, by `op` |
 | `auth.js` | who this device is; names, Google sign-in, signing out |
 | `clubs.js`, `join.js`, `state.js`, `action.js` | clubs: list and start, join, read, change |
@@ -55,6 +55,7 @@ visitor ──► Vercel ──► public/          files: the app, scripts, pic
 | `chat.js`, `chat-page.js`, `live.js` | live chat, its page, who is on now |
 | `profiles.js` | member profiles |
 | `feedback.js` | visitors' suggestions for what to build |
+| `castmap.js`, `castmap-css.js` | the Cast Map: who is going to which river, on which day; its styles |
 | `clubs.js` | club input checks |
 | `challenge.js`, `challenge-badge.js`, `challenge-art.js` | the Three-State Trout Challenge and its badge |
 | `master.js`, `master-api.js` | the Master Angler tracker |
