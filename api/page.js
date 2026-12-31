@@ -7,7 +7,9 @@
 //   /forum  /forum/c/<category>  /forum/t/<slug>-<id>   (the forum; posting is api/forum.js)
 //   /fly-picker  /trip-planner  /for-shops  /rivers  /rivers/south-holston  /shops  /shops/<slug>  /guides  /guides/<slug>  /dove-fields  /dove-fields/<slug>  /sitemap.xml  /robots.txt  /llms.txt
 //   /stocking/tennessee  /stocking/north-carolina  /stocking/georgia   (lib/stocking-pages.js; the map is the app, at /stocking)
+//   /stocking/calendar  /stocking/box  /calendar/<key>.ics  /embed/stocking/<key>   (lib/stocking-dates.js)
 //   /fishing  /fishing/<area>   (lib/area-pages.js)
+//   /fishing/near/<town>   (lib/town-pages.js)
 //   /hunting  /hunting/<bird>   (lib/hunting-pages.js, from data/hunting.json)
 //   /mcp   (the MCP server, lib/mcp.js)  /data/<file>  /feed.xml  /.well-known/...   (lib/opendata.js)
 //   /photos/<id>.jpg is api/shops.js. The dove fields come from data/dove-fields.json, so those pages need no database.
@@ -19,6 +21,7 @@ import { tripPlannerPage, riverReportToolPage, forShopsPage, clubsPage } from ".
 import { riverPage, shopPage, riversIndex, ownShops, guidePage, ownGuides, sitemap, robots, llms, riverKey } from "../lib/pages.js";
 import { riverStocking, todayAt } from "../lib/facts.js";
 import { stockingState, stockingPage } from "../lib/stocking-pages.js";
+import { pickOf, hasCalendar, calendarFile, addTo, calendarPage, boxPage, boxView } from "../lib/stocking-dates.js";
 import { readEvents } from "../lib/gastock.js";
 import { guideOut, resolveShops } from "../lib/guides.js";
 import { outfittersPage } from "../lib/outfitters.js";
@@ -38,6 +41,8 @@ import { chatPage } from "../lib/chat-page.js";
 import { adminPage } from "../lib/admin.js";
 import { masterPage } from "../lib/master.js";
 import { areaBySlug } from "../lib/areas.js";
+import { townPage } from "../lib/town-pages.js";
+import { TOWNS } from "../lib/areas.js";
 import { areaPage, areasIndex } from "../lib/area-pages.js";
 import { directory } from "../lib/directory.js";
 import { mcp } from "../lib/mcp.js";
@@ -127,7 +132,29 @@ async function build(req) {
     return html(stockingPage({ base, state: s, events, now }));
   }
 
+  if (kind === "stockcal") return html(calendarPage({ base, query: { for: str(req.query.for, 80), pick: str(req.query.pick, 120) }, now }));
+  if (kind === "stockbox") return html(boxPage({ base, query: { for: str(req.query.for, 80), pick: str(req.query.pick, 120) } }));
+  if (kind === "calendar") {
+    const m = /^([a-z0-9-]+)\.ics$/i.exec(str(req.query.file, 120)), pick = m && pickOf(m[1]);
+    const to = pick && hasCalendar(pick) && addTo(base, pick, str(req.query.to, 10));
+    if (to) return { status: 302, type: "text/plain; charset=utf-8", cache: "no-store", location: to, robots: "noindex", body: "" };
+    return pick && hasCalendar(pick) ? { status: 200, type: "text/calendar; charset=utf-8", cache: "public, s-maxage=3600", open: true, robots: "noindex", body: calendarFile({ base, pick }) } : notFound("That calendar");
+  }
+  if (kind === "stockembed") {
+    const pick = pickOf(str(req.query.key, 120));
+    if (!pick) return notFound("That stocking box");
+    // Still worth showing without the database: only Georgia's reports are in it.
+    const events = pick.waters.some((x) => x.s.code === "GA") ? await readEvents().then((r) => r.events).catch((e) => { console.error(e); return []; }) : [];
+    return { ...html(boxView({ base, pick, events, now })), robots: "noindex" };
+  }
+
   if (kind === "fishing") return html(areasIndex({ base, now }));
+  if (kind === "town") {
+    const town = TOWNS.find((t) => t.slug === str(req.query.slug, 40));
+    if (!town) return notFound("That town");
+    const or = (p) => p.catch((e) => { console.error(e); return []; });
+    return html(townPage({ base, town, shops: await or(directory("shop")), guides: await or(directory("guide")), events: await or(readEvents().then((r) => r.events)), now }));
+  }
   if (kind === "area") {
     const area = areaBySlug(str(req.query.slug, 40));
     if (!area) return notFound("That area");
