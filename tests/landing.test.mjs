@@ -7,7 +7,6 @@ import { readFileSync } from "node:fs";
 const page = (await import("../api/page.js")).default;
 const { robots, llms, sitemap, NAV } = await import("../lib/pages.js");
 const { BRAND, PRODUCTS, HOME_DESC, HOME_TITLE, searchTitle } = await import("../lib/brand.js");
-const FPD = JSON.parse(readFileSync(new URL("../data/flypicker.json", import.meta.url), "utf8"));
 
 const call = (query) => new Promise((resolve) => {
   const headers = {};
