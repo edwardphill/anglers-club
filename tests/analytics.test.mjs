@@ -38,6 +38,9 @@ assert.deepEqual(events(talk), [["nav_click", { site: "flyfisher", link: "/forum
 const town = run("G-TEST123", "https://f.ai/fishing/near/townsend-tn"), named = { listing: "Fly Shop", kind: "shops" };
 town.on.click(go("", { protocol: "https:", origin: "https://www.p.test", hostname: "www.p.test", dataset: named }, { "[data-listing],[data-place]": { dataset: named } }));
 assert.deepEqual(events(town), [["contact_click", { site: "flyfisher", method: "website", listing: "Fly Shop", kind: "shops" }]]);
+const faq = run("G-TEST123", "https://f.ai/cast-map"), ask = (open) => ({ target: { open, matches: (q) => q === ".faq details", querySelector: () => ({ textContent: " Who sees it? " }) } });
+faq.on.toggle(ask(true)); faq.on.toggle(ask(false)); faq.on.toggle(ask(true)); faq.on.toggle({ target: { open: true, matches: () => false } });
+assert.deepEqual(events(faq), [["faq_open", { site: "flyfisher", link: "Who sees it?" }]]);   // once, and only in a list of questions
 const news = run("G-TEST123", "https://f.ai/news");
 news.on.click(go("", { protocol: "https:", origin: "https://www.p.test", hostname: "www.p.test", textContent: " Trout win " }));
 assert.deepEqual(events(news), [["news_click", { site: "flyfisher", headline: "Trout win", origin: "p.test" }]]);
