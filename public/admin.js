@@ -181,7 +181,7 @@
     var open = f.list.filter(function (r) { return !r.done; }), done = f.list.filter(function (r) { return r.done; }), b = el("div", null, "ad-b ad-f");
     add(b, open.length ? list(open) : el("p", f.list.length ? "All caught up." : "Nothing yet.", "muted"));
     if (done.length) add(b, add(el("details", null, "ad-d2"), el("summary", num(done.length) + " done"), list(done)));
-    return add(w, el("h2", "What people want built"), el("p", "Each visitor is asked after about a minute on the site, then not again for three months.", "muted"),
+    return add(w, el("h2", "What people want built"), el("p", "The pop-up that asks is off for now. What people already sent stays here.", "muted"),
       add(el("div", null, "ad-n"), tile("Suggestions in all", f.all), tile("People asked, last 30 days", shown ? shown.month : 0)),
       chart("Suggestions", f.days, [[GREEN, function (d) { return d.n; }]], count(function (d) { return d.n; }, "suggestion", "suggestions")), err, b);
   }
