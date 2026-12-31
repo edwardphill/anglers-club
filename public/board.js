@@ -1,4 +1,4 @@
-// The Fly Board's form and buttons. The board reads fine without this. Signing in is public/signin.js.
+// The Fly Board's and the US Fly Board's form and buttons. The board reads fine without this. Signing in is public/signin.js.
 (function () {
   "use strict";
   var A = window.FlyAuth, $ = function (s, r) { return (r || document).querySelector(s); };
@@ -22,7 +22,7 @@
     flyTrack("challenge_state", { state: a.state, step: a.step, origin: origin });
     if (a.finish) flyTrack("challenge_finish", { result: a.finish, state: a.state });
   }
-  window.FlyBoard = { call: call, counted: counted, toJpeg: function (f) { return toJpeg(f); }, refresh: function () { mine(); } };   // for public/flyers.js
+  window.FlyBoard = { call: call, counted: counted, toJpeg: function (f) { return toJpeg(f); }, refresh: function () { mine(); }, usStates: usStates, keepState: keepState };   // for public/flyers.js
   function today() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
 
   // Redrawn on a canvas, which turns it upright, shrinks it and leaves the location and camera details behind.
@@ -56,9 +56,20 @@
   // Choosing the photo comes first, straight from the "Pin a photo" button. Then the print itself is the form: write on it
   // or don't, and pin it. Nothing but the photo is required.
   var FISH = ["Rainbow trout", "Brown trout", "Brook trout", "Smallmouth bass", "Redfish"];
-  var dlg, photo = null, pick = document.createElement("input"), dated = false, turn = 0, state = "", picked = false, forIt = false, showState = function () {};
+  var dlg, photo = null, pick = document.createElement("input"), dated = false, turn = 0, state = "", picked = false, forIt = false, us = null, showState = function () {};
   pick.type = "file"; pick.accept = "image/*"; pick.id = "fb-file"; pick.hidden = true; document.body.appendChild(pick);
-  function choose() { flyTrack("form_open", { form: "photo", origin: forIt ? "challenge" : "fly_board" }); pick.value = ""; pick.click(); }
+  function choose() { flyTrack("form_open", { form: "photo", origin: from() }); pick.value = ""; pick.click(); }
+  function from() { return forIt ? "challenge" : us ? "us_fly_board" : "fly_board"; }
+  // The US board's forms: a list of the 50 states, starting on the one picked last time on this device.
+  function usStates(sel) {
+    var t = $("#fb-us"); if (!t || sel.options.length) return;
+    sel.appendChild(t.content.cloneNode(true));
+    try { sel.value = localStorage.getItem("tv-us-state") || ""; } catch (e) {}
+    if (sel.selectedIndex < 0) sel.value = "";
+  }
+  function keepState(v) { try { if (v) localStorage.setItem("tv-us-state", v); } catch (e) {} }
+  // Back to the board the thing just pinned is on: another state's is on the second one, further down the Fly Board's page.
+  function boardUrl(away) { var whole = location.pathname === "/us-fly-board"; return (whole ? "/us-fly-board" : "/fly-board") + "?n=" + Date.now() + (away && !whole ? "#us" : ""); }
   function savedName() { return A.known(); }
   function line(name, label, more) { return '<label><span>' + label + '</span><input name="' + name + '" ' + more + '></label>'; }
   function build() {
@@ -69,6 +80,7 @@
       '<div class="fb-chips" role="group" aria-label="Common fish">' + FISH.map(function (x) { return '<button type="button" aria-pressed="false">' + x + "</button>"; }).join("") + "</div>" +
       line("river", "Water", 'maxlength="50" list="fb-rivers" autocomplete="off" autocapitalize="words" enterkeyhint="next"') +
       '<div class="fb-st" role="group" aria-label="State"><span>State</span><div class="fb-chips">' + [["TN", "Tennessee"], ["NC", "North Carolina"], ["GA", "Georgia"]].map(function (x) { return '<button type="button" data-st="' + x[0] + '" aria-label="' + x[1] + '" aria-pressed="false">' + x[0] + "</button>"; }).join("") + "</div></div>" +
+      '<label class="fb-us-st" hidden><span>State</span><select name="usstate"></select></label>' +
       line("fly", "Fly", 'maxlength="50" list="fb-flies" autocomplete="off" enterkeyhint="done"') + line("date", "Date", 'type="date"') + "</div></div>" +
       '<fieldset class="hands"><legend>Handwriting</legend>' + [0, 1, 2, 3].map(function (i) { return '<label class="h' + i + '"><input type="radio" name="hand" value="' + i + '" aria-label="Handwriting ' + (i + 1) + '"' + (i ? "" : " checked") + '>Trout</label>'; }).join("") + "</fieldset>" +
       '<div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div></div>' +
@@ -87,7 +99,7 @@
     showState = function () { sts.forEach(function (c) { c.setAttribute("aria-pressed", String(c.getAttribute("data-st") === state)); }); };
     sts.forEach(function (c) { c.onclick = function () { var v = c.getAttribute("data-st"); state = state === v ? "" : v; picked = true; showState(); }; });
     f.river.addEventListener("input", function () {
-      if (picked) return;
+      if (picked || us) return;
       var v = f.river.value.trim().toLowerCase(), o = [].filter.call(document.querySelectorAll("#fb-rivers option"), function (x) { return x.value.toLowerCase() === v; })[0];
       state = (o && o.getAttribute("data-state")) || ""; showState();
     });
@@ -109,12 +121,13 @@
       go.disabled = true; go.textContent = "Pinning…";
       var ready = !mem ? A.enter({ type: "guest", name: name || A.NONAME })
         : name && !savedName() ? A.post({ type: "rename", name: name }).then(function (j) { A.set({ token: mem.token, user: j.user }); }) : Promise.resolve();
-      ready.then(function () { return call("/api/board", "POST", { op: "pin", photo: photo.b64, name: name, fish: f.fish.value, inches: inch, river: f.river.value, state: state, date: f.date.value, fly: f.fly.value, hand: +f.hand.value, website: f.website.value }); })
+      ready.then(function () { return call("/api/board", "POST", { op: "pin", photo: photo.b64, name: name, fish: f.fish.value, inches: inch, river: f.river.value, state: us ? f.usstate.value : state, us: !!us, date: f.date.value, fly: f.fly.value, hand: +f.hand.value, website: f.website.value }); })
         .then(function (j) {
-          flyTrack("photo_submit", { result: j.status === "held" ? "waiting" : "posted", origin: forIt ? "challenge" : "fly_board", filled: ["name", "fish", "inches", "river", "fly", "date"].filter(function (k) { return f.elements[k].value.trim(); }).concat(state ? "state" : []).join(",") || "none" });
-          counted(j.added, forIt ? "challenge" : "fly_board");
-          if (j.challenge) { location.href = "/three-state-trout?n=" + Date.now(); return; }
-          if (j.status !== "held") { location.href = "/fly-board?n=" + Date.now(); return; }
+          flyTrack("photo_submit", { result: j.status === "held" ? "waiting" : "posted", origin: from(), filled: ["name", "fish", "inches", "river", "fly", "date"].filter(function (k) { return f.elements[k].value.trim(); }).concat((us ? f.usstate.value : state) ? "state" : []).join(",") || "none" });
+          if (us) keepState(f.usstate.value);
+          counted(j.added, from());
+          if (j.challenge && !us) { location.href = "/three-state-trout?n=" + Date.now(); return; }
+          if (j.status !== "held") { location.href = boardUrl(us && !/^(TN|NC|GA)$/.test(f.usstate.value)); return; }
           msg.className = "fb-msg good"; msg.textContent = "Got it. Your photo goes up once someone has looked at it.";
           [go, $("[data-swap]", dlg), $(".fb-foot .hint", dlg)].forEach(function (x) { x.hidden = true; }); $("[data-close]", dlg).textContent = "Close"; $("[data-close]", dlg).onclick = function () { location.reload(); };
         })
@@ -126,6 +139,7 @@
     flyTrack("photo_chosen");
     if (!dlg) build();
     var f = $("form", dlg), im = $("#fb-img"), wait = $(".fb-wait", dlg), msg = $(".fb-msg", dlg), go = $('[type="submit"]', f), mine = ++turn;
+    $(".fb-st", dlg).hidden = !!us; $(".fb-us-st", dlg).hidden = !us; if (us) usStates(f.usstate);
     photo = null; msg.textContent = ""; im.hidden = true; wait.hidden = false; wait.textContent = "Getting your photo ready…"; go.disabled = true;
     if (!dlg.open) dlg.showModal();
     takenOn(file).then(function (d) { if (mine === turn && !dated) f.date.value = d; });
@@ -162,7 +176,7 @@
 
   document.addEventListener("click", function (ev) {
     var t = ev.target.closest && ev.target.closest("[data-pin-open],[data-share],[data-report],[data-remove]"); if (!t) return;
-    if (t.hasAttribute("data-pin-open")) { var st = t.getAttribute("data-pin-open"); forIt = !!st; if (st) { state = st; picked = true; showState(); } choose(); return; }
+    if (t.hasAttribute("data-pin-open")) { var st = t.getAttribute("data-pin-open"); forIt = !!st; us = t.closest("[data-us]"); if (st) { state = st; picked = true; showState(); } choose(); return; }
     var id = t.closest("[data-pin]").getAttribute("data-pin");
     if (t.hasAttribute("data-share")) {
       var u = location.origin + "/fly-board/" + id;
@@ -175,7 +189,7 @@
       A.ask("Sign in to report this.").then(function (ok) { if (ok) return call("/api/board", "POST", { op: "report", id: id }).then(function () { t.textContent = "Reported"; t.disabled = true; }); }).catch(function (e) { window.alert(e.message); });
     } else {
       if (!window.confirm("Delete this for good?")) return;
-      call("/api/board", "POST", { op: "remove", id: id }).then(function () { location.href = "/fly-board?n=" + Date.now(); }).catch(function (e) { window.alert(e.message); });
+      call("/api/board", "POST", { op: "remove", id: id }).then(function () { location.href = t.closest("[data-pin]").getAttribute("data-home") + "?n=" + Date.now(); }).catch(function (e) { window.alert(e.message); });
     }
   });
   // What this person can do here: take down their own photos, and for the admin, approve the ones waiting.

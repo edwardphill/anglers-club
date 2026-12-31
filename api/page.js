@@ -2,7 +2,7 @@
 // shop, a directory of each, sitemap.xml, robots.txt and llms.txt. vercel.json rewrites the clean URLs to
 // /api/page?kind=...; the markup lives in lib/pages.js. Only published reports from active shops appear.
 //
-//   /fly-board  /fly-board/<id>   (the Fly Board; pinning is lib/board-api.js)
+//   /fly-board  /us-fly-board  /fly-board/<id>   (the Fly Board; pinning is lib/board-api.js)
 //   /three-state-trout  /three-state-trout/<id>   (the challenge and a finisher's badge, lib/challenge.js)
 //   /forum  /forum/c/<category>  /forum/t/<slug>-<id>   (the forum; posting is api/forum.js)
 //   /fly-picker  /trip-planner  /for-shops  /rivers  /rivers/south-holston  /shops  /shops/<slug>  /guides  /guides/<slug>  /dove-fields  /dove-fields/<slug>  /sitemap.xml  /robots.txt  /llms.txt
@@ -34,7 +34,7 @@ import { doveIndex, doveFieldPage } from "../lib/dove.js";
 import { doveField } from "../lib/dovedata.js";
 import { huntingIndex, birdPage } from "../lib/hunting-pages.js";
 import { birdBySlug } from "../lib/hunting.js";
-import { boardPage, pinPage, listPins, getPin, recentPins } from "../lib/board.js";
+import { BOARD, boardPage, pinPage, listPins, getPin, recentPins } from "../lib/board.js";
 import { challengePage, badgePage, standings } from "../lib/challenge.js";
 import { grouse } from "../lib/grouse.js";
 import { edition, riverWatchPage } from "../lib/riverwatch.js";
@@ -208,10 +208,11 @@ async function build(req) {
   }
   if (kind === "grouse") return grouse(req, base, str(req.query.file, 60));
   if (kind === "master") return forumHtml(masterPage({ base }));
-  if (kind === "board") {
+  if (kind === "board" || kind === "usboard") {
     const want = str(req.query.sort, 5), sort = ["big", "sale", "event"].includes(want) ? want : "new";
     const page = Math.min(500, Math.max(1, parseInt(str(req.query.page, 4), 10) || 1));
-    return forumHtml(boardPage({ base, ...(await listPins({ sort, page })), sort, flies: FLY_NAMES }));
+    const us = kind === "usboard", [list, away] = await Promise.all([listPins({ sort, page, which: us ? "us" : "local" }), !us && page === 1 && sort === "new" ? listPins({ which: "away", per: BOARD.below }) : null]);
+    return forumHtml(boardPage({ base, ...list, sort, us, away, flies: FLY_NAMES }));
   }
   if (kind === "challenge") return forumHtml(challengePage({ base, rows: await standings(), flies: FLY_NAMES }));
   if (kind === "challengebadge") {

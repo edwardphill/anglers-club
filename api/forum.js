@@ -27,7 +27,7 @@ import { route, readBody, str, clientIp, HttpError, photoRoute } from "../lib/ht
 import { ensureSchema, q } from "../lib/db.js";
 import { requireUser, currentUser, limit, keyed } from "../lib/auth.js";
 import { isAdmin } from "../lib/shops.js";
-import { latestPins, pinPath, altText } from "../lib/board.js";
+import { latestPins, latestUs, pinPath, altText } from "../lib/board.js";
 import { trim } from "../lib/pages.js";
 import { threadInput, replyInput, createThread, createReply, report, removeOwn, moderate, reported, threadPath, listThreads } from "../lib/forum.js";
 
@@ -37,11 +37,13 @@ const forumApi = route(["GET", "POST"], async (req, res) => {
     const op = str(req.query && req.query.op, 20);
     if (op === "latest") {
       // No names, on the threads or the photo (Edward, 2026-12-30). The first post counts as a comment, so a new thread says 1.
-      const [{ threads }, pins] = await Promise.all([listThreads(), latestPins()]);
+      const [{ threads }, pins, us] = await Promise.all([listThreads(), latestPins(), latestUs(4)]);
       res.setHeader("Cache-Control", "public, s-maxage=30");
       return {
         threads: threads.slice(0, 2).map((t) => ({ url: threadPath(t), title: t.title, text: trim(t.body, 140), comments: t.replies + 1, lastAt: t.lastAt })),
         pins: pins.map((p) => ({ url: pinPath(p), photo: p.w ? `/fly-board/photo/${p.id}.jpg?w=640` : "", ...(p.kind === "sale" ? { sale: true, name: p.title, text: [p.price, p.place].filter(Boolean).join(", "), alt: "Photo on the flyer: " + p.title } : { name: p.fish || "A catch", text: p.river, alt: altText({ ...p, name: "" }) }) })),
+        // For the US Fly Board's card: three, without the photo already shown above it.
+        us: us.filter((p) => !pins.some((x) => x.id === p.id)).slice(0, 3).map((p) => `/fly-board/photo/${p.id}.jpg?w=400`),
       };
     }
     const user = await currentUser(req);

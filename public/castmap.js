@@ -165,7 +165,7 @@
     if (ONE) { var r = R[ONE.river]; B = { x0: r.lon - 1, x1: r.lon + 1, y0: r.lat - .7, y1: r.lat + .7 }; }
     var mid = (B.y0 + B.y1) / 2, tall = (B.x1 - B.x0) * .813 * h / w / 2; B = { x0: B.x0, x1: B.x1, y0: mid - tall, y1: mid + tall };   // fills the frame
     var f = US ? US.frame(w, h) : window.DrawnMap.frame(B, w, h), old = mapBox.querySelector("svg.dm"); if (old) old.remove();
-    mapBox.insertAdjacentHTML("afterbegin", US ? US.markup("cm-svg", f, "Map of the United States and who is going fishing where") : window.DrawnMap.markup("cm-svg", f, ["TN", "NC", "GA"], "Map of trout rivers and who is going to them", ""));
+    mapBox.insertAdjacentHTML("afterbegin", US ? US.markup("cm-svg", f, "Map of the United States and who is fishing where") : window.DrawnMap.markup("cm-svg", f, ["TN", "NC", "GA"], "Map of trout rivers and who is fishing them", ""));
     svg = mapBox.querySelector("svg.dm");
     // The area we cover, drawn as on the home page: what is outside it fades back.
     if (!US) svg.querySelector(".names").insertAdjacentHTML("beforebegin", '<g transform="translate(' + f.tx.toFixed(3) + " " + f.ty.toFixed(3) + ") scale(" + f.s.toFixed(5) + ')"><path class="cm-out" fill-rule="evenodd" d="M-3000-3000H6000V6000H-3000Z' + D.zone + '"/><path class="cm-zone" d="' + D.zone + '"/></g>');
@@ -356,7 +356,7 @@
     else if (v("off")) { b.disabled = true; call({ op: "remove", id: v("off") }).then(function () { track("cast_remove"); close(); return load(); }).catch(function (x) { b.disabled = false; window.alert(x.message); }); }
   }
   function send(id) {
-    var t = mine().filter(function (x) { return x.id === id; })[0], url = location.origin + "/cast-map/" + id, text = "I'm going to " + the(R[t.river].name) + ". Want to come?";
+    var t = mine().filter(function (x) { return x.id === id; })[0], url = location.origin + "/cast-map/" + id, text = "I'm fishing " + the(R[t.river].name) + ". Want to come?";
     if (navigator.share) { navigator.share({ text: text, url: url }).then(function () { track("share", { method: "sheet", content_type: "cast" }); }).catch(function () {}); return; }
     var done = function (ok) { var b = document.querySelector((dlg ? ".cm-d " : "") + '[data-send="' + id + '"]'); if (b) b.textContent = ok ? "Link copied" : url; };
     if (navigator.clipboard) navigator.clipboard.writeText(text + " " + url).then(function () { track("share", { method: "copy", content_type: "cast" }); done(true); }, function () { done(false); }); else done(false);
@@ -399,7 +399,7 @@
       if (spot && US) return s.spots || [];
       if (spot) { rivers.map(function (r) { return [r, Math.hypot((r.lon - spot[0]) * .813, r.lat - spot[1]) * 69]; }).sort(function (a, b) { return a[1] - b[1]; }).slice(0, 5).forEach(function (x) { add(x[0].id, Math.round(x[1]) + " miles"); }); return out.slice(0, 5); }
       if (last) add(last, "Last time");
-      S.d && S.d.trips.forEach(function (t) { if (out.length < 3 && !t.you) add(t.river, "Someone's going"); });
+      S.d && S.d.trips.forEach(function (t) { if (out.length < 3 && !t.you) add(t.river, "Someone's fishing it"); });
       (US ? ["mt.madison-river", "tellico", "pa.penns-creek"] : ["tellico", "hiwassee", "clinch"]).forEach(function (id) { if (out.length < 3) add(id, R[id].where); });
       return out.slice(0, 3);
     }

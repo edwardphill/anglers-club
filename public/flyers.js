@@ -6,7 +6,7 @@
   function el(tag, text, cls) { var n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
 
   /* ---------- putting one up ---------- */
-  var dlg, photo = null, turn = 0;
+  var dlg, photo = null, turn = 0, us = null;
   function field(name, label, more, opt) { return "<label>" + "<span>" + label + (opt ? ' <span class="opt">(optional)</span>' : "") + '</span><input name="' + name + '" ' + (more || "") + "></label>"; }
   function build() {
     dlg = el("dialog", null, "fb fd"); dlg.setAttribute("aria-labelledby", "fd-t");
@@ -17,6 +17,7 @@
       '<div data-k="event" class="two" hidden>' + field("starts", "Date", 'type="date"', 1) + field("ends", "Last day", 'type="date"', 1) + "</div>" +
       '<div data-k="event" hidden>' + field("time", "Time", 'maxlength="40" autocomplete="off"', 1) + "</div>" +
       field("place", "Where", 'maxlength="80" autocomplete="off"', 1) +
+      '<label class="fy-us" hidden><span>State</span><select name="usstate"></select></label>' +
       '<label><span>Details <span class="opt">(optional)</span></span><textarea name="body" maxlength="1200"></textarea></label>' +
       '<div class="fy-ph"><img alt="Your photo" hidden><button class="cta ghost" type="button" data-photo>Add a photo</button><button class="cta ghost" type="button" data-nophoto hidden>Remove</button><input type="file" accept="image/*" hidden></div></div>' +
       '<div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div></div>' +
@@ -41,11 +42,12 @@
       ev.preventDefault(); msg.textContent = "";
       var v = { op: "flyer", kind: kind(), website: f.elements.website.value }, sale = v.kind === "sale";
       ["title", "body", "place"].concat(sale ? ["price"] : ["starts", "ends", "time"]).forEach(function (k) { v[k] = f.elements[k].value; });
+      if (us) { v.us = true; v.state = f.elements.usstate.value; B.keepState(v.state); }
       if (photo) v.photo = photo.b64;
       if (!v.title.trim()) { msg.textContent = "Give the flyer a headline."; f.elements.title.focus(); return; }
       go.disabled = true; go.textContent = "Putting it up…";
       B.call("/api/board", "POST", v).then(function (j) {
-        flyTrack("flyer_submit", { kind: v.kind, result: j.status === "held" ? "waiting" : "posted", filled: ["price", "starts", "ends", "time", "place", "body", "photo"].filter(function (k) { return v[k] && v[k].trim(); }).join(",") || "none" });
+        flyTrack("flyer_submit", { kind: v.kind, result: j.status === "held" ? "waiting" : "posted", filled: ["price", "starts", "ends", "time", "place", "state", "body", "photo"].filter(function (k) { return v[k] && v[k].trim(); }).join(",") || "none" });
         if (j.status !== "held") { location.href = j.url; return; }
         msg.className = "fb-msg good"; msg.textContent = "Got it. Your flyer goes up once someone has looked at it.";
         go.hidden = $(".fb-foot .hint", dlg).hidden = true; $("[data-close]", dlg).textContent = "Close"; $("[data-close]", dlg).onclick = function () { location.reload(); };
@@ -54,8 +56,9 @@
   }
   document.addEventListener("click", function (ev) {
     if (!ev.target.closest || !ev.target.closest("[data-flyer-open]")) return;
-    flyTrack("form_open", { form: "flyer" });
-    A.ask("Sign in with Google to put up a flyer. That way people's messages reach you on any device.", true).then(function (ok) { if (!ok) return; if (!dlg) build(); if (!dlg.open) dlg.showModal(); });
+    us = ev.target.closest("[data-us]");
+    flyTrack("form_open", { form: "flyer", origin: us ? "us_fly_board" : "fly_board" });
+    A.ask("Sign in with Google to put up a flyer. That way people's messages reach you on any device.", true).then(function (ok) { if (!ok) return; if (!dlg) build(); $(".fy-us", dlg).hidden = !us; if (us) B.usStates($("select", dlg)); if (!dlg.open) dlg.showModal(); });
   });
 
   /* ---------- writing to whoever posted one ---------- */
