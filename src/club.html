@@ -579,14 +579,14 @@ header.club .kicker{position:relative;z-index:1}header.club.home .kicker{margin-
 header.club.tools .club-in{width:100%;box-sizing:border-box;flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 24px;padding-block:18px 14px;text-align:left}
 header.club.tools h1.wordmark{font-size:1rem}
 header.club.tools .club-acts .btn{min-height:40px;border-color:#B9C7BF;background:var(--paper);max-width:50vw;overflow:hidden;text-overflow:ellipsis}
-header.club.tools #site-nav{display:flex;flex-wrap:wrap;gap:4px 16px;order:3;width:100%}#site-nav a{font:500 .85rem/1.4 var(--sans);color:var(--muted);text-decoration:none}#site-nav a:hover,#site-nav a[aria-current]{color:var(--ink)}#site-nav a[aria-current]{text-decoration:underline;text-decoration-color:var(--green);text-decoration-thickness:2px;text-underline-offset:6px}
-@media(min-width:760px){header.club.tools #site-nav{gap:4px 8px;justify-content:space-between}header.club.tools #site-nav a{font-size:.82rem;letter-spacing:-.005em}}
-@media(max-width:640px){header.club.tools{grid-template-columns:minmax(0,1fr)}header.club.tools #site-nav{flex-wrap:nowrap;gap:0 20px;overflow-x:auto;scrollbar-width:none;width:calc(100% + 36px);margin:0 -18px;padding:0 44px 0 18px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}#site-nav::-webkit-scrollbar{display:none}#site-nav a{padding:12px 0;white-space:nowrap;flex:none;font-size:.95rem}}
-/* The open tools share the column of the site's other pages (main and header.site in lib/pages.js), so nothing shifts between tabs. */
+header.club:is(.tools,.home) #site-nav{display:flex;flex-wrap:wrap;gap:4px 16px;order:3;width:100%}#site-nav a{font:500 .85rem/1.4 var(--sans);color:var(--muted);text-decoration:none}#site-nav a:hover,#site-nav a[aria-current]{color:var(--ink)}#site-nav a[aria-current]{text-decoration:underline;text-decoration-color:var(--green);text-decoration-thickness:2px;text-underline-offset:6px}
+@media(min-width:900px){header.club:is(.tools,.home) #site-nav{gap:4px 14px;justify-content:space-between}#site-nav a{font-size:.88rem}}
+@media(max-width:899px){header.club:is(.tools,.home){grid-template-columns:minmax(0,1fr)}header.club:is(.tools,.home) #site-nav{flex-wrap:nowrap;gap:0 20px;overflow-x:auto;scrollbar-width:none;width:calc(100% + 36px);margin:0 -18px;padding:0 44px 0 18px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}#site-nav::-webkit-scrollbar{display:none}#site-nav a{padding:12px 0;white-space:nowrap;flex:none;font-size:.95rem}}
+/* The open tools share the header and column of the site's other pages (header.site and main in lib/pages.js), so nothing shifts between tabs. */
 body.in-tools .pubnav{text-align:left}body.in-tools .pubnav a{color:var(--muted);text-decoration:underline;border-bottom:0}
-body.in-tools .wrap,body.in-tools .pubnav{max-width:760px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+body.in-tools .wrap:not(.club-in),body.in-tools .pubnav{max-width:760px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
 /* Home on a wider screen: the logo stays centered and the account button sits in the top right corner, as on the other pages. */
-@media(min-width:641px){header.club.home .club-in{position:relative;width:100%;box-sizing:border-box}header.club.home .club-acts{position:absolute;top:18px;right:max(18px,env(safe-area-inset-right,0px))}header.club.home .club-acts .btn{min-height:40px;border-color:#B9C7BF;background:var(--paper)}}
+header.club.home .club-in{width:100%;box-sizing:border-box}@media(min-width:641px){header.club.home .club-acts{position:absolute;top:18px;right:max(18px,env(safe-area-inset-right,0px))}header.club.home .club-acts .btn{min-height:40px;border-color:#B9C7BF;background:var(--paper)}}
 /* Home: what people are asking and catching, right under the map. The lists hold their height while they load. */
 .talk{display:grid;grid-template-columns:3fr 2fr;gap:18px 32px;padding:8px 0 14px}.talk>div{display:flex;flex-direction:column;gap:10px;min-width:0}.talk .btn{align-self:flex-start;text-decoration:none;display:inline-flex;align-items:center;margin-top:auto}
 .talk-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.talk-h a{font-size:.9rem;color:var(--green)}.home .talk .home-h{font-size:1.35rem}
@@ -639,14 +639,13 @@ header.club.home .ridge{height:clamp(96px,11vw,150px);object-fit:cover;object-po
 .home .top{position:relative;min-height:142px;padding-right:18px}.home .top-t{font-weight:700;font-size:1.22rem;letter-spacing:-.03em}.home .top-d{max-width:22ch;padding-bottom:26px}
 .top-i{position:absolute;right:14px;bottom:14px;width:26px;height:26px;fill:currentColor;opacity:.9}
 @media(max-width:640px){header.club.home .club-in{padding-bottom:12px}header.club.home .ridge{margin-top:0}}
-/* When someone comes on, an angler fades in at the start of the links above the logo, casts over them, and the line leaves the number of people online behind it (public/cast.js, public/live.js). It takes no room, so the links don't move. */
+/* When someone comes on, an angler fades in on top of the logo, casts along it, and the line leaves the number of people online behind it (public/cast.js, public/live.js). It takes no room, so nothing moves. */
 .kick{display:contents}.live{display:none}
-header.club.home .kick{display:block;position:relative;width:fit-content;margin:0 auto 10px}header.club.home .kick .kicker{margin:0}
-header.club.home .live{display:block;position:absolute;z-index:2;right:100%;bottom:4px;margin-right:7px;line-height:0;color:var(--muted);pointer-events:none;opacity:0;visibility:hidden;transition:opacity .7s,visibility 0s .7s}
+header.club.home .kick{display:block;position:relative;height:24px}header.club.home .kicker{display:none}
+header.club.home .live{display:block;position:absolute;z-index:2;left:2px;bottom:-2px;line-height:0;color:var(--muted);pointer-events:none;opacity:0;visibility:hidden;transition:opacity .7s,visibility 0s .7s}
 header.club.home .live.on{opacity:1;visibility:visible;transition:opacity .35s}
 .cast{display:block;overflow:visible;fill:#0F3D2E}.cast-s{fill:none;stroke:#0F3D2E;stroke-linecap:round;stroke-linejoin:round}
 #live-n{position:absolute;left:20px;bottom:19px;font:500 .72rem/1 var(--sans);letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap}
-@media(max-width:640px){header.club.home .kicker{font-size:min(.66rem,2.62vw)}header.club.home .live{margin-right:5px;bottom:3px}}
 /* Home: the mountain rises. The page ends in the ridge's five bands (scripts/mountain-rise.mjs), which come up as it is scrolled into view and run into a dark green footer. Moved by the scroll position alone; browsers without scroll timelines, and people who ask for less motion, see it already risen. The height is the National Park Service's. */
 @property --ft{syntax:"<integer>";inherits:true;initial-value:6593}
 @property --k{syntax:"<integer>";inherits:true;initial-value:6}
@@ -679,7 +678,7 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
     <div class="brand">
       <span class="patch lg" id="hd-patch" hidden></span>
       <div class="brand-t">
-        <div class="kick"><span class="live" id="live" role="img" aria-label="People online"><svg class="cast" viewBox="9 24.5 14 36" width="5" height="12.9" aria-hidden="true"><g id="cast-body"><path d="M12.6 33.6Q15 32.4 17.4 33.8Q19 36 18.4 40L17.8 45.5L20.6 60.5H17.6L15.2 49.5L12.9 60.5H9.8L12 46Q10.8 38 12.6 33.6Z"/><circle cx="16" cy="29.8" r="2.7"/><path d="M12.9 28.9Q13.2 25.6 16 25.6Q18.6 25.6 19 28.3L22 29.1Q17.5 29.9 11.4 29.5Z"/><path class="cast-s" d="M15 37L18.6 43L22.4 41.4" stroke-width="2"/></g><path class="cast-s" id="cast-arm" stroke-width="2.6"/><path class="cast-s" id="cast-rod" stroke-width="2.3"/><path class="cast-s" id="cast-line" stroke-width="2"/></svg><span id="live-n"></span></span><p class="kicker" id="hd-kicker"><a href="/forum">Forum</a> · <a href="/fly-board">fly board</a> · <a href="/stocking">trout stocking</a> · <a href="/picker">fly picker</a> · <a href="/news">news</a></p></div>
+        <div class="kick"><span class="live" id="live" role="img" aria-label="People online"><svg class="cast" viewBox="9 24.5 14 36" width="5" height="12.9" aria-hidden="true"><g id="cast-body"><path d="M12.6 33.6Q15 32.4 17.4 33.8Q19 36 18.4 40L17.8 45.5L20.6 60.5H17.6L15.2 49.5L12.9 60.5H9.8L12 46Q10.8 38 12.6 33.6Z"/><circle cx="16" cy="29.8" r="2.7"/><path d="M12.9 28.9Q13.2 25.6 16 25.6Q18.6 25.6 19 28.3L22 29.1Q17.5 29.9 11.4 29.5Z"/><path class="cast-s" d="M15 37L18.6 43L22.4 41.4" stroke-width="2"/></g><path class="cast-s" id="cast-arm" stroke-width="2.6"/><path class="cast-s" id="cast-rod" stroke-width="2.3"/><path class="cast-s" id="cast-line" stroke-width="2"/></svg><span id="live-n"></span></span><p class="kicker" id="hd-kicker"></p></div>
         <h1 id="hd-title" class="wordmark"><a href="/"><span>Tennessee Valley</span> <b>Angler</b></a></h1>
       </div>
     </div>
@@ -1466,7 +1465,6 @@ function currentView() {
   if (!S.loaded.members) return "boot";
   return "club";
 }
-let HOME_LINKS = $("#hd-kicker").innerHTML;   // the section links above the logo, as written in the page
 // On a phone the menu is one row that slides; it opens with this page's name in view (public/signin.js does the same).
 function menuHere(n) { const a = n.querySelector('[aria-current="page"]'); if (a && n.scrollWidth > n.clientWidth) n.scrollLeft = a.offsetLeft - n.offsetLeft - 18; }
 function renderHeader(v) {
@@ -1474,7 +1472,7 @@ function renderHeader(v) {
   const patch = $("#hd-patch");
   patch.hidden = !inClub;
   if (inClub) { patch.className = "patch lg " + c.kinds; patch.innerHTML = `<span>${esc(crestOf(c.name))}</span>${c.at ? `<span class="yr">${new Date(c.at).getFullYear()}</span>` : ""}`; }
-  setHTML($("#hd-kicker"), inClub ? esc([KINDS_LABEL[c.kinds], c.city && c.state ? c.city + ", " + c.state : c.city].filter(Boolean).join(" · ")) : v === "tools" ? "" : HOME_LINKS);
+  setHTML($("#hd-kicker"), inClub ? esc([KINDS_LABEL[c.kinds], c.city && c.state ? c.city + ", " + c.state : c.city].filter(Boolean).join(" · ")) : "");
   $("#hd-kicker").hidden = !$("#hd-kicker").textContent;
   $("#hd-title").classList.toggle("wordmark", !inClub);
   if (inClub) $("#hd-title").textContent = c.name; else setHTML($("#hd-title"), '<a href="/"><span>Tennessee Valley</span> <b>Angler</b></a>');
@@ -1483,8 +1481,8 @@ function renderHeader(v) {
   document.querySelector("header.club").classList.toggle("tools", v === "tools");
   document.body.classList.toggle("in-tools", v === "tools");
   document.querySelector("header.club").classList.toggle("home", !inClub && v !== "tools");
-  $("#site-nav").hidden = v !== "tools";
-  document.querySelectorAll("#site-nav a").forEach((a) => (a.getAttribute("href") === "/" + TOOL_PATH[S.tab] ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+  $("#site-nav").hidden = !!inClub;
+  document.querySelectorAll("#site-nav a").forEach((a) => (v === "tools" && a.getAttribute("href") === "/" + TOOL_PATH[S.tab] ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
   menuHere($("#site-nav"));
   const known = !!(S.auth && S.auth.user && S.auth.user.google);
   $("#who-btn").hidden = !(v === "tools" && known); $("#who-btn").textContent = known ? myName() : "";
@@ -4245,15 +4243,12 @@ async function boot() {
     S.gcid = a.googleClientId || ""; S.connected = true;
     if (a.asks) {   // unread messages about their Fly Board flyers
       $('#site-nav a[href="/fly-board"]').textContent = `Fly Board (${+a.asks} new)`;
-      HOME_LINKS = HOME_LINKS.replace(">fly board<", `>fly board (${+a.asks} new)<`);
     }
     if (a.claims) {   // the site admin's: someone asked for a shop or guide listing
       const n = $('#site-nav a[href="/shops"]'); n.textContent = `Shops & guides (${+a.claims} to approve)`; n.href = "/my-shop";
-      HOME_LINKS = `<a href="/my-shop">${+a.claims} shop or guide claim${+a.claims === 1 ? "" : "s"} to approve</a>`;   // in place of the links, which fill the line on a phone
     }
     if ("claims" in a) {   // sent only to the site admin: the way to the visitors and signups page
       $("#site-nav").insertAdjacentHTML("beforeend", ` <a href="/admin">Admin${a.ideas ? ` (${+a.ideas} new)` : ""}</a>`);
-      HOME_LINKS = HOME_LINKS.replace('<a href="/news">news</a>', `<a href="/admin">admin${a.ideas ? ` (${+a.ideas})` : ""}</a>`);   // in its place, since the line is full on a phone and News has a card
     }
     if (S.auth && !a.user) { S.auth = null; saveAuth(); }
     else if (S.auth && a.user) { S.auth.user = a.user; saveAuth(); }
