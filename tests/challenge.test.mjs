@@ -30,7 +30,7 @@ const ann = await guest("Ann Lee"), bo = await guest("Bo"), cy = await guest("Cy
 assert.equal((await pin(ann, { state: "TN", date: "2026-12-29", name: "Ann Lee" })).challenge, ""); assert.deepEqual((await ME(ann)).have, {}); ok("last year's fish don't count");
 
 go("2027-01-05");
-r = await PAGE("challenge"); assert.ok(r.body.includes('data-pin-open="NC"') && r.body.includes("Nobody yet") && !r.body.includes("Everyone so far"));
+r = await PAGE("challenge"); assert.ok(r.body.includes('data-pin-open="NC"') && r.body.includes("Nobody has finished yet") && !r.body.includes("Everyone so far"));
 for (const x of [{ fish: "Smallmouth bass", state: "TN" }, { fish: "Speckled trout", state: "GA" }, { fish: "Brown trout" }, { fish: "", state: "TN" }]) assert.equal((await pin(bo, { date: "2027-01-02", ...x })).challenge, "", JSON.stringify(x));
 assert.equal((await pin(bo, { state: "TN" })).challenge, ""); assert.deepEqual((await ME(bo)).have, {}); ok("a bass, a seatrout, or a photo with no state, day or fish doesn't count");
 assert.equal((await pin(ann, { river: "caney fork river", date: "2027-01-03", name: "Ann Lee" })).challenge, "TN"); assert.equal(psql("select state from board_pins where river = 'caney fork river'"), "TN"); ok("a known river fills in its own state");
