@@ -9,8 +9,8 @@
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   function track(n, p) { if (window.flyTrack) window.flyTrack(n, p || {}); }
 
-  /* ---------- the figure: the home page header's angler (public/cast.js), the same size, with the same cast and line ---------- */
-  var ROD = 43, LINE = 190, STOP = Math.PI / 3, SWING = .68, SWINGS = [{ t: .15, side: -1 }, { t: .99, side: 1 }], ROLLS = [{ t: 0, d: 1, side: 1, from: 1 }, { t: .49, d: 1, side: -1, from: 0 }, { t: 1.33, d: 1.35, side: 1, from: 0 }], TOTAL = 2.68;
+  /* ---------- the figure: the home page header's angler (public/cast.js), the same size, but with its own timing: the line comes off the water quickly and goes out slowly (Edward, 2026-12-30) ---------- */
+  var ROD = 43, LINE = 190, STOP = Math.PI / 3, SWINGS = [{ t: .04, d: .46, side: -1 }, { t: .86, d: .95, side: 1 }], ROLLS = [{ t: 0, d: 1, side: 1, from: 1 }, { t: .28, d: .66, side: -1, from: 0 }, { t: 1.4, d: 1.75, side: 1, from: 0 }], TOTAL = 3.15;
   var SMALL = .358;   // its size on the map: exactly the header's person, 12 pixels tall, with 68 pixels of line
   var cl = function (p) { return p < 0 ? 0 : p > 1 ? 1 : p; }, ez = function (p) { return p * p * p * (p * (6 * p - 15) + 10); }, f2 = function (n) { return n.toFixed(2); };
   // Steady through the middle, soft at both ends.
@@ -18,8 +18,8 @@
   function pose(t) {
     var side = 1, bend = 0;
     SWINGS.forEach(function (s) {
-      var u = t - s.t, p = Math.pow(cl(u / SWING), 1.15); if (u <= 0) return;
-      side = s.side * (2 * ez(p) - 1); bend = s.side * 16 * p * p * (1 - p) * (1 - p); u -= SWING * .9;
+      var u = t - s.t, p = Math.pow(cl(u / s.d), 1.15); if (u <= 0) return;
+      side = s.side * (2 * ez(p) - 1); bend = s.side * 16 * p * p * (1 - p) * (1 - p); u -= s.d * .9;
       if (u > 0) bend -= s.side * .13 * (1 - Math.exp(-14 * u)) * Math.exp(-5.5 * u) * Math.cos(15 * u);
     });
     var a = side * STOP, lag = a - bend * .42, lean = side * .04, hx = 22 + side * 2.5 + lean * 27, hy = 32.5 - (1 - side * side) * 1.5 + side * .8;
