@@ -1591,7 +1591,7 @@ function fillTalk() {
     const list = $("#v-home #talk-list"), pins = $("#v-home #talk-pins");
     if (!list || !pins) return;
     list.innerHTML = r.threads.map((t) => `<a class="talk-t" href="${esc(t.url)}"><b>${esc(t.title)}</b><span class="talk-q">${esc(t.text)}</span><span class="talk-m">${t.comments} ${t.comments === 1 ? "comment" : "comments"}, ${esc(ago(t.lastAt))}<em>Reply</em></span></a>`).join("") || `<p class="muted">No threads yet. Start the first one.</p>`;
-    pins.innerHTML = r.pins.map((p) => `<a class="talk-p${p.sale ? " sale" : ""}" href="${esc(p.url)}">${p.photo ? `<img src="${esc(p.photo)}" alt="${esc(p.alt)}" loading="lazy">` : ""}<span>${p.sale ? "<em>For sale</em> " : ""}${esc(p.name || "Angler")}</span><span>${esc(p.text)}</span></a>`).join("") || `<p class="muted">No photos yet. Pin the first one.</p>`;
+    pins.innerHTML = r.pins.map((p) => `<a class="talk-p${p.sale ? " sale" : ""}" href="${esc(p.url)}">${p.photo ? `<img src="${esc(p.photo)}" alt="${esc(p.alt)}" loading="lazy">` : ""}<span>${p.sale ? "<em>For sale</em> " : ""}${esc(p.name)}</span>${p.text ? `<span>${esc(p.text)}</span>` : ""}</a>`).join("") || `<p class="muted">No photos yet. Pin the first one.</p>`;
   });
 }
 function renderGate() {
