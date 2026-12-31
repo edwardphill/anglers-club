@@ -64,10 +64,11 @@
     if (a.dataset.fest) return send(["festival_click", { headline: a.dataset.fest, kind: a.dataset.kind, origin: a.hostname.replace(/^www\./, "") }]);
     if (site === "river_watch" && a.origin === location.origin && siteOf(a.pathname) === "flyfisher") return send(["to_flyfisher", { link: a.pathname }]);
     if (site === "river_watch") return;
-    if (/^\/(shops|guides)(\/|$)/.test(location.pathname)) {
+    // A shop or guide on its own pages, or named on an area or town page (data-listing and data-kind on the link).
+    if (a.dataset.listing || /^\/(shops|guides)(\/|$)/.test(location.pathname)) {
       var how = a.protocol === "tel:" ? "phone" : /(^|\.)google\.com$/.test(a.hostname) ? "directions" : /(^|\.)instagram\.com$/.test(a.hostname) ? "instagram" : a.origin !== location.origin ? "website" : "";
       var at = a.closest("[data-listing],[data-place]");
-      if (how) return send(["contact_click", { method: how, listing: at ? at.dataset.listing || at.dataset.place : location.pathname.split("/")[2], kind: location.pathname.split("/")[1] }]);
+      if (how) return send(["contact_click", { method: how, listing: at ? at.dataset.listing || at.dataset.place : location.pathname.split("/")[2], kind: a.dataset.kind || location.pathname.split("/")[1] }]);
     }
     if (/^https?:$/.test(a.protocol) && a.origin !== location.origin) {
       if (location.pathname === "/news") send(["news_click", { headline: a.textContent.trim(), origin: a.hostname.replace(/^www\./, "") }]);
