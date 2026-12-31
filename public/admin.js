@@ -13,20 +13,35 @@
   function sum(days, f) { return days.reduce(function (t, d) { return t + (f(d) || 0); }, 0); }
 
   function tile(label, n) { return add(el("div"), el("span", label), el("b", n == null ? "–" : num(n))); }
-  // Columns, one for each day. parts: [color, number of a day, what it's called], stacked from the bottom; say(day) is the line above them.
+  // Lines with the space under them shaded, one point for each day. parts: [color, number of a day, what it's called], stacked
+  // from the bottom; say(day) is the line of text above. Days with no number (not counted yet) leave a gap.
   function chart(title, days, parts, say) {
-    var W = 720, H = 150, step = W / days.length, all = function (d) { return parts.reduce(function (t, p) { return t + (p[1](d) || 0); }, 0); }, max = Math.max.apply(null, days.map(all).concat(1)), top = Math.max.apply(null, days.map(all));
-    var end = days.filter(function (d) { return parts[0][1](d) != null; }).pop();   // the newest day with a number
+    var W = 720, H = 150, step = W / Math.max(1, days.length - 1), has = function (d) { return parts[0][1](d) != null; };
+    var upTo = function (d, k) { return parts.slice(0, k).reduce(function (t, p) { return t + (p[1](d) || 0); }, 0); }, top = Math.max.apply(null, days.map(function (d) { return upTo(d, parts.length); })), max = Math.max(1, top);
+    var end = days.filter(has).pop();   // the newest day with a number
     var fig = el("div", null, "ad-c"), tip = el("p", "", "ad-tip"), s = svg("svg", { viewBox: "0 0 " + W + " " + H, preserveAspectRatio: "none", role: "img", "aria-label": title + ", " + days.length + " days. Busiest day: " + num(top) + "." + (end ? " Latest: " + say(end) + "." : "") });
-    function show(d) { tip.textContent = day(d.day, true) + ": " + (parts[0][1](d) == null ? "not counted yet" : say(d)); }
-    days.forEach(function (d, i) {
-      var g = svg("g", {}), y = H;
-      g.appendChild(svg("rect", { "class": "hit", x: i * step, y: 0, width: step, height: H }));
-      parts.forEach(function (p) { var n = p[1](d) || 0, h = n ? Math.max(3, n / max * (H - 6)) : 0; if (h) { g.appendChild(svg("rect", { x: i * step + 3, y: y - h, width: step - 6, height: h, fill: p[0] })); y -= h + 2; } });
-      g.addEventListener("pointerenter", function () { show(d); }); g.addEventListener("click", function () { show(d); });
-      s.appendChild(g);
+    function at(i, k) { return (i * step).toFixed(1) + " " + (H - upTo(days[i], k) / max * (H - 8)).toFixed(1); }
+    function line(d, color, width) { return svg("path", { d: d, fill: "none", stroke: color, "stroke-width": width, "stroke-linecap": "round", "stroke-linejoin": "round", "vector-effect": "non-scaling-stroke" }); }
+    var runs = [], run = null;
+    days.forEach(function (d, i) { if (!has(d)) run = null; else if (run) run.push(i); else runs.push(run = [i]); });
+    parts.forEach(function (p, k) {
+      runs.forEach(function (r) {
+        var over = r.map(function (i) { return at(i, k + 1); }), under = r.slice().reverse().map(function (i) { return at(i, k); });
+        s.appendChild(svg("path", { d: "M" + over.concat(under).join("L") + "Z", fill: p[0], "fill-opacity": .2 }));
+        s.appendChild(line("M" + over.join("L") + (r.length === 1 ? "h0" : ""), p[0], r.length === 1 ? 8 : 2));   // a day on its own is a dot
+      });
     });
-    s.appendChild(svg("line", { x1: 0, x2: W, y1: H, y2: H, stroke: "#B9C7BF", "vector-effect": "non-scaling-stroke" }));
+    s.appendChild(line("M0 " + H + "H" + W, "#B9C7BF", 1));
+    var mark = svg("g", {}); s.appendChild(mark);
+    function show(d) {
+      tip.textContent = day(d.day, true) + ": " + (has(d) ? say(d) : "not counted yet"); mark.textContent = "";
+      var i = days.indexOf(d), x = (i * step).toFixed(1); mark.appendChild(line("M" + x + " 0V" + H, "#8DA096", 1));
+      if (has(d)) parts.forEach(function (p, k) { mark.appendChild(line("M" + at(i, k + 1) + "h0", "#fff", 12)); mark.appendChild(line("M" + at(i, k + 1) + "h0", p[0], 8)); });
+    }
+    days.forEach(function (d, i) {
+      var hit = svg("rect", { "class": "hit", x: (i - .5) * step, y: 0, width: step, height: H });
+      hit.addEventListener("pointerenter", function () { show(d); }); hit.addEventListener("click", function () { show(d); }); s.appendChild(hit);
+    });
     s.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") show(end || days[days.length - 1]); });
     show(end || days[days.length - 1]);
     if (parts.length > 1) { var key = el("p", null, "ad-key"); parts.forEach(function (p) { var i = el("i"); i.style.background = p[0]; add(key, add(el("span"), i, document.createTextNode(p[2]))); }); add(fig, key); }
