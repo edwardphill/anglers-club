@@ -108,6 +108,7 @@ The hit list is the species someone is going after (`users.hit_list`), picked in
 - `/cast-map/<id>` is the link someone texts to a friend. It names them, so it is `noindex`, never cached and gone when the trip is. Only the person's own trip carries its id in the API.
 - Names stay out of the page's HTML, the sitemap, `llms.txt`, the feed and the MCP server. The map at the top of the home page (`COVERAGE` in `lib/brand.js`) is the way in: it shows figures without names.
 - The last river picked and the last trip (to ask how it went) are kept on the device only. "Near me" sorts the list in the browser and sends nothing.
+- **US Cast Map** (`/us-cast-map`): the same page and trips for all 50 states. A trip on a river of the three home states shows on both maps. Rivers come from the US Geological Survey's names (`lib/us-waters.js`, `data/us-waters.json`, made by `scripts/make_us_map.py`); a tapped state offers its best-known ones first, and the nearest ones once the map is close. A state is lit while someone is going fishing there; the first person in lights it, and the page counts how many of the 50 are lit and suggests a few that aren't. From far off, people in one state stand together.
 - A profile card shows the person's next trip, unless their name is off it.
 
 ## Live chat

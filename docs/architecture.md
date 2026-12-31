@@ -55,7 +55,8 @@ visitor ──► Vercel ──► public/          files: the app, scripts, pic
 | `chat.js`, `chat-page.js`, `live.js` | live chat, its page, who is on now |
 | `profiles.js` | member profiles |
 | `feedback.js` | visitors' suggestions for what to build |
-| `castmap.js`, `castmap-css.js` | the Cast Map: who is going to which river, on which day; its styles |
+| `castmap.js`, `castmap-css.js` | the Cast Map and the US Cast Map: who is going to which river, on which day; their styles |
+| `us-waters.js`, `us-proj.js` | the rivers of all 50 states for the US Cast Map; where a place lands on its drawing |
 | `clubs.js` | club input checks |
 | `challenge.js`, `challenge-badge.js`, `challenge-art.js` | the Three-State Trout Challenge and its badge |
 | `master.js`, `master-api.js` | the Master Angler tracker |

@@ -40,3 +40,9 @@ export function homeMaps(M, font) {
     // Under the figures on the Cast Map's card. The box is BOX in public/castmap.js.
     cast: draw(M, font, [214, 84, 290, 165], .5, [["Knoxville", 0, 20, "middle", 17], ["Asheville", 0, 21, "middle", 17], ["Bristol", -8, 4, "end", 15]], []) };
 }
+// The country, small and with no names, for the US Cast Map's card. The box is US in public/castmap.js.
+export function usMap(M) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -7 1018 660" width="509" height="330"><style>path{fill:none;stroke-linejoin:round}</style><rect y="-7" width="1018" height="660" fill="#E9E4D2"/>
+${Object.values(M.states).map((d) => `<path d="${d}" style="fill:#FCFAF2;stroke:#7C8A7E;stroke-width:1.4"/>`).join("")}<path d="${M.big}" style="stroke:#8FB5C3;stroke-width:1.8"/><path d="${M.lakes}" style="fill:#C5DBE1"/>
+${M.peaks.map(([a]) => `<path d="${a}" style="fill:#F6F2E4;stroke:#93A088;stroke-width:1.2"/>`).join("")}</svg>\n`;
+}
