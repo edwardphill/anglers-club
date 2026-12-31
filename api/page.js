@@ -13,7 +13,7 @@
 //   /photos/<id>.jpg is api/shops.js. The dove fields come from data/dove-fields.json, so those pages need no database.
 import { createRequire } from "node:module";
 import { q, ensureSchema } from "../lib/db.js";
-import { str, siteBase } from "../lib/http.js";
+import { str, siteBase, logError } from "../lib/http.js";
 import { LIVE_DAYS, DAY, ymd, shopOut, reportOut, REPORT_COLS } from "../lib/shops.js";
 import { tripPlannerPage, riverReportToolPage, forShopsPage, clubsPage } from "../lib/landing.js";
 import { riverPage, shopPage, riversIndex, ownShops, guidePage, ownGuides, sitemap, robots, llms, riverKey } from "../lib/pages.js";
@@ -115,7 +115,7 @@ async function build(req) {
     const file = str(req.query.file, 40), type = { "trout-stocking.json": "application/json", "river-hatches.json": "application/json", "fishing-events.json": "application/json", "hunting-seasons.json": "application/json", "trout-stocking.csv": "text/csv" }[file];
     if (!type) return notFound("That file");
     // Without Georgia's saved reports the files still hold the rest.
-    const events = file.startsWith("trout") ? await readEvents().then((r) => r.events).catch((e) => { console.error(e); return []; }) : [];
+    const events = file.startsWith("trout") ? await readEvents().then((r) => r.events).catch((e) => { logError(req, e); return []; }) : [];
     return { status: 200, type: type + "; charset=utf-8", cache: "public, s-maxage=3600", open: true, body: { "trout-stocking.json": stockingJson, "trout-stocking.csv": stockingCsv, "river-hatches.json": hatchJson, "fishing-events.json": eventsJson, "hunting-seasons.json": huntingJson }[file]({ base, events, now }) };
   }
 
@@ -123,7 +123,7 @@ async function build(req) {
     const s = stockingState(str(req.query.state, 40));
     if (!s) return notFound("That stocking page");
     // Only Georgia's page needs the database, and it is still worth reading without it.
-    const events = s.code === "GA" ? await readEvents().then((r) => r.events).catch((e) => { console.error(e); return []; }) : [];
+    const events = s.code === "GA" ? await readEvents().then((r) => r.events).catch((e) => { logError(req, e); return []; }) : [];
     return html(stockingPage({ base, state: s, events, now }));
   }
 
@@ -132,7 +132,7 @@ async function build(req) {
     const area = areaBySlug(str(req.query.slug, 40));
     if (!area) return notFound("That area");
     // Still worth reading without the database: the dates, flies and rules come from files.
-    const or = (p) => p.catch((e) => { console.error(e); return []; });
+    const or = (p) => p.catch((e) => { logError(req, e); return []; });
     return html(areaPage({ base, area, shops: await or(directory("shop")), guides: await or(directory("guide")), events: area.counties.GA ? await or(readEvents().then((r) => r.events)) : [], now }));
   }
 
@@ -232,7 +232,7 @@ export default async function (req, res) {
     if (req.method !== "GET" && req.method !== "HEAD") out = { status: 405, type: "text/plain; charset=utf-8", cache: "no-store", body: "Method not allowed" };
     else out = await build(req);
   } catch (e) {
-    console.error(e);
+    logError(req, e);
     out = { status: 500, type: "text/plain; charset=utf-8", cache: "no-store", body: "Something went wrong on the server. Try again in a moment." };
   }
   res.statusCode = out.status;

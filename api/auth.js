@@ -8,7 +8,7 @@
 // POST /api/auth { type: "signout" }: ends this device's session.
 import { route, readBody, clientIp, str, HttpError } from "../lib/http.js";
 import { q, ensureSchema } from "../lib/db.js";
-import { currentUser, newId, newToken, sha, limit, userOut, cleanName, linkLegacy, newAsks, isAdmin, ownName, reservedName, firstName, waitingClaims } from "../lib/auth.js";
+import { currentUser, newId, newToken, sha, limit, userOut, cleanName, linkLegacy, newAsks, isAdmin, ownName, reservedName, firstName, waitingClaims, mergeGuest } from "../lib/auth.js";
 import { verifyGoogleIdToken } from "../lib/google.js";
 
 const bearer = (req) => String(req.headers?.authorization || "").replace(/^Bearer\s+/i, "").trim();
@@ -90,20 +90,7 @@ export default route(["GET", "POST"], async (req) => {
     userId = known.id;
     await q("update users set email = $2, picture = $3, seen = $4, name = coalesce(nullif(name, ''), $5) where id = $1", [userId, email, picture, now, gname]);
     // A device with a saved name keeps what it already joined when it signs in to an older account.
-    if (guest) {
-      await q(
-        `update members set user_id = $2 where user_id = $1
-           and not exists (select 1 from members m2 where m2.club_id = members.club_id and m2.user_id = $2)`,
-        [guest.id, userId],
-      );
-      for (const [table, col] of [["catches", "user_id"], ["master_catches", "user_id"], ["board_pins", "author_id"], ["forum_threads", "author_id"], ["forum_posts", "author_id"], ["forum_photos", "author_id"], ["shop_threads", "from_user"], ["shop_messages", "sender"], ["chat_msgs", "from_id"], ["chat_msgs", "to_id"]]) {
-        await q(`update ${table} set ${col} = $2 where ${col} = $1`, [guest.id, userId]);
-      }
-      // Blocks and a chat ban follow the person.
-      await q("insert into chat_blocks (user_id, blocked_id) select $2, blocked_id from chat_blocks where user_id = $1 and blocked_id <> $2 on conflict do nothing", [guest.id, userId]);
-      await q("insert into chat_blocks (user_id, blocked_id) select user_id, $2 from chat_blocks where blocked_id = $1 and user_id <> $2 on conflict do nothing", [guest.id, userId]);
-      await q("insert into chat_bans (user_id, at, conn) select $2, at, conn from chat_bans where user_id = $1 on conflict do nothing", [guest.id, userId]);
-    }
+    if (guest) await mergeGuest(guest.id, userId);
   } else if (guest) {
     // First Google sign-in from a named device: the same person, now with an account behind the name.
     userId = guest.id;
@@ -114,14 +101,6 @@ export default route(["GET", "POST"], async (req) => {
       [newId("u"), sub, email, gname, picture, now],
     );
     userId = u.id; created = true;
-  }
-  if (guest && guest.id !== userId) {
-    // Someone who took themselves off a leaderboard (Master Angler, Trout Map) stays off it after signing in to an older account.
-    // The hit list picked on this device comes along when the account has none.
-    await q("update users set hit_list = g.hit_list from users g where users.id = $1 and g.id = $2 and users.hit_list = ''", [userId, guest.id]);
-    for (const col of ["master_hidden", "trout_hidden"]) await q(`update users set ${col} = true where id = $1 and exists (select 1 from users g where g.id = $2 and g.${col})`, [userId, guest.id]);
-    await q("delete from sessions where user_id = $1", [guest.id]);
-    await q("update users set merged = true where id = $1", [guest.id]);
   }
   const token = await startSession(userId, now);
   const linked = await linkLegacy(userId, b.link);
