@@ -61,10 +61,12 @@
       if (t < TOTAL) requestAnimationFrame(step); else busy = false;
     });
   }
+  // Someone is always casting: the first starts as soon as the map is up, and each cast runs into the next (Edward, 2026-12-30:
+  // no wait with the line lying out front). It rests while the map is off the screen or being moved.
   function takeTurns(root, idle) {
     var n = 0, seen = true;
     if (window.IntersectionObserver) new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; }).observe(root);
-    return setInterval(function () { if (!root.isConnected || !seen || (idle && idle())) return; var all = root.querySelectorAll("[data-c]"); if (all.length) cast(all[n++ % all.length]); }, 4200);
+    return setInterval(function () { if (busy || !root.isConnected || !seen || (idle && idle())) return; var all = root.querySelectorAll("[data-c]"); if (all.length) cast(all[n++ % all.length]); }, 80);
   }
 
   /* ---------- the home page map ---------- */
