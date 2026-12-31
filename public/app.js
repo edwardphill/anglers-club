@@ -699,7 +699,6 @@ function currentView() {
   if (!S.loaded.members) return "boot";
   return "club";
 }
-let HOME_LINKS = $("#hd-kicker").innerHTML;   // the section links above the logo, as written in the page
 // On a phone the menu is one row that slides; it opens with this page's name in view (public/signin.js does the same).
 function menuHere(n) { const a = n.querySelector('[aria-current="page"]'); if (a && n.scrollWidth > n.clientWidth) n.scrollLeft = a.offsetLeft - n.offsetLeft - 18; }
 function renderHeader(v) {
@@ -707,7 +706,7 @@ function renderHeader(v) {
   const patch = $("#hd-patch");
   patch.hidden = !inClub;
   if (inClub) { patch.className = "patch lg " + c.kinds; patch.innerHTML = `<span>${esc(crestOf(c.name))}</span>${c.at ? `<span class="yr">${new Date(c.at).getFullYear()}</span>` : ""}`; }
-  setHTML($("#hd-kicker"), inClub ? esc([KINDS_LABEL[c.kinds], c.city && c.state ? c.city + ", " + c.state : c.city].filter(Boolean).join(" · ")) : v === "tools" ? "" : HOME_LINKS);
+  setHTML($("#hd-kicker"), inClub ? esc([KINDS_LABEL[c.kinds], c.city && c.state ? c.city + ", " + c.state : c.city].filter(Boolean).join(" · ")) : "");
   $("#hd-kicker").hidden = !$("#hd-kicker").textContent;
   $("#hd-title").classList.toggle("wordmark", !inClub);
   if (inClub) $("#hd-title").textContent = c.name; else setHTML($("#hd-title"), '<a href="/"><span>Tennessee Valley</span> <b>Angler</b></a>');
@@ -716,8 +715,8 @@ function renderHeader(v) {
   document.querySelector("header.club").classList.toggle("tools", v === "tools");
   document.body.classList.toggle("in-tools", v === "tools");
   document.querySelector("header.club").classList.toggle("home", !inClub && v !== "tools");
-  $("#site-nav").hidden = v !== "tools";
-  document.querySelectorAll("#site-nav a").forEach((a) => (a.getAttribute("href") === "/" + TOOL_PATH[S.tab] ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+  $("#site-nav").hidden = !!inClub;
+  document.querySelectorAll("#site-nav a").forEach((a) => (v === "tools" && a.getAttribute("href") === "/" + TOOL_PATH[S.tab] ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
   menuHere($("#site-nav"));
   const known = !!(S.auth && S.auth.user && S.auth.user.google);
   $("#who-btn").hidden = !(v === "tools" && known); $("#who-btn").textContent = known ? myName() : "";
@@ -3582,15 +3581,12 @@ async function boot() {
     S.gcid = a.googleClientId || ""; S.connected = true;
     if (a.asks) {   // unread messages about their Fly Board flyers
       $('#site-nav a[href="/fly-board"]').textContent = `Fly Board (${+a.asks} new)`;
-      HOME_LINKS = HOME_LINKS.replace(">fly board<", `>fly board (${+a.asks} new)<`);
     }
     if (a.claims) {   // the site admin's: someone asked for a shop or guide listing
       const n = $('#site-nav a[href="/shops"]'); n.textContent = `Shops & guides (${+a.claims} to approve)`; n.href = "/my-shop";
-      HOME_LINKS = `<a href="/my-shop">${+a.claims} shop or guide claim${+a.claims === 1 ? "" : "s"} to approve</a>`;   // in place of the links, which fill the line on a phone
     }
     if ("claims" in a) {   // sent only to the site admin: the way to the visitors and signups page
       $("#site-nav").insertAdjacentHTML("beforeend", ' <a href="/admin">Admin</a>');
-      HOME_LINKS = HOME_LINKS.replace('<a href="/news">news</a>', '<a href="/admin">admin</a>');   // in its place, since the line is full on a phone and News has a card
     }
     if (S.auth && !a.user) { S.auth = null; saveAuth(); }
     else if (S.auth && a.user) { S.auth.user = a.user; saveAuth(); }
