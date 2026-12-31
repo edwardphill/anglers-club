@@ -192,6 +192,12 @@
       call("/api/board", "POST", { op: "remove", id: id }).then(function () { location.href = t.closest("[data-pin]").getAttribute("data-home") + "?n=" + Date.now(); }).catch(function (e) { window.alert(e.message); });
     }
   });
+  // On a photo's own page: whoever put their name on it, if they have a profile. Asked for here, so it isn't in the page search engines read.
+  var pin = $(".fb-act[data-pin]");
+  if (pin) call("/api/profile?op=pin&id=" + encodeURIComponent(pin.getAttribute("data-pin")), "GET").then(function (j) {
+    if (!j.html) return; pin.insertAdjacentHTML("beforebegin", j.html); var b = pin.previousElementSibling;
+    b.onclick = function () { A.profile().then(function (P) { P.card(JSON.parse(b.getAttribute("data-member")), { origin: "fly_board" }); }).catch(function (e) { window.alert(e.message); }); };
+  }).catch(function () {});
   // What this person can do here: take down their own photos, and for the admin, approve the ones waiting.
   function mine() {
     var box = $("#fb-held"), a = $("[data-pin]"); if (box) { box.textContent = ""; box.className = ""; } if (a) $("[data-remove]", a).hidden = true;

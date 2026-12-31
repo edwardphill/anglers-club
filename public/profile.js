@@ -4,14 +4,16 @@
 //   P.card(member, opts)  opens someone's card, with their Master Angler progress, hit list, trout count, Fly Board photos and forum threads: { id, first, about, photo }; opts: { origin, admin }
 (function () {
   "use strict";
-  var A = window.FlyAuth, OUT = 480;
+  var A = window.FlyAuth || window.flyApp, OUT = 480;
   var css = document.createElement("style");
   css.textContent = "dialog.pf{border:0;border-radius:14px;padding:20px;overflow-x:hidden;width:min(400px,100vw - 24px);max-height:94dvh;box-sizing:border-box;color:#0C1A14;background:#F6F8F6;font:16px/1.5 Inter,system-ui,sans-serif}.pf::backdrop{background:rgba(10,20,15,.55)}.pf [hidden]{display:none!important}.pf h2{margin:0;outline:0;font-size:1.3rem;line-height:1.2}.pf p{margin:8px 0;overflow-wrap:anywhere}.pf .m{color:#55655C;font-size:.92rem}" +
     ".pf form{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px}.pf label{display:grid;gap:6px;font-weight:500;font-size:.92rem}.pf input[type=text],.pf textarea{font:inherit;line-height:1.4;border:1px solid #B9C7BF;border-radius:8px;min-height:46px;padding:10px 11px;background:#fff;color:inherit;width:100%;box-sizing:border-box}.pf textarea{resize:vertical}" +
-    ".pf-p{display:flex;flex-wrap:wrap;align-items:center;gap:14px}.pf-p canvas,.pf-c .f{width:132px;height:132px;flex:none;border-radius:50%;background:#E8F3EE;box-shadow:0 0 0 4px #F6F8F6}.pf-m{display:block;width:calc(100% + 40px);height:112px;margin:-20px -20px 0;object-fit:cover;object-position:0 100%}.pf-m+h2{margin-top:18px}.pf-p canvas.on{cursor:grab;touch-action:none}.pf-p>div{display:grid;gap:8px;justify-items:start;min-width:0;flex:1 1 136px}.pf-p label{width:100%}.pf .pf-p .b{padding:0 10px}.pf input[type=range]{width:100%;accent-color:#0F6B4F;margin:0;height:28px}" +
+    ".pf-p{display:flex;flex-wrap:wrap;align-items:center;gap:14px}.pf-p canvas,.pf-c .f{width:132px;height:132px;flex:none;border-radius:50%;background:#E8F3EE;box-shadow:0 0 0 4px #F6F8F6}.pf-m{display:block;width:calc(100% + 40px);max-width:none;height:112px;margin:-20px -20px 0;object-fit:cover;object-position:0 100%}.pf-m+h2{margin-top:18px}.pf-p canvas.on{cursor:grab;touch-action:none}.pf-p>div{display:grid;gap:8px;justify-items:start;min-width:0;flex:1 1 136px}.pf-p label{width:100%}.pf .pf-p .b{padding:0 10px}.pf input[type=range]{width:100%;accent-color:#0F6B4F;margin:0;height:28px}" +
     ".pf .b{font:inherit;font-weight:500;line-height:1;border-radius:8px;min-height:46px;padding:0 18px;white-space:nowrap;cursor:pointer;border:1px solid #B9C7BF;background:#fff;color:inherit}.pf .b.go{background:#0F3D2E;border-color:#0F3D2E;color:#fff}.pf .b[disabled]{opacity:.6}.pf .t{background:none;border:0;padding:10px 0;font:inherit;color:#0F6B4F;text-decoration:underline;cursor:pointer}.pf-r{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center}.pf .e{color:#9A2D1F;margin:0}.pf .e:empty{display:none}.pf :focus-visible{outline:3px solid #1F5F8B;outline-offset:2px}" +
-    ".pf .do{text-align:left}.tls{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:0 20px;margin:18px 0 0;border-top:1px solid #DCE4DF}.tl{display:block;padding:14px 0;color:inherit;text-decoration:none;font-size:.88rem;line-height:1.4}.tl .n{display:flex;align-items:center;gap:10px;min-height:52px;color:#0C1A14}.tl b{font-size:2.3rem;font-weight:600;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.tl b.w{font-size:1.1rem;letter-spacing:-.01em;line-height:1.2}.tl:hover b{color:#0F6B4F}.tl span{color:#55655C}.tl .pt{display:block;width:52px;flex:none}.tl .pt svg{display:block;width:100%}.tl .bar{display:block;height:3px;border-radius:2px;background:#DCE4DF;margin:4px 0 10px}.tl .bar i{display:block;height:100%;border-radius:2px;background:#0F6B4F}.phs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.phs a{display:block;border-radius:6px;overflow:hidden}.phs img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#E8F3EE}.do h3{font-size:.92rem;font-weight:600;margin:0;padding:14px 0 6px;border-top:1px solid #DCE4DF}.do ul{list-style:none;margin:0;padding:0}.do li{border-top:1px solid #DCE4DF;overflow-wrap:anywhere}.hits li{display:flex;justify-content:space-between;gap:12px;padding:9px 0}.hits .m{white-space:nowrap}.do li a{display:block;padding:10px 0;color:#0F6B4F}" +
-    ".nx{display:flex;align-items:center;gap:10px;margin-top:16px;padding:10px 14px 10px 6px;border:1px solid #DCE4DF;border-radius:10px;background:#fff;color:inherit;text-decoration:none;font-size:.94rem;line-height:1.35}.nx svg{flex:none}.nx b,.nx span span{display:block}.nx b{font-size:1.06rem}.nx .m{font-size:.86rem}" +
+    ".pf .do{text-align:left}.tls{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;margin:18px 0 0;border-top:1px solid #DCE4DF}.tl{display:block;padding:14px 0 16px;color:inherit;text-decoration:none;font-size:.88rem;line-height:1.4}.tl:only-child{grid-column:1/-1}.tl .n{display:flex;align-items:center;gap:10px;min-height:52px;color:#0C1A14}.tl b{font-size:2.3rem;font-weight:600;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.tl strong{display:block;font-size:.94rem;font-weight:600}.tl:hover b,.tl:hover strong{color:#0F6B4F}.tl>span:last-child{color:#55655C}.tl .pt{display:block;width:52px;flex:none}.tl .pt svg{display:block;width:100%}.tl .bar{display:block;height:3px;border-radius:2px;background:#DCE4DF;margin:4px 0 10px}.tl .bar.no{background:none}.tl .bar i{display:block;height:100%;border-radius:2px;background:#0F6B4F}.go{margin-left:auto;flex:none;color:#8DA096;font-size:1.4rem;line-height:1;font-weight:400}" +
+    ".phs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 16px}.phs a{display:block;border-radius:6px;overflow:hidden}.phs img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#E8F3EE}.do h3{font-size:1rem;font-weight:600;margin:0;padding:18px 0 6px;border-top:1px solid #DCE4DF}.do ul{list-style:none;margin:0;padding:0}.rw{display:flex;align-items:center;gap:10px;min-height:48px;box-sizing:border-box;padding:8px 0;color:inherit;text-decoration:none;line-height:1.35}.do li+li:not([hidden]){border-top:1px solid #DCE4DF}.rw>span:first-child{min-width:0;overflow-wrap:anywhere}.rw .m{margin-left:auto;white-space:nowrap;font-size:.86rem}.rw .m+.go{margin-left:0}.rw:hover>span:first-child{color:#0F6B4F;text-decoration:underline}.pf .all{width:100%;margin:6px 0 16px}" +
+    ".pf-x{position:sticky;top:0;z-index:2;float:right;width:44px;height:44px;margin:-10px -10px -34px 0;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(10,20,15,.28);color:#0C1A14;font:400 1.7rem/1 Inter,system-ui,sans-serif;cursor:pointer}@media(max-width:640px){dialog.pf-c{width:100%;max-width:none;height:100dvh;max-height:none;margin:0;border-radius:0;padding-bottom:max(28px,env(safe-area-inset-bottom,0px))}}" +
+    ".nx{display:flex;align-items:center;gap:10px;margin-top:18px;padding:10px 14px 10px 6px;border:1px solid #DCE4DF;border-radius:10px;background:#fff;color:inherit;text-decoration:none;font-size:.94rem;line-height:1.35}.nx svg{flex:none}.nx b,.nx span span{display:block}.nx b{font-size:1.06rem}.nx .m{font-size:.86rem}" +
     ".pf-c{text-align:center}.pf-c .f{object-fit:cover;display:grid;place-items:center;position:relative;margin:-66px auto 14px;font-size:3.2rem;font-weight:700;line-height:1;color:#0F3D2E}.pf-c .pf-r{justify-content:center;margin-top:8px}";
   document.head.appendChild(css);
 
@@ -125,6 +127,7 @@
   }
   // On the forum the page is drawn again, so the change shows; anywhere else, the dialog says where to see it.
   function after(d, status) {
+    A.again();
     var forum = /^\/forum(\/|$)/.test(location.pathname);
     if (forum && status !== "held") { var u = new URL(location.href); u.searchParams.delete("profile"); u.searchParams.set("n", Date.now()); location.replace(u.pathname + u.search + u.hash); return; }
     d.textContent = "";
@@ -136,48 +139,67 @@
   }
 
   // What they've been up to, once it arrives. On your own card, what's missing is somewhere to start.
-  function tile(href, icon, big, small, part) {
-    return el("a", { "class": "tl", href: href }, [el("span", { "class": "n" }, [icon || "", el("b", { "class": typeof big === "number" ? "" : "w", text: String(big) })]),
-      part == null ? "" : el("span", { "class": "bar" }, [el("i", { style: "width:" + Math.min(100, part) + "%" })]), el("span", { text: small })]);
+  function tile(href, icon, big, title, small, part) {
+    return el("a", { "class": "tl", href: href }, [el("span", { "class": "n" }, [icon || "", el("b", { text: String(big) }), el("span", { "class": "go", "aria-hidden": "true", text: "›" })]),
+      el("span", { "class": "bar" + (part == null ? " no" : "") }, [el("i", { style: "width:" + Math.min(100, part || 0) + "%" })]), el("strong", { text: title }), el("span", { text: small })]);
   }
-  function doings(box, j) {
-    var tl = el("div", { "class": "tls" }), t = j.tarp, c = j.trout, s = function (n, one, many) { return n + " " + (n === 1 ? one : many); };
-    if (t) {
-      var pt = t.patch ? el("span", { "class": "pt" }) : ""; if (pt) pt.innerHTML = t.patch;   // our own drawing, from the server
-      tl.appendChild(tile("/tennessee-master-angler", pt, t.species, "of " + t.of + " Master Angler species. " + (t.next ? t.next.left + " more " + (t.next.of === "fish" ? "fish " : "") + "for patch " + t.next.r + "." : "All five patches."), t.species * 100 / t.of));
-    } else if (j.you) tl.appendChild(tile("/tennessee-master-angler", "", "Master Angler", "Log a trophy fish to start on the patches.", 0));
-    if (c) tl.appendChild(tile("/trout", "", c.caught, "of " + c.of + " trout caught on the trout map.", c.caught * 100 / c.of));
-    else if (j.you) tl.appendChild(tile("/trout", "", "Trout map", "Check off the trout you've caught.", 0));
-    if (j.cast) tl.appendChild(tile("/cast-map", "", j.cast.points, "points on the Cast Map, from " + s(j.cast.spots, "spot", "spots") + "."));
-    else if (j.you) tl.appendChild(tile("/cast-map", "", "Cast Map", "Claim a spot to start your score."));
+  // A few to start with, and the rest on a tap.
+  function more(box, list, items, first, words) {
+    items.forEach(function (n, i) { n.hidden = i >= first; list.appendChild(n); }); box.appendChild(list);
+    if (items.length <= first) return;
+    var b = el("button", { type: "button", "class": "b all", text: words }); box.appendChild(b);
+    b.onclick = function () { items.forEach(function (n) { n.hidden = false; }); b.remove(); var f = items[first].querySelector("a"); if (f) f.focus(); };
+  }
+  function doings(box, j, first) {
+    var tl = el("div", { "class": "tls" }), t = j.tarp, c = j.trout, h = j.challenge, s = function (n, one, many) { return n + " " + (n === 1 ? one : many); };
     if (j.trip) {
       var tr = el("a", { "class": "nx", href: "/cast-map" });
       tr.innerHTML = j.trip.art;   // our own drawing, from the server
-      tr.appendChild(el("span", {}, [el("span", { "class": "m", text: "Fishing" }), el("b", { text: j.trip.river })])); box.appendChild(tr);
+      tr.appendChild(el("span", {}, [el("span", { "class": "m", text: "Fishing" }), el("b", { text: j.trip.river })])); tr.appendChild(el("span", { "class": "go", "aria-hidden": "true", text: "›" })); box.appendChild(tr);
     }
+    if (t) {
+      var pt = t.patch ? el("span", { "class": "pt" }) : ""; if (pt) pt.innerHTML = t.patch;   // our own drawing, from the server
+      tl.appendChild(tile("/tennessee-master-angler" + (j.you ? "" : "#lb"), pt, t.species, "Master Angler", "of " + t.of + " species. " + (t.next ? t.next.left + " more " + (t.next.of === "fish" ? "fish " : "") + "for patch " + t.next.r + "." : "All five patches."), t.species * 100 / t.of));
+    } else if (j.you) tl.appendChild(tile("/tennessee-master-angler", "", 0, "Master Angler", "Log a trophy fish to start on the patches.", 0));
+    if (c) tl.appendChild(tile("/trout", "", c.caught, "Trout caught", "of " + c.of + " on the Trout Map.", c.caught * 100 / c.of));
+    else if (j.you) tl.appendChild(tile("/trout", "", 0, "Trout caught", "Check off the trout you've caught.", 0));
+    if (j.cast) tl.appendChild(tile("/cast-map", "", j.cast.points, "Cast Map points", "from " + s(j.cast.spots, "spot", "spots") + "."));
+    else if (j.you) tl.appendChild(tile("/cast-map", "", 0, "Cast Map points", "Pick the river you're fishing to start."));
+    if (h.have.length || (j.you && h.when !== "over")) tl.appendChild(tile(h.path, "", h.have.length, "Three-State Trout", h.have.length === 3 ? "Finished in Tennessee, North Carolina and Georgia." : h.have.length ? "of 3 states: " + h.have.join(" and ") + "." : h.when === "soon" ? "It starts January 1, " + h.year + "." : "Pin a trout from Tennessee, North Carolina and Georgia.", h.have.length * 100 / 3));
     if (tl.firstChild) box.appendChild(tl);
-    if (j.hits.length) {
-      box.appendChild(el("h3", { text: "Targeting " + (j.hits.length === 1 ? "this fish" : "these " + j.hits.length + " fish") }));
-      box.appendChild(el("ul", { "class": "hits" }, j.hits.map(function (x) { return el("li", {}, [el("span", { text: x.name }), el("span", { "class": "m", text: x.min + " in. or longer" })]); })));
-    }
-    if (j.you) box.appendChild(el("p", {}, [el("a", { "class": "t", href: "/tennessee-master-angler#hit-list", text: j.hits.length ? "Change your hit list" : "Pick the fish you're going after" })]));
     if (j.photos.length) {
       box.appendChild(el("h3", { text: s(j.photoCount, "photo", "photos") + " on the Fly Board" }));
-      box.appendChild(el("div", { "class": "phs" }, j.photos.slice(0, j.photos.length < 6 ? 3 : 6).map(function (x) { return el("a", { href: x.path }, [el("img", { src: x.src, alt: x.alt || "A catch on the Fly Board", loading: "lazy" })]); })));
-    } else if (j.you) box.appendChild(el("p", {}, [el("a", { "class": "t", href: "/fly-board", text: "Pin a fish on the Fly Board" })]));
+      more(box, el("div", { "class": "phs" }), j.photos.map(function (x) { return el("a", { href: x.path }, [el("img", { src: x.src, alt: x.alt || "A catch on the Fly Board", loading: "lazy" })]); }), 6, j.photos.length < j.photoCount ? "Show the newest " + j.photos.length : "Show all " + j.photos.length);
+    } else if (j.you) { box.appendChild(el("h3", { text: "Photos" })); box.appendChild(row("/fly-board", "Pin a fish on the Fly Board")); }
+    if (j.flyers.length) {
+      box.appendChild(el("h3", { text: "For sale and events" }));
+      box.appendChild(el("ul", {}, j.flyers.map(function (x) { return el("li", {}, [row(x.path, x.title, x.sale ? "For sale" : "Event")]); })));
+    }
     if (j.threads.length) {
       box.appendChild(el("h3", { text: "In " + s(j.threadCount, "forum thread", "forum threads") }));
-      box.appendChild(el("ul", {}, j.threads.map(function (x) { return el("li", {}, [el("a", { href: x.path, text: x.title })]); })));
+      more(box, el("ul", {}), j.threads.map(function (x) { return el("li", {}, [row(x.path, x.title, x.started ? "Started it" : "Replied")]); }), 3, j.threads.length < j.threadCount ? "Show the newest " + j.threads.length : "Show all " + j.threads.length);
+    } else if (j.you) { box.appendChild(el("h3", { text: "Forum" })); box.appendChild(row("/forum?new=1", "Start a thread")); }
+    if (j.hits.length || j.you) {
+      box.appendChild(el("h3", { text: j.hits.length ? "Going after " + (j.hits.length === 1 ? "this fish" : "these " + j.hits.length + " fish") : "Hit list" }));
+      if (j.hits.length) more(box, el("ul", {}), j.hits.map(function (x) { return el("li", {}, [row("/tennessee-master-angler", x.name, x.min + " in. or longer")]); }), 4, "Show all " + j.hits.length);
+      if (j.you) box.appendChild(row("/tennessee-master-angler#hit-list", j.hits.length ? "Change your hit list" : "Pick the fish you're going after"));
     }
-    if (j.you) box.appendChild(el("p", { "class": "m", text: "Your fish counts and hit list show here while you're on those leaderboards." }));
+    if (!box.firstChild) box.appendChild(el("p", { "class": "m", text: first + " hasn't logged a fish or posted anything yet." }));
+    if (j.you) box.appendChild(el("p", { "class": "m", text: "Other people see your fish counts, points and hit list only while you're on the leaderboards." }));
   }
+  function row(href, words, small) { return el("a", { "class": "rw", href: href }, [el("span", { text: words }), small ? el("span", { "class": "m", text: small }) : "", el("span", { "class": "go", "aria-hidden": "true", text: "›" })]); }
   function card(p, opts) {
     opts = opts || {};
     var d = dialog(p.first, " pf-c"), face = p.photo ? el("img", { "class": "f", src: p.photo, alt: "" }) : el("div", { "class": "f", "aria-hidden": "true", text: Array.from(p.first)[0].toUpperCase() });
     d.insertBefore(face, d.children[1]);
+    var shut = el("button", { type: "button", "class": "pf-x", "aria-label": "Close", text: "×" }); shut.onclick = function () { d.close(); }; d.insertBefore(shut, d.firstChild);
+    d.addEventListener("click", function (e) { if (e.target === d && (e.clientX < d.getBoundingClientRect().left || e.clientX > d.getBoundingClientRect().right)) d.close(); });
     if (p.about) d.appendChild(el("p", { text: p.about }));
+    var yours = el("div", { "class": "pf-r", hidden: "" }), ed = el("button", { type: "button", "class": "b", text: "Edit profile" }), ac = el("button", { type: "button", "class": "b", text: "Account" }); yours.appendChild(ed); yours.appendChild(ac); d.appendChild(yours);
+    ed.onclick = function () { d.close(); edit("card"); }; ac.onclick = function () { d.close(); A.account(); };
+    function isYours() { yours.hidden = false; r.hidden = true; }
     var box = el("div", { "class": "do" }); d.appendChild(box);
-    var x = el("button", { type: "button", "class": "t", text: "Close" }), r = el("button", { type: "button", "class": "t", text: "Report" }), row = el("div", { "class": "pf-r" }, [x, r]);
+    var x = el("button", { type: "button", "class": "t", text: "Close" }), r = el("button", { type: "button", "class": "t", text: "Report" }), end = el("div", { "class": "pf-r" }, [x, r]);
     x.onclick = function () { d.close(); };
     r.onclick = function () {
       A.ask("Sign in to report a profile.").then(function (ok) {
@@ -186,15 +208,15 @@
       }).catch(function (e) { window.alert(e.message); });
     };
     if (opts.admin) {
-      var k = el("button", { type: "button", "class": "t", text: "Take down" }); row.appendChild(k);
+      var k = el("button", { type: "button", "class": "t", text: "Take down" }); end.appendChild(k);
       k.onclick = function () { if (window.confirm("Take this profile down? The photo and words are deleted.")) call({ op: "mod", kind: "profile", id: p.id, action: "delete" }, "/api/forum").then(function () { location.reload(); }).catch(function (e) { window.alert(e.message); }); };
     }
-    d.appendChild(row);
+    d.appendChild(end); if (A.mine() && A.mine().id === p.id) isYours(); box.appendChild(el("p", { "class": "m", role: "status", text: "Loading…" }));
     call(null, "/api/profile?op=card&id=" + encodeURIComponent(p.id)).then(function (j) {
       if (j.since) d.querySelector("h2").insertAdjacentElement("afterend", el("p", { "class": "m", style: "margin:2px 0 0", text: "Here since " + new Date(j.since).toLocaleDateString("en-US", { month: "long", year: "numeric" }) }));
-      doings(box, j);
-      if (j.you) { r.textContent = "Edit"; r.onclick = function () { d.close(); edit("card"); }; }
-    }).catch(function () {});   // the card is still worth reading without it
+      if (j.you) isYours();
+      box.textContent = ""; doings(box, j, p.first);
+    }).catch(function () { box.textContent = ""; box.appendChild(el("p", { "class": "m", text: "The rest didn't load. Close this and try again." })); });
     flyTrack("member_open", { origin: opts.origin || "members" });
     return open(d);
   }
