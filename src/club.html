@@ -860,7 +860,7 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
       </div>
       <div id="v-trout" role="tabpanel" aria-labelledby="t-trout" hidden>
         <div class="tm">
-          <p class="tm-lede">Every native trout, char, taimen and lenok on a chart. Log a fish and its range fills in. Only you see which fish are on your list.</p>
+          <p class="tm-lede">This map has every native trout, char, taimen and lenok. When you log one, the map colors in where it lives. Nobody else can see which fish are on your list.</p>
           <div class="tm-score" id="tm-score"></div>
           <section class="tm-save" aria-labelledby="tm-save-h">
             <button class="tm-save-pic" type="button" data-act="tm-share" data-size="post" aria-label="Save or share your card"><img id="tm-save-img" alt="" hidden></button>
@@ -1504,7 +1504,7 @@ const TOOLS = [
   { group: "fishing", name: "Stocking Calendar", text: "See which waters get trout next and when.", tab: "stocking", tag: "Open to everyone", c: "#1D5C63", ink: "#FFFFFF" },
   { group: "fishing", name: "News", text: "Southeast fly fishing headlines, blogs and channels on one page.", href: "/news", tag: "New", c: "#0F3D2E", ink: "#FFFFFF" },
   { group: "fishing", name: "Festivals", text: "Fly fishing festivals and film nights in TN, NC and North Georgia.", href: "/festivals", tag: "New", c: "#A8321F", ink: "#FFFFFF" },
-  { group: "fishing", name: "Trip Planner", text: "Ask where and when to go. Answers use hatches, stocking, flows and weather, and link to their sources.", tab: "planner", tag: "Open to everyone", c: "#1D5C63", ink: "#FFFFFF" },
+  { group: "fishing", name: "Trip Planner", text: "Ask where and when to go. It checks hatches, stocking, flows and weather, and shows you where it got its answer.", tab: "planner", tag: "Open to everyone", c: "#1D5C63", ink: "#FFFFFF" },
   { group: "fishing", name: "Trout Map", text: "A personal life list of every native trout and char, drawn on a world chart.", tab: "trout", tag: "Open to everyone", c: "#1D5C63", ink: "#FFFFFF" },
   { group: "fishing", name: "Tennessee Master Angler", text: "Log your trophy fish and see how close you are to the state's next patch. Covers 27 species.", href: "/tennessee-master-angler", tag: "Sign in to save", c: "#A8321F", ink: "#FFFFFF" },
   { group: "fishing", name: "Fly Shops and Guides", text: "Independent shops and guides from Nashville to Knoxville, western North Carolina and North Georgia.", href: "/shops", tag: "New", c: "#EBC07A", ink: "#0A2A20" },
@@ -1515,7 +1515,7 @@ const TOOLS = [
   { group: "shops", name: "River Report Tool", text: "Photograph the weekly whiteboard and publish it as a written river report.", href: "/river-report-tool", tag: "Claim your shop to use it", c: "#1D5C63", ink: "#FFFFFF" },
   { group: "community", name: "The Fly Board", text: "A cork board for your best fish. Fresh or salt. Plus local classifieds: boats, gear and events.", href: "/fly-board", tag: "Open to everyone", c: "#A8321F", ink: "#FFFFFF" },
   { group: "community", name: "Forum", text: "Freshwater, saltwater, gear, fly tying, shops and guides. Anyone can read. Add a name to post.", href: "/forum", tag: "Open to everyone", c: "#DB7B32", ink: "#0A2A20" },
-  { group: "community", name: "Club Calendar", text: "Start a shared trip calendar for your city. Friends can RSVP, talk about each trip and leave catch reports.", act: "new-club", tag: "Start a club", c: "#0F3D2E", ink: "#FFFFFF" },
+  { group: "community", name: "Club Calendar", text: "Set up a trip calendar for your friends. They can say if they're coming and add what they caught.", act: "new-club", tag: "Start a club", c: "#0F3D2E", ink: "#FFFFFF" },
 ];
 const TOOL_GROUPS = [
   // One row of four. A lone card in a section of its own leaves the rest of its row empty. What isn't ready goes last.
@@ -2922,8 +2922,8 @@ function tpCard(it) {
   </div>`;
 }
 const tpWelcome = (open) => `<div class="ch-msg ch-bot ch-welcome">${AVATAR}<div class="ch-col"><div class="ch-bubble"><p style="margin:0">${open
-  ? "Hi! Ask me where and when to go. I weigh what's hatching, the stocking schedule, dam generation, the weather and recent shop reports, and I link where each fact came from. Pick your state above, then ask. No club or name needed."
-  : "Hi! Ask me where and when to go. I weigh what's hatching, the stocking schedule, dam generation, the weather and your club's recent reports, and I link where each fact came from."}</p></div></div></div>`;
+  ? "Hi! Ask me where and when to go. I'll check what's hatching, the stocking schedule, dam releases, the weather and recent shop reports, and link to where I found it. Pick your state above first."
+  : "Hi! Ask me where and when to go. I'll check what's hatching, the stocking schedule, dam releases, the weather and your club's recent reports, and link to where I found it."}</p></div></div></div>`;
 // Keep the newest message in view, unless the reader has scrolled up to read.
 function tpScroll(force) {
   const l = $("#tp-out"); if (!l) return;

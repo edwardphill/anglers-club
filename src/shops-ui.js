@@ -312,7 +312,7 @@
     const d = SH.draft, n = d.items.length;
     return `<div class="tool-row"><button class="btn ghost small" type="button" data-sx="cancel-draft">← Cancel</button></div>
       <h2 style="font-size:1.4rem">${d.id ? "Edit the report" : n > 1 ? `Check the ${n} reports` : "Check the report"}</h2>
-      ${d.error ? `<p class="hint">${esc(d.error)}</p>` : `<p class="hint">Tennessee Valley Angler read the photo and wrote ${n > 1 ? "a report for each river on it" : "this report"}. Fix anything that's off, then publish. Nothing goes live until you do.</p>`}
+      ${d.error ? `<p class="hint">${esc(d.error)}</p>` : `<p class="hint">Tennessee Valley Angler read the photo and wrote ${n > 1 ? "a report for each river on it" : "this report"}. Fix anything that's off, then publish it.</p>`}
       ${d.photo ? `<img class="sx-ph" src="${esc(d.photo)}" alt="${esc(d.alt || "Report photo")}">` : ""}
       <form class="f" data-sx-form="report_save" autocomplete="off">
         ${d.photo ? `<label>The photo, in words<span class="sub">A photo can't be read by search engines or AI tools, so this goes with it as its text description.</span><textarea name="photo_alt" rows="2" maxlength="300">${esc(d.alt || "")}</textarea></label>` : ""}
