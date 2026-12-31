@@ -828,7 +828,7 @@ function fillTalk() {
   TALKED.then((r) => {
     const list = $("#v-home #talk-list"), pins = $("#v-home #talk-pins");
     if (!r) TALKED = null;   // asked again the next time the page is drawn
-    const us = $("#v-home #us-pins"); if (us && r) us.innerHTML = (r.us || []).map((src) => `<span><img src="${esc(src)}" alt="" loading="lazy"></span>`).join("") || "<span><i></i></span>";
+    const us = $("#v-home #us-pins"); if (us && r) us.innerHTML = (r.us || []).map((src) => `<span><img src="${esc(src)}" alt="" loading="lazy"></span>`).join("") || "<span><i>Pin the first one</i></span>";
     if (!list || !pins) return;
     // Not "nothing yet": there may well be threads and photos, they just didn't come through.
     if (!r) { list.innerHTML = `<p class="muted">The latest threads didn't load. <a href="/forum">Open the forum</a></p>`; pins.innerHTML = `<p class="muted">The latest photos didn't load. <a href="/fly-board">Open the Fly Board</a></p>`; return; }
