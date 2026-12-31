@@ -43,6 +43,7 @@ npm test -- chat     # only the test files with "chat" in the name
 - **An API**: a file in `lib/` wrapped in `route()`, added to `APIS` in `api/forum.js` with a rewrite in `vercel.json`. A new file in `api/` is a new function, for something with its own time limit or data.
 - **A public feature** also gets a tool in `lib/mcp.js`, or a stated reason it has none in `tests/mcp-coverage.test.mjs`.
 - **A home page card** (`HIGHLIGHTS` in `lib/brand.js`): the cards must fill whole rows, with none stretched to fill a gap, so a new one means new columns in `.top-grid` (`src/club.html`). No two that touch share a color, on a computer or a phone.
+- **Spacing**: everything on a page starts and ends on the same two edges, the header links included. A heading sits closer to its own text than to what came before it. A section never holds one card with an empty row beside it: join it to another section, or make it a list. Check at 1440 px as well as 390.
 - **A new file in `lib/`** gets a comment at its top and a line in `docs/architecture.md`. A test checks both.
 - **An Analytics event**: `flyTrack(name, params)` and a row in `docs/analytics.md`. Never names, emails, typed text or places.
 
