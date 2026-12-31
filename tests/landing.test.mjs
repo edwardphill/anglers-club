@@ -122,14 +122,19 @@ const toolGroup = (name) => (new RegExp(`\\{ group: "(\\w+)", name: "${name}"`).
 assert.equal(toolGroup("Public TN dove fields"), "hunting"); assert.equal(toolGroup("TN grouse map"), "hunting");
 for (const n of ["Fly Picker", "Trip planner", "Trout map", "Fly shops and guides"]) assert.equal(toolGroup(n), "fishing", n);
 assert.equal(toolGroup("River reports"), "soon");
-assert.equal(toolGroup("River report tool"), "shops"); assert.ok(!/logbook/i.test(TOOLS_SRC) && home.includes('["shops", "Shop tools"'));
-assert.ok(home.includes('["soon", "Coming soon"') && home.indexOf("html += sections(\"soon\")") > home.indexOf("Find your club"), "what isn't ready goes last on the home page");
-assert.ok(home.includes('"More for fishing"') && home.includes('"Hunting"') && /\.tool:hover\{background:var\(--tc\)/.test(home), "two sections, and a selected card fills with its own color");
+assert.equal(toolGroup("River report tool"), "shops"); assert.ok(!/logbook/i.test(TOOLS_SRC));
+assert.ok(home.includes('[["fishing", "community", "shops", "soon"], "More tools"'), "one row of four, and what isn't ready goes last in it");
+{
+  const top = await import("../lib/brand.js"), listed = new Set(top.HIGHLIGHTS.map((h) => h.name));
+  const lone = ["Trip planner", "Club calendar", "River report tool", "River reports"];
+  assert.ok(lone.every((n) => toolGroup(n) && !listed.has(n)), "the four cards of that row are the ones the top of the page doesn't show");
+}
+assert.ok(home.includes('"Hunting"') && /\.tool:hover\{background:var\(--tc\)/.test(home), "two sections, and a selected card fills with its own color");
 assert.equal(toolGroup("Forum"), "community"); assert.equal(toolGroup("Club calendar"), "community");
-assert.ok(home.includes('"Clubs"') && !/group: "clubs"/.test(TOOLS_SRC) && home.indexOf('["community", "Clubs"') < home.indexOf('["hunting", "Hunting"'), "clubs come before hunting");
+assert.ok(!/group: "clubs"/.test(TOOLS_SRC) && home.indexOf('"Find your club"') < home.indexOf('sections("hunting")') && home.indexOf('], "More tools"') < home.indexOf('], "Hunting"'), "clubs come before hunting");
 assert.ok(JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8")).redirects.some((r) => r.source === "/fly-picker" && r.destination === "/picker"));
 assert.ok(JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8")).redirects.some((r) => r.source === "/ai-fly-guide" && r.destination === "/trip-planner" && r.permanent), "the old trip planner address redirects for good");
-ok("the home page splits the tools into fishing and hunting (dove and grouse under hunting), puts the river report tool under Shop tools, and fills a selected card with its own color");
+ok("the home page splits the tools into fishing and hunting (dove and grouse under hunting), puts everything else in one row under More tools, and fills a selected card with its own color");
 
 const { HIGHLIGHTS } = await import("../lib/brand.js");
 assert.deepEqual(HIGHLIGHTS.map((x) => x.name), ["Forum", "Fly Board", "Trout stocking", "Fly Picker", "Shops & guides", "Trout map", "Festivals", "News", "Master Angler", "Chat"]);
