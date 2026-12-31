@@ -88,6 +88,10 @@ const from = (country, region, city, o = {}) => visit({ body: { path: "/", again
 await from("US", "TN", "Chattanooga"); await from("US", "TN", "Chattanooga"); await from("US", "TN", "Signal%20Mountain"); await from("US", "TN", ""); await from("CA", "QC", "Montr%C3%A9al"); await from("US", "", "%E0%A4%A"); await from("junk", "TN", "X"); await from("US", "TN", "Chattanooga", { token: boss.token }); await from("US", "TN", "Chattanooga", { body: { path: "/", again: true } });
 r = (await admin(boss.token)).body; assert.deepEqual(r.states.map((p) => [p.name, p.today, p.month]), [["Tennessee", 4, 4], ["Canada", 1, 1], ["Elsewhere in the US", 1, 1]]);
 assert.deepEqual(r.towns.map((p) => [p.name, p.week]), [["Chattanooga, TN", 2], ["Montréal, Canada", 1], ["Signal Mountain, TN", 1]]); assert.equal(r.placesSince, r.today); ok("visitors are counted once by state and town, and an unknown place is left out");
+assert.deepEqual(r.states.map((p) => p.code), ["TN", "", ""]); assert.ok(r.towns.find((p) => p.name === "Chattanooga, TN").at.every(Number.isFinite)); assert.equal(r.towns.find((p) => p.name === "Montréal, Canada").at, null);
+const { spot } = await import("../lib/visitor-map.js"), us = (region, city) => spot({ country: "US", region, city });
+assert.ok(us("AL", "Huntsville") && us("SC", "Greenville") && us("TN", "Mt. Juliet")); for (const [s, c] of [["CA", "San Jose"], ["AL", "constructor"], ["constructor", "name"], ["TN", ""], ["", "Nashville"], ["TN", "No Such Town"]]) assert.equal(us(s, c), null);
+ok("the map gets a state's code and a town's spot, and nothing for a place outside it or unknown");
 
 // What people posted: what is up, by day and by person.
 assert.deepEqual(r.posted.forum, { today: 0, week: 0, month: 0, all: 0 });
