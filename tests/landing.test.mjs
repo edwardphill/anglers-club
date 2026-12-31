@@ -143,6 +143,13 @@ ok("the home page leads with the six most useful tools");
 assert.ok(HIGHLIGHTS.length % 5 === 0 && home.includes("grid-template-columns:repeat(5,1fr)"), "the home page cards fill whole rows on a computer: after adding or removing one, change .top-grid's columns in src/club.html");
 for (const across of [5, 2]) HIGHLIGHTS.forEach((x, i) => { for (const j of [(i + 1) % across ? i + 1 : -1, i + across]) if (HIGHLIGHTS[j]) assert.notEqual(x.c, HIGHLIGHTS[j].c, `${x.name} and ${HIGHLIGHTS[j].name} touch and share a color, ${across} across`); });
 ok("the cards fill whole rows, and no two that touch share a color");
+{
+  const { AWAY, AWAY_TOOLS } = await import("../lib/brand.js");
+  assert.deepEqual(AWAY_TOOLS.map((t) => t.path), ["/picker", "/clubs", "/forum", "/trout"], "four, so the row is full");
+  assert.ok(home.includes(AWAY) && home.includes("topTools() + AWAY"), "in the page from the start and in the app: run npm run build");
+  assert.ok(/anywhere in the US/.test(AWAY_TOOLS[0].text) && !/\bTVA\b/.test(AWAY), "the Fly Picker claims the US and no more");
+  ok("people outside the area get a row of the four tools that work where they are");
+}
 assert.ok(home.includes('src="/ridge.svg"') && readFileSync(new URL("../public/ridge.svg", import.meta.url), "utf8").startsWith("<svg"));
 ok("the home page has the Le Conte skyline under the logo");
 assert.equal((home.match(/<svg class="r\d"/g) || []).length, 5, "the rising mountain has the ridge's five bands");
