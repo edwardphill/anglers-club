@@ -195,7 +195,7 @@ r = await PAGE("forumcat", { key: "gear" }); assert.equal(r.body.match(/class="f
 assert.match(r.body, /Bulk gear thread 27/); assert.ok(!r.body.includes("Bulk gear thread 1<")); assert.match(r.body, /index,follow/);
 r = await PAGE("forumcat", { key: "gear", page: "2" }); assert.equal(r.body.match(/class="fx-row"/g).length, 2); assert.match(r.body, /noindex,follow/); assert.match(r.body, /Newer/);
 r = await PAGE("forumcat", { key: "gear", page: "-3" }); assert.equal(r.status, 200); r = await PAGE("forumcat", { key: "gear", page: "zzz" }); assert.equal(r.status, 200);
-const sm = (await PAGE("sitemap")).body; assert.match(sm, /\/forum<\/loc>/); assert.match(sm, /\/forum\/c\/salt<\/loc>/); assert.match(sm, /\/forum\/t\/bulk-gear-thread-27-ftbulk000027<\/loc><lastmod>1970-01-01<\/lastmod>/);
+const sm = (await PAGE("sitemap")).body; assert.match(sm, /\/forum<\/loc>/); assert.ok(sm.includes("/forum/c/gear</loc>") && !sm.includes("/forum/c/salt</loc>"), "a category with no threads stays out"); assert.match(sm, /\/forum\/t\/bulk-gear-thread-27-ftbulk000027<\/loc><lastmod>1970-01-01<\/lastmod>/);
 const lm = (await PAGE("llms")).body; assert.match(lm, /## Forum/); assert.match(lm, /\[Bulk gear thread 27\]\(https:\/\/test\.example\/forum\/t\/bulk-gear-thread-27-ftbulk000027\)/);
 ok("category pages paginate (later pages are noindex), and the sitemap and llms.txt list the forum and its threads");
 
