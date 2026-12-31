@@ -9,7 +9,7 @@ if (!conn.length) { console.log("Set PGTEST to psql connection flags to run thes
 usePsql(conn); const G = fakeGoogle(); process.env.GOOGLE_CLIENT_ID = G.clientId; globalThis.__nacJwks = G.jwks; process.env.ADMIN_EMAILS = "admin@example.com"; delete process.env.ANTHROPIC_API_KEY;
 const psql = (s) => spawnSync("psql", [...conn, "-qtAc", s], { encoding: "utf8" }).stdout.trim(); psql("drop schema public cascade; create schema public;");
 const [forum, auth, page] = (await Promise.all(["forum", "auth", "page"].map((f) => import(`../api/${f}.js`)))).map((m) => m.default);
-const { WATERS, waterIn, tidy, dropPast, AHEAD, MOST, COLORS } = await import("../lib/castmap.js");
+const { WATERS, waterIn, tidy, dropPast, STAYS, COLORS } = await import("../lib/castmap.js");
 const { addDays, todayAt } = await import("../lib/facts.js");
 const call = (h, { method = "GET", query = {}, body, token, ip = "10.0.0.9" } = {}) => new Promise((resolve) => {
   const headers = {}, res = { statusCode: 200, setHeader(k, v) { headers[k.toLowerCase()] = v; }, status(c) { this.statusCode = c; return this; }, json(o) { resolve({ status: this.statusCode, body: o, headers }); }, end(b) { resolve({ status: this.statusCode, body: b, headers }); } };
@@ -18,7 +18,7 @@ const call = (h, { method = "GET", query = {}, body, token, ip = "10.0.0.9" } = 
 const P = (body, token) => call(forum, { method: "POST", query: { on: "cast" }, body, token }), list = async (token) => (await call(forum, { query: { on: "cast", ...(token ? { me: "1" } : {}) }, token })).body;
 const google = async (sub, name) => (await call(auth, { method: "POST", body: { type: "google", credential: G.mint({ sub, email: `${sub}@example.com`, name }) } })).body;
 let n = 0; const ok = (s) => console.log("ok", ++n, s);
-const today = todayAt(), D = (k) => addDays(today, k), save = (o, token) => P({ op: "save", river: "tellico", day: D(2), ...o }, token);
+const today = todayAt(), D = (k) => addDays(today, k), save = (o, token) => P({ op: "save", river: "tellico", ...o }, token);
 
 assert.equal(new Set(WATERS.map((w) => w.id)).size, WATERS.length); assert.ok(WATERS.length > 150);
 for (const w of WATERS) { assert.match(w.id, /^[a-z0-9-]{3,80}$/); assert.ok(w.lat > 33 && w.lat < 37.2 && w.lon > -90.5 && w.lon < -80, w.id); assert.ok(!/\b(TW|SP|pond|lake$)\b|[()/]/i.test(w.name) || /below Lake/.test(w.name), w.name); }
@@ -29,24 +29,25 @@ ok("every river on the list is moving water with its own id, and a club's own wo
 
 const guest = (await call(auth, { method: "POST", body: { type: "guest", name: "Gus" } })).body, ann = await google("ann", "Ann Marie Smith"), bo = await google("bo", "Bo Diddley"), boss = await google("admin", "Edward Hill"), fake = await google("fake", "Admin");
 assert.equal((await save({})).status, 401); assert.equal((await save({}, guest.token)).status, 403);
-for (const bad of [{ river: "my secret creek" }, { river: "" }, { river: 5 }, { day: D(-1) }, { day: D(AHEAD + 1) }, { day: "2027-13-45" }, { day: "soon" }]) assert.equal((await save(bad, ann.token)).status, 400, JSON.stringify(bad));
+for (const bad of [{ river: "my secret creek" }, { river: "" }, { river: 5 }]) assert.equal((await save(bad, ann.token)).status, 400, JSON.stringify(bad));
 assert.equal(psql("select count(*) from cast_trips"), "0");
-ok("a trip needs Google, a river from the list and a day from today to 90 days out");
+ok("going on the map needs Google and a river from the list");
 
-const mine = (await save({ color: COLORS[2], company: false }, ann.token)).body.id; await save({ day: D(3), river: "clinch", named: false }, bo.token); await save({ day: D(4) }, fake.token);
-let l = await list(); assert.deepEqual(l.trips.map((t) => [t.river, t.name, t.company]), [["tellico", "Ann", false], ["clinch", "", true], ["tellico", "", true]]); assert.equal(l.trips[0].color, COLORS[2]);
-assert.ok(l.trips.every((t) => !("id" in t) && !("you" in t))); for (const secret of [ann.user.id, bo.user.id, "Smith", "Diddley", "example.com", "Admin"]) assert.ok(!JSON.stringify(l).includes(secret), secret);
-l = await list(ann.token); assert.equal(l.trips[0].id, mine); assert.equal(l.trips[0].you, true); assert.ok(!l.trips[1].id); assert.equal(l.me.color, COLORS[2]); assert.ok((await list(boss.token)).trips.every((t) => t.id));
-ok("everyone sees river, day and first name, nobody's account or last name; a name left off or kept for the site doesn't show");
+const mine = (await save({ color: COLORS[2], company: false }, ann.token)).body.id; await save({ river: "clinch", named: false }, bo.token); await save({}, fake.token);
+let l = await list(); assert.deepEqual(l.trips.map((t) => [t.river, t.name, t.company]), [["tellico", "", true], ["clinch", "", true], ["tellico", "Ann", false]]); assert.equal(l.trips[2].color, COLORS[2]);
+assert.ok(l.trips.every((t) => !("id" in t) && !("you" in t) && !("day" in t))); for (const secret of [ann.user.id, bo.user.id, "Smith", "Diddley", "example.com", "Admin"]) assert.ok(!JSON.stringify(l).includes(secret), secret);
+l = await list(ann.token); assert.equal(l.trips[2].id, mine); assert.equal(l.trips[2].you, true); assert.ok(!l.trips[1].id); assert.equal(l.me.color, COLORS[2]); assert.ok((await list(boss.token)).trips.every((t) => t.id));
+ok("everyone sees the river and first name, no date and nobody's account or last name; a name left off or kept for the site doesn't show");
 
 assert.match((await call(forum, { query: { on: "cast" } })).headers["cache-control"], /s-maxage=15/); assert.equal((await call(forum, { query: { on: "cast", me: "1" }, token: ann.token })).headers["cache-control"], "no-store");
 const home = await call(forum, { query: { on: "cast", op: "home" } }); assert.equal(home.body.trips.length, 3); assert.deepEqual(Object.keys(home.body.trips[0]).sort(), ["at", "color"]); assert.ok(!JSON.stringify(home.body).includes("Ann"));
 ok("the home page card gets places and colors, no names, and a signed-in answer is never kept");
 
 await save({ river: "hiwassee" }, ann.token); assert.deepEqual((await list()).trips.filter((t) => t.name === "Ann").map((t) => t.river), ["hiwassee"]);
-for (let i = 10; i < 10 + MOST - 1; i++) assert.equal((await save({ day: D(i) }, ann.token)).status, 200); assert.equal((await save({ day: D(40) }, ann.token)).status, 400); assert.equal((await save({ day: D(10), river: "elk" }, ann.token)).status, 200);
-psql(`delete from cast_trips where day >= '${D(10)}'`);
-ok("a second trip on one day replaces the first, and there is a limit to how many one person has up");
+assert.equal((await list(ann.token)).trips.find((t) => t.you).id, mine);
+psql(`insert into cast_trips (id, user_id, river, day, at) values ('old1', '${ann.user.id}', 'elk', '${D(3)}', 1), ('old2', '${ann.user.id}', 'clinch', '${D(4)}', 2)`); assert.equal((await save({ river: "hiwassee" }, ann.token)).status, 200);
+assert.equal(psql(`select string_agg(id || ' ' || day, ',') from cast_trips where user_id = '${ann.user.id}'`), `${mine} ${D(STAYS)}`);
+ok("one figure a person: another river moves it, the friend's link stays the same, and it is up for 90 days from the last move");
 
 const link = (id) => call(page, { query: { kind: "casttrip", id } }); const own = (await list(ann.token)).trips.find((t) => t.you).id;
 let r = await link(own); assert.equal(r.status, 200); assert.ok(r.body.includes("Ann is going to the Hiwassee River")); assert.ok(r.body.includes('content="noindex') && r.headers["x-robots-tag"] === "noindex" && r.headers["cache-control"] === "no-store"); assert.ok(!r.body.includes("Smith") && !r.body.includes(ann.user.id));
@@ -66,15 +67,15 @@ trip("t1", "c1", "Caney Fork below the dam", D(5)); trip("t2", "c1", "A pond we 
 l = await list(); assert.deepEqual(l.clubs, [{ club: "Nashville <Anglers>", url: "/#club-c1", day: D(5), river: "caney-fork" }, { club: "Nashville <Anglers>", url: "/#club-c1", day: D(6), river: "", water: "A pond we know" }]);
 ok("clubs' fishing trips show by club name, without notes, meeting place or members; hunts, canceled, past and far-off ones don't");
 
-await P({ op: "save", river: "tellico", day: D(1) }, bo.token); const P2 = (body, token) => call(forum, { method: "POST", query: { on: "profile" }, body, token });
+await P({ op: "save", river: "tellico" }, bo.token); const P2 = (body, token) => call(forum, { method: "POST", query: { on: "profile" }, body, token });
 psql(`insert into profiles (user_id, id, first_name, about, status, at, updated) values ('${bo.user.id}', 'pfbo', 'Bobby', 'Ties flies', 'live', 1, 1)`);
-l = await list(); assert.equal(l.trips[0].name, "Bobby"); assert.equal(l.trips[0].member.id, "pfbo"); let c = (await call(forum, { query: { on: "profile", op: "card", id: "pfbo" } })).body; assert.equal(c.trip.river, "Tellico River"); assert.equal(c.trip.day, D(1)); assert.match(c.trip.art, /^<svg/);
-await P({ op: "save", river: "tellico", day: D(1), named: false }, bo.token); assert.ok(!JSON.stringify((await list()).trips).includes("pfbo")); assert.equal((await call(forum, { query: { on: "profile", op: "card", id: "pfbo" } })).body.trip, null); assert.ok(P2);
+l = await list(); assert.equal(l.trips[0].name, "Bobby"); assert.equal(l.trips[0].member.id, "pfbo"); let c = (await call(forum, { query: { on: "profile", op: "card", id: "pfbo" } })).body; assert.equal(c.trip.river, "Tellico River"); assert.ok(!("day" in c.trip)); assert.match(c.trip.art, /^<svg/);
+await P({ op: "save", river: "tellico", named: false }, bo.token); assert.ok(!JSON.stringify((await list()).trips).includes("pfbo")); assert.equal((await call(forum, { query: { on: "profile", op: "card", id: "pfbo" } })).body.trip, null); assert.ok(P2);
 ok("a profile's name and photo show with the trip and the trip on the profile, until the name is left off");
 
 psql(`insert into chat_bans (user_id, at) values ('${bo.user.id}', 1)`); assert.equal((await save({}, bo.token)).status, 403);
 psql(`update cast_trips set day = '${D(-1)}'`); assert.equal((await list()).trips.length, 0); await dropPast(); assert.equal(psql("select count(*) from cast_trips"), "0");
-ok("someone banned from the chat can't add one, and a trip is deleted once its day is over");
+ok("someone banned from the chat can't add one, and a figure is deleted once its last day is over");
 
 psql("delete from cast_trips; delete from chat_bans");
 const { usWater, usList, usFind, STATES, KNOWN } = await import("../lib/us-waters.js"), { usXY } = await import("../lib/us-proj.js"), drawn = JSON.parse((await import("node:fs")).readFileSync(new URL("../data/us-map.json", import.meta.url), "utf8"));
@@ -86,9 +87,9 @@ assert.equal(usFind("madison mt")[0].id, "mt.madison-river"); assert.equal(usFin
 ok("the US list covers 50 states, every river has its own id and lands on the drawing, and the well-known ones are there");
 
 const us = async (token) => (await call(forum, { query: { on: "cast", us: "1", ...(token ? { me: "1" } : {}) }, token })).body;
-assert.equal((await save({ river: "mt.madison-river", day: D(2) }, ann.token)).status, 200); assert.equal((await save({ river: "tellico", day: D(3) }, bo.token)).status, 200); assert.equal((await save({ river: "mt.no-such-river" }, ann.token)).status, 400);
-let u = await us(); assert.deepEqual(u.trips.map((t) => t.river), ["mt.madison-river", "tellico"]); assert.deepEqual(u.rivers.map((r) => [r[0], r[6]]), [["mt.madison-river", "MT"], ["tellico", "TN"], ["caney-fork", "TN"]]); assert.deepEqual((await list()).trips.map((t) => t.river), ["tellico"]);
-const card = (await call(forum, { query: { on: "cast", us: "1", op: "home" } })).body; assert.deepEqual(card.lit.map((x) => x[0]), ["MT", "TN"]); assert.ok(!JSON.stringify(card).includes("Ann"));
+assert.equal((await save({ river: "mt.madison-river" }, ann.token)).status, 200); assert.equal((await save({ river: "tellico" }, bo.token)).status, 200); assert.equal((await save({ river: "mt.no-such-river" }, ann.token)).status, 400);
+let u = await us(); assert.deepEqual(u.trips.map((t) => t.river), ["tellico", "mt.madison-river"]); assert.deepEqual(u.rivers.map((r) => [r[0], r[6]]), [["tellico", "TN"], ["mt.madison-river", "MT"], ["caney-fork", "TN"]]); assert.deepEqual((await list()).trips.map((t) => t.river), ["tellico"]);
+const card = (await call(forum, { query: { on: "cast", us: "1", op: "home" } })).body; assert.deepEqual(card.lit.map((x) => x[0]), ["TN", "MT"]); assert.ok(!JSON.stringify(card).includes("Ann"));
 const far = (await us(ann.token)).trips.find((t) => t.you).id; r = await link(far); assert.ok(r.body.includes("Ann is going to the Madison River") && r.body.includes("Montana") && r.body.includes('content="noindex') && r.body.includes('href="/us-cast-map"'));
 r = await call(page, { query: { kind: "uscast" } }); assert.equal(r.status, 200); assert.ok(!/\bAnn\b/.test(r.body) && r.body.includes("<h1 class=\"cm-h\">US Cast Map"));
 assert.equal((await call(forum, { query: { on: "cast", op: "rivers", st: "MT" } })).status, 200); assert.equal((await call(forum, { query: { on: "cast", op: "rivers", st: "zz" } })).status, 400);
