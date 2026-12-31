@@ -3587,7 +3587,7 @@ async function boot() {
       const n = $('#site-nav a[href="/shops"]'); n.textContent = `Shops & guides (${+a.claims} to approve)`; n.href = "/my-shop";
     }
     if ("claims" in a) {   // sent only to the site admin: the way to the visitors and signups page
-      $("#site-nav").insertAdjacentHTML("beforeend", ' <a href="/admin">Admin</a>');
+      $("#site-nav").insertAdjacentHTML("beforeend", ` <a href="/admin">Admin${a.ideas ? ` (${+a.ideas} new)` : ""}</a>`);
     }
     if (S.auth && !a.user) { S.auth = null; saveAuth(); }
     else if (S.auth && a.user) { S.auth.user = a.user; saveAuth(); }
