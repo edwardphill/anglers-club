@@ -3,12 +3,19 @@
 (function () {
   "use strict";
   if (/^\/(river-watch|admin)(\/|$)/.test(location.pathname)) return;   // a partner's page and the admin page go without
-  var POLL = 4000, SLOW = 20000, SEEN = "tv-chat-seen", WHY = "A name is all you need to chat. Sign in with Google and your messages are saved.";
-  var tab, panel, list, bar, form, input, err, online, n = 0, open = false, room = "", names = {}, data = null, timer = 0, turn = 0, drawn = "", picked = "", active = 0, waiting = { unread: 0, reports: 0, fresh: false }, note = "", blocked = null, shown = false, began = {};
+  var POLL = 4000, SLOW = 20000, SEEN = "tv-chat-seen", AWAY = "tv-chat-away", DAY = 24 * 3600e3, WHY = "A name is all you need to chat. Sign in with Google and your messages are saved.";
+  var tab, tabBtn, panel, list, bar, form, input, err, online, n = 0, open = false, room = "", names = {}, data = null, timer = 0, turn = 0, drawn = "", picked = "", active = 0, waiting = { unread: 0, reports: 0, fresh: false }, note = "", blocked = null, shown = false, began = {}, gone = null;
   function el(tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
   function btn(text, cls, fn) { var b = el("button", text, cls); b.type = "button"; b.onclick = fn; return b; }
   function token() { try { var a = JSON.parse(localStorage.getItem("nac-auth") || "null"); return (a && a.token) || ""; } catch (e) { return ""; } }
   function seen(v) { try { if (v) localStorage.setItem(SEEN, String(v)); return Number(localStorage.getItem(SEEN)) || 0; } catch (e) { return v || 0; } }
+  // Closing the button keeps it away for a day on this device. `c` is how many messages were waiting then: one more brings it back.
+  function away(set) {
+    try {
+      if (set) localStorage.setItem(AWAY, JSON.stringify(set));
+      var a = JSON.parse(localStorage.getItem(AWAY) || "null"); return a && Date.now() - a.at < DAY ? a : null;
+    } catch (e) { return set || gone; }
+  }
   function call(query, body) {
     var h = {}, t = token(); if (t) h.Authorization = "Bearer " + t; if (body) h["Content-Type"] = "application/json";
     return fetch("/api/chat" + (query || ""), { method: body ? "POST" : "GET", headers: h, body: body ? JSON.stringify(body) : undefined }).catch(function () { throw new Error("The connection dropped. Try again."); }).then(function (r) {
@@ -28,12 +35,13 @@
   var SEND = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
   var STARTERS = ["What's biting today?", "Where is everyone fishing this week?", "What fly is working for you?"];
   var CSS = ".tvc-tab,.tvc,.tvc *,.tvc-tab *{box-sizing:border-box}.tvc-tab,.tvc{font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#EDF3EF;letter-spacing:0;text-transform:none}" +
-    ".tvc-tab{position:fixed;right:20px;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);z-index:60;display:flex;align-items:center;gap:11px;min-height:52px;padding:6px 20px 6px 8px;border:1px solid rgba(235,192,122,.45);border-radius:26px;background:rgba(11,42,33,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);text-align:left;line-height:1.2;cursor:pointer;box-shadow:0 8px 28px rgba(8,28,22,.32);transition:transform .2s,border-color .2s;animation:tvc-in .5s cubic-bezier(.2,.8,.2,1)}.tvc-tab:hover{transform:translateY(-2px);border-color:#EBC07A}.tvc-tab[hidden],.tvc[hidden]{display:none}" +
+    ".tvc-tab{position:fixed;right:20px;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);z-index:60;display:flex;align-items:stretch;border:1px solid rgba(235,192,122,.45);border-radius:26px;background:rgba(11,42,33,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 8px 28px rgba(8,28,22,.32);transition:transform .2s,border-color .2s;animation:tvc-in .5s cubic-bezier(.2,.8,.2,1)}.tvc-tab:hover{transform:translateY(-2px);border-color:#EBC07A}.tvc-tab[hidden],.tvc[hidden]{display:none}" +
+    ".tvc-tab button{border:0;background:none;color:inherit;font-family:inherit;cursor:pointer}.tvc-tb{display:flex;align-items:center;gap:11px;min-height:50px;padding:6px 4px 6px 8px;border-radius:26px 0 0 26px;text-align:left;line-height:1.2}.tvc-tx{display:grid;place-items:center;width:44px;padding:0 4px 0 0;border-radius:0 26px 26px 0;font-size:20px;font-weight:300;line-height:1}.tvc-tab .tvc-tx{color:#C9D8D0}.tvc-tab .tvc-tx:hover{color:#EBC07A}" +
     ".tvc-tab .ic{position:relative;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#1D5C63;color:#fff;flex:none}.tvc-tab .fs{display:flex;flex:none}.tvc-tab .fs .tvc-av{width:34px;height:34px;border:2px solid #0B2A21}.tvc-tab .fs .tvc-av+.tvc-av{margin-left:-11px}.tvc-tab .t1{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;white-space:nowrap}.tvc-tab .t2{display:block;margin-top:2px;font-size:13px;font-weight:500;color:#EBC07A;white-space:nowrap}" +
     ".tvc-dot{position:relative;flex:none;width:8px;height:8px;border-radius:50%;background:#EBC07A}.tvc-dot:after{content:'';position:absolute;inset:0;border-radius:50%;background:#EBC07A;animation:tvc-ping 2.4s ease-out infinite}" +
     "@keyframes tvc-ping{0%{transform:scale(1);opacity:.7}70%,100%{transform:scale(3);opacity:0}}@keyframes tvc-in{from{opacity:0;transform:translateY(14px)}}" +
     ".tvc{position:fixed;right:20px;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);z-index:61;width:320px;height:min(444px,calc(100vh - 40px));display:flex;flex-direction:column;background:#0B2A21;border:1px solid rgba(235,192,122,.3);border-radius:18px;overflow:hidden;box-shadow:0 18px 56px rgba(8,28,22,.45);font-size:15px;line-height:1.42;animation:tvc-in .28s cubic-bezier(.2,.8,.2,1)}" +
-    ".tvc button{font-family:inherit;cursor:pointer}.tvc button:focus-visible,.tvc-tab:focus-visible,.tvc textarea:focus-visible{outline:2px solid #EBC07A;outline-offset:2px}.tvc .tvc-l:focus-visible{outline:2px solid #EBC07A;outline-offset:-3px}" +
+    ".tvc button{font-family:inherit;cursor:pointer}.tvc button:focus-visible,.tvc-tab button:focus-visible,.tvc textarea:focus-visible{outline:2px solid #EBC07A;outline-offset:2px}.tvc .tvc-l:focus-visible{outline:2px solid #EBC07A;outline-offset:-3px}" +
     ".tvc-h{flex:none;display:flex;align-items:flex-start;height:84px;padding:12px 6px 0 18px;background:RIDGE 0 100%/100% 52px no-repeat,linear-gradient(#0F3D2E,#17504F)}.tvc-h div{flex:1}.tvc-h h2{margin:0;font-size:17px;font-weight:600;color:#fff;font-family:inherit;line-height:1.2;letter-spacing:-.01em}.tvc-h .on{display:flex;align-items:center;gap:8px;margin-top:4px;color:#F3D9A6;font-size:13px;font-weight:500}.tvc-h .on:empty{display:none}.tvc-h button{display:grid;place-items:center;width:44px;height:44px;margin-top:-8px;border:0;background:none;color:#fff;font-size:24px;font-weight:300;line-height:1}" +
     ".tvc-b{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:4px 14px 10px;border-bottom:1px solid rgba(255,255,255,.09);flex:none}.tvc-b::-webkit-scrollbar{display:none}.tvc-b button{flex:none;min-height:36px;padding:0 14px;border:1px solid rgba(255,255,255,.2);border-radius:18px;background:none;color:#EDF3EF;font-size:13.5px;font-weight:500}.tvc-b button:hover{border-color:#EBC07A}.tvc-b button[aria-pressed=true]{background:#EBC07A;border-color:#EBC07A;color:#0A2A20;font-weight:600}.tvc-b button b{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:7px;padding:0 5px;border-radius:9px;background:#DB7B32;color:#0A2A20;font-size:12px}" +
     ".tvc-b button.p{display:flex;align-items:center;gap:7px;padding-left:5px}.tvc-b button.p b{margin-left:0}.tvc-av{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;object-fit:cover;background:#1D5C63;color:#fff;font-size:12.5px;font-weight:600;flex:none}" +
@@ -50,7 +58,8 @@
 
   function build() {
     var s = el("style"); s.textContent = CSS; document.head.appendChild(s);
-    tab = btn("", "tvc-tab", show); tab.hidden = true; document.body.appendChild(tab);
+    tab = el("div", null, "tvc-tab"); tab.hidden = true; tabBtn = btn("", "tvc-tb", show); var no = btn("×", "tvc-tx", dismiss); no.setAttribute("aria-label", "Hide chat for today");
+    tab.appendChild(tabBtn); tab.appendChild(no); document.body.appendChild(tab);
     panel = el("section", null, "tvc"); panel.hidden = true; panel.setAttribute("aria-label", "Chat");
     var h = el("div", null, "tvc-h"), hd = el("div"); online = el("span", "", "on"); var x = btn("×", "", hide); x.setAttribute("aria-label", "Close chat");
     hd.appendChild(el("h2", "Chat")); hd.appendChild(online); h.appendChild(hd); h.appendChild(x);
@@ -62,17 +71,20 @@
   }
   function badge() {
     if (!tab) return;
-    var c = waiting.unread + waiting.reports; tab.hidden = open || !(n >= 2 || c); if (n >= 2 && !shown) { shown = true; track("chat_available"); } tab.textContent = "";
+    var c = waiting.unread + waiting.reports, a = away();
+    if (a && c < a.c) a = away({ at: a.at, c: c });   // they read some since
+    tab.hidden = open || !(a ? c > a.c : n >= 2 || c); if (n >= 2 && !tab.hidden && !shown) { shown = true; track("chat_available"); } tabBtn.textContent = "";
     var fs = waiting.here || [], who = el("span", null, fs.length ? "fs" : "ic"), txt = el("span"), t1 = el("span", null, "t1");
     if (fs.length) fs.forEach(function (p) { who.appendChild(face(p)); }); else who.innerHTML = ICON;
     if (n >= 2) t1.appendChild(el("span", null, "tvc-dot"));
     t1.appendChild(document.createTextNode(n >= 2 ? n + " people online" : "Chat"));
     txt.appendChild(t1); txt.appendChild(el("span", c ? c + (c === 1 ? " new message" : " new messages") : waiting.fresh ? "See what they're saying" : fs.length ? "Join the chat" : "Say hello", "t2"));
-    tab.appendChild(who); tab.appendChild(txt);
-    tab.setAttribute("aria-label", "Chat, " + n + " online" + (c ? ", " + c + " new" : waiting.fresh ? ", new messages" : ""));
+    tabBtn.appendChild(who); tabBtn.appendChild(txt);
+    tabBtn.setAttribute("aria-label", "Chat, " + n + " online" + (c ? ", " + c + " new" : waiting.fresh ? ", new messages" : ""));
   }
   function show(from) { open = true; active = Date.now(); panel.hidden = false; drawn = ""; badge(); draw(); load(); track("chat_open", { origin: from === "page" ? "page" : waiting.unread ? "unread" : "tab" }); (input && matchMedia("(min-width:561px)").matches ? input : list).focus(); }
-  function hide() { open = false; clearTimeout(timer); turn++; panel.hidden = true; waiting.fresh = false; badge(); peek(); if (!tab.hidden) tab.focus(); }
+  function hide() { open = false; clearTimeout(timer); turn++; panel.hidden = true; waiting.fresh = false; badge(); peek(); if (!tab.hidden) tabBtn.focus(); }
+  function dismiss() { gone = { at: Date.now(), c: waiting.unread + waiting.reports }; away(gone); badge(); track("chat_hide"); }
   function go(id, from) { if (id && id !== "!") track("chat_private_open", { origin: from || "list" }); room = id; picked = ""; note = ""; blocked = null; drawn = ""; if (data) data.msgs = null; draw(); load(); }
 
   function load() {
@@ -191,7 +203,7 @@
 
   // While the chat is shut: is anything new? Asked each time live.js checks in, and only when there is someone to hear from.
   function peek() {
-    if (open || !(n >= 2 || token())) return badge();
+    if (open || !((n >= 2 && !away()) || token())) return badge();
     call("?op=peek").then(function (p) { waiting = { unread: p.unread, reports: p.reports, fresh: p.last > seen(), here: n >= 2 ? p.here : [] }; badge(); }).catch(badge);
   }
   build();
