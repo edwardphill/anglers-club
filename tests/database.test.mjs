@@ -50,7 +50,7 @@ const STAYS = {
   "sessions.user_id": "ended", "river_requests.user_id": "moved, one per river", "members.user_id": "moved, one per club",
   "chat_blocks.user_id": "copied", "chat_blocks.blocked_id": "copied", "chat_bans.user_id": "copied", "chat_here.user_id": "gone in seconds",
   "forum_reports.reporter_id": "a report stays with whoever made it", "chat_reports.reporter_id": "the same",
-  "fly_shops.created_by": "needs Google", "shop_members.user_id": "needs Google", "shop_drafts.user_id": "needs Google", "guides.user_id": "needs Google", "shop_claims.user_id": "needs Google", "profiles.user_id": "needs Google", "cast_trips.user_id": "needs Google",
+  "fly_shops.created_by": "needs Google", "shop_members.user_id": "needs Google", "shop_drafts.user_id": "needs Google", "guides.user_id": "needs Google", "shop_claims.user_id": "needs Google", "profiles.user_id": "needs Google", "cast_trips.user_id": "needs Google", "cast_spots.user_id": "needs Google",
 };
 const moved = new Set(OWNED.map((x) => x.join(".")));
 const links = await q(`select c.conrelid::regclass::text as t, a.attname as c from pg_constraint c join pg_attribute a on a.attrelid = c.conrelid and a.attnum = any(c.conkey) where c.contype = 'f' and c.confrelid = 'users'::regclass`);

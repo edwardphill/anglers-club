@@ -95,4 +95,16 @@ r = await call(page, { query: { kind: "uscast" } }); assert.equal(r.status, 200)
 assert.equal((await call(forum, { query: { on: "cast", op: "rivers", st: "MT" } })).status, 200); assert.equal((await call(forum, { query: { on: "cast", op: "rivers", st: "zz" } })).status, 400);
 ok("a trip anywhere in the country shows on the US map, one at home shows on both, and the link and the card keep the same rules");
 
+psql("delete from cast_spots; delete from cast_trips; delete from attempts; update profiles set status = 'live'");
+psql(`insert into cast_trips (id, user_id, river, day, at) values ('early', '${bo.user.id}', 'tellico', '${D(9)}', 1)`);
+const score = async (t) => (await call(forum, { query: { on: "profile", op: "card", id: "pfbo" }, token: t })).body.cast, points = async () => (await list(bo.token)).me.score.points, go = async (river, named = true) => (await save({ river, named }, bo.token)).body.won;
+assert.equal(await points(), 10); assert.deepEqual(await score(), { spots: 1, points: 10 });
+assert.equal(await go("tellico"), 0); assert.equal(await go("clinch"), 10); assert.equal(await go("tellico"), 0); assert.equal(await go("clinch"), 0); assert.equal(await go("hiwassee"), 10); assert.equal((await list(bo.token)).me.score.more, false); assert.equal(await go("elk"), 0); assert.equal(await points(), 30);
+psql(`update cast_spots set day = '${D(-1)}'`); const both = await Promise.all(["elk", "caney-fork", "doe", "mt.madison-river"].map((x) => go(x))); assert.equal(both.reduce((a, b) => a + b), 20); assert.equal(await points(), 50);
+assert.ok(!/tellico|clinch|hiwassee/.test(psql("select string_agg(spot, ',') from cast_spots")));
+ok("a new spot earns points, two a day at most even all at once, going back earns none, and a figure from before counts as the first");
+await go("clinch", false); assert.equal((await score()).points, 40); assert.equal((await score(bo.token)).points, 50);
+psql(`update users set trout_hidden = true where id = '${bo.user.id}'`); assert.equal(await score(), null); assert.equal((await score(bo.token)).points, 50); assert.ok(!JSON.stringify((await list()).trips).includes("points"));
+ok("the score is on the profile, without spots their name was off, and only for them when they left a leaderboard");
+
 process.exit(0);

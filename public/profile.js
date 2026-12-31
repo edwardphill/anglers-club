@@ -138,7 +138,7 @@
   // What they've been up to, once it arrives. On your own card, what's missing is somewhere to start.
   function tile(href, icon, big, small, part) {
     return el("a", { "class": "tl", href: href }, [el("span", { "class": "n" }, [icon || "", el("b", { "class": typeof big === "number" ? "" : "w", text: String(big) })]),
-      el("span", { "class": "bar" }, [el("i", { style: "width:" + Math.min(100, part) + "%" })]), el("span", { text: small })]);
+      part == null ? "" : el("span", { "class": "bar" }, [el("i", { style: "width:" + Math.min(100, part) + "%" })]), el("span", { text: small })]);
   }
   function doings(box, j) {
     var tl = el("div", { "class": "tls" }), t = j.tarp, c = j.trout, s = function (n, one, many) { return n + " " + (n === 1 ? one : many); };
@@ -148,10 +148,12 @@
     } else if (j.you) tl.appendChild(tile("/tennessee-master-angler", "", "Master Angler", "Log a trophy fish to start on the patches.", 0));
     if (c) tl.appendChild(tile("/trout", "", c.caught, "of " + c.of + " trout caught on the trout map.", c.caught * 100 / c.of));
     else if (j.you) tl.appendChild(tile("/trout", "", "Trout map", "Check off the trout you've caught.", 0));
+    if (j.cast) tl.appendChild(tile("/cast-map", "", j.cast.points, "points on the Cast Map, from " + s(j.cast.spots, "spot", "spots") + "."));
+    else if (j.you) tl.appendChild(tile("/cast-map", "", "Cast Map", "Claim a spot to start your score."));
     if (j.trip) {
       var tr = el("a", { "class": "nx", href: "/cast-map" });
       tr.innerHTML = j.trip.art;   // our own drawing, from the server
-      tr.appendChild(el("span", {}, [el("span", { "class": "m", text: "Going fishing" }), el("b", { text: j.trip.river })])); box.appendChild(tr);
+      tr.appendChild(el("span", {}, [el("span", { "class": "m", text: "Fishing" }), el("b", { text: j.trip.river })])); box.appendChild(tr);
     }
     if (tl.firstChild) box.appendChild(tl);
     if (j.hits.length) {
