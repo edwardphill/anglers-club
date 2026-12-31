@@ -80,7 +80,7 @@
       if (!box.isConnected || box.firstChild) return;
       var size = SMALL * 1018 / (box.parentNode.clientWidth || 354);
       box.innerHTML = '<svg viewBox="0 -7 1018 660" aria-hidden="true"><g fill="#EBB95E" stroke="#5E6F64" stroke-width="1.4" style="mix-blend-mode:multiply">' + d.lit.map(function (x) { return '<path d="' + x[1] + '"/>'; }).join("") + "</g>" + d.trips.map(function (t) { return '<g transform="translate(' + t.at[0] + " " + t.at[1] + ") scale(" + size.toFixed(4) + ') translate(0 -61)"><g data-c="' + t.color + '">' + figure(t.color, t.at[0] > 620 ? -1 : 1, true) + "</g></g>"; }).join("") + "</svg>";
-      var n = document.getElementById("us-n"); if (n && d.lit.length) n.textContent = d.lit.length + " of 50 states lit. Light up yours";
+      var n = document.getElementById("us-n"); if (n && d.lit.length) n.textContent = d.lit.length + " of 50 states lit up so far";
       clearInterval(usTurns); usTurns = takeTurns(box);
     }).catch(function () { usKept = null; });
   }
@@ -207,7 +207,7 @@
   // A state: who's going there, and its best-known rivers, or the ones nearest the tap (p, in map units) once the map is close enough for that to mean something.
   function tapState(st, p) {
     var name = US.names[st], here = going().filter(function (t) { return R[t.river].st === st; }), exact = p && apart();
-    var d = sheet('<h2 tabindex="-1" autofocus>' + esc(name) + "</h2>" + (here.length ? '<ul class="cm-list">' + here.slice(0, 4).map(function (t) { return row(t); }).join("") + "</ul>" : '<p class="cm-first">' + (lit()[st] ? "Nobody that day yet." : "Nobody yet. Go first and light it up.") + "</p>") +
+    var d = sheet('<h2 tabindex="-1" autofocus>' + esc(name) + "</h2>" + (here.length ? '<ul class="cm-list">' + here.slice(0, 4).map(function (t) { return row(t); }).join("") + "</ul>" : '<p class="cm-first">' + (lit()[st] ? "Nobody that day yet." : "Nobody has added a trip here yet.") + "</p>") +
       '<div class="cm-pick"><p class="cm-ask">Which river?</p><div class="cm-opts"><p class="muted">Finding rivers…</p></div><div class="cm-find"><input type="search" placeholder="Another river in ' + esc(name) + '" aria-label="Another river in ' + esc(name) + '" autocomplete="off" enterkeyhint="search"></div></div>', name), box = d.querySelector(".cm-opts"), inp = d.querySelector("input");
     stateRivers(st).then(function (all) {
       var four = exact ? nearest(all, p, 5) : all.filter(function (r) { return r.main; }).sort(function (a, b) { return a.main - b.main; }); box.innerHTML = opts(four);
@@ -385,7 +385,7 @@
     var dgo = el("#cm-dgo"); i.onchange = function () { var ok = this.value >= S.today && this.value <= this.max; dgo.hidden = !ok; if (ok) dgo.textContent = "I'm going " + full(this.value); }; dgo.onclick = function () { go(i.value); };
     track("form_open", { form: "cast", origin: "river" });
   }
-  function promise(p, named) { p.innerHTML = (named ? "Anyone can see your first name, the river and the day." : "Anyone can see the river and the day.") + "<br>It comes off when the day is over."; }
+  function promise(p, named) { p.innerHTML = (named ? "Anyone can see your first name, the river and the day" : "Anyone can see the river and the day") + " until the day is over."; }
   var spot = null, asking = 0;
   function form(river, day, old, near3) {
     if (!old && river && !near3) { tapRiver(river); return; }
