@@ -22,40 +22,53 @@
   }
   function track(name, p) { if (window.flyTrack) window.flyTrack(name, p); }
 
-  var CSS = ".tvc-tab,.tvc,.tvc *{box-sizing:border-box}.tvc-tab,.tvc{font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#0C1A14;letter-spacing:0;text-transform:none}" +
-    ".tvc-tab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:60;display:flex;align-items:center;gap:9px;min-height:46px;padding:0 18px;border:0;border-radius:8px;background:#0F3D2E;color:#fff;font-size:15px;font-weight:600;line-height:1;cursor:pointer;box-shadow:0 4px 16px rgba(12,26,20,.28)}.tvc-tab:hover{background:#1D5C63}.tvc-tab[hidden],.tvc[hidden]{display:none}" +
-    ".tvc-tab i{width:9px;height:9px;border-radius:50%;background:#EBC07A}.tvc-tab b{background:#A8321F;border-radius:10px;padding:4px 8px;font-size:13px}" +
-    ".tvc{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:61;width:360px;height:min(540px,calc(100vh - 32px));display:flex;flex-direction:column;background:#F6F8F6;border-radius:12px;overflow:hidden;box-shadow:0 10px 40px rgba(12,26,20,.35);font-size:15px;line-height:1.4}" +
-    ".tvc button{font-family:inherit;cursor:pointer}.tvc button:focus-visible,.tvc-tab:focus-visible,.tvc textarea:focus-visible{outline:3px solid #DB7B32;outline-offset:1px}" +
-    ".tvc-h{display:flex;align-items:center;gap:10px;background:#0F3D2E;color:#fff;padding:4px 4px 4px 16px;border-bottom:4px solid #DB7B32}.tvc-h h2{margin:0;font-size:17px;font-weight:700;color:#fff;font-family:inherit;line-height:1.2;letter-spacing:0}.tvc-h span{flex:1;color:#EBC07A;font-size:14px}.tvc-h button{width:44px;height:44px;border:0;background:none;color:#fff;font-size:24px;line-height:1}" +
-    ".tvc-b{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:#fff;border-bottom:1px solid #DCE4DF;flex:none}.tvc-b button{flex:none;min-height:36px;padding:0 12px;border:1px solid #B9C7BF;border-radius:6px;background:#fff;color:#0C1A14;font-size:14px;font-weight:500}.tvc-b button[aria-pressed=true]{background:#1D5C63;border-color:#1D5C63;color:#fff}.tvc-b button b{color:#A8321F;margin-left:6px}.tvc-b button[aria-pressed=true] b{color:#fff}" +
-    ".tvc-b button.p{display:flex;align-items:center;gap:7px;padding-left:5px}.tvc-av{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;object-fit:cover;background:#EBC07A;color:#0A2A20;font-size:13px;font-weight:700}" +
-    ".tvc-l{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}.tvc-l p{margin:0}.tvc-q{color:#55655C;font-size:14px}.tvc-l>.tvc-q:first-child{margin-bottom:auto}" +
-    ".tvc-m{max-width:86%;align-self:flex-start}.tvc-m.mine{align-self:flex-end}.tvc-m .who{border:0;background:none;padding:4px 0;min-height:28px;font-size:13px;font-weight:600;color:#1D5C63;text-decoration:underline;text-underline-offset:3px}.tvc-m span.who{color:#55655C;text-decoration:none;display:inline-block}.tvc-m time{color:#55655C;font-size:12px;margin-left:7px}" +
-    ".tvc-m p{background:#fff;border:1px solid #DCE4DF;border-radius:3px 10px 10px 10px;padding:8px 11px;overflow-wrap:anywhere;width:fit-content}.tvc-m.mine p{background:#1D5C63;border-color:#1D5C63;color:#fff;border-radius:10px 3px 10px 10px;margin-left:auto}.tvc-m.mine div:first-child{text-align:right}" +
-    ".tvc-a{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tvc-a button{min-height:36px;padding:0 11px;border:1px solid #B9C7BF;border-radius:6px;background:#fff;color:#0C1A14;font-size:13px;font-weight:500}" +
-    ".tvc-f{flex:none;background:#fff;border-top:1px solid #DCE4DF;padding:10px 12px}.tvc-f form{display:flex;gap:8px;align-items:flex-end}.tvc-f textarea{flex:1;min-width:0;height:44px;max-height:110px;resize:none;border:1px solid #8DA096;border-radius:8px;padding:10px 12px;font:400 16px/1.4 inherit;font-family:inherit;background:#fff;color:#0C1A14}.tvc-go{min-height:44px;border:0;border-radius:8px;background:#0F3D2E;color:#fff;font-size:15px;font-weight:600;padding:0 16px}.tvc-go[disabled]{opacity:.55}.tvc-go.w{width:100%}" +
-    ".tvc-e{margin:0;color:#8B2323;font-size:14px}.tvc-e:not(:empty){margin-bottom:8px}.tvc-e button{border:0;background:none;padding:0 4px;font-size:14px;text-decoration:underline;color:inherit}" +
-    "@media (max-width:560px){.tvc{left:0;right:0;bottom:0;width:auto;height:min(78vh,620px);height:min(78dvh,620px);border-radius:14px 14px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}}@media print{.tvc-tab,.tvc{display:none}}";
+  // Dark glass over the ridge's colors, small enough to sit beside the page. The mountains along the top are three of public/ridge.svg's five.
+  var RIDGE = "url(\"data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 64" preserveAspectRatio="none"><path fill="#1D5C63" fill-opacity=".55" d="M0 42C28 42 28 26 56 26C84 26 84 34 112 34C145 34 145 8 178 8C208 8 208 30 238 30C269 30 269 18 300 18C320 18 320 24 340 24V64H0z"/><path fill="#1D5C63" d="M0 34C24 34 24 50 48 50C84 50 84 32 120 32C153 32 153 50 186 50C224 50 224 28 262 28C301 28 301 46 340 46V64H0z"/><path fill="#0B2A21" d="M0 54C35 54 35 60 70 60C110 60 110 48 150 48C191 48 191 60 232 60C286 60 286 50 340 50V64H0z"/></svg>') + "\")";
+  var ICON = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v-4H4z"/><path d="M8.5 9.5h7M8.5 12.3h4.5"/></svg>';
+  var SEND = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
+  var STARTERS = ["What's biting today?", "Where is everyone fishing this week?", "What fly is working for you?"];
+  var CSS = ".tvc-tab,.tvc,.tvc *,.tvc-tab *{box-sizing:border-box}.tvc-tab,.tvc{font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#EDF3EF;letter-spacing:0;text-transform:none}" +
+    ".tvc-tab{position:fixed;right:20px;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);z-index:60;display:flex;align-items:center;gap:11px;min-height:52px;padding:6px 20px 6px 8px;border:1px solid rgba(235,192,122,.45);border-radius:26px;background:rgba(11,42,33,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);text-align:left;line-height:1.2;cursor:pointer;box-shadow:0 8px 28px rgba(8,28,22,.32);transition:transform .2s,border-color .2s;animation:tvc-in .5s cubic-bezier(.2,.8,.2,1)}.tvc-tab:hover{transform:translateY(-2px);border-color:#EBC07A}.tvc-tab[hidden],.tvc[hidden]{display:none}" +
+    ".tvc-tab .ic{position:relative;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#1D5C63;color:#fff;flex:none}.tvc-tab .fs{display:flex;flex:none}.tvc-tab .fs .tvc-av{width:34px;height:34px;border:2px solid #0B2A21}.tvc-tab .fs .tvc-av+.tvc-av{margin-left:-11px}.tvc-tab .t1{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;white-space:nowrap}.tvc-tab .t2{display:block;margin-top:2px;font-size:13px;font-weight:500;color:#EBC07A;white-space:nowrap}" +
+    ".tvc-dot{position:relative;flex:none;width:8px;height:8px;border-radius:50%;background:#EBC07A}.tvc-dot:after{content:'';position:absolute;inset:0;border-radius:50%;background:#EBC07A;animation:tvc-ping 2.4s ease-out infinite}" +
+    "@keyframes tvc-ping{0%{transform:scale(1);opacity:.7}70%,100%{transform:scale(3);opacity:0}}@keyframes tvc-in{from{opacity:0;transform:translateY(14px)}}" +
+    ".tvc{position:fixed;right:20px;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);z-index:61;width:340px;height:min(480px,calc(100vh - 40px));display:flex;flex-direction:column;background:#0B2A21;border:1px solid rgba(235,192,122,.3);border-radius:18px;overflow:hidden;box-shadow:0 18px 56px rgba(8,28,22,.45);font-size:15px;line-height:1.42;animation:tvc-in .28s cubic-bezier(.2,.8,.2,1)}" +
+    ".tvc button{font-family:inherit;cursor:pointer}.tvc button:focus-visible,.tvc-tab:focus-visible,.tvc textarea:focus-visible{outline:2px solid #EBC07A;outline-offset:2px}.tvc .tvc-l:focus-visible{outline:2px solid #EBC07A;outline-offset:-3px}" +
+    ".tvc-h{flex:none;display:flex;align-items:flex-start;height:84px;padding:12px 6px 0 18px;background:RIDGE 0 100%/100% 52px no-repeat,linear-gradient(#0F3D2E,#17504F)}.tvc-h div{flex:1}.tvc-h h2{margin:0;font-size:17px;font-weight:600;color:#fff;font-family:inherit;line-height:1.2;letter-spacing:-.01em}.tvc-h .on{display:flex;align-items:center;gap:8px;margin-top:4px;color:#F3D9A6;font-size:13px;font-weight:500}.tvc-h .on:empty{display:none}.tvc-h button{display:grid;place-items:center;width:44px;height:44px;margin-top:-8px;border:0;background:none;color:#fff;font-size:24px;font-weight:300;line-height:1}" +
+    ".tvc-b{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:4px 14px 10px;border-bottom:1px solid rgba(255,255,255,.09);flex:none}.tvc-b::-webkit-scrollbar{display:none}.tvc-b button{flex:none;min-height:36px;padding:0 14px;border:1px solid rgba(255,255,255,.2);border-radius:18px;background:none;color:#EDF3EF;font-size:13.5px;font-weight:500}.tvc-b button:hover{border-color:#EBC07A}.tvc-b button[aria-pressed=true]{background:#EBC07A;border-color:#EBC07A;color:#0A2A20;font-weight:600}.tvc-b button b{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:7px;padding:0 5px;border-radius:9px;background:#DB7B32;color:#0A2A20;font-size:12px}" +
+    ".tvc-b button.p{display:flex;align-items:center;gap:7px;padding-left:5px}.tvc-b button.p b{margin-left:0}.tvc-av{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;object-fit:cover;background:#1D5C63;color:#fff;font-size:12.5px;font-weight:600;flex:none}" +
+    ".tvc-l{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;padding:12px 14px;display:flex;flex-direction:column;gap:9px;overscroll-behavior:contain}.tvc-l p{margin:0}.tvc-q{color:#A9BFB4;font-size:13px}.tvc-q a{color:#EBC07A}.tvc-l>.tvc-q:first-child{margin-bottom:auto}" +
+    ".tvc-m{max-width:86%;align-self:flex-start}.tvc-m.mine{align-self:flex-end}.tvc-m .who{border:0;background:none;padding:3px 0;min-height:26px;font-size:13px;font-weight:600;color:#EBC07A}.tvc-m button.who:hover{text-decoration:underline;text-underline-offset:3px}.tvc-m span.who{display:inline-block}.tvc-m time{color:#A9BFB4;font-size:12px;margin-left:7px}" +
+    ".tvc-m p{background:rgba(255,255,255,.09);border-radius:4px 14px 14px 14px;padding:8px 13px;overflow-wrap:anywhere;width:fit-content}.tvc-m.mine p{background:#1D5C63;color:#fff;border-radius:14px 4px 14px 14px;margin-left:auto}.tvc-m.mine div:first-child{text-align:right}" +
+    ".tvc-a{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.tvc-a button,.tvc-s button{min-height:36px;padding:0 13px;border:1px solid rgba(255,255,255,.24);border-radius:18px;background:none;color:#EDF3EF;font-size:13px;font-weight:500}.tvc-a button:hover,.tvc-s button:hover{border-color:#EBC07A;color:#EBC07A}" +
+    ".tvc-s{margin:auto 0;display:flex;flex-direction:column;align-items:flex-start;gap:8px}.tvc-s h3{margin:0 0 4px;font:600 19px/1.25 inherit;font-family:inherit;color:#fff;letter-spacing:-.01em}.tvc-s button{min-height:42px;border-radius:21px;padding:0 16px;font-size:14px;text-align:left}" +
+    ".tvc-f{flex:none;padding:8px 12px 12px}.tvc-f form{display:flex;align-items:flex-end;padding:4px;border:1px solid rgba(255,255,255,.34);border-radius:26px;background:rgba(255,255,255,.06)}.tvc-f form:focus-within{border-color:#EBC07A}.tvc-f textarea{flex:1;min-width:0;height:42px;max-height:110px;resize:none;border:0;padding:10px 8px 8px 14px;font:400 16px/1.4 inherit;font-family:inherit;background:none;color:#fff}.tvc .tvc-f textarea:focus-visible{outline:0}.tvc-f textarea::placeholder{color:#A9BFB4;opacity:1}.tvc-go{display:grid;place-items:center;width:42px;height:42px;flex:none;border:0;border-radius:50%;background:#EBC07A;color:#0A2A20}.tvc-go:hover{background:#F3D9A6}.tvc-go[disabled]{opacity:.55}" +
+    ".tvc-e{margin:0;color:#FFC9A3;font-size:14px}.tvc-e:not(:empty){margin:0 6px 8px}.tvc-e button{border:0;background:none;padding:0 4px;font-size:14px;text-decoration:underline;color:inherit}" +
+    "@media (pointer:coarse){.tvc-b button,.tvc-a button,.tvc-s button{min-height:44px;border-radius:22px}.tvc-go{width:44px;height:44px}.tvc-m .who{min-height:36px}}" +
+    "@media (max-width:560px){.tvc-tab{right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}.tvc{left:0;right:0;bottom:0;width:auto;height:min(72vh,560px);height:min(72dvh,560px);border-width:1px 0 0;border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}}@media (prefers-reduced-motion:reduce){.tvc-tab,.tvc,.tvc-dot:after{animation:none;transition:none}}@media print{.tvc-tab,.tvc{display:none}}";
+  CSS = CSS.replace("RIDGE", RIDGE);
 
   function build() {
     var s = el("style"); s.textContent = CSS; document.head.appendChild(s);
     tab = btn("", "tvc-tab", show); tab.hidden = true; document.body.appendChild(tab);
     panel = el("section", null, "tvc"); panel.hidden = true; panel.setAttribute("aria-label", "Chat");
-    var h = el("div", null, "tvc-h"); online = el("span", ""); var x = btn("×", "", hide); x.setAttribute("aria-label", "Close chat");
-    h.appendChild(el("h2", "Chat")); h.appendChild(online); h.appendChild(x);
+    var h = el("div", null, "tvc-h"), hd = el("div"); online = el("span", "", "on"); var x = btn("×", "", hide); x.setAttribute("aria-label", "Close chat");
+    hd.appendChild(el("h2", "Chat")); hd.appendChild(online); h.appendChild(hd); h.appendChild(x);
     bar = el("div", null, "tvc-b"); list = el("div", null, "tvc-l"); list.setAttribute("role", "log"); list.setAttribute("aria-live", "polite"); list.tabIndex = 0;
     form = el("div", null, "tvc-f"); err = el("p", "", "tvc-e"); err.setAttribute("role", "status");
     [h, bar, list, form].forEach(function (e) { panel.appendChild(e); }); document.body.appendChild(panel);
-    panel.addEventListener("keydown", function (e) { if (e.key === "Escape") hide(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && open && (document.activeElement === document.body || panel.contains(document.activeElement))) hide(); });
     panel.addEventListener("pointerdown", function () { active = Date.now(); });
   }
   function badge() {
     if (!tab) return;
     var c = waiting.unread + waiting.reports; tab.hidden = open || !(n >= 2 || c); if (n >= 2 && !shown) { shown = true; track("chat_available"); } tab.textContent = "";
-    if (waiting.fresh && !c) tab.appendChild(el("i"));
-    tab.appendChild(document.createTextNode(n >= 2 ? "Chat · " + n + " online" : "Chat"));
-    if (c) tab.appendChild(el("b", String(c)));
+    var fs = waiting.here || [], who = el("span", null, fs.length ? "fs" : "ic"), txt = el("span"), t1 = el("span", null, "t1");
+    if (fs.length) fs.forEach(function (p) { who.appendChild(face(p)); }); else who.innerHTML = ICON;
+    if (n >= 2) t1.appendChild(el("span", null, "tvc-dot"));
+    t1.appendChild(document.createTextNode(n >= 2 ? n + " people online" : "Chat"));
+    txt.appendChild(t1); txt.appendChild(el("span", c ? c + (c === 1 ? " new message" : " new messages") : waiting.fresh ? "See what they're saying" : fs.length ? "Join the chat" : "Say hello", "t2"));
+    tab.appendChild(who); tab.appendChild(txt);
     tab.setAttribute("aria-label", "Chat, " + n + " online" + (c ? ", " + c + " new" : waiting.fresh ? ", new messages" : ""));
   }
   function show(from) { open = true; active = Date.now(); panel.hidden = false; drawn = ""; badge(); draw(); load(); track("chat_open", { origin: from === "page" ? "page" : waiting.unread ? "unread" : "tab" }); (input && matchMedia("(min-width:561px)").matches ? input : list).focus(); }
@@ -79,7 +92,7 @@
 
   function draw() {
     var d = data, people = d ? d.here : [], total = d && d.n ? d.n : n;
-    online.textContent = total ? total + " online" : "";
+    online.textContent = ""; if (total) { if (total >= 2) online.appendChild(el("span", null, "tvc-dot")); online.appendChild(document.createTextNode(total >= 2 ? total + " people online" : "Only you right now")); }
     var key = JSON.stringify([room, d && d.msgs, d && d.reported, people, d && d.talks, d && d.canTalk, d && d.saves, total >= 2, picked, note]); if (key === drawn) return; drawn = key;
     // The row of places: everyone, then people.
     var left = bar.scrollLeft, had = {}; bar.textContent = "";
@@ -87,7 +100,7 @@
     place("", "Everyone");
     if (d) {
       d.talks.forEach(function (p) { place(p.id, p.name, p.id === room ? 0 : p.unread, p); });
-      if (room && room !== "!") place(room, names[room] || "Angler");
+      if (room && room !== "!") place(room, names[room] || "Angler", 0, people.filter(function (p) { return p.id === room; })[0] || { name: names[room] || "Angler" });
       people.forEach(function (p) { if (p.id) place(p.id, p.name, 0, p); else { var b = btn(p.name, "p", sign); b.insertBefore(face(p), b.firstChild); bar.appendChild(b); } });
       if (d.admin) place("!", "Reported", 0);
     }
@@ -97,12 +110,16 @@
     list.textContent = "";
     if (room === "!") reported(d); else if (!d || !d.msgs) list.appendChild(el("p", "Loading…", "tvc-q"));
     else {
-      list.appendChild(el("p", room ? "Only you and " + (names[room] || "Angler") + " see these. " + (d.saves ? "They're saved to your account." : "They clear after a day.") : "Anyone on the site can read this. Messages clear after a day." + (d.msgs.length ? " Tap a name to message them." : total < 2 ? "" : " Say hello."), "tvc-q"));
+      list.appendChild(el("p", room ? "Only you and " + (names[room] || "Angler") + " see these. " + (d.saves ? "They're saved to your account." : "They clear after a day.") : "Anyone on the site can read this. Messages clear after a day." + (d.msgs.length ? " Tap a name to message them." : ""), "tvc-q"));
       if (room) {
         var a = el("div", null, "tvc-a");
         if (!d.saves && d.google) a.appendChild(btn("Sign in to save", "", function () { sign(true); }));
         if (d.msgs.length) a.appendChild(btn("Delete conversation", "", function () { if (window.confirm("Delete this conversation for both of you?")) act({ op: "clear", user: room }, function () { track("chat_clear"); }); }));
         list.appendChild(a);
+      }
+      if (!room && !d.msgs.length && total >= 2) {   // an empty room offers a first line; tapping one puts it in the box, to send or change
+        var s = el("div", null, "tvc-s"); s.appendChild(el("h3", total === 2 ? "Someone else is here. Say hello." : (total - 1) + " others are here. Say hello."));
+        STARTERS.forEach(function (q, i) { s.appendChild(btn(q, "", function () { if (!input) return; input.value = q; input.focus(); track("chat_starter", { n: i + 1 }); })); }); list.appendChild(s);
       }
       d.msgs.forEach(function (m) { list.appendChild(message(m, d)); });
     }
@@ -150,19 +167,21 @@
     });
   }
   function foot(d, total) {
-    var mode = !d || room === "!" ? "" : !room && total < 2 ? "alone" : !d.canTalk ? "sign" : "write";
+    var mode = !d || room === "!" ? "" : !room && total < 2 ? "alone" : "write";
     err.textContent = note; if (note && blocked) { var who = blocked; err.appendChild(btn("Undo", "", function () { act({ op: "unblock", user: who }, function () { note = ""; blocked = null; }); })); }
     if (form.dataset.mode === mode && form.dataset.room === room) return;
     form.dataset.mode = mode; form.dataset.room = room; form.textContent = ""; input = null; form.hidden = !mode; form.appendChild(err);
-    if (mode === "sign") form.appendChild(btn("Add your name to chat", "tvc-go w", sign));
-    else if (mode === "alone") { var al = el("p", "You're the only one on right now. The chat opens when someone else comes on. Until then, ", "tvc-q"), fo = el("a", "ask on the forum"); fo.href = "/forum?new=1"; fo.style.color = "#0F6B4F"; al.appendChild(fo); al.appendChild(document.createTextNode(".")); form.appendChild(al); }
+    if (mode === "alone") { var al = el("p", "You're the only one on right now. The chat opens when someone else comes on. Until then, ", "tvc-q"), fo = el("a", "ask on the forum"); fo.href = "/forum?new=1"; al.appendChild(fo); al.appendChild(document.createTextNode(".")); form.appendChild(al); }
     else if (mode === "write") {
-      var f = el("form"), b = el("button", "Send", "tvc-go"), to = room ? "Message " + (names[room] || "Angler") : "Message everyone"; b.type = "submit";
+      var f = el("form"), b = el("button", null, "tvc-go"), to = room ? "Message " + (names[room] || "Angler") : "Message everyone"; b.type = "submit"; b.innerHTML = SEND; b.setAttribute("aria-label", "Send");
       input = el("textarea"); input.rows = 1; input.maxLength = 500; input.placeholder = to; input.setAttribute("aria-label", to); input.enterKeyHint = "send";
       input.addEventListener("input", function () { active = Date.now(); input.style.height = "44px"; input.style.height = Math.min(110, input.scrollHeight + 2) + "px"; });
       input.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); f.requestSubmit(); } });
       f.onsubmit = function (e) {
-        e.preventDefault(); var box = input, text = box.value.trim(), at = room; if (!text || b.disabled) return; b.disabled = true; note = ""; blocked = null;
+        e.preventDefault(); var box = input, text = box.value.trim(), at = room; if (!text || b.disabled) return;
+        // Write first, give a name after: it goes out as soon as there is one.
+        if (!data || !data.canTalk) { sign().then(function (ok) { if (ok && input === box) f.requestSubmit(); else if (ok && input) { input.value = text; } }); return; }
+        b.disabled = true; note = ""; blocked = null;
         call("", { op: "say", body: text, to: at }).then(function () { box.value = ""; box.style.height = "44px"; list.scrollTop = list.scrollHeight; track("chat_message", { kind: at ? "private" : "room" }); if (!began[at]) { began[at] = 1; track(at ? "chat_private_start" : "chat_join"); } }).catch(function (x) { note = x.message; })
           .then(function () { b.disabled = false; drawn = ""; draw(); load(); });
       };
@@ -173,7 +192,7 @@
   // While the chat is shut: is anything new? Asked each time live.js checks in, and only when there is someone to hear from.
   function peek() {
     if (open || !(n >= 2 || token())) return badge();
-    call("?op=peek").then(function (p) { waiting = { unread: p.unread, reports: p.reports, fresh: p.last > seen() }; badge(); }).catch(badge);
+    call("?op=peek").then(function (p) { waiting = { unread: p.unread, reports: p.reports, fresh: p.last > seen(), here: n >= 2 ? p.here : [] }; badge(); }).catch(badge);
   }
   build();
   document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("[data-chat],a.top[href=\"/chat\"]"); if (a) { e.preventDefault(); if (!open) show("page"); } });
