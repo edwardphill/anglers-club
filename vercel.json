@@ -92,6 +92,7 @@
     { "source": "/api/profile", "destination": "/api/forum?on=profile" },
     { "source": "/members/photo/:id", "destination": "/api/forum?on=profile&photo=:id" },
     { "source": "/admin", "destination": "/api/page?kind=admin" },
+    { "source": "/festivals", "destination": "/api/page?kind=festivals" },
     { "source": "/news", "destination": "/api/page?kind=news" },
     { "source": "/fly-board", "destination": "/api/page?kind=board" },
     { "source": "/fly-board/photo/:id", "destination": "/api/forum?on=board&photo=:id" },

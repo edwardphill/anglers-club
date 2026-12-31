@@ -131,7 +131,11 @@ When someone comes on, an angler appears at the start of the links above the hom
 
 ## News
 
-`/news` (`lib/news.js`) is one page of headlines and links. Feeds, columns and links are in `data/news.json`; the feeds are read about once an hour and one that is down is skipped. The admin can add a headline on the page, and the newest one becomes the top story. The festival calendar on it comes from `festivals` and `films` in the same file; each event comes off the day after it ends, so add next year's dates as they are posted, each with the day it was added, which dates it in the feed. `lib/events.js` hands them to the page, its schema.org details, the sitemap, `llms.txt`, the `fishing_events` MCP tool, `/data/fishing-events.json`, the feed and the IndexNow notice.
+`/news` (`lib/news.js`) is one page of headlines and links. Feeds, columns and links are in `data/news.json`; the feeds are read about once an hour and one that is down is skipped. The admin can add a headline on the page, and the newest one becomes the top story.
+
+## Festivals
+
+`/festivals` (`lib/festivals.js`) lists fly fishing festivals and film nights. They are `festivals` and `films` in `data/news.json`; each event comes off the day after it ends, so add next year's dates as they are posted, each with the day it was added, which dates it in the feed. `lib/events.js` hands them to the page, its schema.org details, the sitemap, `llms.txt`, the `fishing_events` MCP tool, `/data/fishing-events.json`, the feed and the IndexNow notice.
 
 ## River Watch
 
@@ -140,6 +144,12 @@ When someone comes on, an angler appears at the start of the links above the hom
 ## Admin page
 
 `/admin` (`lib/admin.js`, `public/admin.js`) shows daily visitors, top pages, visitors' states and towns, and signups for the last 30 days, counts forum posts, Fly Board posts, trout logged, clubs started and dates added to club calendars, and lists everyone who has signed up with how much each has posted. The admin's own account is in none of it. The page is an empty shell; `/api/admin` sends the numbers only to a Google sign-in listed in `ADMIN_EMAILS`, who also gets an Admin link in the menu. Visitors are counted by the site (`lib/visits.js`, `public/visit.js`), not read from Google Analytics: each device once a day, Central time, bots and the admin left out (signed in, on any device that has opened this page, or on the home internet saved with the button there, kept as a keyed hash in `home_net`), and only the day's total is stored. Page opens are counted the same way in `page_views`: one total for each page and day, a club's pages without its ID. Every `flyTrack` event, and each click event `src/analytics.js` finds itself, is also counted by name in `event_counts` (no parameters), so a new feature's events show on the page with no change here; add its plain-words label to `ACTIONS` in `lib/admin.js`. `view`, `scroll_depth` and `nav_click` are left out. `/api/visit` takes no sign-in, so each internet connection is limited (600 reports an hour, 60 new visitors a day) and anything over is ignored silently. Places come from the location headers Vercel adds to each request and are kept as one total for each town and day in `visit_places`. The two won't match exactly, since Analytics also leaves out Edward's home internet and is blocked by some browsers.
+
+The page draws numbers as charts: shaded lines by day, and bars for everything ranked (`chart` and `bars` in `public/admin.js`). One row of buttons sets today, 7 days or 30 days for all the bars below it. The list of people and the folded numbers by day stay tables.
+
+"AI assistants" counts requests to `/mcp` (`lib/mcp-count.js`): a total for each day, kind of caller and tool in `mcp_calls`. Callers are sorted by the name they give, in the message or the user agent, into a fixed list; a new assistant needs a line in `WHO`, or it shows under "Didn't say". What was asked isn't kept.
+
+"Google searches" on the same page is Google Search Console's last 28 days: the searches the site showed up for, the pages Google sent people to and their countries (`lib/search-console.js`). There is no key to keep or renew. The admin presses a button, Google's window gives that browser a pass that can only read Search Console and lasts an hour, the server uses it once and saves the totals in `search_reading`, and the page shows that reading until the button is pressed again. It needs the Google Search Console API turned on in the Google Cloud project that `GOOGLE_CLIENT_ID` belongs to, and a Google account that can see the site's domain property in Search Console. It works only on addresses listed as JavaScript origins on that client, so not on preview deployments. Google gives countries, not states or towns, and leaves rare searches out of the list.
 
 ## Look
 

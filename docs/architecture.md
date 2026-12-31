@@ -67,6 +67,7 @@ visitor ──► Vercel ──► public/          files: the app, scripts, pic
 | `fp-engine.cjs` | the Fly Picker's engine, generated |
 | `facts.js`, `areas.js`, `places.js` | answers about stocking, flies and shops; what counts as each area; the states |
 | `planner.js` | the trip planner: what Claude is told, and its stream |
+| `seasons.js` | which trout waters are in a special season or closed on a day, with dates from the agencies, for the trip planner |
 | `gastock.js`, `stocking-pages.js` | Georgia's weekly report; stocking lists by state |
 | `stocking-dates.js` | stocking calendars to subscribe to, and the box for other sites |
 | `town-pages.js` | trout near a town |
@@ -79,7 +80,7 @@ visitor ──► Vercel ──► public/          files: the app, scripts, pic
 | --- | --- |
 | `shops.js`, `guides.js` | rules for shops and their reports; for guides |
 | `directory.js`, `listings.js`, `claims.js`, `outfitters.js` | everyone listed; adding and removing; "Is this your shop?"; the map page |
-| `news.js`, `events.js` | headlines; festivals |
+| `news.js`, `events.js`, `festivals.js` | headlines; the list of festivals and film nights; the page that shows it |
 
 **Being found, and running the site**
 
@@ -87,7 +88,7 @@ visitor ──► Vercel ──► public/          files: the app, scripts, pic
 | --- | --- |
 | `landing.js`, `about.js` | product pages; the About page |
 | `mcp.js`, `opendata.js`, `indexnow.js` | the MCP server; data files and feed; telling Bing |
-| `admin.js`, `visits.js` | the admin page; visitor counts |
+| `admin.js`, `visits.js`, `search-console.js`, `mcp-count.js` | the admin page; visitor counts; what people searched on Google; how much the MCP server is used |
 
 ## The rest
 

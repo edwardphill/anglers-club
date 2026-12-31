@@ -132,7 +132,7 @@ assert.ok(JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "u
 ok("the home page splits the tools into fishing and hunting (dove and grouse under hunting), puts the river report tool under Shop tools, and fills a selected card with its own color");
 
 const { HIGHLIGHTS } = await import("../lib/brand.js");
-assert.deepEqual(HIGHLIGHTS.map((x) => x.name), ["Forum", "Fly Board", "Trout stocking", "Fly Picker", "Shops & guides", "Trout map", "News", "Master Angler", "Chat"]);
+assert.deepEqual(HIGHLIGHTS.map((x) => x.name), ["Forum", "Fly Board", "Trout stocking", "Fly Picker", "Shops & guides", "Trout map", "Festivals", "News", "Master Angler", "Chat"]);
 assert.ok(HIGHLIGHTS.every((x) => home.includes(`href="${x.path}"><span class="top-t">${x.name.replace("&", "&amp;")}<`)) && home.includes("const TOP = [{"), "the static copy and the app both lead with the most useful tools: run npm run build");
 ok("the home page leads with the six most useful tools");
 assert.ok(home.includes('src="/ridge.svg"') && readFileSync(new URL("../public/ridge.svg", import.meta.url), "utf8").startsWith("<svg"));
