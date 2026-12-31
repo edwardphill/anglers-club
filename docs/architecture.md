@@ -89,7 +89,7 @@ visitor ──► Vercel ──► public/          files: the app, scripts, pic
 | --- | --- |
 | `landing.js`, `about.js` | product pages; the About page |
 | `mcp.js`, `opendata.js`, `indexnow.js` | the MCP server; data files and feed; telling Bing |
-| `admin.js`, `visits.js`, `search-console.js`, `mcp-count.js` | the admin page; visitor counts; what people searched on Google; how much the MCP server is used |
+| `admin.js`, `visits.js`, `search-console.js`, `mcp-count.js`, `weekly.js` | the admin page; visitor counts; what people searched on Google; how much the MCP server is used; the week's totals, written to the log for the weekly note |
 
 ## The rest
 
