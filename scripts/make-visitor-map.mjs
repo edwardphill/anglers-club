@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Makes the two things the admin page's visitor maps need that the site didn't have:
-//   public/us-map.js         the outline of each state and where its number goes, from the us-atlas package (Census Bureau, public domain)
+//   public/state-map.js         the outline of each state and where its number goes, from the us-atlas package (Census Bureau, public domain)
 //   data/nearby-towns.json   where towns are in the states around ours, from the cities.json package (GeoNames, CC BY 4.0).
 //                            data/towns.json already has Tennessee, North Carolina and Georgia.
 // Run by hand; neither changes from one build to the next.
@@ -35,9 +35,9 @@ for (const g of T.objects.states.geometries) {
   const d = polys.flat().map((r) => "M" + r.slice(0, -1).map((p) => p.map((v) => +v.toFixed(1)).join(" ")).join("L") + "Z").join("");
   out[code] = [d, Math.round(x + nx), Math.round(y + ny)];
 }
-fs.writeFileSync("public/us-map.js", `// The states for the admin page's visitor map: code -> [outline, x, y of its number], in a 975 x 610 drawing.
+fs.writeFileSync("public/state-map.js", `// The states for the admin page's visitor map: code -> [outline, x, y of its number], in a 975 x 610 drawing.
 // Made by scripts/make-visitor-map.mjs from us-atlas (Census Bureau, public domain). Do not edit.
-window.US_MAP = ${JSON.stringify(out)};
+window.STATE_MAP = ${JSON.stringify(out)};
 `);
 
 const near = {}, key = (s) => s.normalize("NFD").toLowerCase().replace(/^(mt\.?|mount) /, "mount ").replace(/[^a-z]+/g, " ").trim();

@@ -80,13 +80,13 @@
   var SEA = ["VT", "NH", "MA", "RI", "CT", "NJ", "DE", "MD", "DC"];
   function usMap(rows, all, wide) {
     var w = el("div", null, "ad-b ad-m"), tip = el("p", "", "ad-tip"), by = {}, max = 1, sum = 0, last = null;
-    rows.forEach(function (r) { if (window.US_MAP[r.code]) { by[r.code] = r; max = Math.max(max, r.n); sum += r.n; } });
+    rows.forEach(function (r) { if (window.STATE_MAP[r.code]) { by[r.code] = r; max = Math.max(max, r.n); sum += r.n; } });
     var s = svg("svg", { "class": "us", viewBox: "20 0 1010 610", role: "img", "aria-label": "Map of the United States, each state shaded by its visitors. The list below has the same numbers." });
     function shade(n) { return max === 1 ? 1 : Math.sqrt((n - 1) / (max - 1)); }
     function put(text, x, y, fill) { var t = svg("text", { x: x, y: y, "font-size": size, fill: fill }); t.textContent = text; labels.appendChild(t); }
     var labels = svg("g", {}), row = 0, size = Math.max(28, Math.min(36, 11 * 1010 / wide));   // 11 px on a phone
-    Object.keys(window.US_MAP).forEach(function (code) {
-      var m = window.US_MAP[code], r = by[code], p = svg("path", { d: m[0], fill: r ? heat(shade(r.n)) : "#E9E5D6" });
+    Object.keys(window.STATE_MAP).forEach(function (code) {
+      var m = window.STATE_MAP[code], r = by[code], p = svg("path", { d: m[0], fill: r ? heat(shade(r.n)) : "#E9E5D6" });
       function show() { if (last) last.setAttribute("class", ""); last = p; p.setAttribute("class", "on"); s.insertBefore(p, labels); tip.textContent = (r ? r.name + ": " + people(r.n) : "No visitors from there") + "."; }
       p.addEventListener("pointerenter", show); p.addEventListener("click", show); s.appendChild(p);
       if (r && SEA.indexOf(code) < 0) put(num(r.n), m[1], m[2] + size * .36, shade(r.n) > .45 ? "#fff" : "#26332B");
