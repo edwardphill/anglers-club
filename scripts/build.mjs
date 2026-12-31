@@ -198,7 +198,7 @@ writeFileSync(join(root, "lib/fp-engine.cjs"),
 // The privacy page and the "page not found" page wear the same header and footer as the rest of the site.
 const { layout } = await import("../lib/pages.js");
 writeFileSync(join(root, "public/privacy.html"), layout({ base: SITE, path: "/privacy", title: "Privacy | Tennessee Valley Angler", description: "What Tennessee Valley Angler, Roadkill and Tremor collect, why, and how to have it deleted.",
-  body: read("src/privacy.html"), note: "", head: "<style>main{max-width:680px}main h2{margin-top:28px}main li{margin:0 0 10px}</style>" }));
+  body: read("src/privacy.html"), note: "", head: "<style>main li{margin:0 0 10px}</style>" }));
 writeFileSync(join(root, "public/404.html"), layout({ base: SITE, path: "/", noindex: true, title: "Page not found | Tennessee Valley Angler", description: "That page isn't here.", note: "",
   body: `<h1>That page isn't here</h1><p class="muted">The link may be old, or the post may have been taken down.</p><p><a class="cta" href="/">Go to the home page</a></p>` }));
 console.log(`public/index.html: ${(html.length / 1024).toFixed(0)} KB`);
