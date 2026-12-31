@@ -8,6 +8,15 @@
   var CLUB = "#26332B", calm = matchMedia("(prefers-reduced-motion: reduce)");
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   function track(n, p) { if (window.flyTrack) window.flyTrack(n, p || {}); }
+  // A search for a river, once the typing stops: only how many turned up, never the words or the river.
+  var seek = 0;
+  function searched(input, box) {
+    clearTimeout(seek);
+    seek = setTimeout(function () {
+      if (!input.isConnected || input.value.trim().length < 3) return; var n = box.querySelectorAll("[data-r]").length;
+      track("site_search", { tool: location.pathname === "/us-cast-map" ? "us_cast_map" : "cast_map", results: n > 5 ? "6+" : n > 1 ? "2-5" : String(n) });
+    }, 1200);
+  }
 
   /* ---------- the figure: the home page header's angler (public/cast.js), the same size, but with its own timing: the line comes off the water quickly and goes out slowly (Edward, 2026-12-30) ---------- */
   var ROD = 43, LINE = 190, STOP = Math.PI / 3, SWINGS = [{ t: .04, d: .46, side: -1 }, { t: .86, d: .95, side: 1 }], ROLLS = [{ t: 0, d: 1, side: 1, from: 1 }, { t: .28, d: .66, side: -1, from: 0 }, { t: 1.4, d: 1.5, side: 1, from: 0 }], TOTAL = 2.9;
@@ -230,7 +239,7 @@
       '<div class="cm-pick"><p class="cm-ask">Which river?</p><div class="cm-opts"><p class="muted">Finding rivers…</p></div><div class="cm-find"><input type="search" placeholder="Another river in ' + esc(name) + '" aria-label="Another river in ' + esc(name) + '" autocomplete="off" enterkeyhint="search"></div></div>', name), box = d.querySelector(".cm-opts"), inp = d.querySelector("input");
     stateRivers(st).then(function (all) {
       var four = exact ? nearest(all, p, 5) : all.filter(function (r) { return r.main; }).sort(function (a, b) { return a.main - b.main; }); box.innerHTML = opts(four);
-      inp.oninput = function () { var q = inp.value.toLowerCase().trim(); box.innerHTML = !q ? opts(four) : opts(all.map(function (r) { return [r, r.name.toLowerCase().indexOf(q)]; }).filter(function (x) { return x[1] >= 0; }).sort(function (a, b) { return !!a[1] - !!b[1] || a[0].name.length - b[0].name.length; }).slice(0, 5).map(function (x) { return x[0]; })) || '<p class="muted">That one isn\'t on the list.</p>'; };
+      inp.oninput = function () { searched(inp, box); var q = inp.value.toLowerCase().trim(); box.innerHTML = !q ? opts(four) : opts(all.map(function (r) { return [r, r.name.toLowerCase().indexOf(q)]; }).filter(function (x) { return x[1] >= 0; }).sort(function (a, b) { return !!a[1] - !!b[1] || a[0].name.length - b[0].name.length; }).slice(0, 5).map(function (x) { return x[0]; })) || '<p class="muted">That one isn\'t on the list.</p>'; };
       if (inp.value) inp.oninput();
     }).catch(function (e) { box.innerHTML = '<p class="cm-err">' + esc(e.message) + "</p>"; });
     d.addEventListener("click", function (e) { var b = e.target.closest("[data-r]"); if (b) { close(); tapRiver(b.getAttribute("data-r")); } else act(e); });
@@ -412,14 +421,14 @@
     rows();
     el("#cm-opts").onclick = function (e) { var b = e.target.closest("[data-r]"); if (b && !old) { close(); tapRiver(b.getAttribute("data-r")); } else if (b) { s.river = b.getAttribute("data-r"); s.q = el("#cm-q").value = ""; if (US) spot = null; err.textContent = ""; rows(); } };
     el("#cm-q").oninput = function () {
-      s.q = this.value; if (!US || s.q.trim().length < 2) { s.hits = []; if (!US || !s.q.trim()) rows(); return; }
+      s.q = this.value; searched(this, el("#cm-opts")); if (!US || s.q.trim().length < 2) { s.hits = []; if (!US || !s.q.trim()) rows(); return; }
       var q = s.q; clearTimeout(asking); asking = setTimeout(function () { fetch("/api/cast?op=rivers&q=" + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (x) { if (s.q !== q) return; s.hits = x.rivers.map(add).map(function (r) { return [r, r.where]; }); rows(); }).catch(function () { err.textContent = "The search didn't go through. Try again."; }); }, 160);
     };
     el("#cm-q").onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); var b = s.q && el("[data-r]"); if (b) b.click(); } };
     el("#cm-near").onclick = function () {
       if (!navigator.geolocation) { err.textContent = "This browser can't share your location."; return; }
       var b = this; b.textContent = "Finding…";   // used here to sort the list, and sent nowhere
-      navigator.geolocation.getCurrentPosition(function (p) { spot = [p.coords.longitude, p.coords.latitude]; b.textContent = "Near me"; s.q = el("#cm-q").value = ""; if (US) usNear(); else rows(); }, function () { b.textContent = "Near me"; err.textContent = "Your location didn't come through. Search for the river instead."; }, { timeout: 8000, maximumAge: 6e5 });
+      navigator.geolocation.getCurrentPosition(function (p) { track("cast_near", { result: "found" }); spot = [p.coords.longitude, p.coords.latitude]; b.textContent = "Near me"; s.q = el("#cm-q").value = ""; if (US) usNear(); else rows(); }, function () { track("cast_near", { result: "none" }); b.textContent = "Near me"; err.textContent = "Your location didn't come through. Search for the river instead."; }, { timeout: 8000, maximumAge: 6e5 });
     };
     // The state is worked out here from the map, so where you are stays on your phone on the country's map too.
     function usNear() {

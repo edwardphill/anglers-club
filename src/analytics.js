@@ -77,6 +77,14 @@
     if (a.origin === location.origin) send(["nav_click", { link: a.pathname, area: named || (a.closest("header,#site-nav") ? "header" : a.closest("footer,.pubnav") ? "footer" : "page") }]);
   });
 
+  // A question opened in a page's list of questions. They're ours, so the words can be sent. Each counts once a page.
+  var asked = {};
+  document.addEventListener("toggle", function (ev) {
+    var d = ev.target; if (!d.open || !d.matches || !d.matches(".faq details")) return;
+    var q = d.querySelector("summary").textContent.trim(); if (asked[q]) return; asked[q] = 1;
+    send(["faq_open", { link: q }]);
+  }, true);   // toggle doesn't bubble
+
   // How far down each screen people get, on screens long enough to scroll.
   document.addEventListener("scroll", function () {
     var d = document.documentElement, h = d.scrollHeight, seen = 100 * (window.innerHeight + window.scrollY) / h;
