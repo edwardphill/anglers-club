@@ -50,6 +50,8 @@ const got = {};
 const tagged = (v) => (Array.isArray(v) ? v.every(tagged) : v && typeof v === "object" ? Object.entries(v).every(([k, x]) => (k === "page" ? /^https?:\/\/[^?#]+\?utm_source=mcp&utm_medium=assistant(#[^?]+)?$/.test(x) : tagged(x))) : true);
 for (const [name, a] of calls) { got[name] = await T(name, a); assert.ok(got[name].page.startsWith(base + "/"), name); assert.ok(tagged(got[name]), name + ": visits from its links can be counted"); assert.ok(!JSON.stringify(got[name]).includes("Name\""), name); }
 assert.deepEqual(TOOL_LIST.map((t) => t.name).filter((x) => !got[x]), ["fishing_news"]);   // that one reads other sites' feeds
+{ const real = globalThis.fetch; globalThis.fetch = async () => { throw new Error("offline"); };   // the lists are ours, so they come back even when every feed is down
+  try { const r = await T("fishing_news", { query: "coggins" }); assert.deepEqual(r.to_follow.map((x) => [x.name, x.kind]), [["The Contender", "blog or magazine"]]); assert.ok((await T("fishing_news")).to_follow.length > 5); } finally { globalThis.fetch = real; } }
 assert.ok(Array.isArray(got.plan_a_trip.special_seasons_on_that_date) && got.river_guide.special_seasons_now.every((x) => x.rule && x.url));
 assert.ok(got.plan_a_trip.rivers[0].flies.picks.length >= 2 && got.plan_a_trip.fly_shops && /wade/.test(got.plan_a_trip.check_first));
 assert.equal(got.search_forum.threads.length, 1);
