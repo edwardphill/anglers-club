@@ -16,6 +16,7 @@ const mistakes = {
 export default [
   { ignores: ["node_modules/", "public/app.js", "public/fp.js", "public/analytics.js", "public/drawn-map.js", "public/trout-land.js", "public/stocking-*.js", "public/grouse/", "src/trout-land.js", "lib/fp-engine.cjs"] },
   { files: ["api/**/*.js", "lib/**/*.js", "scripts/**/*.mjs", "tests/**/*.mjs", "eslint.config.js"], languageOptions: { ecmaVersion: 2024, sourceType: "module", globals: globals.node }, rules: mistakes },
-  { files: ["scripts/fp-check.mjs"], rules: { "no-new-func": "off" } },
-  { files: ["public/*.js"], languageOptions: { ecmaVersion: 2022, sourceType: "script", globals: { ...globals.browser, flyTrack: "readonly", FlyAuth: "readonly" } }, rules: mistakes },
+  { files: ["scripts/**/*.mjs"], languageOptions: { globals: { document: "readonly" } }, rules: { "no-new-func": "off" } },   // they run our own source, and draw pictures in a browser
+  { files: ["tests/**/*.mjs"], rules: { "no-new-func": "off", "no-useless-assignment": "off" } },
+  { files: ["public/*.js"], languageOptions: { ecmaVersion: 2022, sourceType: "script", globals: { ...globals.browser, flyTrack: "readonly", FlyAuth: "readonly", FlyPhoto: "readonly", FlyListings: "readonly", DrawnMap: "readonly" } }, rules: mistakes },
 ];

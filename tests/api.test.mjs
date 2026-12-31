@@ -37,11 +37,6 @@ function call(name, { method = "GET", query = {}, body, token, ip = "10.0.0.1" }
     handlers[name]({ method, query, body, headers: { authorization: token ? `Bearer ${token}` : "", "x-forwarded-for": ip } }, res);
   });
 }
-const signIn = async (sub, name, extra = {}) => {
-  const r = await call("auth", { method: "POST", body: { type: "google", credential: G.mint({ sub, email: `${sub}@example.com`, name, picture: `https://example.com/${sub}.jpg` }), ...extra } });
-  assert.equal(r.status, 200, JSON.stringify(r.body));
-  return r.body;
-};
 const guest = async (name, extra = {}, ip) => {
   const r = await call("auth", { method: "POST", ip, body: { type: "guest", name, ...extra } });
   assert.equal(r.status, 200, JSON.stringify(r.body));

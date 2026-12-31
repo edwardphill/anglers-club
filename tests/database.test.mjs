@@ -9,7 +9,7 @@ const conn = (process.env.PGTEST || "").split(" ").filter(Boolean);
 if (!conn.length) { console.log("Set PGTEST to psql connection flags to run these tests."); process.exit(0); }
 usePsql(conn);
 const fresh = (n) => import(`../lib/db.js?server=${n}`);   // a copy of the module, as another server instance would have
-const { q, tx, ensureSchema, SCHEMA, SCHEMA_ID } = await import("../lib/db.js");
+const { q, tx, SCHEMA, SCHEMA_ID } = await import("../lib/db.js");
 const { OWNED, mergeGuest, currentUser, sha, IDLE_DAYS } = await import("../lib/auth.js");
 let n = 0; const ok = (label) => { n++; console.log("ok", n, label); };
 

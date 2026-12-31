@@ -23,7 +23,7 @@ import { q, ensureSchema } from "../lib/db.js";
 import { requireUser, newId, limit } from "../lib/auth.js";
 import { stripJpeg } from "../lib/jpeg.js";
 import {
-  goodSite, RIVERS, LIVE_DAYS, DAY, ymd, ageDays, isLive, slugify, isAdmin, clean, oneLine,
+  goodSite, RIVERS, LIVE_DAYS, DAY, ymd, slugify, isAdmin, clean, oneLine,
   reportFields, checkReport, draftFromPhoto, drafting, DRAFT_MODEL, photoDescription, shopOut, reportOut, REPORT_COLS,
 } from "../lib/shops.js";
 import { announce } from "../lib/indexnow.js";
