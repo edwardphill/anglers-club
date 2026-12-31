@@ -89,6 +89,7 @@
     { "source": "/api/live", "destination": "/api/forum?on=live" },
     { "source": "/api/chat", "destination": "/api/forum?on=chat" },
     { "source": "/api/admin", "destination": "/api/forum?on=admin" },
+    { "source": "/api/weekly", "destination": "/api/forum?on=weekly" },
     { "source": "/api/feedback", "destination": "/api/forum?on=feedback" },
     { "source": "/api/cast", "destination": "/api/forum?on=cast" },
     { "source": "/api/profile", "destination": "/api/forum?on=profile" },

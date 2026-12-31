@@ -580,7 +580,7 @@ header.club.tools h1.wordmark{font-size:1rem}
 header.club.tools .club-acts .btn{min-height:40px;border-color:#B9C7BF;background:var(--paper);max-width:50vw;overflow:hidden;text-overflow:ellipsis}
 header.club:is(.tools,.home) #site-nav{display:flex;flex-wrap:wrap;gap:4px 16px}.menu{position:relative;order:3;width:100%}.menu:has(>[hidden]){display:none}#site-nav a{font:500 .85rem/1.4 var(--sans);color:var(--muted);text-decoration:none}#site-nav a:hover,#site-nav a[aria-current]{color:var(--ink)}#site-nav a[aria-current]{text-decoration:underline;text-decoration-color:var(--green);text-decoration-thickness:2px;text-underline-offset:6px}
 @media(min-width:900px){header.club:is(.tools,.home) #site-nav{gap:4px 14px;justify-content:space-between}#site-nav a{font-size:.88rem}}
-@media(max-width:899px){header.club:is(.tools,.home){grid-template-columns:minmax(0,1fr)}header.club:is(.tools,.home) #site-nav{flex-wrap:nowrap;gap:0 20px;overflow-x:auto;scrollbar-width:none;width:calc(100% + 36px);margin:0 -18px;padding:0 44px 0 18px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}#site-nav::-webkit-scrollbar{display:none}#site-nav a{padding:12px 0;white-space:nowrap;flex:none;font-size:.95rem}}
+@media(max-width:899px){header.club:is(.tools,.home){grid-template-columns:minmax(0,1fr)}header.club:is(.tools,.home) #site-nav{flex-wrap:nowrap;gap:0 13px;overflow-x:auto;scrollbar-width:none;width:calc(100% + 36px);margin:-6px -18px;padding:0 28px 0 18px;-webkit-mask-image:linear-gradient(90deg,transparent 4px,#000 16px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 4px,#000 16px,#000 calc(100% - 28px),transparent)}#site-nav::-webkit-scrollbar{display:none}#site-nav a{padding:12px 0;white-space:nowrap;flex:none;font-size:.95rem}}
 /* The open tools share the header and column of the site's other pages (header.site and main in lib/pages.js), so nothing shifts between tabs. */
 body.in-tools .pubnav{text-align:left}body.in-tools .pubnav a{color:var(--muted);text-decoration:underline;border-bottom:0}
 body.in-tools .wrap:not(.club-in),body.in-tools .pubnav{max-width:760px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
@@ -643,14 +643,14 @@ header.club.home .ridge{height:clamp(96px,11vw,150px);object-fit:cover;object-po
 .home .home-h{font-size:1.6rem;font-weight:700;letter-spacing:-.04em}
 .home .top{position:relative;min-height:142px;padding-right:18px}.home .top-t{font-weight:700;font-size:1.22rem;letter-spacing:-.03em}.home .top-d{max-width:22ch;padding-bottom:26px}
 .top-i{position:absolute;right:14px;bottom:14px;width:26px;height:26px;fill:currentColor;opacity:.9}
-@media(max-width:640px){header.club.home .club-in{padding-bottom:12px}header.club.home .ridge{margin-top:0}}
+@media(max-width:640px){header.club.tools .club-in{padding-top:12px}header.club.home{gap:0;margin-bottom:0}header.club.home .club-in{gap:10px;padding-bottom:4px}header.club.home .ridge{margin-top:0}}
 /* Home: the menu runs across the top. When someone comes on, an angler fades in at its start, casts over it, and the line leaves the number of people online behind it (public/cast.js, public/live.js). It takes no room, so the links don't move. */
 .live{display:none}header.club.home .kicker{display:none}
 header.club.home .club-in{padding-top:34px}header.club.home .menu{order:-1;margin-bottom:8px}
 header.club.home .live{display:block;position:absolute;z-index:2;right:100%;bottom:4px;margin-right:7px;line-height:0;color:var(--muted);pointer-events:none;opacity:0;visibility:hidden;transition:opacity .7s,visibility 0s .7s}
 header.club.home .live.on{opacity:1;visibility:visible;transition:opacity .35s}
 .cast{display:block;overflow:visible;fill:#0F3D2E}.cast-s{fill:none;stroke:#0F3D2E;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:899px){header.club.home .live{margin-right:6px;bottom:16px}header.club.home .club-in{padding-top:18px}header.club.home .menu{margin-bottom:0}}
+@media(max-width:899px){header.club.home .live{margin-right:6px;bottom:10px}header.club.home .club-in{padding-top:18px}header.club.home .menu{margin-bottom:0}}
 #live-n{position:absolute;left:52px;bottom:19px;font:500 .72rem/1 var(--sans);letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* Home: the mountain rises. The page ends in the ridge's five bands (scripts/mountain-rise.mjs), which come up as it is scrolled into view and run into a dark green footer. Moved by the scroll position alone; browsers without scroll timelines, and people who ask for less motion, see it already risen. The height is the National Park Service's. */
 @property --ft{syntax:"<integer>";inherits:true;initial-value:6593}
