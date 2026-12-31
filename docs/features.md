@@ -119,7 +119,11 @@ When someone comes on, an angler appears at the start of the links above the hom
 
 ## News
 
-`/news` (`lib/news.js`) is one page of headlines and links. Feeds, columns and links are in `data/news.json`; the feeds are read about once an hour and one that is down is skipped. The admin can add a headline on the page, and the newest one becomes the top story. The festival calendar on it comes from `festivals` and `films` in the same file; each event comes off the day after it ends, so add next year's dates as they are posted, each with the day it was added, which dates it in the feed. `lib/events.js` hands them to the page, its schema.org details, the sitemap, `llms.txt`, the `fishing_events` MCP tool, `/data/fishing-events.json`, the feed and the IndexNow notice.
+`/news` (`lib/news.js`) is one page of headlines and links. Feeds, columns and links are in `data/news.json`; the feeds are read about once an hour and one that is down is skipped. The admin can add a headline on the page, and the newest one becomes the top story.
+
+## Festivals
+
+`/festivals` (`lib/festivals.js`) lists fly fishing festivals and film nights. They are `festivals` and `films` in `data/news.json`; each event comes off the day after it ends, so add next year's dates as they are posted, each with the day it was added, which dates it in the feed. `lib/events.js` hands them to the page, its schema.org details, the sitemap, `llms.txt`, the `fishing_events` MCP tool, `/data/fishing-events.json`, the feed and the IndexNow notice.
 
 ## River Watch
 
