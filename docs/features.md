@@ -131,7 +131,7 @@ When someone comes on, an angler appears at the start of the links above the hom
 
 ## Suggestions
 
-After about a minute of looking around, counted across pages, each visitor gets one small card asking what else they'd like built (`public/feedback.js`, `lib/feedback.js`, `/api/feedback`). It waits for a pause, stays away while a box or the chat is open or someone is typing, and doesn't come back on that device for three months, whether it was answered, closed or ignored. Not on the admin page, the privacy page or River Watch. No sign-in is needed; a signed-in person's name goes with what they write, and the card says so. The admin page lists every suggestion with Done and Delete, and the Admin link in the menu says how many are new. 10 a day from one connection, 500 a day in all.
+After about a minute of looking around, counted across pages, each visitor gets one small card asking what else they'd like built (`public/feedback.js`, `lib/feedback.js`, `/api/feedback`). It waits for a pause, stays away while a box is open, someone is typing, or the chat or its button is on the screen (if the button comes up later, the card steps aside until it goes, unless something is written in it), and doesn't come back on that device for three months, whether it was answered, closed or ignored. Not on the admin page, the privacy page or River Watch. No sign-in is needed; a signed-in person's name goes with what they write, and the card says so. The admin page lists every suggestion with Done and Delete, and the Admin link in the menu says how many are new. 10 a day from one connection, 500 a day in all.
 
 ## Admin page
 
