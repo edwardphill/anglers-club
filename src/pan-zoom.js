@@ -37,7 +37,8 @@ function makePanZoom(svg, zg, W, H, opts = {}) {
     };
     anim = requestAnimationFrame(step);
   };
-  pz.centerOn = (px, py, k) => pz.animateTo({ k, x: W / 2 - px * k, y: H / 2 - py * k });
+  pz.centerOn = (px, py, k) => pz.toK(px, py, Math.max(1, Math.min(maxK, k)));   // held to the limit first, or the middle would slide away
+  pz.toK = (px, py, k) => pz.animateTo({ k, x: W / 2 - px * k, y: H / 2 - py * k });
   pz.zoomStep = (f) => { const { k, x, y } = pz.Z; pz.centerOn((W / 2 - x) / k, (H / 2 - y) / k, k * f); };
   pz.fitZ = (x0, y0, x1, y1) => { const k = Math.min(maxK, W / (x1 - x0), H / (y1 - y0)); return { k, x: W / 2 - ((x0 + x1) / 2) * k, y: H / 2 - ((y0 + y1) / 2) * k }; };
   pz.fit = (x0, y0, x1, y1, fitMax = 9, pad = 10) => {

@@ -9,7 +9,7 @@
 //   POST /api/forum { op: "mod", kind, id, action: hide|unhide|delete|pin|unpin|lock|unlock }   admin only
 //   POST /api/forum { op: "mod", kind: "photo" | "profile", id, action: approve|delete }   admin only
 //   GET  /forum/photo/<id>.jpg                   a photo (?on=forumphoto)
-//   anything with ?on=board is the Fly Board's (lib/board-api.js), which shares this function; ?on=master is the Master Angler tracker's, ?on=visit the daily visitor count's, ?on=live the count of people on the site now, ?on=chat the live chat's, ?on=admin the admin page's, ?on=profile people's profiles (lib/profiles.js), ?on=feedback visitors' suggestions (lib/feedback.js), ?on=cast the Cast Map (lib/castmap.js)
+//   anything with ?on=board is the Fly Board's (lib/board-api.js), which shares this function; ?on=master is the Master Angler tracker's, ?on=visit the daily visitor count's, ?on=live the count of people on the site now, ?on=chat the live chat's, ?on=admin the admin page's, ?on=weekly the week's totals for the log (lib/weekly.js), ?on=profile people's profiles (lib/profiles.js), ?on=feedback visitors' suggestions (lib/feedback.js), ?on=cast the Cast Map (lib/castmap.js)
 // "website" is a field people never see: anything written in it is a bot, and the post is dropped without an error.
 import { boardApi } from "../lib/board-api.js";
 import { masterApi } from "../lib/master-api.js";
@@ -18,6 +18,7 @@ import { visitApi } from "../lib/visits.js";
 import { liveApi } from "../lib/live.js";
 import { chatApi } from "../lib/chat.js";
 import { adminApi } from "../lib/admin.js";
+import { weeklyApi } from "../lib/weekly.js";
 import { feedbackApi } from "../lib/feedback.js";
 import { castApi } from "../lib/castmap.js";
 import { profileApi, heldProfiles, judgeProfile, ownStatus } from "../lib/profiles.js";
@@ -26,7 +27,7 @@ import { route, readBody, str, clientIp, HttpError, photoRoute } from "../lib/ht
 import { ensureSchema, q } from "../lib/db.js";
 import { requireUser, currentUser, limit, keyed } from "../lib/auth.js";
 import { isAdmin } from "../lib/shops.js";
-import { latestPins, pinPath, altText } from "../lib/board.js";
+import { latestPins, latestUs, pinPath, altText } from "../lib/board.js";
 import { trim } from "../lib/pages.js";
 import { threadInput, replyInput, createThread, createReply, report, removeOwn, moderate, reported, threadPath, listThreads } from "../lib/forum.js";
 
@@ -36,11 +37,13 @@ const forumApi = route(["GET", "POST"], async (req, res) => {
     const op = str(req.query && req.query.op, 20);
     if (op === "latest") {
       // No names, on the threads or the photo (Edward, 2026-12-30). The first post counts as a comment, so a new thread says 1.
-      const [{ threads }, pins] = await Promise.all([listThreads(), latestPins()]);
+      const [{ threads }, pins, us] = await Promise.all([listThreads(), latestPins(), latestUs(4)]);
       res.setHeader("Cache-Control", "public, s-maxage=30");
       return {
         threads: threads.slice(0, 2).map((t) => ({ url: threadPath(t), title: t.title, text: trim(t.body, 140), comments: t.replies + 1, lastAt: t.lastAt })),
         pins: pins.map((p) => ({ url: pinPath(p), photo: p.w ? `/fly-board/photo/${p.id}.jpg?w=640` : "", ...(p.kind === "sale" ? { sale: true, name: p.title, text: [p.price, p.place].filter(Boolean).join(", "), alt: "Photo on the flyer: " + p.title } : { name: p.fish || "A catch", text: p.river, alt: altText({ ...p, name: "" }) }) })),
+        // For the US Fly Board's card: three, without the photo already shown above it.
+        us: us.filter((p) => !pins.some((x) => x.id === p.id)).slice(0, 3).map((p) => `/fly-board/photo/${p.id}.jpg?w=400`),
       };
     }
     const user = await currentUser(req);
@@ -88,7 +91,7 @@ const forumApi = route(["GET", "POST"], async (req, res) => {
 const forumPhoto = photoRoute(async (req, res) => { await ensureSchema(); await photoResponse(req, res); });
 
 // Everything this function serves, by the ?on= that vercel.json's rewrites add. No ?on= is the forum itself.
-const APIS = { board: boardApi, master: masterApi, trout: troutApi, visit: visitApi, live: liveApi, chat: chatApi, admin: adminApi, feedback: feedbackApi, profile: profileApi, cast: castApi, forumphoto: forumPhoto };
+const APIS = { board: boardApi, master: masterApi, trout: troutApi, visit: visitApi, live: liveApi, chat: chatApi, admin: adminApi, weekly: weeklyApi, feedback: feedbackApi, profile: profileApi, cast: castApi, forumphoto: forumPhoto };
 
 export default (req, res) => {
   const on = req.query && req.query.on;

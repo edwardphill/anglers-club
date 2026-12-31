@@ -2,13 +2,13 @@
 // shop, a directory of each, sitemap.xml, robots.txt and llms.txt. vercel.json rewrites the clean URLs to
 // /api/page?kind=...; the markup lives in lib/pages.js. Only published reports from active shops appear.
 //
-//   /fly-board  /fly-board/<id>   (the Fly Board; pinning is lib/board-api.js)
+//   /fly-board  /us-fly-board  /fly-board/<id>   (the Fly Board; pinning is lib/board-api.js)
 //   /three-state-trout  /three-state-trout/<id>   (the challenge and a finisher's badge, lib/challenge.js)
 //   /forum  /forum/c/<category>  /forum/t/<slug>-<id>   (the forum; posting is api/forum.js)
 //   /fly-picker  /trip-planner  /for-shops  /rivers  /rivers/south-holston  /shops  /shops/<slug>  /guides  /guides/<slug>  /dove-fields  /dove-fields/<slug>  /sitemap.xml  /robots.txt  /llms.txt
 //   /stocking/tennessee  /stocking/north-carolina  /stocking/georgia   (lib/stocking-pages.js; the map is the app, at /stocking)
 //   /stocking/calendar  /stocking/box  /calendar/<key>.ics  /embed/stocking/<key>   (lib/stocking-dates.js)
-//   /cast-map  /cast-map/<id>   (who's fishing where, lib/castmap.js)
+//   /cast-map  /us-cast-map  /cast-map/<id>   (who's fishing where, lib/castmap.js)
 //   /fishing  /fishing/<area>   (lib/area-pages.js)
 //   /fishing/near/<town>   (lib/town-pages.js)
 //   /hunting  /hunting/<bird>   (lib/hunting-pages.js, from data/hunting.json)
@@ -34,13 +34,13 @@ import { doveIndex, doveFieldPage } from "../lib/dove.js";
 import { doveField } from "../lib/dovedata.js";
 import { huntingIndex, birdPage } from "../lib/hunting-pages.js";
 import { birdBySlug } from "../lib/hunting.js";
-import { boardPage, pinPage, listPins, getPin, recentPins } from "../lib/board.js";
+import { BOARD, boardPage, pinPage, listPins, getPin, recentPins } from "../lib/board.js";
 import { challengePage, badgePage, standings } from "../lib/challenge.js";
 import { grouse } from "../lib/grouse.js";
 import { edition, riverWatchPage } from "../lib/riverwatch.js";
 import { aboutPage } from "../lib/about.js";
 import { chatPage } from "../lib/chat-page.js";
-import { castMapPage, tripPage, getTrip } from "../lib/castmap.js";
+import { castMapPage, usCastPage, tripPage, getTrip } from "../lib/castmap.js";
 import { adminPage } from "../lib/admin.js";
 import { masterPage } from "../lib/master.js";
 import { areaBySlug } from "../lib/areas.js";
@@ -99,6 +99,7 @@ async function build(req) {
   if (kind === "admin") return html(adminPage({ base }));   // no numbers in it; they come from /api/admin
   if (kind === "about") return html(aboutPage({ base }));
   if (kind === "chat") return html(chatPage({ base }));
+  if (kind === "uscast") return html(usCastPage({ base }));
   if (kind === "castmap") return html(castMapPage({ base }));   // no trips in it; they come from /api/cast
   if (kind === "forshops") return html(forShopsPage({ base }));
   if (kind === "riverwatch") {
@@ -207,10 +208,11 @@ async function build(req) {
   }
   if (kind === "grouse") return grouse(req, base, str(req.query.file, 60));
   if (kind === "master") return forumHtml(masterPage({ base }));
-  if (kind === "board") {
+  if (kind === "board" || kind === "usboard") {
     const want = str(req.query.sort, 5), sort = ["big", "sale", "event"].includes(want) ? want : "new";
     const page = Math.min(500, Math.max(1, parseInt(str(req.query.page, 4), 10) || 1));
-    return forumHtml(boardPage({ base, ...(await listPins({ sort, page })), sort, flies: FLY_NAMES }));
+    const us = kind === "usboard", [list, away] = await Promise.all([listPins({ sort, page, which: us ? "us" : "local" }), !us && page === 1 && sort === "new" ? listPins({ which: "away", per: BOARD.below }) : null]);
+    return forumHtml(boardPage({ base, ...list, sort, us, away, flies: FLY_NAMES }));
   }
   if (kind === "challenge") return forumHtml(challengePage({ base, rows: await standings(), flies: FLY_NAMES }));
   if (kind === "challengebadge") {

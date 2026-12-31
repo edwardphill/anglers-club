@@ -39,7 +39,8 @@ function makePanZoom(svg, zg, W, H, opts = {}) {
     };
     anim = requestAnimationFrame(step);
   };
-  pz.centerOn = (px, py, k) => pz.animateTo({ k, x: W / 2 - px * k, y: H / 2 - py * k });
+  pz.centerOn = (px, py, k) => pz.toK(px, py, Math.max(1, Math.min(maxK, k)));   // held to the limit first, or the middle would slide away
+  pz.toK = (px, py, k) => pz.animateTo({ k, x: W / 2 - px * k, y: H / 2 - py * k });
   pz.zoomStep = (f) => { const { k, x, y } = pz.Z; pz.centerOn((W / 2 - x) / k, (H / 2 - y) / k, k * f); };
   pz.fitZ = (x0, y0, x1, y1) => { const k = Math.min(maxK, W / (x1 - x0), H / (y1 - y0)); return { k, x: W / 2 - ((x0 + x1) / 2) * k, y: H / 2 - ((y0 + y1) / 2) * k }; };
   pz.fit = (x0, y0, x1, y1, fitMax = 9, pad = 10) => {
@@ -162,16 +163,18 @@ const DrawnMap = (() => {
   }
 
   // opts: maxK, onPin(id, el), onHover(mark | null, el), focus (pins can be tabbed to), labelPins; a map with marks of its own
-  // (Georgia) takes the raw events with onHoverAt and onTapAt, and keeps names off them with blocks(u)
+  // (Georgia) takes the raw events with onHoverAt and onTapAt, and keeps names off them with blocks(u);
+  // base and show: another map's own names, and how close in each kind appears (src/us-map.js)
   // group: false keeps every pin separate. A pin is { id, lon, lat, color, ring, label, hollow }. A mark is what's drawn: { ids, x, y, r, color, ring }.
   function start(svg, f, opts) {
     const z = svg.querySelector(".z"), names = svg.querySelector(".names"), marksG = svg.querySelector(".marks");
     let pins = [], marks = [], level = NaN, timer = 0, sel = null;
     const base = (x, y) => [f.tx + x * f.s, f.ty + y * f.s];
+    const N = opts.base || M, show = opts.show || { t1: 0, t2: 130, st: [60, 260], pin: 260, stw: 11.4 };
     const words = [
-      ...M.towns.map(([n, x, y, r]) => ({ n, k: "tn", r, p: base(x, y) })),
-      ...M.rivers.map(([n, x, y, a], i) => ({ n, k: "rv", r: i < 6 ? 1 : 2, a, p: base(x, y) })),
-      ...M.states.map(([n, x, y]) => ({ n, k: "st", r: 1, p: base(x, y) })),
+      ...N.towns.map(([n, x, y, r]) => ({ n, k: "tn", r, p: base(x, y) })),
+      ...N.rivers.map(([n, x, y, a], i) => ({ n, k: "rv", r: i < 6 ? 1 : 2, a, p: base(x, y) })),
+      ...N.states.map(([n, x, y]) => ({ n, k: "st", r: 1, p: base(x, y) })),
     ];
     const el = (html) => { const g = document.createElementNS(NS, "g"); g.innerHTML = html; return g; };
     const pz = makePanZoom(svg, z, f.W, f.H, {
@@ -260,13 +263,13 @@ const DrawnMap = (() => {
       };
       const T = (r) => words.filter((w) => w.k === "tn" && w.r === r), Rv = (r) => words.filter((w) => w.k === "rv" && w.r === r);
       // Big towns' dots are held first, so no name lands on one. The Caney Fork is short and hemmed in, so it goes before the towns.
-      T(1).forEach((w) => { w.dot = [w.p[0] - 3 * u, w.p[1] - 3 * u, w.p[0] + 3 * u, w.p[1] + 3 * u]; used.push(w.dot); });
-      Rv(1).filter((w) => w.n === "Caney Fork").forEach(river); T(1).forEach(town);
-      if (opts.labelPins && deg > 260) marks.filter((m) => m.ids.length === 1 && m.x > v[0] && m.x < v[2] && m.y > v[1] && m.y < v[3]).slice(0, 26).forEach((m) => { const t = m.pins[0].label, s = t.length > 30 ? t.slice(0, 29) + "…" : t, b = beside(m.x, m.y, s.length * 6.5 + 4, 15, m.r + 5); if (b) put(b, "pn", esc(s)); });
+      if (deg >= show.t1) T(1).forEach((w) => { w.dot = [w.p[0] - 3 * u, w.p[1] - 3 * u, w.p[0] + 3 * u, w.p[1] + 3 * u]; used.push(w.dot); });
+      Rv(1).filter((w) => w.n === "Caney Fork").forEach(river); if (deg >= show.t1) T(1).forEach(town);
+      if (opts.labelPins && deg > show.pin) marks.filter((m) => m.ids.length === 1 && m.x > v[0] && m.x < v[2] && m.y > v[1] && m.y < v[3]).slice(0, 26).forEach((m) => { const t = m.pins[0].label, s = t.length > 30 ? t.slice(0, 29) + "…" : t, b = beside(m.x, m.y, s.length * 6.5 + 4, 15, m.r + 5); if (b) put(b, "pn", esc(s)); });
       Rv(1).filter((w) => w.n !== "Caney Fork").forEach(river);
-      if (deg > 60) words.filter((w) => w.k === "st").forEach((w) => { const W = w.n.length * 11.4, b = [w.p[0] - (W / 2) * u, w.p[1] - 9 * u, w.p[0] + (W / 2) * u, w.p[1] + 9 * u]; if (deg < 260 && free(b)) put(b, "st", esc(w.n)); });
+      if (deg > show.st[0]) words.filter((w) => w.k === "st").forEach((w) => { const W = w.n.length * show.stw, b = [w.p[0] - (W / 2) * u, w.p[1] - 9 * u, w.p[0] + (W / 2) * u, w.p[1] + 9 * u]; if (deg < show.st[1] && free(b)) put(b, "st", esc(w.n)); });
       if (deg > 95) Rv(2).forEach(river);
-      if (deg > 130) T(2).forEach(town);
+      if (deg > show.t2) T(2).forEach(town);
       names.innerHTML = out.join("");
     }
     // Every frame of a pan or zoom keeps marks and names the same size on screen; regrouping waits for a real change of scale,
@@ -286,7 +289,7 @@ const DrawnMap = (() => {
       fit(list, max) { const p = list.map((q) => f.proj(q.lon, q.lat)), m = f.W * .06, t = pz.fitZ(Math.min(...p.map((q) => q[0])) - m, Math.min(...p.map((q) => q[1])) - m, Math.max(...p.map((q) => q[0])) + m, Math.max(...p.map((q) => q[1])) + m); if (t.k > max) { const cx = (f.W / 2 - t.x) / t.k, cy = (f.H / 2 - t.y) / t.k; return { k: max, x: f.W / 2 - cx * max, y: f.H / 2 - cy * max }; } return t; },
     };
   }
-  return { frame, markup, start };
+  return { frame, markup, start, style };
 })();
 return DrawnMap;
 })();

@@ -23,4 +23,6 @@ assert.equal(stamp('<script src="/chat.js" defer></script>', ""), '<script src="
 
 const page = layout({ base: "https://x.test", path: "/x", title: "T", description: "D", body: "" }), home = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
 for (const h of [page, home]) assert.ok(h.includes("/fonts/inter-latin.woff2") && h.includes('src="/tap.js"') && !/fonts\.g(oogleapis|static)\.com/.test(h));
+// A press shrinks what's under it. A wide one, like a section's heading, would shrink out from under a press near its edge and lose the click.
+{ const tap = (await import("node:fs")).readFileSync("public/tap.js", "utf8"); assert.match(tap, /\[data-down=wide\]\{scale:none\}/); assert.match(tap, /offsetWidth > 200 \? "wide"/); }
 console.log("ok speed");
