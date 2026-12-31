@@ -27,6 +27,11 @@ BIRDS = {
 }
 # The painting itself, without the paper around it, for the home page's small card (left, top, right, bottom).
 WHOLE = {"dove": (.10, .10, .908, .9655), "sandhill-crane": (.142, .07, .862, .9575), "duck": (.092, .06, .905, .9605), "grouse": (0, 0, 1, 1)}
+# Birds without a page: only the small card. The turkey is on "Request a State or Bird".
+CARD_ONLY = {"turkey": ("plate-1-wild-turkey.jpg", (.05, .055, .945, .962))}
+def small(im, key):
+    mat = Image.new("RGB", (640, 480), LINEN); im.thumbnail((592, 440), Image.LANCZOS)
+    mat.paste(im, ((640 - im.width) // 2, (480 - im.height) // 2)); save(mat, key + "-whole.jpg", 82)
 # The engraver's little figure numbers beside the doves and the plate number over the ducks, which look like dirt once the print is cropped. The whole print keeps them.
 SPECKS = {"dove": [(2600, 1480, 2670, 1540), (3885, 1725, 3925, 1775)],
     "duck": [(1100, 440, 1560, 720), (11600, 440, 12300, 720)]}
@@ -50,5 +55,5 @@ for key, (scan, paper, w, p, c) in BIRDS.items():
     save(fit(wide, 1200, 630, {"sandhill-crane": .06, "dove": .1, "duck": 0}.get(key, .3)), key + "-share.jpg")
     x, y, cw = c[0] * im.width, c[1] * im.height, c[2] * im.width
     save(tint(im.crop((round(x), round(y), round(x + cw), round(y + cw * 5 / 8))), paper).resize((800, 500), Image.LANCZOS), key + "-card.jpg", 80)
-    whole, mat = tint(box(im, WHOLE[key]), paper), Image.new("RGB", (640, 480), LINEN)
-    whole.thumbnail((592, 440), Image.LANCZOS); mat.paste(whole, ((640 - whole.width) // 2, (480 - whole.height) // 2)); save(mat, key + "-whole.jpg", 82)
+    small(tint(box(im, WHOLE[key]), paper), key)
+for key, (scan, b) in CARD_ONLY.items(): small(tint(box(Image.open(os.path.join(sys.argv[1], scan)).convert("RGB"), b), WHITE), key)
