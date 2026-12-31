@@ -21,6 +21,7 @@ Tests that guard the structure itself:
 | `csp` | a page holds a script the security policy would refuse |
 | `deploy` | a function reads a data file `vercel.json` doesn't pack with it |
 | `mcp-coverage` | a public page has no MCP tool and no reason for that |
+| `events` | a tracked action has no plain words on the admin page or no line in `docs/analytics.md` |
 | `docs` | a file in `lib/`, `api/` or the settings isn't in the docs, or a link in them is broken |
 
 ## A local copy

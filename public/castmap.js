@@ -63,22 +63,24 @@
       if (t < TOTAL) requestAnimationFrame(step); else busy = false;
     });
   }
+  // Whether a map is on the screen, by its frame's place on the page. The home page's figures sit in a span with no size of its own,
+  // and an IntersectionObserver on that left them standing still on an iPhone (Edward, 2026-12-30).
+  function onScreen(root) { var b = (root.offsetHeight ? root : root.parentNode).getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; }
   // Someone is always casting: the first starts as soon as the map is up, and each cast runs into the next (Edward, 2026-12-30:
   // no wait with the line lying out front). It rests while the map is off the screen or being moved.
   function takeTurns(root, idle) {
-    var n = 0, seen = true;
-    if (window.IntersectionObserver) new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; }).observe(root);
-    return setInterval(function () { if (busy || !root.isConnected || !seen || (idle && idle())) return; var all = root.querySelectorAll("[data-c]"); if (all.length) cast(all[n++ % all.length]); }, 80);
+    var n = 0;
+    return setInterval(function () { if (busy || !root.isConnected || !onScreen(root) || (idle && idle())) return; var all = root.querySelectorAll("[data-c]"); if (all.length) cast(all[n++ % all.length]); }, 80);
   }
 
   // On the country's maps everyone casts at once, a wave from west to east: anglers all over the US (Edward, 2026-12-30). The first
   // dozen move and the rest stand, so a phone keeps up. across: how far over someone stands, 0 to 1.
   function wave(root, idle) {
-    var seen = true, all = [], at = 0, stop = false;
+    var seen = true, all = [], at = 0, look = 0, stop = false;
     if (calm.matches) return function () {};
-    if (window.IntersectionObserver) new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; }).observe(root);
     requestAnimationFrame(function step(now) {
       if (stop) return; requestAnimationFrame(step);
+      if (now - look > 200) { look = now; seen = root.isConnected && onScreen(root); }
       if (!seen || (idle && idle())) return;
       if (now - at > 400) { at = now; all = [].slice.call(root.querySelectorAll("[data-c]"), 0, 12).map(function (g) { return { b: g.querySelectorAll("[data-b]"), p: g.querySelectorAll("[data-p]"), x: +g.getAttribute("data-across") || 0 }; }); }
       all.forEach(function (o) {

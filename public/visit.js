@@ -37,6 +37,16 @@
   }
   var early = window.flyC || []; window.flyC = { push: count }; early.forEach(count);
   window.addEventListener("pagehide", flush);
+
+  // A visit that starts at a search engine or an AI assistant: which one, from the site that sent it or the tag on the link, never
+  // what was searched or asked. Only a fresh arrival counts, not a reload or the back button.
+  var FROM = [["mcp", /^mcp$/, "ai"], ["chatgpt", /^(www\.)?chatgpt\.com$|^chat\.openai\.com$|^(chatgpt|openai)$/, "ai"], ["claude", /^(www\.)?claude\.(ai|com)$|^claude$/, "ai"], ["perplexity", /^(www\.)?perplexity\.ai$|^perplexity$/, "ai"], ["gemini", /^gemini\.google\.com$|^gemini$/, "ai"], ["copilot", /^copilot\.(microsoft\.com|com)$|^copilot$/, "ai"],
+    ["google", /^(www\.)?google\.[a-z]{2,3}(\.[a-z]{2})?$|^com\.google\.android\.googlequicksearchbox$/, "search"], ["bing", /^(www\.|cn\.)?bing\.com$/, "search"], ["duckduckgo", /^(www\.)?duckduckgo\.com$/, "search"], ["yahoo", /(^|\.)search\.yahoo\.com$/, "search"], ["brave", /^search\.brave\.com$/, "search"], ["ecosia", /^(www\.)?ecosia\.org$/, "search"]];
+  try {
+    var nav = performance.getEntriesByType("navigation")[0], tag = (new URLSearchParams(location.search).get("utm_source") || "").toLowerCase();
+    var by = tag || (document.referrer ? new URL(document.referrer).hostname : ""), hit = (!nav || nav.type === "navigate") && FROM.filter(function (f) { return f[1].test(by); })[0];
+    if (hit && window.flyTrack) window.flyTrack("from_" + hit[0], { kind: hit[2] });
+  } catch (e) {}   // a visit still counts without it
   window.flyPage = view;
   view(window.flyAt || location.pathname);
 })();
