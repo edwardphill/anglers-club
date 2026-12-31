@@ -1,6 +1,7 @@
 // Asks each visitor once what else they'd like built (lib/feedback.js). The card waits for a minute of someone looking around,
 // across pages, and then for a pause, so it never lands under a finger. It stays off while a box is open, someone is typing or
 // the chat or its button is on the screen (Edward, 2026-12-30), takes no focus, and after it has shown once it leaves this device alone for three months.
+// Off since 2026-12-30 (Edward: "remove pop up for now"): no page loads this file. To bring it back, add it to ANALYTICS_TAG in lib/analytics.js.
 (function () {
   "use strict";
   if (/^\/(river-watch|admin|privacy)(\/|$)/.test(location.pathname)) return;   // a partner's page and the admin page go without
