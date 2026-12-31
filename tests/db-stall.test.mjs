@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 
 globalThis.__nacQueryMs = 150;
 process.env.POSTGRES_URL = "postgres://x@localhost/x";
-const { q, ensureSchema, resetConnection } = await import("../lib/db.js");
+const { q, ensureSchema, resetConnection, LANES } = await import("../lib/db.js");
 
 // Each new connection takes the next mode in `plan` ("ok" once the plan runs out).
 let plan = [], conns = [], executed = [];
@@ -95,5 +95,25 @@ const slow = q("select 1");
 await new Promise((r) => setTimeout(r, 40));
 assert.deepEqual(await q("select 2"), [{ conn: 0 }]);
 assert.deepEqual(await slow, [{ conn: 0 }]);
+
+// 10. Never more statements in flight than there are connections, or the pooler goes silent (the home page took 4
+// seconds). The rest wait, in order, and a failed one gives its place up too.
+globalThis.__nacIdleMs = 20000;
+let inFlight = 0, most = 0;
+resetConnection();
+globalThis.__nacSqlFactory = () => ({
+  async unsafe(text) {
+    most = Math.max(most, ++inFlight);
+    await new Promise((r) => setTimeout(r, 10));
+    inFlight--;
+    if (text === "select bad") throw Object.assign(new Error("syntax error"), { code: "42601" });
+    return [{ text }];
+  },
+  end() { return Promise.resolve(); },
+});
+const many = await Promise.allSettled(Array.from({ length: 12 }, (_, i) => q(i % 4 ? `select ${i}` : "select bad")));
+assert.equal(most, LANES);
+many.forEach((r, i) => (i % 4 ? assert.deepEqual(r.value, [{ text: `select ${i}` }]) : assert.equal(r.reason.code, "42601")));
+assert.deepEqual(await q("select 99"), [{ text: "select 99" }]);
 
 console.log("db stall handling: ok");
