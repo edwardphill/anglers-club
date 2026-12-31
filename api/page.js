@@ -9,6 +9,7 @@
 //   /stocking/tennessee  /stocking/north-carolina  /stocking/georgia   (lib/stocking-pages.js; the map is the app, at /stocking)
 //   /stocking/calendar  /stocking/box  /calendar/<key>.ics  /embed/stocking/<key>   (lib/stocking-dates.js)
 //   /fishing  /fishing/<area>   (lib/area-pages.js)
+//   /fishing/near/<town>   (lib/town-pages.js)
 //   /hunting  /hunting/<bird>   (lib/hunting-pages.js, from data/hunting.json)
 //   /mcp   (the MCP server, lib/mcp.js)  /data/<file>  /feed.xml  /.well-known/...   (lib/opendata.js)
 //   /photos/<id>.jpg is api/shops.js. The dove fields come from data/dove-fields.json, so those pages need no database.
@@ -40,6 +41,8 @@ import { chatPage } from "../lib/chat-page.js";
 import { adminPage } from "../lib/admin.js";
 import { masterPage } from "../lib/master.js";
 import { areaBySlug } from "../lib/areas.js";
+import { townPage } from "../lib/town-pages.js";
+import { TOWNS } from "../lib/areas.js";
 import { areaPage, areasIndex } from "../lib/area-pages.js";
 import { directory } from "../lib/directory.js";
 import { mcp } from "../lib/mcp.js";
@@ -146,6 +149,12 @@ async function build(req) {
   }
 
   if (kind === "fishing") return html(areasIndex({ base, now }));
+  if (kind === "town") {
+    const town = TOWNS.find((t) => t.slug === str(req.query.slug, 40));
+    if (!town) return notFound("That town");
+    const or = (p) => p.catch((e) => { console.error(e); return []; });
+    return html(townPage({ base, town, shops: await or(directory("shop")), guides: await or(directory("guide")), events: await or(readEvents().then((r) => r.events)), now }));
+  }
   if (kind === "area") {
     const area = areaBySlug(str(req.query.slug, 40));
     if (!area) return notFound("That area");

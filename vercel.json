@@ -69,6 +69,7 @@
     { "source": "/chat", "destination": "/api/page?kind=chat" },
     { "source": "/clubs", "destination": "/api/page?kind=clubs" },
     { "source": "/fishing", "destination": "/api/page?kind=fishing" },
+    { "source": "/fishing/near/:slug", "destination": "/api/page?kind=town&slug=:slug" },
     { "source": "/fishing/:slug", "destination": "/api/page?kind=area&slug=:slug" },
     { "source": "/rivers", "destination": "/api/page?kind=rivers" },
     { "source": "/rivers/:key", "destination": "/api/page?kind=river&key=:key" },
