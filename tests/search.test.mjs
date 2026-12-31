@@ -103,7 +103,7 @@ for (const [, path] of sitemapNow.matchAll(/<loc>https:\/\/tvangler\.com([^<]*)<
 assert.equal(sent.at(-1)[1].host, "tvangler.com"); assert.ok(sent.at(-1)[1].urlList.includes("https://tvangler.com/stocking/georgia"));
 const calls = sent.length; assert.deepEqual(await announceChanges(NOW), []); assert.equal(sent.length, calls, "nothing changed, nothing sent");
 await q("insert into ga_stockings (day, county, water, seen) values ('2026-12-21', 'Rabun', 'Chattooga DH', 1)");
-assert.deepEqual((await announceChanges(NOW)).sort(), ["/fishing/north-georgia", "/stocking/georgia"]);
+assert.deepEqual((await announceChanges(NOW)).sort(), ["/fishing/near/helen-ga", "/fishing/north-georgia", "/stocking/georgia"]);
 globalThis.fetch = async () => { throw new Error("down"); }; assert.equal(await announce(["/"]), false);
 ok("Bing is told once about each page that changed, only from the live site, and a failure stops nothing");
 console.log(`\nAll ${n} checks passed.`); process.exit(0);

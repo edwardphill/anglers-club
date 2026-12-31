@@ -110,7 +110,7 @@
       ],
       "facts": [
         {"text": "Do not wade with a generator running. Check the Norris Dam schedule before you go; one generator is drift-boat water, and two leave streamers as about the only option.", "ref": "ca_clinch"},
-        {"text": "The TU chapter lists a protected slot: release trout from 14 to 20 inches, with one over 20 inches allowed a day. Confirm it in the current TWRA guide.", "ref": "crctu"},
+        {"text": "Release trout from 14 to 20 inches between Norris Dam and the Highway 61 bridge. Seven trout a day, and only one may be over 20 inches.", "ref": "tn_trout_book"},
         {"text": "Access includes the water about two miles below Norris Dam, River Road near Norris, and the bank upstream of the Highway 61 bridge in Clinton.", "ref": "crctu"},
         {"text": "Miller's Island, at the public launch, is a good place to wade, with riffles and runs.", "ref": "ca_clinch"}
       ],
@@ -178,7 +178,7 @@
         {"months": [12, 1, 2], "text": "Winter fishing is possible but usually slow. A nymph is the better bet for a larger brown at any time of year.", "ref": "pfs_doe"}
       ],
       "facts": [
-        {"text": "The stretch inside Roan Mountain State Park is a delayed harvest area, with catch-and-release and artificial-only rules in season. Check the current TWRA guide for the dates.", "ref": "twra_regs"},
+        {"text": "The stretch inside Roan Mountain State Park is delayed harvest from October 1 through the end of February: catch and release, artificial lures only, no bait.", "ref": "tn_trout_book"},
         {"text": "The state park is the easy public access, along Highway 143. Below it most of the bank is private, and the gorge is rough enough that you should not fish it alone.", "ref": "pfs_doe"}
       ]
     },
@@ -342,7 +342,7 @@
       ],
       "facts": [
         { "text": "Delayed harvest runs October 1 through February from Apalachia Powerhouse down to the L&N Railroad Bridge: catch and release, artificial lures only.", "ref": "twra_weekly" },
-        { "text": "March 1 to September 30: seven trout a day, no more than two of them browns. Check the current guide before you keep a fish.", "ref": "twra_guide_2016" },
+        { "text": "March 1 to September 30, from Apalachia Powerhouse down to the L&N Railroad Bridge: seven trout a day, no more than two of them browns.", "ref": "tn_trout_book" },
         { "text": "TWRA stocks the river from October through July. In 2026 about 4,000 rainbows opened delayed harvest, with tens of thousands of browns and rainbows planned for October and November.", "ref": "twra_weekly" }
       ],
       "plan": [
@@ -476,7 +476,7 @@
         { "months": [10, 11, 12], "text": "The Great Autumn Brown Sedge (#10) hatches. Brown trout spawn from late fall into early winter, which makes streamers effective for sight-fishing; leave fish on redds alone.", "ref": "pf_caney" }
       ],
       "facts": [
-        { "text": "Brown trout: one a day, 24-inch minimum. Total of five trout a day, all species combined.", "ref": "twra_regs" },
+        { "text": "Five trout a day, all species combined. Brown trout: one a day, 24-inch minimum. Rainbow, brook and cutthroat trout from 14 to 20 inches go back, and only one may be over 20 inches.", "ref": "tn_trout_book" },
         { "text": "Water rises fast when Center Hill generates. Streamers are the best choice while the turbines run; with them off, the river is wadeable and fishes slowly.", "ref": "pf_caney" },
         { "text": "TWRA stocks the tailwater March through December (rainbows, brook trout, browns, and cutthroat in some years).", "ref": "twra_stocked" }
       ],

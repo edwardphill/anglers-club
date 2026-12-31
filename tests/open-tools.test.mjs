@@ -40,6 +40,23 @@ const tn = await buildContext(publicPlace({ state: "TN", city: "Nashville" }), t
 assert.ok(/## Stocking/.test(tn) && /mi from a central point in Tennessee/.test(tn) && !/mi from the club/.test(tn));
 ok("the open guide's prompt and data read for an angler, not a club, and say distances are rough");
 
+// Rules come from the agency, with its page linked, and nothing is called a change unless the agency says so.
+{
+  const { rulesLine, RULE_PAGES } = await import("../lib/planner.js");
+  for (const r of Object.values(RULE_PAGES)) assert.ok(ctx.includes(r.url), r.url);
+  assert.ok(/Never say that a rule/.test(sp) && /A shop, blog or guide is never the source for a rule/.test(sp));
+  const TN = RULE_PAGES.TN.url, dh = "The Tellico is delayed harvest until the end of February.";
+  assert.ok(rulesLine({ answer: dh, state: "TN" }).includes(TN));
+  assert.ok(rulesLine({ answer: dh, state: "GA" }).includes(TN), "the river decides whose rules apply");
+  assert.ok(!rulesLine({ answer: dh, state: "GA" }).includes(RULE_PAGES.GA.url));
+  assert.ok(rulesLine({ answer: "You need a permit.", question: "Fishing in North Carolina?", state: "TN" }).includes(RULE_PAGES.NC.url));
+  assert.equal(rulesLine({ answer: `${dh} ([rules](${TN}))`, state: "TN" }), "", "already linked");
+  assert.equal(rulesLine({ answer: dh, urls: [TN], state: "TN" }), "", "already in the sources");
+  assert.equal(rulesLine({ answer: "Fish midges on the Clinch in the morning. Limit your false casts.", state: "TN" }), "", "no rule, no line");
+  assert.equal(rulesLine({ answer: "You need a permit.", state: "MT" }), "", "no page on hand");
+  ok("an answer that states a rule links the agency's page, and the planner is told not to invent changes");
+}
+
 // Georgia publishes frequencies, not dates: the planner is told so and given the frequencies, not a schedule.
 const ga = await buildContext(publicPlace({ state: "GA", city: "Blue Ridge" }), t0, {});
 assert.ok(/## Stocking \(Georgia Wildlife Resources Division 2026 frequency sheet/.test(ga) && /Never give a stocking date for a Georgia water/.test(ga) && /Weekly_Stocking_Report|Weekly%20Stocking%20Report/.test(ga));
@@ -66,12 +83,13 @@ function call({ body, token, ip = "10.0.0.1" }) {
 const events = (r) => r.text.trim().split("\n").map((l) => JSON.parse(l));
 const sse = (o) => `event: ${o.type}\ndata: ${JSON.stringify(o)}\n\n`;
 let sent = [];
+let says = "Fish the Davidson.";
 globalThis.fetch = async (url, init) => {
   sent.push(JSON.parse(init.body));
   const evs = [
     { type: "message_start", message: { id: "m", type: "message", role: "assistant", content: [] } },
     { type: "content_block_start", index: 0, content_block: { type: "text", text: "" } },
-    { type: "content_block_delta", index: 0, delta: { type: "text_delta", text: "Fish the Davidson." } },
+    { type: "content_block_delta", index: 0, delta: { type: "text_delta", text: says } },
     { type: "content_block_stop", index: 0 },
     { type: "message_delta", delta: { stop_reason: "end_turn" }, usage: { output_tokens: 5 } },
     { type: "message_stop" },
@@ -90,6 +108,11 @@ assert.ok(ev.some((e) => e.t === "text" && /Davidson/.test(e.v)) && ev.at(-1).t 
 assert.equal(sent.length, 1); assert.ok(/near Asheville/.test(sent[0].system));
 assert.deepEqual(sent[0].tools[0].user_location, { type: "approximate", city: "Asheville", country: "US", timezone: "America/New_York" });
 ok("with no club and no name, a state and a question get a streamed answer, located on the town they gave");
+says = "The Davidson is catch and release.";
+r = await call({ body: { place: { state: "NC" }, question: "What are the rules?" }, ip: "10.0.0.9" });
+assert.ok(events(r).filter((e) => e.t === "text").map((e) => e.v).join("").endsWith("(https://www.ncwildlife.gov/fishing/trout-fishing-north-carolina)."), r.text);
+says = "Fish the Davidson.";
+ok("a streamed answer that states a rule without a source ends with the state's page");
 
 // ---- limits: 8 a day per address without a name; a name raises it; the open guide has its own ceiling ----
 for (let i = 1; i < 8; i++) { r = await call({ body: { place: { state: "NC" }, question: "Again " + i }, ip: "10.0.0.1" }); assert.equal(r.status, 200, "ask " + i); }

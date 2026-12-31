@@ -67,6 +67,8 @@ visitor ──► Vercel ──► public/          files: the app, scripts, pic
 | `facts.js`, `areas.js`, `places.js` | answers about stocking, flies and shops; what counts as each area; the states |
 | `planner.js` | the trip planner: what Claude is told, and its stream |
 | `gastock.js`, `stocking-pages.js` | Georgia's weekly report; stocking lists by state |
+| `stocking-dates.js` | stocking calendars to subscribe to, and the box for other sites |
+| `town-pages.js` | trout near a town |
 | `area-pages.js`, `rivers.js`, `riverwatch.js` | area pages; matching river names; River Watch |
 | `hunting.js`, `hunting-pages.js`, `bird-look.js`, `dove.js`, `dovedata.js`, `grouse.js` | seasons, their pages and look, dove fields, the grouse report |
 
