@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var box = document.getElementById("ad"), A = window.FlyAuth, turn = 0, today = "", span = "month";
-  var BLUE = "#1D5C63", RED = "#A8321F", GREEN = "#0F6B4F", GRAY = "#A9B8B0", HEAT = "#8F2415", TOP = 6;
+  var BLUE = "#166EE1", PURPLE = "#7C37EF", GREEN = "#048A0E", TEAL = "#0D7F78", GRAY = "#8E95A3", HEAT = "#8F2415", TOP = 6;
   function el(tag, text, cls) { var n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
   function add(p) { for (var i = 1; i < arguments.length; i++) p.appendChild(arguments[i]); return p; }
   function svg(tag, at) { var n = document.createElementNS("http://www.w3.org/2000/svg", tag); for (var k in at) n.setAttribute(k, at[k]); return n; }
@@ -12,7 +12,7 @@
   function signups(d) { return d.google + d.name; }
   function sum(days, f) { return days.reduce(function (t, d) { return t + (f(d) || 0); }, 0); }
 
-  function tile(label, n) { return add(el("div"), el("b", n == null ? "–" : num(n)), el("span", label)); }
+  function tile(label, n, note) { return add(el("div"), el("span", label), el("b", n == null ? "–" : num(n)), el("small", note || "")); }
   // A section with a heading that folds it away. Which ones are folded is remembered on this device.
   var folded = [];
   try { folded = [].concat(JSON.parse(localStorage.getItem("tv-admin-folded") || "[]")); } catch (e) {}
@@ -34,7 +34,7 @@
   function foldAll() { all.textContent = anyOpen() ? "Fold all" : "Open all"; }
   all.onclick = function () { var to = !anyOpen(); sections().forEach(function (d) { d.open = to; }); foldAll(); };
   // The list of sections: down the side on a computer, a row that stays at the top and swipes on a phone. Pressing one opens it if it's folded.
-  var JUMPS = [["days", "Visitors and signups"], ["google", "Google searches"], ["places", "Where visitors are"], ["pages", "Top pages"], ["actions", "What people did"], ["posts", "What people added"], ["ai", "AI assistants"], ["ideas", "What people want built"], ["people", "Everyone"]];
+  var JUMPS = [["days", "Overview"], ["places", "Where visitors are"], ["pages", "Top pages"], ["actions", "What people did"], ["posts", "What people added"], ["ai", "AI assistants"], ["google", "Google searches"], ["ideas", "What people want built"], ["people", "Everyone"]];
   var side = el("nav", null, "ad-side"), links = {}, went = "", at = "", due = false;
   side.setAttribute("aria-label", "Sections of this page");
   JUMPS.forEach(function (o) {
@@ -46,6 +46,7 @@
     side.appendChild(a);
   });
   side.appendChild(all);
+  function jumps() { JUMPS.forEach(function (o) { links[o[0]].hidden = !document.getElementById("ad-" + o[0]); }); }
   // Marks the section being read, or the one just pressed: the last few are too near the end to reach the top.
   function mark() {
     due = false; var now = went;
@@ -59,30 +60,32 @@
   ["wheel", "touchmove", "keydown"].forEach(function (k) { window.addEventListener(k, function () { went = ""; }, { passive: true }); });
 
   // Lines with the space under them shaded, one point for each day. parts: [color, number of a day, what it's called], stacked
-  // from the bottom; say(day) is the line of text above. Days with no number (not counted yet) leave a gap. big: the number to
-  // lead with, and what it is.
-  function chart(title, days, parts, say, big, what) {
+  // from the bottom; say(day) is the line of text above. Days with no number (not counted yet) leave a gap.
+  // The scale runs from 0 to a round number with a line halfway.
+  function even(n) { var m = Math.pow(10, Math.floor(Math.log10(Math.max(1, n)))); return [1, 2, 3, 4, 5, 6, 8, 10].map(function (k) { return k * m; }).filter(function (k) { return k >= n; })[0]; }
+  function chart(title, days, parts, say) {
     var W = 720, H = 100, step = W / Math.max(1, days.length - 1), has = function (d) { return parts[0][1](d) != null; };
-    var upTo = function (d, k) { return parts.slice(0, k).reduce(function (t, p) { return t + (p[1](d) || 0); }, 0); }, top = Math.max.apply(null, days.map(function (d) { return upTo(d, parts.length); })), max = Math.max(1, top);
+    var upTo = function (d, k) { return parts.slice(0, k).reduce(function (t, p) { return t + (p[1](d) || 0); }, 0); }, top = Math.max.apply(null, days.map(function (d) { return upTo(d, parts.length); })), max = 2 * even(top / 2);
     var end = days.filter(has).pop();   // the newest day with a number
     var fig = add(el("div", null, "ad-c"), el("h3", title)), tip = el("p", "", "ad-tip"), s = svg("svg", { viewBox: "0 0 " + W + " " + H, preserveAspectRatio: "none", role: "img", "aria-label": title + ", " + days.length + " days. Busiest day: " + num(top) + "." + (end ? " Latest: " + say(end) + "." : "") });
-    function at(i, k) { return (i * step).toFixed(1) + " " + (H - upTo(days[i], k) / max * (H - 8)).toFixed(1); }
+    function at(i, k) { return (i * step).toFixed(1) + " " + (H - upTo(days[i], k) / max * H).toFixed(1); }
     function line(d, color, width) { return svg("path", { d: d, fill: "none", stroke: color, "stroke-width": width, "stroke-linecap": "round", "stroke-linejoin": "round", "vector-effect": "non-scaling-stroke" }); }
+    [0, H / 2].forEach(function (y) { s.appendChild(line("M0 " + y + "H" + W, "#ECEEF2", 1)); });
     var runs = [], run = null;
     days.forEach(function (d, i) { if (!has(d)) run = null; else if (run) run.push(i); else runs.push(run = [i]); });
     parts.forEach(function (p, k) {
       runs.forEach(function (r) {
         var over = r.map(function (i) { return at(i, k + 1); }), under = r.slice().reverse().map(function (i) { return at(i, k); });
-        s.appendChild(svg("path", { d: "M" + over.concat(under).join("L") + "Z", fill: p[0], "fill-opacity": .2 }));
-        s.appendChild(line("M" + over.join("L") + (r.length === 1 ? "h0" : ""), p[0], r.length === 1 ? 8 : 2));   // a day on its own is a dot
+        s.appendChild(svg("path", { d: "M" + over.concat(under).join("L") + "Z", fill: p[0], "fill-opacity": .1 }));
+        s.appendChild(line("M" + over.join("L") + (r.length === 1 ? "h0" : ""), p[0], r.length === 1 ? 7 : 1.5));   // a day on its own is a dot
       });
     });
-    s.appendChild(line("M0 " + H + "H" + W, "#B9C7BF", 1));
+    s.appendChild(line("M0 " + H + "H" + W, "#C9CED8", 1));
     var mark = svg("g", {}); s.appendChild(mark);
     function show(d) {
       tip.textContent = day(d.day) + ": " + (has(d) ? say(d) : "not counted yet"); mark.textContent = "";
-      var i = days.indexOf(d), x = (i * step).toFixed(1); mark.appendChild(line("M" + x + " 0V" + H, "#8DA096", 1));
-      if (has(d)) parts.forEach(function (p, k) { mark.appendChild(line("M" + at(i, k + 1) + "h0", "#fff", 12)); mark.appendChild(line("M" + at(i, k + 1) + "h0", p[0], 8)); });
+      var i = days.indexOf(d), x = (i * step).toFixed(1); mark.appendChild(line("M" + x + " 0V" + H, "#9AA1AF", 1));
+      if (has(d)) parts.forEach(function (p, k) { mark.appendChild(line("M" + at(i, k + 1) + "h0", "#fff", 11)); mark.appendChild(line("M" + at(i, k + 1) + "h0", p[0], 7)); });
     }
     days.forEach(function (d, i) {
       var hit = svg("rect", { "class": "hit", x: (i - .5) * step, y: 0, width: step, height: H });
@@ -91,8 +94,9 @@
     s.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") show(end || days[days.length - 1]); });
     show(end || days[days.length - 1]);
     if (parts.length > 1) { var key = el("p", null, "ad-key"); parts.forEach(function (p) { var i = el("i"); i.style.background = p[0]; add(key, add(el("span"), i, document.createTextNode(p[2]))); }); add(fig, key); }
-    if (what) add(fig, add(el("p", null, "ad-big"), el("b", big == null ? "–" : num(big)), el("span", what)));
-    return add(fig, tip, s, add(el("div", null, "ad-x"), el("span", day(days[0].day)), el("span", "most " + num(top), "ad-most"), el("span", days[days.length - 1].day === today ? "Today" : day(days[days.length - 1].day))));
+    var plot = add(el("div", null, "ad-plot"), s), mid = days[Math.floor((days.length - 1) / 2)];
+    [max, max / 2, 0].forEach(function (n, i) { var y = el("span", num(n)); y.style.top = i * 50 + "%"; plot.appendChild(y); });
+    return add(fig, tip, plot, add(el("div", null, "ad-x"), el("span", day(days[0].day)), el("span", day(mid.day)), el("span", days[days.length - 1].day === today ? "Today" : day(days[days.length - 1].day))));
   }
   function count(f, one, many) { return function (d) { var n = f(d); return num(n) + " " + (n === 1 ? one : many); }; }
   // Bars, longest first, each with its name and number on it. rows: { name (text or a node), small, n }. The first few show; the rest fold away.
@@ -185,13 +189,13 @@
     var a = el("a", p.name); a.href = p.path; a.title = p.path; return a;
   }
   // The button that leaves out whoever is on the connection this page was opened over.
-  function home(h) {
-    var w = el("div", null, "ad-h"), b = el("button", !h ? "Don't count my home internet" : h.here ? "Count it again" : "Use this connection instead", "cta ghost"), err = el("p", "", "si-err");
+  function home(j) {
+    var h = j.home, w = el("div", null, "ad-h"), b = el("button", !h ? "Don't count my home internet" : h.here ? "Count it again" : "Use this connection instead", "cta ghost"), err = el("p", "", "si-err");
     b.type = "button"; err.setAttribute("role", "status");
     b.onclick = function () {
       b.disabled = true; err.textContent = "";
       fetch("/api/admin", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + A.get().token }, body: JSON.stringify({ op: h && h.here ? "home-off" : "home" }) })
-        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error); w.replaceWith(home(j.home)); }); })
+        .then(function (r) { return r.json().then(function (o) { if (!r.ok) throw new Error(o.error); j.home = o.home; w.replaceWith(home(j)); }); })
         .catch(function (e) { b.disabled = false; err.textContent = (e && e.message) || "That didn't save. Try again."; });
     };
     return add(w, el("p", !h ? "Tap this while you're on your home Wi-Fi. Nobody on it will be counted, signed in or not." : h.here ? "You're on your home internet. Nobody on it is counted." : "Your home internet isn't counted, but you're not on it now. If you are at home, its address has changed, so save it again."), b, err);
@@ -243,13 +247,13 @@
     if (!s.client) return add(w, el("p", "Google sign-in isn't set up here, so this can't be read.", "muted"));
     if (!j) add(w, el("p", "See what people type into Google before they land here, the pages they find and the countries they're in. Use the Google account that has Search Console."));
     else {
-      add(w, el("p", (j.last ? day(j.from) + " to " + day(j.last) : "The four weeks from " + day(j.from)) + ", read " + when(j.at) + ". Google runs two or three days behind." + (j.shown && j.spot != null ? " On average the site sat at spot " + j.spot.toFixed(1) + "; 1 is the top." : ""), "muted"));
+      add(w, el("p", (j.last ? day(j.from) + " to " + day(j.last) : "The four weeks from " + day(j.from)) + ", read " + when(j.at) + ". Google runs two or three days behind." + " The day buttons don't change this part.", "muted"));
       if (!j.shown) add(w, el("p", "Google has nothing to show yet. A site new to Search Console takes a few days."));
       else {
+        add(w, add(el("div", null, "ad-n"), tile("Times shown", j.shown), tile("Clicks", j.clicks), tile("Average spot", j.spot == null ? null : +j.spot.toFixed(1), "1 is the top")));
         if (j.days) add(w, add(el("div", null, "ad-duo"),
-          chart("Shown on Google", j.days, [[BLUE, function (d) { return d.shown; }]], count(function (d) { return d.shown; }, "time", "times"), j.shown, "times"),
-          chart("Clicks from Google", j.days, [[GREEN, function (d) { return d.clicks; }]], count(function (d) { return d.clicks; }, "click", "clicks"), j.clicks, "clicks")));
-        else add(w, add(el("div", null, "ad-n"), tile("Clicks from Google", j.clicks), tile("Times shown", j.shown)));
+          chart("Shown on Google", j.days, [[BLUE, function (d) { return d.shown; }]], count(function (d) { return d.shown; }, "time", "times")),
+          chart("Clicks from Google", j.days, [[GREEN, function (d) { return d.clicks; }]], count(function (d) { return d.clicks; }, "click", "clicks"))));
         add(w, rows("What people searched", j.searches), add(el("div", null, "ad-2"), rows("Pages Google showed", j.pages, page), rows("Countries", j.countries)));
         add(w, el("p", "The bars are times shown. Google keeps rare searches to itself, so the list won't add up to the total.", "muted"));
       }
@@ -258,6 +262,7 @@
   }
   // What visitors asked for (public/feedback.js), the ones not ticked off first.
   function ideas(j) {
+    if (!j.feedback.list.length) return null;
     var f = j.feedback, err = el("p", "", "si-err"); err.setAttribute("role", "status");
     function list(rows) {
       var ol = el("ol");
@@ -270,7 +275,7 @@
             b.disabled = true; err.textContent = "";
             fetch("/api/admin", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + A.get().token }, body: JSON.stringify({ op: "feedback", id: r.id, action: action }) })
               .then(function (x) { return x.json().then(function (o) { if (!x.ok) throw new Error(o.error); }); })
-              .then(function () { if (action === "delete") f.list.splice(f.list.indexOf(r), 1); else r.done = action === "done"; w.replaceWith(ideas(j)); })
+              .then(function () { if (action === "delete") f.list.splice(f.list.indexOf(r), 1); else r.done = action === "done"; var next = ideas(j); if (next) w.replaceWith(next); else { w.remove(); jumps(); } })
               .catch(function (e) { b.disabled = false; err.textContent = (e && e.message) || "That didn't save. Try again."; });
           };
           row.appendChild(b);
@@ -283,7 +288,7 @@
     add(b, open.length ? list(open) : el("p", f.list.length ? "All caught up." : "Nothing yet.", "muted"));
     if (done.length) add(b, add(el("details", null, "ad-d2"), el("summary", num(done.length) + " done"), list(done)));
     add(w, el("p", "The pop-up that asks is off for now. What people already sent stays here.", "muted"));
-    if (f.days.some(function (d) { return d.n; })) add(w, chart("Suggestions", f.days, [[GREEN, function (d) { return d.n; }]], count(function (d) { return d.n; }, "suggestion", "suggestions"), f.all, "in all"));
+    if (f.days.some(function (d) { return d.n; })) add(w, chart("Suggestions", f.days, [[GREEN, function (d) { return d.n; }]], count(function (d) { return d.n; }, "suggestion", "suggestions")));
     return add(w, err, b);
   }
 
@@ -297,19 +302,37 @@
     var k = CALLER[c.name], n = c.tools[span];
     return { name: k ? k[0] : c.name, small: (k ? k[1] : "An AI assistant, working for a person.") + (n ? " Used a tool " + num(n) + (n === 1 ? " time." : " times.") : " Looked around, didn't use a tool.") };
   }
-  // The bars that follow the Today / 7 days / 30 days buttons.
+  // The days a line chart shows: a single day is no line, so Today gets the week around it.
+  function recent(days) { return span === "month" ? days : days.slice(-7); }
+  // The headline numbers, each with the days before it to compare, once there were that many days of counting.
+  function overview(j) {
+    var len = span === "today" ? 1 : span === "week" ? 7 : 30, v = function (d) { return d.visitors; }, n = function (d) { return d.n; };
+    var label = span === "today" ? " today" : ", " + len + " days", was = span === "today" ? " yesterday" : " the 7 days before";
+    function big(title, days, f) {
+      var before = len < 30 ? days.slice(-2 * len, -len) : [];
+      return tile(title + label, sum(days.slice(-len), f), before.length && before.every(function (d) { return f(d) != null; }) ? num(sum(before, f)) + was : "");
+    }
+    return section("days", "Overview",
+      add(el("div", null, "ad-n ad-4"), big("Visitors", j.days, v), big("Pages opened", j.pageDays, n), big("Signups", j.days, signups), tile("Signed up in all", j.totals.all, num(j.totals.google) + " with Google")),
+      add(el("div", null, "ad-duo"),
+        chart("Visitors", recent(j.days), [[BLUE, v]], count(v, "visitor", "visitors")),
+        chart("Signups", recent(j.days), [[GREEN, signups]], count(signups, "signup", "signups"))),
+      el("p", j.since ? "Visitors are counted since " + day(j.since) + ", each device once a day, so someone who comes back tomorrow counts again. This device is never counted." : "Counting starts with the next visitor. This device is never counted.", "muted"),
+      home(j));
+  }
+  // The parts that follow the Today / 7 days / 30 days buttons.
   function ranked(j) {
     var w = el("div"), m = j.mcp;
-    function rows(list, name, small) { return list.map(function (r) { return { name: name ? name(r) : r.name, n: r[span], small: small && small(r), code: r.code, at: r.at }; }).filter(function (r) { return r.n; }).sort(function (a, b) { return b.n - a.n; }); }
+    function rows(list, name, small) { return list.map(function (r) { return { name: name ? name(r) : r.name, n: r[span], small: small && small(r), code: r.code, at: r.at, quiet: r.quiet }; }).filter(function (r) { return r.n; }).sort(function (a, b) { return b.n - a.n; }); }
     function maps(states, towns) {
       var all = states.reduce(function (t, r) { return t + r.n; }, 0), full = box.clientWidth - (window.matchMedia("(min-width:900px)").matches ? 204 : 0), two = full >= 654;   // two across from where .ad-2 fits them
       var wide = (two ? (full - 14) / 2 : full) - 34;
       return all ? add(el("div", null, "ad-2 ad-ms"), townMap(towns, all, wide), usMap(states, all, wide)) : el("div");
     }
     var none = span === "today" ? "Nothing yet today." : "Nothing in these days.", over = span === "today" ? "today" : span === "week" ? "in 7 days" : "in 30 days";
-    function total(days) { return sum(days.slice(span === "today" ? -1 : span === "week" ? -7 : -30), function (d) { return d.n; }); }
     function each(d) { return d.n; }
-    function posts(title, key, one, many) { var p = j.posted[key]; return chart(title, p.days, [[RED, each]], count(each, one, many), p[span], over); }
+    var did = rows(j.actions, null, function (a) { return a.event; });
+    function posts(title, key, one, many) { var p = key === "chat" ? j.chat : j.posted[key]; return chart(title + ": " + num(p[span]), recent(p.days), [[PURPLE, each]], count(each, one, many)); }
     add(w,
       section("places", "Where visitors are",
         el("p", j.placesSince ? "Counted since " + day(j.placesSince) + ". A guess from each visitor's internet connection, so the town can be off, mostly on phones." : "Counting starts with the next visitor.", "muted"),
@@ -317,46 +340,43 @@
         add(el("div", null, "ad-2"), bars("States and countries", rows(j.states), HEAT, none), bars("Towns", rows(j.towns), HEAT, none))),
       section("pages", "Top pages",
         el("p", j.pagesSince ? "Times each page was opened, counted since " + day(j.pagesSince) + ". Yours are left out." : "Counting starts with the next page someone opens.", "muted"),
-        add(el("div", null, "ad-2"), chart("Pages opened", j.pageDays, [[BLUE, each]], count(each, "page", "pages"), total(j.pageDays), over), bars("Pages", rows(j.pages, page), BLUE, none))),
+        add(el("div", null, "ad-2"), chart("Pages opened", recent(j.pageDays), [[BLUE, each]], count(each, "page", "pages")), bars("Pages", rows(j.pages, page), BLUE, none))),
       section("actions", "What people did",
         el("p", j.actionsSince ? "Every tracked action, counted since " + day(j.actionsSince) + ". The small name is the event in Google Analytics. Yours are left out." : "Every tracked action shows here, starting with the next one. New features show up by themselves.", "muted"),
-        add(el("div", null, "ad-2"), chart("Actions", j.actionDays, [[RED, each]], count(each, "action", "actions"), total(j.actionDays), over), bars("Which ones", rows(j.actions, null, function (a) { return a.event; }), RED, none))),
+        add(el("div", null, "ad-2"), chart("Actions", recent(j.actionDays), [[PURPLE, each]], count(each, "action", "actions")), bars("Which ones", did.filter(function (a) { return !a.quiet; }), PURPLE, none)),
+        did.some(function (a) { return a.quiet; }) ? bars("Shown to people, and errors", did.filter(function (a) { return a.quiet; }), GRAY, none, "Nobody tapped anything for these, so they aren't in the chart above.") : null),
       section("posts", "What people added",
-        add(el("div", null, "ad-five"), posts("Forum posts", "forum", "post", "posts"), posts("Fly Board posts", "board", "post", "posts"), posts("Trout logged", "trout", "trout", "trout"), posts("Clubs started", "clubs", "club", "clubs"), posts("Club dates", "dates", "date", "dates")),
-        el("p", "Since the start: " + num(j.posted.forum.all) + " forum posts, " + num(j.posted.board.all) + " on the Fly Board, " + num(j.posted.trout.all) + " trout, " + num(j.posted.clubs.all) + " clubs and " + num(j.posted.dates.all) + " club dates. Forum posts are threads and replies. Fly Board posts are photos and flyers. Club dates count on the day they were added, and canceled ones don't.", "muted")),
+        add(el("div", null, "ad-six"), posts("Forum posts", "forum", "post", "posts"), posts("Fly Board posts", "board", "post", "posts"), posts("Trout logged", "trout", "trout", "trout"), posts("Chat messages", "chat", "message", "messages"), posts("Clubs started", "clubs", "club", "clubs"), posts("Club dates", "dates", "date", "dates")),
+        el("p", "Since the start: " + num(j.posted.forum.all) + " forum posts, " + num(j.posted.board.all) + " on the Fly Board, " + num(j.posted.trout.all) + " trout, " + num(j.posted.clubs.all) + " clubs and " + num(j.posted.dates.all) + " club dates. " + (j.casting === 1 ? "1 person is" : num(j.casting) + " people are") + " on the Cast Map now. Forum posts include replies, and Fly Board posts include flyers. Canceled dates don't count.", "muted")),
       section("ai", "AI assistants",
         el("p", "The site has tools that Claude, ChatGPT and other assistants can use to answer someone's fishing question, such as finding stocking dates. " + (m.since ? "This is who asked for them, counted since " + day(m.since) + "." : "Counting starts the next time one is asked for."), "muted"),
         el("p", m.byAssistants[span] ? "Assistants used a tool " + num(m.byAssistants[span]) + (m.byAssistants[span] === 1 ? " time " : " times ") + over + ", and " + num(m.used[span]) + " counting robots. The first is the number to watch. It includes any time you ask one yourself." : "No assistant has used a tool yet " + (span === "today" ? "today" : "in these days") + ". That isn't a fault: the tools are new, and robots find them before people do."),
-        chart("Requests for the AI tools", m.days, [[GREEN, function (d) { return d.assistants; }, "AI assistants"], [GRAY, function (d) { return d.others; }, "Robots and callers with no name"]], function (d) { return num(d.assistants) + " from assistants, " + num(d.others) + " from the rest"; }),
-        add(el("div", null, "ad-2"), bars("Who asked", rows(m.callers).map(function (r) { var c = caller(m.callers.filter(function (x) { return x.name === r.name; })[0]); return { name: c.name, small: c.small, n: r.n }; }), GREEN, none, "The number is requests, not people. One visit can make several: say hello, read the list of tools, use one."), bars("Tools used", rows(m.tools), GREEN, "No tool used " + (span === "today" ? "today." : "in these days.")))));
+        chart("Requests for the AI tools", recent(m.days), [[TEAL, function (d) { return d.assistants; }, "AI assistants"], [GRAY, function (d) { return d.others; }, "Robots and callers with no name"]], function (d) { return num(d.assistants) + " from assistants, " + num(d.others) + " from the rest"; }),
+        add(el("div", null, "ad-2"), bars("Who asked", rows(m.callers).map(function (r) { var c = caller(m.callers.filter(function (x) { return x.name === r.name; })[0]); return { name: c.name, small: c.small, n: r.n }; }), TEAL, none, "The number is requests, not people. One visit can make several: say hello, read the list of tools, use one."), bars("Tools used", rows(m.tools), TEAL, "No tool used " + (span === "today" ? "today." : "in these days.")))));
     return w;
   }
 
   function draw(j) {
     today = j.today;
-    var now = j.days[j.days.length - 1], week = j.days.slice(-7), v = function (d) { return d.visitors; }, body = ranked(j), pick = el("div", null, "ad-pick");
+    var top = overview(j), body = ranked(j), pick = el("div", null, "ad-pick");
     pick.setAttribute("role", "group"); pick.setAttribute("aria-label", "Days to count");
     [["today", "Today"], ["week", "7 days"], ["month", "30 days"]].forEach(function (o) {
       var b = el("button", o[1]); b.type = "button"; b.setAttribute("aria-pressed", String(o[0] === span));
-      b.onclick = function () { span = o[0]; [].forEach.call(pick.children, function (c) { c.setAttribute("aria-pressed", String(c === b)); }); var next = ranked(j); body.replaceWith(next); body = next; foldAll(); };
+      b.onclick = function () {
+        span = o[0]; [].forEach.call(pick.children, function (c) { c.setAttribute("aria-pressed", String(c === b)); });
+        var a = overview(j), c = ranked(j); top.replaceWith(a); body.replaceWith(c); top = a; body = c; foldAll();
+      };
       pick.appendChild(b);
     });
     function posted(u) { return [[u.forum, "forum"], [u.board, "Fly Board"], [u.trout, "trout"], [u.clubs, u.clubs === 1 ? "club" : "clubs"], [u.dates, u.dates === 1 ? "date" : "dates"]].filter(function (p) { return p[0]; }); }
     box.textContent = ""; box.className = "ad-grid";
-    add(box, side, add(el("div", null, "ad-main"),
-      section("days", "Visitors and signups",
-        add(el("div", null, "ad-duo"),
-          chart("Visitors", j.days, [[BLUE, v]], count(v, "visitor", "visitors"), now.visitors, "today"),
-          chart("Signups", j.days, [[RED, signups]], count(signups, "signup", "signups"), signups(now), "today")),
-        el("p", (j.since ? "Visitors are counted since " + day(j.since) + ", each device once a day, never this one. " : "Counting starts with the next visitor, never this device. ") + num(j.totals.all) + (j.totals.all === 1 ? " person has" : " people have") + " signed up in all (" + num(sum(week, signups)) + " in the last 7 days), " + num(j.totals.google) + " with Google and " + num(j.totals.name) + " with just a name.", "muted"),
-        home(j.home)),
-      searches(j.search), pick, body, ideas(j),
+    add(box, side, add(el("div", null, "ad-main"), add(el("div", null, "ad-top2"), pick), top, body, searches(j.search), ideas(j) || document.createTextNode(""),
       section("people", "Everyone who has signed up",
         bars("Newest first", j.users.map(function (u) {
           var p = posted(u);
           return { name: u.name || "No name", n: p.reduce(function (t, x) { return t + x[0]; }, 0), small: [u.email || "Name only", "joined " + when(u.at), "last here " + when(u.seen)].concat(p.map(function (x) { return num(x[0]) + " " + x[1]; })).join(", ") };
         }), GRAY, "No one yet.", "The number is everything each person has added: posts, trout, clubs and dates." + (j.users.length < j.totals.all ? " These are the newest " + num(j.users.length) + " of " + num(j.totals.all) + "." : "")))));
-    foldAll(); mark();
+    jumps(); foldAll(); mark();
   }
   function gate(text) {
     box.className = ""; box.textContent = ""; var b = el("button", "Sign in with Google", "cta"); b.type = "button"; b.style.cssText = "border:0;cursor:pointer;min-height:44px";
