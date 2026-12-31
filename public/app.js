@@ -719,7 +719,7 @@ function renderHeader(v) {
   document.querySelectorAll("#site-nav a").forEach((a) => (v === "tools" && a.getAttribute("href") === "/" + TOOL_PATH[S.tab] ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
   menuHere($("#site-nav"));
   const known = !!(S.auth && S.auth.user && S.auth.user.google);
-  $("#who-btn").hidden = !(v === "tools" && known); $("#who-btn").textContent = known ? myName() : "";
+  $("#who-btn").hidden = !(!inClub && known); $("#who-btn").textContent = known ? myName() : "";
   $("#home-btn").hidden = !inClub;
   $("#invite-btn").hidden = v !== "club";
   $("#start-btn").hidden = true;
