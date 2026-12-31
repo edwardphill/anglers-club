@@ -149,9 +149,9 @@
     if (c) tl.appendChild(tile("/trout", "", c.caught, "of " + c.of + " trout caught on the trout map.", c.caught * 100 / c.of));
     else if (j.you) tl.appendChild(tile("/trout", "", "Trout map", "Check off the trout you've caught.", 0));
     if (j.trip) {
-      var tr = el("a", { "class": "nx", href: "/cast-map" }), when = new Date(j.trip.day + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
+      var tr = el("a", { "class": "nx", href: "/cast-map" });
       tr.innerHTML = j.trip.art;   // our own drawing, from the server
-      tr.appendChild(el("span", {}, [el("span", { "class": "m", text: "Going fishing" }), el("b", { text: j.trip.river }), el("span", { text: when })])); box.appendChild(tr);
+      tr.appendChild(el("span", {}, [el("span", { "class": "m", text: "Going fishing" }), el("b", { text: j.trip.river })])); box.appendChild(tr);
     }
     if (tl.firstChild) box.appendChild(tl);
     if (j.hits.length) {

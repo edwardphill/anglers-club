@@ -100,16 +100,17 @@ The hit list is the species someone is going after (`users.hit_list`), picked in
 
 ## Cast Map
 
-`/cast-map` (`lib/castmap.js`, `public/castmap.js`, `/api/cast`): someone picks a river and a day, and a casting figure in their color stands on the drawn map until that day is over.
+`/cast-map` (`lib/castmap.js`, `public/castmap.js`, `/api/cast`): someone picks a river, and a casting figure in their color stands on it on the drawn map. There is no day to pick (Edward, 2026-12-30).
 
-- A trip is a river from the list (`WATERS`: moving water the three states stock, the Fly Picker's rivers and a few more) and a day, up to 90 days out. No spot, time or free text. One a day for each person, eight at most. Past ones are deleted by the next save and by the daily stocking run.
-- Saving takes Google. Everyone can see the trip and the first name on it (the profile's, or else the Google account's), unless the person unticks their name. "Happy to have company" is what shows "I'm in" to others; tapping that saves the same river and day for them.
+- A river comes from the list (`WATERS`: moving water the three states stock, the Fly Picker's rivers and a few more). No spot, time or free text. One figure a person: picking another river moves it, and it comes off by itself after 90 days (`STAYS`). `cast_trips.day` is that last day and is never sent out. Past ones are deleted by the next save and by the daily stocking run.
+- Saving takes Google. Everyone can see the river and the first name (the profile's, or else the Google account's), unless the person unticks their name. "Happy to have company" is what shows "I'm in" to others; tapping that saves the same river for them.
 - Fishing trips on every club's open calendar in the three states show too, by the club's name. `waterIn()` reads the river out of the club's own words; one it can't place is listed under the map and has no figure.
 - `/cast-map/<id>` is the link someone texts to a friend. It names them, so it is `noindex`, never cached and gone when the trip is. Only the person's own trip carries its id in the API.
 - Names stay out of the page's HTML, the sitemap, `llms.txt`, the feed and the MCP server. The map at the top of the home page (`COVERAGE` in `lib/brand.js`) is the way in: it shows figures without names.
-- The last river picked and the last trip (to ask how it went) are kept on the device only. "Near me" sorts the list in the browser and sends nothing.
-- **US Cast Map** (`/us-cast-map`): the same page and trips for all 50 states. A trip on a river of the three home states shows on both maps. Rivers come from the US Geological Survey's names (`lib/us-waters.js`, `data/us-waters.json`, made by `scripts/make_us_map.py`); a tapped state offers its best-known ones first, and the nearest ones once the map is close. A state is lit while someone is going fishing there; the first person in lights it, and the page counts how many of the 50 are lit and suggests a few that aren't. From far off, people in one state stand together.
-- A profile card shows the person's next trip, unless their name is off it.
+- The last river picked and the color are kept on the device only. "Near me" sorts the list in the browser and sends nothing.
+- The page is the map and one bar under it: "I'm going fishing" (with your figure on it, to drag), or once you're on, "Text it to a friend" and "Change". Your river shows on the map by your figure; there is no row of days and no heading (Edward, 2026-12-30).
+- **US Cast Map** (`/us-cast-map`): the same page and trips for all 50 states. A trip on a river of the three home states shows on both maps. Rivers come from the US Geological Survey's names (`lib/us-waters.js`, `data/us-waters.json`, made by `scripts/make_us_map.py`); a tapped state offers its best-known ones first, and the nearest ones once the map is close. A state is gold while someone is going fishing there, and the page counts them ("Anglers casting in 8 states"). Everyone on this map casts at once, in a wave from west to east. From far off, people in one state stand together.
+- A profile card shows where the person is going, unless their name is off it.
 
 ## Live chat
 
