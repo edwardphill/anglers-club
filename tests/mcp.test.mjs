@@ -38,6 +38,7 @@ ok("stocking dates: near a town, by county, with week-of dates and Georgia's rep
 /* ---------- every tool ---------- */
 const base = "https://tvangler.com", now = Date.parse("2026-12-30T15:00:00Z"), T = (name, a = {}) => callTool(name, a, { base, now });
 spawnSync("psql", [...conn, "-q", "-c", "drop schema public cascade; create schema public;"], { encoding: "utf8" });
+const cal = await T("find_trout_stocking", { county: "Monroe", state: "TN" }); assert.equal(cal.calendar, base + "/stocking/calendar?for=Monroe%20County&utm_source=mcp&utm_medium=assistant"); assert.equal(cal.box_for_websites, base + "/stocking/box?utm_source=mcp&utm_medium=assistant");
 const setup = await import("../lib/db.js"); await setup.ensureSchema();
 await setup.q("insert into users (id, name, at) values ('u1', 'Secret Name', $1), ('u2', 'Other Name', $1)", [now]);
 await setup.q("insert into forum_threads (id, category, title, body, author_id, author_name, at, last_at, replies) values ('t1abc', 'flies', 'Midges on the Clinch', 'What size zebra midge?', 'u1', 'Secret Name', $1, $1, 1)", [now]);
