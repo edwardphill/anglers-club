@@ -140,6 +140,7 @@ const { HIGHLIGHTS } = await import("../lib/brand.js");
 assert.deepEqual(HIGHLIGHTS.map((x) => x.name), ["Forum", "Fly Board", "Trout Stocking", "Fly Picker", "Shops & Guides", "Trout Map", "Festivals", "News", "Master Angler", "Chat"]);
 assert.ok(HIGHLIGHTS.every((x) => home.includes(`href="${x.path}"><span class="top-t">${x.name.replace("&", "&amp;")}<`)) && home.includes("const TOP = [{"), "the static copy and the app both lead with the most useful tools: run npm run build");
 ok("the home page leads with the six most useful tools");
+assert.ok(HIGHLIGHTS.length % 2 === 0 && home.includes(".top-grid{grid-template-columns:1fr 1fr;gap:9px}.top{"), "and whole rows of two on a phone, with no card stretched or left alone");
 assert.ok(HIGHLIGHTS.length % 5 === 0 && home.includes("grid-template-columns:repeat(5,1fr)"), "the home page cards fill whole rows on a computer: after adding or removing one, change .top-grid's columns in src/club.html");
 for (const across of [5, 2]) HIGHLIGHTS.forEach((x, i) => { for (const j of [(i + 1) % across ? i + 1 : -1, i + across]) if (HIGHLIGHTS[j]) assert.notEqual(x.c, HIGHLIGHTS[j].c, `${x.name} and ${HIGHLIGHTS[j].name} touch and share a color, ${across} across`); });
 ok("the cards fill whole rows, and no two that touch share a color");
