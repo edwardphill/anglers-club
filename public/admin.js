@@ -339,7 +339,7 @@
   // The parts that follow the Today / 7 days / 30 days buttons.
   function ranked(j) {
     var w = el("div"), m = j.mcp;
-    function rows(list, name, small) { return list.map(function (r) { return { name: name ? name(r) : r.name, n: r[span], small: small && small(r), code: r.code, at: r.at, quiet: r.quiet }; }).filter(function (r) { return r.n; }).sort(function (a, b) { return b.n - a.n; }); }
+    function rows(list, name, small) { return list.map(function (r) { return { name: name ? name(r) : r.name, n: r[span], small: small && small(r), code: r.code, at: r.at, quiet: r.quiet, arrival: r.arrival }; }).filter(function (r) { return r.n; }).sort(function (a, b) { return b.n - a.n; }); }
     function maps(states, towns) {
       var all = states.reduce(function (t, r) { return t + r.n; }, 0), full = box.clientWidth - (window.matchMedia("(min-width:900px)").matches ? 204 : 0), two = full >= 654;   // two across from where .ad-2 fits them
       var wide = (two ? (full - 14) / 2 : full) - 34;
@@ -359,7 +359,8 @@
         add(el("div", null, "ad-2"), chart("Pages opened", recent(j.pageDays), [[BLUE, each]], count(each, "page", "pages")), bars("Pages", rows(j.pages, page), BLUE, none))),
       section("actions", "What people did",
         el("p", j.actionsSince ? "Every tracked action, counted since " + day(j.actionsSince) + ". The small name is the event in Google Analytics. Yours are left out." : "Every tracked action shows here, starting with the next one. New features show up by themselves.", "muted"),
-        add(el("div", null, "ad-2"), chart("Actions", recent(j.actionDays), [[PURPLE, each]], count(each, "action", "actions")), bars("Which ones", did.filter(function (a) { return !a.quiet; }), PURPLE, none)),
+        add(el("div", null, "ad-2"), chart("Actions", recent(j.actionDays), [[PURPLE, each]], count(each, "action", "actions")), bars("Which ones", did.filter(function (a) { return !a.quiet && !a.arrival; }), PURPLE, none)),
+        bars("Visits sent by search and AI", did.filter(function (a) { return a.arrival; }), TEAL, none, "The least there were: some apps don't say they sent someone. These aren't in the chart above."),
         did.some(function (a) { return a.quiet; }) ? bars("Shown to people, and errors", did.filter(function (a) { return a.quiet; }), GRAY, none, "Nobody tapped anything for these, so they aren't in the chart above.") : null),
       section("posts", "What people added",
         add(el("div", null, "ad-six"), posts("Forum posts", "forum", "post", "posts"), posts("Fly Board posts", "board", "post", "posts"), posts("Trout logged", "trout", "trout", "trout"), posts("Chat messages", "chat", "message", "messages"), posts("Clubs started", "clubs", "club", "clubs"), posts("Club dates", "dates", "date", "dates")),

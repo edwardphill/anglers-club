@@ -63,6 +63,11 @@ const did = (events, o = {}) => visit({ body: { events }, ...o });
 await did({ forum_post: 2, festival_click: 1, "Bad Name": 1, x: 1, sign_up: 500, ["a".repeat(50)]: 1, catch_logged: "SECRET", brand_new_thing: 0.5 }); await did({ forum_post: 1, brand_new_thing: 1 }); await did({ forum_post: 9 }, { token: boss.token }); await did({ forum_post: 9 }, { ua: "Googlebot" }); await did("forum_post"); await did(["forum_post"]);
 r = (await admin(boss.token)).body; assert.deepEqual(r.actions.map((a) => [a.name, a.event, a.today, a.month]), [["Signed up", "sign_up", 20, 20], ["Posted in the forum", "forum_post", 3, 3], ["Brand new thing", "brand_new_thing", 1, 1], ["Opened a festival link", "festival_click", 1, 1]]); assert.equal(r.actionsSince, r.today); assert.equal(r.days[29].visitors, 3); ok("tracked actions are counted by name, new ones too, without the admin, bots or anything but the name");
 
+// A visit that search or an assistant sent is counted, but apart from what people did.
+{ const total = () => r.actionDays[29].n, was = total(); await did({ from_chatgpt: 2, from_google: 1 }); r = (await admin(boss.token)).body;
+  assert.equal(total(), was); assert.deepEqual(r.actions.filter((a) => a.arrival).map((a) => [a.name, a.today]), [["Came from ChatGPT", 2], ["Came from Google", 1]]); ok("arrivals from search and AI are listed apart from actions"); }
+sql("delete from event_counts where name like 'from%'");
+
 // One connection can't run the numbers up: what's over the limit is ignored, and everyone else is still counted.
 { const one = (s) => String(spawnSync("psql", [...conn, "-At", "-c", s]).stdout).trim(), from = (ip, body) => visit({ body, ip }), n = async () => Number(one("select coalesce(sum(n), 0) from visits")), opens = async () => Number(one("select coalesce(sum(n), 0) from page_views where path = '/flood'")), before = await n();
   for (let i = 0; i < 65; i++) assert.equal((await from("10.9.9.9", { path: "/flood" })).status, 200);

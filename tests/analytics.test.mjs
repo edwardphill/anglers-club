@@ -35,6 +35,9 @@ assert.deepEqual(events(shops), [["contact_click", { site: "flyfisher", method: 
 const talk = run("G-TEST123", "https://f.ai/"), talkLink = go("", { protocol: "https:", origin: "https://f.ai", hostname: "f.ai", pathname: "/forum" }), inner = talkLink.target.closest;
 talkLink.target.closest = (q) => (q === "[data-area]" ? { dataset: { area: "home_talk" } } : inner(q)); talk.on.click(talkLink);
 assert.deepEqual(events(talk), [["nav_click", { site: "flyfisher", link: "/forum", area: "home_talk" }]]);
+const town = run("G-TEST123", "https://f.ai/fishing/near/townsend-tn"), named = { listing: "Fly Shop", kind: "shops" };
+town.on.click(go("", { protocol: "https:", origin: "https://www.p.test", hostname: "www.p.test", dataset: named }, { "[data-listing],[data-place]": { dataset: named } }));
+assert.deepEqual(events(town), [["contact_click", { site: "flyfisher", method: "website", listing: "Fly Shop", kind: "shops" }]]);
 const news = run("G-TEST123", "https://f.ai/news");
 news.on.click(go("", { protocol: "https:", origin: "https://www.p.test", hostname: "www.p.test", textContent: " Trout win " }));
 assert.deepEqual(events(news), [["news_click", { site: "flyfisher", headline: "Trout win", origin: "p.test" }]]);
