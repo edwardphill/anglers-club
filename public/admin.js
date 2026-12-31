@@ -155,6 +155,36 @@
     }
     return add(w, add(el("div", null, "ad-h"), b, note));
   }
+  // What visitors asked for (public/feedback.js), the ones not ticked off first.
+  function ideas(j) {
+    var w = el("div"), f = j.feedback, shown = j.actions.filter(function (a) { return a.event === "feedback_shown"; })[0], err = el("p", "", "si-err"); err.setAttribute("role", "status");
+    function list(rows) {
+      var ol = el("ol");
+      rows.forEach(function (r) {
+        var row = el("div"), li = add(el("li"), el("p", r.body), el("small", [r.name && r.name + (r.email ? " (" + r.email + ")" : ""), when(r.at), r.page && "from " + r.page].filter(Boolean).join(", ")), row);
+        function act(label, action) {
+          var b = el("button", label); b.type = "button";
+          b.onclick = function () {
+            if (action === "delete" && !window.confirm("Delete this one for good?")) return;
+            b.disabled = true; err.textContent = "";
+            fetch("/api/admin", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + A.get().token }, body: JSON.stringify({ op: "feedback", id: r.id, action: action }) })
+              .then(function (x) { return x.json().then(function (o) { if (!x.ok) throw new Error(o.error); }); })
+              .then(function () { if (action === "delete") f.list.splice(f.list.indexOf(r), 1); else r.done = action === "done"; w.replaceWith(ideas(j)); })
+              .catch(function (e) { b.disabled = false; err.textContent = (e && e.message) || "That didn't save. Try again."; });
+          };
+          row.appendChild(b);
+        }
+        act(r.done ? "Not done" : "Done", r.done ? "undo" : "done"); act("Delete", "delete"); ol.appendChild(li);
+      });
+      return ol;
+    }
+    var open = f.list.filter(function (r) { return !r.done; }), done = f.list.filter(function (r) { return r.done; }), b = el("div", null, "ad-b ad-f");
+    add(b, open.length ? list(open) : el("p", f.list.length ? "All caught up." : "Nothing yet.", "muted"));
+    if (done.length) add(b, add(el("details", null, "ad-d2"), el("summary", num(done.length) + " done"), list(done)));
+    return add(w, el("h2", "What people want built"), el("p", "Each visitor is asked after about a minute on the site, then not again for three months.", "muted"),
+      add(el("div", null, "ad-n"), tile("Suggestions in all", f.all), tile("People asked, last 30 days", shown ? shown.month : 0)),
+      chart("Suggestions", f.days, [[GREEN, function (d) { return d.n; }]], count(function (d) { return d.n; }, "suggestion", "suggestions")), err, b);
+  }
   function some(n) { return n ? num(n) : "–"; }
 
   // Who asks for the AI tools, in plain words. The names are the ones lib/mcp-count.js sorts callers into; any other is an assistant.
@@ -212,7 +242,7 @@
       el("h2", "Daily signups"),
       el("p", num(j.totals.google) + " with Google and " + num(j.totals.name) + " with just a name so far.", "muted"),
       chart("Daily signups", j.days, [[RED, signups]], count(signups, "signup", "signups")),
-      searches(j.search), pick, body);
+      ideas(j), searches(j.search), pick, body);
     var det = el("details", null, "ad-d2");
     add(box, add(det, el("summary", "Show the numbers by day"), table(["Day", "Visitors", "Signups", "Google", "Name only"], j.days.slice().reverse().map(function (d) { return [day(d.day, true), d.visitors == null ? "–" : num(d.visitors), num(signups(d)), num(d.google), num(d.name)]; }), 1)));
     add(box, el("h2", "Everyone who has signed up"));
