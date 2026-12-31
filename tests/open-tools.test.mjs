@@ -57,6 +57,26 @@ ok("the open guide's prompt and data read for an angler, not a club, and say dis
   ok("an answer that states a rule links the agency's page, and the planner is told not to invent changes");
 }
 
+// What's in season is worked out for the day, so the planner can't call one water the only one.
+{
+  const { seasons, onDay, seasonsText } = await import("../lib/seasons.js");
+  const on = (day, state, kind = "dh") => seasons(Number(day.slice(0, 4))).filter((s) => s.state === state && s.kind === kind && onDay(s, day)).map((s) => s.water);
+  assert.deepEqual(on("2027-01-02", "TN"), ["Tellico River", "Hiwassee River", "Doe River", "Paint Creek", "Buffalo Creek", "Big Soddy Creek", "Acorn Lake", "Gatlinburg's streams"]);
+  assert.deepEqual(on("2026-10-31", "TN"), ["Tellico River", "Hiwassee River", "Doe River", "Paint Creek", "Buffalo Creek"]);
+  assert.deepEqual(on("2027-03-01", "TN"), ["Acorn Lake", "Gatlinburg's streams"]);
+  assert.ok(on("2028-02-29", "TN").includes("Tellico River"), "leap day");
+  assert.equal(on("2027-06-04", "NC").length, 1); assert.equal(on("2027-06-05", "NC").length, 0, "ends the Friday before the first Saturday in June");
+  assert.equal(on("2027-05-14", "GA").length, 5); assert.equal(on("2027-05-15", "GA").length, 0);
+  assert.equal(on("2027-04-02", "NC", "closed").length, 1); assert.equal(on("2027-04-03", "NC", "closed").length, 0, "Hatchery Supported opens the first Saturday in April");
+  assert.ok(on("2027-01-31", "TN", "closed").includes("South Holston River") && !on("2027-02-01", "TN", "closed").includes("South Holston River"));
+  assert.ok(/October 1 through June 4/.test(seasonsText("2026-12-31")), "a season over New Year's ends by next year's calendar");
+  assert.ok(/March 1 through April 2$/m.test(seasonsText("2026-12-31")) && /March 1 through April 3$/m.test(seasonsText("2026-03-10")), "the next closure, not the last one");
+  const tn = await buildContext(publicPlace({ state: "TN" }), "2026-12-31", {});
+  assert.ok(tn.indexOf("Doe River, TN") > tn.indexOf("Delayed harvest, on today") && tn.indexOf("Doe River, TN") < tn.indexOf("Closed to all fishing today"));
+  assert.ok(/never call a water the only one in season/.test(sp));
+  ok("the planner gets the day's delayed harvest and closed waters, with dates from the agencies");
+}
+
 // Georgia publishes frequencies, not dates: the planner is told so and given the frequencies, not a schedule.
 const ga = await buildContext(publicPlace({ state: "GA", city: "Blue Ridge" }), t0, {});
 assert.ok(/## Stocking \(Georgia Wildlife Resources Division 2026 frequency sheet/.test(ga) && /Never give a stocking date for a Georgia water/.test(ga) && /Weekly_Stocking_Report|Weekly%20Stocking%20Report/.test(ga));
