@@ -210,6 +210,9 @@ ok("every forum table has row-level security");
   const top = psql("select title from forum_threads where not hidden order by last_at desc limit 2").split("\n").filter(Boolean), r = await GET("latest");
   assert.equal(r.status, 200); assert.deepEqual(r.body.threads.map((t) => t.title), top);
   assert.ok(r.body.threads.every((t) => t.url.startsWith("/forum/t/") && !("author" in t) && t.comments >= 1 && t.lastAt > 0) && Array.isArray(r.body.pins));
+  psql("insert into board_pins (id, author_id, author_name, fish, river, caught_on, fly, hand, b64, width, height, status, at) select 'bphome', id, 'Zebulon', 'Brown trout', 'Elk River', '2026-10-10', '', 0, 'x', 10, 10, 'live', 9e12 from users limit 1");
+  const pin = (await GET("latest")).body.pins[0]; assert.deepEqual([pin.name, pin.text], ["Brown trout", "Elk River"]); assert.ok(!JSON.stringify(pin).includes("Zebulon"), "the front page photo names the fish, not the person");
+  psql("delete from board_pins where id = 'bphome'");
   ok("anyone can read the newest threads for the home page, and a hidden one isn't among them");
 }
 
