@@ -580,6 +580,7 @@ header.club.tools .club-in{width:100%;box-sizing:border-box;flex-direction:row;f
 header.club.tools h1.wordmark{font-size:1rem}
 header.club.tools .club-acts .btn{min-height:40px;border-color:#B9C7BF;background:var(--paper);max-width:50vw;overflow:hidden;text-overflow:ellipsis}
 header.club.tools #site-nav{display:flex;flex-wrap:wrap;gap:4px 16px;order:3;width:100%}#site-nav a{font:500 .85rem/1.4 var(--sans);color:var(--muted);text-decoration:none}#site-nav a:hover,#site-nav a[aria-current]{color:var(--ink)}#site-nav a[aria-current]{text-decoration:underline;text-decoration-color:var(--green);text-decoration-thickness:2px;text-underline-offset:6px}
+@media(min-width:900px){header.club.tools #site-nav{width:calc(100% + 90px);margin-right:-90px}}
 @media(max-width:640px){header.club.tools{grid-template-columns:minmax(0,1fr)}header.club.tools #site-nav{flex-wrap:nowrap;gap:0 20px;overflow-x:auto;scrollbar-width:none;width:calc(100% + 36px);margin:0 -18px;padding:0 44px 0 18px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}#site-nav::-webkit-scrollbar{display:none}#site-nav a{padding:12px 0;white-space:nowrap;flex:none;font-size:.95rem}}
 /* The open tools share the column of the site's other pages (main and header.site in lib/pages.js), so nothing shifts between tabs. */
 body.in-tools .wrap,body.in-tools .pubnav{max-width:760px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
@@ -595,7 +596,7 @@ body.in-tools .wrap,body.in-tools .pubnav{max-width:760px;padding-left:max(18px,
 .sk-say{margin:12px 0 10px;padding-inline:4px;font-size:.95rem}
 /*STRIP_CSS*/
 .top-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.top-grid>li{display:flex}
+.top-grid>li{display:flex}@media(min-width:761px){.top-grid>li:last-child:nth-child(3n+1){grid-column:1/-1}}
 .top{display:flex;flex-direction:column;gap:5px;width:100%;min-height:128px;text-align:left;background:var(--tc);color:var(--ti,#fff);border:0;border-radius:12px;padding:16px;text-decoration:none;cursor:pointer;font:inherit}
 .top-t{font-weight:600;font-size:1.12rem;line-height:1.2;letter-spacing:-.01em}.top-d{font-size:.9rem;line-height:1.4}.top-w{margin-top:auto;align-self:flex-start;font-size:.78rem;font-weight:500;line-height:1;border:1px solid #fff;border-radius:99px;padding:5px 9px}
 .top:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
@@ -633,6 +634,7 @@ header.club.home .ridge{height:clamp(96px,11vw,150px);object-fit:cover;object-po
 .home .hero{gap:12px;max-width:none}.home .hero h2{font-size:clamp(1.9rem,5.4vw,2.9rem);line-height:1.02;letter-spacing:-.045em}.home .hero p{max-width:60ch}
 .home .home-h{font-size:1.6rem;font-weight:700;letter-spacing:-.04em}
 .home .top{position:relative;min-height:142px;padding-right:18px}.home .top-t{font-weight:700;font-size:1.22rem;letter-spacing:-.03em}.home .top-d{max-width:22ch;padding-bottom:26px}
+@media(min-width:761px){.home .top-grid>li:last-child:nth-child(3n+1) .top{min-height:0}.home .top-grid>li:last-child:nth-child(3n+1) .top-d{max-width:none;padding-bottom:0}}
 .top-i{position:absolute;right:14px;bottom:14px;width:26px;height:26px;fill:currentColor;opacity:.9}
 @media(max-width:640px){header.club.home .club-in{padding-bottom:12px}header.club.home .ridge{margin-top:0}}
 /* When someone comes on, an angler fades in at the start of the links above the logo, casts over them, and the line leaves the number of people online behind it (public/cast.js, public/live.js). It takes no room, so the links don't move. */
@@ -1495,6 +1497,7 @@ const TOOLS = [
   { group: "fishing", name: "Fly Picker", text: "Ranks flies for your river and date using hatch charts and local reports.", tab: "flies", tag: "Open to everyone", c: "#0F3D2E", ink: "#FFFFFF" },
   { group: "fishing", name: "Stocking calendar", text: "See which waters get trout next and when.", tab: "stocking", tag: "Open to everyone", c: "#1D5C63", ink: "#FFFFFF" },
   { group: "fishing", name: "News", text: "Southeast fly fishing headlines, blogs and channels on one page.", href: "/news", tag: "New", c: "#0F3D2E", ink: "#FFFFFF" },
+  { group: "fishing", name: "Festivals", text: "Fly fishing festivals and film nights in TN, NC and North Georgia.", href: "/festivals", tag: "New", c: "#A8321F", ink: "#FFFFFF" },
   { group: "fishing", name: "Trip planner", text: "Ask where and when to go. Answers use hatches, stocking, flows and weather, and link to their sources.", tab: "planner", tag: "Open to everyone", c: "#1D5C63", ink: "#FFFFFF" },
   { group: "fishing", name: "Trout map", text: "A personal life list of every native trout and char, drawn on a world chart.", tab: "trout", tag: "Open to everyone", c: "#1D5C63", ink: "#FFFFFF" },
   { group: "fishing", name: "Tennessee Master Angler", text: "Log your trophy fish and see how close you are to the state's next patch. Covers 27 species.", href: "/tennessee-master-angler", tag: "Sign in to save", c: "#A8321F", ink: "#FFFFFF" },

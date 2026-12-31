@@ -12,7 +12,7 @@ const COVERED = {
   "/rivers": "river_guide", "/rivers/:key": "river_guide", "/fishing": "area_guide", "/fishing/:slug": "area_guide", "/fishing/near/:slug": "plan_a_trip",
   "/shops": "find_shops_and_guides", "/shops/:slug": "find_shops_and_guides", "/guides": "find_shops_and_guides", "/guides/:slug": "find_shops_and_guides",
   "/forum": "search_forum", "/forum/c/:key": "search_forum", "/forum/t/:key": "read_forum_thread",
-  "/fly-board": "fly_board", "/fly-board/:id": "fly_board", "/news": "fishing_news", "/trout": "trout_species", "/tennessee-master-angler": "master_angler",
+  "/fly-board": "fly_board", "/fly-board/:id": "fly_board", "/news": "fishing_news", "/festivals": "fishing_events", "/trout": "trout_species", "/tennessee-master-angler": "master_angler",
   "/dove-fields": "dove_fields", "/dove-fields/:slug": "dove_fields", "/hunting": "hunting_seasons", "/hunting/:slug": "hunting_seasons",
   "/three-state-trout": "three_state_challenge",
 };
