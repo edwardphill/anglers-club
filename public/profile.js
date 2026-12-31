@@ -11,10 +11,12 @@
     ".pf-p{display:flex;flex-wrap:wrap;align-items:center;gap:14px}.pf-p canvas,.pf-c .f{width:132px;height:132px;flex:none;border-radius:50%;background:#E8F3EE;box-shadow:0 0 0 4px #F6F8F6}.pf-m{display:block;width:calc(100% + 40px);max-width:none;height:112px;margin:-20px -20px 0;object-fit:cover;object-position:0 100%}.pf-m+h2{margin-top:18px}.pf-p canvas.on{cursor:grab;touch-action:none}.pf-p>div{display:grid;gap:8px;justify-items:start;min-width:0;flex:1 1 136px}.pf-p label{width:100%}.pf .pf-p .b{padding:0 10px}.pf input[type=range]{width:100%;accent-color:#0F6B4F;margin:0;height:28px}" +
     ".pf .b{font:inherit;font-weight:500;line-height:1;border-radius:8px;min-height:46px;padding:0 18px;white-space:nowrap;cursor:pointer;border:1px solid #B9C7BF;background:#fff;color:inherit}.pf .b.go{background:#0F3D2E;border-color:#0F3D2E;color:#fff}.pf .b[disabled]{opacity:.6}.pf .t{background:none;border:0;padding:10px 0;font:inherit;color:#0F6B4F;text-decoration:underline;cursor:pointer}.pf-r{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center}.pf .e{color:#9A2D1F;margin:0}.pf .e:empty{display:none}.pf :focus-visible{outline:3px solid #1F5F8B;outline-offset:2px}" +
     ".pf .do{text-align:left}.tls{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;margin:18px 0 0;border-top:1px solid #DCE4DF}.tl{display:block;padding:14px 0 16px;color:inherit;text-decoration:none;font-size:.88rem;line-height:1.4}.tl:only-child{grid-column:1/-1}.tl .n{display:flex;align-items:center;gap:10px;min-height:52px;color:#0C1A14}.tl b{font-size:2.3rem;font-weight:600;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.tl strong{display:block;font-size:.94rem;font-weight:600}.tl:hover b,.tl:hover strong{color:#0F6B4F}.tl>span:last-child{color:#55655C}.tl .pt{display:block;width:52px;flex:none}.tl .pt svg{display:block;width:100%}.tl .bar{display:block;height:3px;border-radius:2px;background:#DCE4DF;margin:4px 0 10px}.tl .bar.no{background:none}.tl .bar i{display:block;height:100%;border-radius:2px;background:#0F6B4F}.go{margin-left:auto;flex:none;color:#8DA096;font-size:1.4rem;line-height:1;font-weight:400}" +
-    ".phs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 16px}.phs a{display:block;border-radius:6px;overflow:hidden}.phs img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#E8F3EE}.do h3{font-size:1rem;font-weight:600;margin:0;padding:18px 0 6px;border-top:1px solid #DCE4DF}.do ul{list-style:none;margin:0;padding:0}.rw{display:flex;align-items:center;gap:10px;min-height:48px;box-sizing:border-box;padding:8px 0;color:inherit;text-decoration:none;line-height:1.35}.do li+li:not([hidden]){border-top:1px solid #DCE4DF}.rw>span:first-child{min-width:0;overflow-wrap:anywhere}.rw .m{margin-left:auto;white-space:nowrap;font-size:.86rem}.rw .m+.go{margin-left:0}.rw:hover>span:first-child{color:#0F6B4F;text-decoration:underline}.pf .all{width:100%;margin:6px 0 16px}" +
+    ".phs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 16px}.phs a{display:block;border-radius:6px;overflow:hidden}.phs a:only-child{grid-column:span 2}.phs img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#E8F3EE}.do h3{font-size:1rem;font-weight:600;margin:0;padding:18px 0 6px;border-top:1px solid #DCE4DF}.do ul{list-style:none;margin:0;padding:0}.rw{display:flex;align-items:center;gap:10px;min-height:48px;box-sizing:border-box;padding:8px 0;color:inherit;text-decoration:none;line-height:1.35}.do li+li:not([hidden]){border-top:1px solid #DCE4DF}.rw>span:first-child{min-width:0;overflow-wrap:anywhere}.rw .m{margin-left:auto;white-space:nowrap;font-size:.86rem}.rw .m+.go{margin-left:0}.rw:hover>span:first-child{color:#0F6B4F;text-decoration:underline}.pf .all{width:100%;margin:6px 0 16px}" +
     ".pf-x{position:sticky;top:0;z-index:2;float:right;width:44px;height:44px;margin:-10px -10px -34px 0;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(10,20,15,.28);color:#0C1A14;font:400 1.7rem/1 Inter,system-ui,sans-serif;cursor:pointer}@media(max-width:640px){dialog.pf-c{width:100%;max-width:none;height:100dvh;max-height:none;margin:0;border-radius:0;padding-bottom:max(28px,env(safe-area-inset-bottom,0px))}}" +
-    ".nx{display:flex;align-items:center;gap:10px;margin-top:18px;padding:10px 14px 10px 6px;border:1px solid #DCE4DF;border-radius:10px;background:#fff;color:inherit;text-decoration:none;font-size:.94rem;line-height:1.35}.nx svg{flex:none}.nx b,.nx span span{display:block}.nx b{font-size:1.06rem}.nx .m{font-size:.86rem}" +
-    ".pf-c{text-align:center}.pf-c .f{object-fit:cover;display:grid;place-items:center;position:relative;margin:-66px auto 14px;font-size:3.2rem;font-weight:700;line-height:1;color:#0F3D2E}.pf-c .pf-r{justify-content:center;margin-top:8px}";
+    ".nx{display:flex;text-align:left;align-items:center;gap:10px;margin-top:18px;padding:10px 14px 10px 6px;border:1px solid #DCE4DF;border-radius:10px;background:#fff;color:inherit;text-decoration:none;font-size:.94rem;line-height:1.35}.nx svg{flex:none}.nx b,.nx span span{display:block}.nx b{font-size:1.06rem}.nx .m{font-size:.86rem}" +
+    ".pf-c{text-align:center}.pf-c .f{object-fit:cover;display:grid;place-items:center;position:relative;margin:-66px auto 14px;font-size:3.2rem;font-weight:700;line-height:1;color:#0F3D2E}.pf-c .pf-r{justify-content:center;margin-top:8px}" +
+    // On a computer: who they are on the left, what they've done on the right.
+    "@media(min-width:861px){dialog.pf-c{width:min(960px,100vw - 64px);max-height:min(860px,92dvh);padding:20px 32px 28px;overscroll-behavior:contain}.pf-c .pf-m{width:calc(100% + 64px);height:150px;margin:-20px -32px 0}.pf-c .pf-x{margin-right:-20px}.pf-w{display:grid;grid-template-columns:260px minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 40px;align-items:start;text-align:left}.pf-c .f{width:168px;height:168px;margin:-84px 0 16px}.pf-c h2{font-size:1.7rem}.pf-c .pf-r{justify-content:flex-start;gap:8px;margin-top:14px}.pf-c .pf-e{gap:20px}.pf-c .pf-l .b{padding:0 14px}.pf-l .nx{padding:10px 12px;flex-wrap:wrap}.pf-w .do{grid-column:2;grid-row:1/3;display:grid;grid-template-columns:1fr 1fr;gap:0 32px;align-items:start;padding-top:4px}.pf-w .w,.pf-w .tls{grid-column:1/-1}.pf-w .tls{grid-template-columns:repeat(var(--n),1fr);margin:0;border:0}.pf-w .tl:only-child{max-width:260px}.w .phs{grid-template-columns:repeat(6,1fr)}.pf-e button:first-child{display:none}.pf-w .all{width:auto}.phs a:hover img{opacity:.88}}";
   document.head.appendChild(css);
 
   function el(tag, attrs, kids) {
@@ -150,12 +152,12 @@
     var b = el("button", { type: "button", "class": "b all", text: words }); box.appendChild(b);
     b.onclick = function () { items.forEach(function (n) { n.hidden = false; }); b.remove(); var f = items[first].querySelector("a"); if (f) f.focus(); };
   }
-  function doings(box, j, first) {
+  function doings(box, j, first, side) {
     var tl = el("div", { "class": "tls" }), t = j.tarp, c = j.trout, h = j.challenge, s = function (n, one, many) { return n + " " + (n === 1 ? one : many); };
     if (j.trip) {
       var tr = el("a", { "class": "nx", href: "/cast-map" });
       tr.innerHTML = j.trip.art;   // our own drawing, from the server
-      tr.appendChild(el("span", {}, [el("span", { "class": "m", text: "Fishing" }), el("b", { text: j.trip.river })])); tr.appendChild(el("span", { "class": "go", "aria-hidden": "true", text: "›" })); box.appendChild(tr);
+      tr.appendChild(el("span", {}, [el("span", { "class": "m", text: "Fishing" }), el("b", { text: j.trip.river })])); tr.appendChild(el("span", { "class": "go", "aria-hidden": "true", text: "›" })); side.appendChild(tr);
     }
     if (t) {
       var pt = t.patch ? el("span", { "class": "pt" }) : ""; if (pt) pt.innerHTML = t.patch;   // our own drawing, from the server
@@ -166,40 +168,43 @@
     if (j.cast) tl.appendChild(tile("/cast-map", "", j.cast.points, "Cast Map points", "from " + s(j.cast.spots, "spot", "spots") + "."));
     else if (j.you) tl.appendChild(tile("/cast-map", "", 0, "Cast Map points", "Pick the river you're fishing to start."));
     if (h.have.length || (j.you && h.when !== "over")) tl.appendChild(tile(h.path, "", h.have.length, "Three-State Trout", h.have.length === 3 ? "Finished in Tennessee, North Carolina and Georgia." : h.have.length ? "of 3 states: " + h.have.join(" and ") + "." : h.when === "soon" ? "It starts January 1, " + h.year + "." : "Pin a trout from Tennessee, North Carolina and Georgia.", h.have.length * 100 / 3));
+    tl.style.setProperty("--n", tl.children.length);
     if (tl.firstChild) box.appendChild(tl);
+    var sec;   // each part under a heading is a block of its own, so a computer can set them side by side
+    function part(title, cls) { sec = el("section", cls ? { "class": cls } : {}, [el("h3", { text: title })]); box.appendChild(sec); }
     if (j.photos.length) {
-      box.appendChild(el("h3", { text: s(j.photoCount, "photo", "photos") + " on the Fly Board" }));
-      more(box, el("div", { "class": "phs" }), j.photos.map(function (x) { return el("a", { href: x.path }, [el("img", { src: x.src, alt: x.alt || "A catch on the Fly Board", loading: "lazy" })]); }), 6, j.photos.length < j.photoCount ? "Show the newest " + j.photos.length : "Show all " + j.photos.length);
-    } else if (j.you) { box.appendChild(el("h3", { text: "Photos" })); box.appendChild(row("/fly-board", "Pin a fish on the Fly Board")); }
+      part(s(j.photoCount, "photo", "photos") + " on the Fly Board", j.photos.length > 3 ? "w" : "");
+      more(sec, el("div", { "class": "phs" }), j.photos.map(function (x) { return el("a", { href: x.path }, [el("img", { src: x.src, alt: x.alt || "A catch on the Fly Board", loading: "lazy" })]); }), 6, j.photos.length < j.photoCount ? "Show the newest " + j.photos.length : "Show all " + j.photos.length);
+    } else if (j.you) { part("Photos"); sec.appendChild(row("/fly-board", "Pin a fish on the Fly Board")); }
     if (j.flyers.length) {
-      box.appendChild(el("h3", { text: "For sale and events" }));
-      box.appendChild(el("ul", {}, j.flyers.map(function (x) { return el("li", {}, [row(x.path, x.title, x.sale ? "For sale" : "Event")]); })));
+      part("For sale and events");
+      sec.appendChild(el("ul", {}, j.flyers.map(function (x) { return el("li", {}, [row(x.path, x.title, x.sale ? "For sale" : "Event")]); })));
     }
     if (j.threads.length) {
-      box.appendChild(el("h3", { text: "In " + s(j.threadCount, "forum thread", "forum threads") }));
-      more(box, el("ul", {}), j.threads.map(function (x) { return el("li", {}, [row(x.path, x.title, x.started ? "Started it" : "Replied")]); }), 3, j.threads.length < j.threadCount ? "Show the newest " + j.threads.length : "Show all " + j.threads.length);
-    } else if (j.you) { box.appendChild(el("h3", { text: "Forum" })); box.appendChild(row("/forum?new=1", "Start a thread")); }
+      part("In " + s(j.threadCount, "forum thread", "forum threads"));
+      more(sec, el("ul", {}), j.threads.map(function (x) { return el("li", {}, [row(x.path, x.title, x.started ? "Started it" : "Replied")]); }), 3, j.threads.length < j.threadCount ? "Show the newest " + j.threads.length : "Show all " + j.threads.length);
+    } else if (j.you) { part("Forum"); sec.appendChild(row("/forum?new=1", "Start a thread")); }
     if (j.hits.length || j.you) {
-      box.appendChild(el("h3", { text: j.hits.length ? "Going after " + (j.hits.length === 1 ? "this fish" : "these " + j.hits.length + " fish") : "Hit list" }));
-      if (j.hits.length) more(box, el("ul", {}), j.hits.map(function (x) { return el("li", {}, [row("/tennessee-master-angler", x.name, x.min + " in. or longer")]); }), 4, "Show all " + j.hits.length);
-      if (j.you) box.appendChild(row("/tennessee-master-angler#hit-list", j.hits.length ? "Change your hit list" : "Pick the fish you're going after"));
+      part(j.hits.length ? "Going after " + (j.hits.length === 1 ? "this fish" : "these " + j.hits.length + " fish") : "Hit list");
+      if (j.hits.length) more(sec, el("ul", {}), j.hits.map(function (x) { return el("li", {}, [row("/tennessee-master-angler", x.name, x.min + " in. or longer")]); }), 4, "Show all " + j.hits.length);
+      if (j.you) sec.appendChild(row("/tennessee-master-angler#hit-list", j.hits.length ? "Change your hit list" : "Pick the fish you're going after"));
     }
-    if (!box.firstChild) box.appendChild(el("p", { "class": "m", text: first + " hasn't logged a fish or posted anything yet." }));
-    if (j.you) box.appendChild(el("p", { "class": "m", text: "Other people see your fish counts, points and hit list only while you're on the leaderboards." }));
+    if (!box.firstChild) box.appendChild(el("p", { "class": "m w", text: first + " hasn't logged a fish or posted anything yet." }));
+    if (j.you) box.appendChild(el("p", { "class": "m w", text: "Other people see your fish counts, points and hit list only while you're on the leaderboards." }));
   }
   function row(href, words, small) { return el("a", { "class": "rw", href: href }, [el("span", { text: words }), small ? el("span", { "class": "m", text: small }) : "", el("span", { "class": "go", "aria-hidden": "true", text: "›" })]); }
   function card(p, opts) {
     opts = opts || {};
-    var d = dialog(p.first, " pf-c"), face = p.photo ? el("img", { "class": "f", src: p.photo, alt: "" }) : el("div", { "class": "f", "aria-hidden": "true", text: Array.from(p.first)[0].toUpperCase() });
-    d.insertBefore(face, d.children[1]);
+    var d = dialog(p.first, " pf-c"), face = p.photo ? el("img", { "class": "f", src: p.photo, alt: "" }) : el("div", { "class": "f", "aria-hidden": "true", text: Array.from(p.first)[0].toUpperCase() }),
+      side = el("div", { "class": "pf-l" }, [face, d.lastChild]), page = el("div", { "class": "pf-w" }, [side]); d.appendChild(page);
     var shut = el("button", { type: "button", "class": "pf-x", "aria-label": "Close", text: "×" }); shut.onclick = function () { d.close(); }; d.insertBefore(shut, d.firstChild);
-    d.addEventListener("click", function (e) { if (e.target === d && (e.clientX < d.getBoundingClientRect().left || e.clientX > d.getBoundingClientRect().right)) d.close(); });
-    if (p.about) d.appendChild(el("p", { text: p.about }));
-    var yours = el("div", { "class": "pf-r", hidden: "" }), ed = el("button", { type: "button", "class": "b", text: "Edit profile" }), ac = el("button", { type: "button", "class": "b", text: "Account" }); yours.appendChild(ed); yours.appendChild(ac); d.appendChild(yours);
+    d.addEventListener("click", function (e) { var b = d.getBoundingClientRect(); if (e.target === d && (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)) d.close(); });
+    if (p.about) side.appendChild(el("p", { text: p.about }));
+    var yours = el("div", { "class": "pf-r", hidden: "" }), ed = el("button", { type: "button", "class": "b", text: "Edit profile" }), ac = el("button", { type: "button", "class": "b", text: "Account" }); yours.appendChild(ed); yours.appendChild(ac); side.appendChild(yours);
     ed.onclick = function () { d.close(); edit("card"); }; ac.onclick = function () { d.close(); A.account(); };
     function isYours() { yours.hidden = false; r.hidden = true; }
-    var box = el("div", { "class": "do" }); d.appendChild(box);
-    var x = el("button", { type: "button", "class": "t", text: "Close" }), r = el("button", { type: "button", "class": "t", text: "Report" }), end = el("div", { "class": "pf-r" }, [x, r]);
+    var box = el("div", { "class": "do" }); page.appendChild(box);
+    var x = el("button", { type: "button", "class": "t", text: "Close" }), r = el("button", { type: "button", "class": "t", text: "Report" }), end = el("div", { "class": "pf-r pf-e" }, [x, r]);
     x.onclick = function () { d.close(); };
     r.onclick = function () {
       A.ask("Sign in to report a profile.").then(function (ok) {
@@ -211,11 +216,11 @@
       var k = el("button", { type: "button", "class": "t", text: "Take down" }); end.appendChild(k);
       k.onclick = function () { if (window.confirm("Take this profile down? The photo and words are deleted.")) call({ op: "mod", kind: "profile", id: p.id, action: "delete" }, "/api/forum").then(function () { location.reload(); }).catch(function (e) { window.alert(e.message); }); };
     }
-    d.appendChild(end); if (A.mine() && A.mine().id === p.id) isYours(); box.appendChild(el("p", { "class": "m", role: "status", text: "Loading…" }));
+    page.appendChild(end); if (A.mine() && A.mine().id === p.id) isYours(); box.appendChild(el("p", { "class": "m", role: "status", text: "Loading…" }));
     call(null, "/api/profile?op=card&id=" + encodeURIComponent(p.id)).then(function (j) {
       if (j.since) d.querySelector("h2").insertAdjacentElement("afterend", el("p", { "class": "m", style: "margin:2px 0 0", text: "Here since " + new Date(j.since).toLocaleDateString("en-US", { month: "long", year: "numeric" }) }));
       if (j.you) isYours();
-      box.textContent = ""; doings(box, j, p.first);
+      box.textContent = ""; doings(box, j, p.first, side);
     }).catch(function () { box.textContent = ""; box.appendChild(el("p", { "class": "m", text: "The rest didn't load. Close this and try again." })); });
     flyTrack("member_open", { origin: opts.origin || "members" });
     return open(d);
