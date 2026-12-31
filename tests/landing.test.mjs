@@ -121,8 +121,8 @@ ok("the home page has the title, one description, a canonical, Open Graph image,
 const TOOLS_SRC = /const TOOLS = \[(.*?)\n\];/s.exec(home)[1];
 const toolGroup = (name) => (new RegExp(`\\{ group: "(\\w+)", name: "${name}"`).exec(TOOLS_SRC) || [])[1];
 assert.equal(toolGroup("Public TN dove fields"), "hunting"); assert.equal(toolGroup("TN grouse map"), "hunting");
-for (const n of ["Fly Picker", "Trout map", "Fly shops and guides"]) assert.equal(toolGroup(n), "fishing", n);
-for (const n of ["Trip planner", "River reports"]) assert.equal(toolGroup(n), "soon", n);
+for (const n of ["Fly Picker", "Trip planner", "Trout map", "Fly shops and guides"]) assert.equal(toolGroup(n), "fishing", n);
+assert.equal(toolGroup("River reports"), "soon");
 assert.equal(toolGroup("River report tool"), "shops"); assert.ok(!/logbook/i.test(TOOLS_SRC) && home.includes('["shops", "Shop tools"'));
 assert.ok(home.includes('["soon", "Coming soon"') && home.indexOf("html += sections(\"soon\")") > home.indexOf("Find your club"), "what isn't ready goes last on the home page");
 assert.ok(home.includes('"More for fishing"') && home.includes('"Hunting"') && /\.tool:hover\{background:var\(--tc\)/.test(home), "two sections, and a selected card fills with its own color");
