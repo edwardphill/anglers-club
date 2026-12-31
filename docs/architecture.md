@@ -66,6 +66,7 @@ visitor ──► Vercel ──► public/          files: the app, scripts, pic
 | `fp-engine.cjs` | the Fly Picker's engine, generated |
 | `facts.js`, `areas.js`, `places.js` | answers about stocking, flies and shops; what counts as each area; the states |
 | `planner.js` | the trip planner: what Claude is told, and its stream |
+| `seasons.js` | which trout waters are in a special season or closed on a day, with dates from the agencies, for the trip planner |
 | `gastock.js`, `stocking-pages.js` | Georgia's weekly report; stocking lists by state |
 | `stocking-dates.js` | stocking calendars to subscribe to, and the box for other sites |
 | `town-pages.js` | trout near a town |
