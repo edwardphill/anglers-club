@@ -166,7 +166,8 @@ async function build(req) {
   }
   if (kind === "news") {
     const added = (await changes()).filter((r) => r.kind === "news" && !r.hidden).slice(0, 12).map((r) => ({ name: r.name, ...r.data }));
-    return forumHtml(newsPage({ base, added, feed: await headlines(now) }));
+    // Reading other sites' headlines takes a second or two, so a visitor gets the last copy while a new one is made. Adding a link reloads at a new address, which skips it.
+    return { ...html(newsPage({ base, added, feed: await headlines(now) })), cache: "public, max-age=10, s-maxage=60, stale-while-revalidate=86400" };
   }
   if (kind === "guide") {
     const [g] = await guidesWhere("and slug = $1", [str(req.query.slug, 60).toLowerCase()]);
