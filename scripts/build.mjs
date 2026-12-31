@@ -11,7 +11,7 @@ import { applyLocal } from "./fp-local.mjs";
 import { mountainRise } from "./mountain-rise.mjs";
 import { toolPages } from "./tool-pages.mjs";
 import { ANALYTICS_TAG, FONT_TAGS, stamp } from "../lib/analytics.js";
-import { homeCards, cardSpans } from "../lib/hunting.js";
+import { homeCards, cardSpans, ASK } from "../lib/hunting.js";
 import { BRAND, HOME_TITLE, HOME_DESC, PRODUCTS, OTHER, HIGHLIGHTS, COVERAGE, HERO, TALK, AWAY, STRIP, STRIP_CSS, iconSvg, NAV, INDEPENDENT, orgLd, siteLd, searchTitle } from "../lib/brand.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -66,6 +66,7 @@ const seoStatic = `<section id="seo-static" class="home">
 swap("/*HIGHLIGHTS*/[]", JSON.stringify(HIGHLIGHTS.map((h) => ({ ...h, icon: iconSvg(h.path) }))));
 swap("/*COVERAGE*/\"\"", JSON.stringify(COVERAGE));
 swap("/*HUNT_CARDS*/", homeCards().map((c) => "  " + JSON.stringify(c) + ",").join("\n"));
+swap("/*HUNT_ASK*/\"\"", JSON.stringify(ASK));
 swap("/*HUNT_SPANS*/{ birds: {}, gaps: {}, year: [] }", JSON.stringify(cardSpans()));
 swap("/*HERO*/\"\"", JSON.stringify(HERO));
 swap("/*TALK*/\"\"", JSON.stringify(TALK));

@@ -1,9 +1,9 @@
 // The hunting season pages: the data, what each season says on a given day, and the pages over HTTP from the dev server
 // (vercel.json's rewrites). No database needed: everything comes from data/hunting.json.
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { HUNT, BIRDS, status, applying, birdBySlug, openSpans, birdPath, spanText } from "../lib/hunting.js";
+import { HUNT, BIRDS, status, applying, birdBySlug, openSpans, birdPath, spanText, ASK } from "../lib/hunting.js";
 import { birdPage, huntingIndex } from "../lib/hunting-pages.js";
 import { imgs } from "../lib/bird-look.js";
 let n = 0; const ok = (m) => { n++; console.log("ok", n, m); };
@@ -38,6 +38,11 @@ assert.match(applying(duck, "2027-01-04"), /in person/); assert.ok(!/January 4/.
 assert.equal(spanText(["2026-11-28", "2026-11-29"]), "November 28 to 29, 2026"); assert.equal(spanText(["2027-02-06", "2027-02-06"]), "February 6, 2027");
 ok("open, between parts and over are told apart, and so is the draw");
 
+// ---- the home page's cards ----
+const club = readFileSync(new URL("../public/app.js", import.meta.url), "utf8"), cards = (club.match(/^\s*\{ ?"?group"?: ?"hunting"/gm) || []).length;
+assert.equal(cards, 6, "six cards fill the rows two, three and six across: after adding or removing one, change .tools-grid:has(.bird) in src/club.html");
+assert.ok(club.includes(JSON.stringify(ASK)) && ASK.startsWith("mailto:edward@tvangler.com?subject=")); ok("the hunting cards fill whole rows, and one emails a request for a state or bird");
+
 // ---- the pages ----
 const at = Date.parse("2027-01-05T18:00:00Z"), B = "https://t.example";
 const ldOf = (h) => JSON.parse(h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"];
@@ -52,6 +57,7 @@ for (const b of BIRDS) {
   assert.ok(body.includes('href="/forum"') && body.includes('data-ev="hunt_link"'));
 }
 const ix = huntingIndex({ base: B, now: at }); assert.ok(ix.includes("Open today: sandhill cranes, ducks, doves and grouse.") && huntingIndex({ base: B, now: Date.parse("2027-06-01T12:00:00Z") }).includes("None of these seasons is open today"));
+assert.ok(ix.includes('data-ev="hunt_request"'));
 assert.ok(huntingIndex({ base: B, now: Date.parse("2027-01-16T18:00:00Z") }).includes("sandhill cranes (not in the Southeast Crane Zone)"));
 for (const b of BIRDS) assert.equal((birdPage({ base: B, bird: b, now: at }).match(/<span class="sb">(.*?)<\/span>/)[1].match(/<i /g) || []).length, openSpans(b).length, b.slug + "'s bar");
 assert.ok(!birdPage({ base: B, bird: crane, now: Date.parse("2027-06-01T12:00:00Z") }).includes("<b>Today</b>"), "no today line out of season");

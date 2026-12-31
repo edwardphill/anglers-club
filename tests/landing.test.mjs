@@ -129,9 +129,9 @@ assert.ok(home.includes('[["fishing", "community", "shops", "soon"], "More tools
   const lone = ["Trip Planner", "Club Calendar", "River Report Tool", "River Reports"];
   assert.ok(lone.every((n) => toolGroup(n) && !listed.has(n)), "the four cards of that row are the ones the top of the page doesn't show");
 }
-assert.ok(home.includes('"Hunting"') && /\.tool:hover\{background:var\(--tc\)/.test(home), "two sections, and a selected card fills with its own color");
+assert.ok(home.includes('"Tennessee hunting"') && /\.tool:hover\{background:var\(--tc\)/.test(home), "two sections, and a selected card fills with its own color");
 assert.equal(toolGroup("Forum"), "community"); assert.equal(toolGroup("Club Calendar"), "community");
-assert.ok(!/group: "clubs"/.test(TOOLS_SRC) && home.indexOf('"Find your club"') < home.indexOf('sections("hunting")') && home.indexOf('], "More tools"') < home.indexOf('], "Hunting"'), "clubs come before hunting");
+assert.ok(!/group: "clubs"/.test(TOOLS_SRC) && home.indexOf('"Find your club"') < home.indexOf('sections("hunting")') && home.indexOf('], "More tools"') < home.indexOf('], "Tennessee hunting"'), "clubs come before hunting");
 assert.ok(JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8")).redirects.some((r) => r.source === "/fly-picker" && r.destination === "/picker"));
 assert.ok(JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8")).redirects.some((r) => r.source === "/ai-fly-guide" && r.destination === "/trip-planner" && r.permanent), "the old trip planner address redirects for good");
 ok("the home page splits the tools into fishing and hunting (dove and grouse under hunting), puts everything else in one row under More tools, and fills a selected card with its own color");

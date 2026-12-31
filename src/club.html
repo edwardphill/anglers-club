@@ -617,7 +617,7 @@ header.club.home .club-in{width:100%;box-sizing:border-box}@media(min-width:641p
 .tools-grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:899px){.tools-grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.tools-grid.four{grid-template-columns:minmax(0,1fr)}.away .tools-grid.four{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.away .tool{padding:14px 13px}}
 .tool{--tc:#0F3D2E;--tci:#fff;display:grid;grid-template-rows:auto auto 1fr auto;gap:8px;width:100%;text-align:left;background:var(--paper);border:1px solid var(--hair);border-radius:12px;padding:18px 18px 16px;color:var(--ink);text-decoration:none;cursor:pointer;font:inherit;transition:background-color .15s,border-color .15s,color .15s,transform .15s}
 .tool::before{content:"";width:26px;height:4px;border-radius:99px;background:var(--tc);transition:background-color .15s}
-.tool.bird{grid-template-rows:auto auto 1fr auto;gap:7px;padding:0 14px 15px;overflow:hidden}.tool.bird::before{display:none}.tool.bird .tool-t{font-size:1rem;text-wrap:balance}.tool.bird .tool-tag{margin:0;text-wrap:balance;align-self:end;line-height:1.3}.tool.bird .tool-s{margin:3px 0 1px}.tool-p{display:block;width:calc(100% + 28px);max-width:none;height:auto;margin:0 -14px 5px;background:#e6e7dd}.tools-grid.tools-grid:has(.bird){grid-template-columns:repeat(2,1fr)}@media(min-width:760px){.tools-grid.tools-grid:has(.bird){grid-template-columns:repeat(4,1fr)}}.tool-s{display:block;position:relative;height:4px;margin-top:10px;background:var(--hair)}.tool-s i{position:absolute;top:0;bottom:0;background:var(--tc)}.tool-s b{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink)}.tool .tool-now{color:var(--ink);font-weight:600}.tool:has(.tool-p)::before{display:none}.tools-grid:has(.tool-p){grid-template-columns:repeat(auto-fill,minmax(225px,1fr))}
+.tool.bird{grid-template-rows:auto auto 1fr auto;gap:7px;padding:0 14px 15px;overflow:hidden}.tool.bird::before{display:none}.tool.bird .tool-t{font-size:1rem;text-wrap:balance}.tool.bird .tool-tag{margin:0;text-wrap:balance;align-self:end;line-height:1.3}.tool.bird .tool-tag:last-child{align-self:start}.tool.bird .tool-s{margin:3px 0 1px}.tool-p{display:block;width:calc(100% + 28px);max-width:none;height:auto;margin:0 -14px 5px;background:#e6e7dd}.tools-grid.tools-grid:has(.bird){grid-template-columns:repeat(2,1fr)}@media(min-width:600px){.tools-grid.tools-grid:has(.bird){grid-template-columns:repeat(3,1fr)}}@media(min-width:900px){.tools-grid.tools-grid:has(.bird){grid-template-columns:repeat(6,1fr)}}.tool-s{display:block;position:relative;height:4px;margin-top:10px;background:var(--hair)}.tool-s i{position:absolute;top:0;bottom:0;background:var(--tc)}.tool-s b{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink)}.tool .tool-now{color:var(--ink);font-weight:600}.tool:has(.tool-p)::before{display:none}.tools-grid:has(.tool-p){grid-template-columns:repeat(auto-fill,minmax(225px,1fr))}
 .tool-t{font-weight:600;font-size:1.05rem;letter-spacing:-.01em;line-height:1.25}
 .tool-d{color:var(--muted);font-size:.9rem;line-height:1.5;transition:color .15s}
 .tool-tag{font:500 .76rem/1 var(--sans);color:var(--muted);margin-top:4px;transition:color .15s}
@@ -1514,6 +1514,9 @@ const TOOLS = [
   { group: "hunting", name: "Public TN Dove Fields", text: "A map of TWRA's public dove fields in all four regions.", href: "/dove-fields", bird: "dove", tag: "Public page", c: "#DB7B32", ink: "#0A2A20" },
   { group: "hunting", name: "TN Grouse Map", text: "More than 740 ruffed grouse sightings on one map, with the public land to try first.", href: "/grouse", bird: "grouse", tag: "Map by request", c: "#A8321F", ink: "#FFFFFF" },
 /*HUNT_CARDS*/
+  // Six cards fill the rows: two across on a phone, three on a tablet, six on a computer.
+  { group: "hunting", name: "TN Hunting Seasons", href: "/hunting", pic: "/birds/tennessee.svg", tag: "Dates and limits in one table", c: "#0F3D2E", ink: "#FFFFFF" },
+  { group: "hunting", name: "Request a State or Bird", href: /*HUNT_ASK*/"", pic: "/birds/audubon-turkey-whole.jpg", tag: "Email Edward to ask", ev: "hunt_request", c: "#1D5C63", ink: "#FFFFFF" },
   { group: "shops", name: "River Report Tool", text: "Photograph the weekly whiteboard and publish it as a written river report.", href: "/river-report-tool", tag: "Claim your shop to use it", c: "#1D5C63", ink: "#FFFFFF" },
   { group: "community", name: "The Fly Board", text: "A cork board for your best fish. Fresh or salt. Plus local classifieds: boats, gear and events.", href: "/fly-board", tag: "Open to everyone", c: "#A8321F", ink: "#FFFFFF" },
   { group: "community", name: "Forum", text: "Freshwater, saltwater, gear, fly tying, shops and guides. Anyone can read. Add a name to post.", href: "/forum", tag: "Open to everyone", c: "#DB7B32", ink: "#0A2A20" },
@@ -1522,7 +1525,7 @@ const TOOLS = [
 const TOOL_GROUPS = [
   // One row of four. A lone card in a section of its own leaves the rest of its row empty. What isn't ready goes last.
   [["fishing", "community", "shops", "soon"], "More tools", "For trips, clubs and fly shops."],
-  [["hunting"], "Hunting", "Seasons, permits and public land."],
+  [["hunting"], "Tennessee hunting", "Seasons, permits and public land."],
 ];
 const TOP = /*HIGHLIGHTS*/[], COVERAGE = /*COVERAGE*/"", HERO = /*HERO*/"", TALK = /*TALK*/"", AWAY = /*AWAY*/"", STRIP = /*STRIP*/"";
 function topTools() {
@@ -1552,11 +1555,11 @@ function toolsSection() {
   // What the top of the page already shows isn't listed again.
   const shown = new Set(TOP.map((x) => x.tab || x.path));
   const card = (x) => {
-    const season = huntTag(x.bird);
-    const inner = `${x.bird ? `<img class="tool-p" src="/birds/audubon-${x.bird}-whole.jpg" width="640" height="480" loading="lazy" alt="">` : ""}<span class="tool-t">${esc(x.name)}</span>${x.bird ? "" : `<span class="tool-d">${esc(x.text)}</span>`}<span class="tool-tag${season ? " tool-now" : ""}">${esc(season || x.tag)}</span>${huntBar(x.bird)}`;
+    const season = huntTag(x.bird), pic = x.pic || (x.bird ? `/birds/audubon-${x.bird}-whole.jpg` : "");
+    const inner = `${pic ? `<img class="tool-p" src="${pic}" width="640" height="480" loading="lazy" alt="">` : ""}<span class="tool-t">${esc(x.name)}</span>${pic ? "" : `<span class="tool-d">${esc(x.text)}</span>`}<span class="tool-tag${season ? " tool-now" : ""}">${esc(season || x.tag)}</span>${huntBar(x.bird)}`;
     const st = `style="--tc:${x.c};--tci:${x.ink}"`;
     if (x.group === "soon") return `<li><div class="tool soon-card"><span class="tool-t">${esc(x.name)}</span><span class="tool-d">${esc(x.text)}</span><span class="tool-tag">${esc(x.tag)}</span></div></li>`;   // nothing to open yet
-    if (x.href) return `<li><a class="tool${x.bird ? " bird" : ""}" ${st} href="${x.href}">${inner}</a></li>`;
+    if (x.href) return `<li><a class="tool${pic ? " bird" : ""}" ${st} href="${esc(x.href)}"${x.ev ? ` data-ev="${x.ev}" data-ev-label="home"` : ""}>${inner}</a></li>`;
     if (x.act) return `<li><button class="tool" ${st} type="button" data-act="${x.act}">${inner}</button></li>`;
     return `<li><button class="tool" ${st} type="button" data-tool="${x.tab}">${inner}</button></li>`;
   };
