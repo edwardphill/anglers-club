@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var box = document.getElementById("ad"), A = window.FlyAuth, turn = 0, today = "", span = "month";
-  var BLUE = "#166EE1", PURPLE = "#7C37EF", GREEN = "#048A0E", TEAL = "#0D7F78", GRAY = "#8E95A3", HEAT = "#8F2415", TOP = 6;
+  var BLUE = "#166EE1", PURPLE = "#7C37EF", GREEN = "#048A0E", TEAL = "#0D7F78", GRAY = "#8E95A3", HEAT = PURPLE, TOP = 6;
   function el(tag, text, cls) { var n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
   function add(p) { for (var i = 1; i < arguments.length; i++) p.appendChild(arguments[i]); return p; }
   function svg(tag, at) { var n = document.createElementNS("http://www.w3.org/2000/svg", tag); for (var k in at) n.setAttribute(k, at[k]); return n; }
@@ -120,7 +120,7 @@
     return w;
   }
   // The visitor maps: one hue, darker for more. A few busy places would leave the rest looking empty, so shade goes by the square root.
-  var PALE = [248, 224, 205], DEEP = [143, 36, 21];
+  var PALE = [237, 229, 253], DEEP = [124, 55, 239];
   function heat(t) { return "rgb(" + PALE.map(function (c, i) { return Math.round(c + (DEEP[i] - c) * t); }) + ")"; }
   function people(n) { return num(n) + (n === 1 ? " visitor" : " visitors"); }
   function scale(max) {
@@ -137,27 +137,43 @@
     function put(text, x, y, fill) { var t = svg("text", { x: x, y: y, "font-size": size, fill: fill }); t.textContent = text; labels.appendChild(t); }
     var labels = svg("g", {}), row = 0, size = Math.max(28, Math.min(36, 11 * 1010 / wide));   // 11 px on a phone
     Object.keys(window.STATE_MAP).forEach(function (code) {
-      var m = window.STATE_MAP[code], r = by[code], p = svg("path", { d: m[0], fill: r ? heat(shade(r.n)) : "#E9E5D6" });
+      var m = window.STATE_MAP[code], r = by[code], p = svg("path", { d: m[0], fill: r ? heat(shade(r.n)) : "#fff" });
       function show() { if (last) last.setAttribute("class", ""); last = p; p.setAttribute("class", "on"); s.insertBefore(p, labels); tip.textContent = (r ? r.name + ": " + people(r.n) : "No visitors from there") + "."; }
       p.addEventListener("pointerenter", show); p.addEventListener("click", show); s.appendChild(p);
-      if (r && SEA.indexOf(code) < 0) put(num(r.n), m[1], m[2] + size * .36, shade(r.n) > .45 ? "#fff" : "#26332B");
+      if (r && SEA.indexOf(code) < 0) put(num(r.n), m[1], m[2] + size * .36, shade(r.n) > .7 ? "#fff" : "#1D1F25");
     });
     s.appendChild(labels);
-    SEA.forEach(function (code) { if (by[code]) put(code + " " + num(by[code].n), 970, 250 + (size + 4) * row++, "#26332B"); });
+    SEA.forEach(function (code) { if (by[code]) put(code + " " + num(by[code].n), 970, 250 + (size + 4) * row++, "#1D1F25"); });
     var top = rows.filter(function (r) { return by[r.code]; })[0];
     tip.textContent = top ? "Most from " + top.name + ": " + people(top.n) + ". Tap a state for its number." : "Nobody from the US in these days.";
     add(w, el("h3", "Across the country"), tip, s); if (top) add(w, scale(max));
     if (all > sum) add(w, el("p", people(all - sum) + " from other countries or a state we couldn't tell. The list below has them.", "muted ad-top"));
     return w;
   }
+  // Where a place lands in the 975 x 610 drawing of the country (Albers, as us-atlas draws it: parallels 29.5 and 45.5, centered on 96.6 W, 38.7 N).
+  function albers(lon, lat) {
+    var R = Math.PI / 180, a = Math.sin(29.5 * R), n = (a + Math.sin(45.5 * R)) / 2, c = 1 + a * (2 * n - a);
+    function raw(x, y) { var r = Math.sqrt(c - 2 * n * Math.sin(y * R)) / n, t = n * (x + 96) * R; return [r * Math.sin(t), -r * Math.cos(t)]; }
+    var p = raw(lon, lat), o = raw(-96.6, 38.7); return [487.5 + 1300 * (p[0] - o[0]), 305 - 1300 * (p[1] - o[1])];
+  }
+  // That drawing brought in on the Southeast and turned level: the box is AREA in lib/visitor-map.js, a little rounded off.
+  function southeast(W) {
+    var H = Math.round(W * .74), l = albers(-90.3, 35.3), r = albers(-78.3, 35.3), m = albers(-84.3, 35.3), turn = -Math.atan2(r[1] - l[1], r[0] - l[0]), k = W / Math.hypot(r[0] - l[0], r[1] - l[1]), cos = Math.cos(turn) * k, sin = Math.sin(turn) * k;
+    var x = W / 2 - cos * m[0] + sin * m[1], y = H / 2 - sin * m[0] - cos * m[1];
+    return { W: W, H: H, fit: "matrix(" + [cos, sin, -sin, cos, x, y].map(function (v) { return v.toFixed(5); }).join(" ") + ")",
+      at: function (lon, lat) { var p = albers(lon, lat); return [cos * p[0] - sin * p[1] + x, sin * p[0] + cos * p[1] + y]; } };
+  }
   // The Southeast, each town glowing by its visitors. Towns too close for a number each share one.
   function townMap(rows, all, wide) {
     var w = el("div", null, "ad-b ad-m"), tip = el("p", "", "ad-tip"), max = 1, sum = 0;
-    var f = window.DrawnMap.frame({ x0: -90.3, x1: -78.3, y0: 31.7, y1: 38.9 }, wide), pins = [], groups = [];   // the same box as AREA in lib/visitor-map.js
-    rows.forEach(function (r) { if (r.at) { var p = f.proj(r.at[1], r.at[0]); pins.push({ r: r, x: p[0], y: p[1] }); max = Math.max(max, r.n); sum += r.n; } });
-    var holder = el("div"); holder.innerHTML = window.DrawnMap.markup("ad-map", f, ["TN", "NC", "GA"], "Map of the Southeast, glowing where visitors are. The list of towns below has the same numbers.", "");
-    var s = holder.firstChild, defs = svg("defs", {}), glow = svg("g", {}), over = svg("g", {});
-    var d = svg("radialGradient", { id: "ad-glow" }); [[0, .95, heat(1)], [.35, .6, heat(.8)], [.7, .22, heat(.6)], [1, 0, heat(.5)]].forEach(function (c) { d.appendChild(svg("stop", { offset: c[0], "stop-color": c[2], "stop-opacity": c[1] })); }); defs.appendChild(d);
+    var f = southeast(wide), pins = [], groups = [];
+    rows.forEach(function (r) { if (r.at) { var p = f.at(r.at[1], r.at[0]); pins.push({ r: r, x: p[0], y: p[1] }); max = Math.max(max, r.n); sum += r.n; } });
+    var s = svg("svg", { "class": "se", viewBox: "0 0 " + f.W + " " + f.H, role: "img", "aria-label": "Map of the Southeast, glowing where visitors are. The list of towns below has the same numbers." }), land = svg("g", { transform: f.fit });
+    Object.keys(window.STATE_MAP).forEach(function (k) { land.appendChild(svg("path", { "class": "st", d: window.STATE_MAP[k][0] })); });
+    land.appendChild(svg("path", { "class": "co", d: window.COUNTY_LINES }));
+    ["TN", "NC", "GA"].forEach(function (k) { land.appendChild(svg("path", { "class": "ours", d: window.STATE_MAP[k][0] })); });
+    var defs = svg("defs", {}), glow = svg("g", {}), over = svg("g", {});
+    var d = svg("radialGradient", { id: "ad-glow" }); [[0, .7, heat(1)], [.35, .42, heat(.95)], [.7, .14, heat(.9)], [1, 0, heat(.9)]].forEach(function (c) { d.appendChild(svg("stop", { offset: c[0], "stop-color": c[2], "stop-opacity": c[1] })); }); defs.appendChild(d);
     pins.forEach(function (p) {   // busiest first, so a group is named for its biggest town
       var t = Math.sqrt(p.r.n / max); glow.appendChild(svg("circle", { cx: p.x, cy: p.y, r: 11 + 27 * t, fill: "url(#ad-glow)", opacity: .4 + .6 * t }));
       var g = groups.filter(function (g) { return Math.abs(g.x - p.x) < 30 && Math.abs(g.y - p.y) < 20; })[0];
@@ -178,7 +194,7 @@
       function show() { tip.textContent = g.towns.slice(0, 3).map(function (r) { return r.name + ": " + num(r.n); }).join("; ") + (g.towns.length > 3 ? "; and " + (g.towns.length - 3) + " more" : "") + "."; }
       hit.addEventListener("pointerenter", show); hit.addEventListener("click", show); over.appendChild(hit);
     });
-    s.querySelector(".z").appendChild(defs); s.querySelector(".z").appendChild(glow); s.querySelector(".z").appendChild(over);
+    add(s, defs, land, glow, over);
     tip.textContent = groups.length ? "Most from " + groups[0].towns[0].name + ". Tap a number for its towns." : "Nobody from around here in these days.";
     add(w, el("h3", "Around here"), tip, s); if (pins.length) add(w, scale(max));
     if (all > sum) add(w, el("p", people(all - sum) + " from farther off, or a town the map doesn't know.", "muted ad-top"));
