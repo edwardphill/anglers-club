@@ -12,7 +12,7 @@ import { mountainRise } from "./mountain-rise.mjs";
 import { toolPages } from "./tool-pages.mjs";
 import { ANALYTICS_TAG, FONT_TAGS, stamp } from "../lib/analytics.js";
 import { homeCards, cardSpans } from "../lib/hunting.js";
-import { BRAND, HOME_TITLE, HOME_DESC, PRODUCTS, OTHER, HIGHLIGHTS, CASTCARD, COVERAGE, HERO, TALK, AWAY, STRIP, STRIP_CSS, iconSvg, NAV, INDEPENDENT, orgLd, siteLd, searchTitle } from "../lib/brand.js";
+import { BRAND, HOME_TITLE, HOME_DESC, PRODUCTS, OTHER, HIGHLIGHTS, COVERAGE, HERO, TALK, AWAY, STRIP, STRIP_CSS, iconSvg, NAV, INDEPENDENT, orgLd, siteLd, searchTitle } from "../lib/brand.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(root, p), "utf8");
@@ -56,7 +56,7 @@ const seoStatic = `<section id="seo-static" class="home">
     ${COVERAGE}
     ${TALK}
     ${STRIP}
-    <ul class="top-grid">${CASTCARD}${HIGHLIGHTS.map((h) => `<li><a class="top" style="--tc:${h.c}${h.ink ? ";--ti:" + h.ink : ""}" href="${h.path}"><span class="top-t">${E(h.name)}</span><span class="top-d">${E(h.text)}</span>${iconSvg(h.path)}</a></li>`).join("")}</ul>
+    <ul class="top-grid">${HIGHLIGHTS.map((h) => `<li><a class="top" style="--tc:${h.c}${h.ink ? ";--ti:" + h.ink : ""}" href="${h.path}"><span class="top-t">${E(h.name)}</span><span class="top-d">${E(h.text)}</span>${iconSvg(h.path)}</a></li>`).join("")}</ul>
     ${AWAY}
     <section class="home-sec"><h2 class="home-h">More about the tools</h2>
       <ul class="tools-grid">${PRODUCTS.filter((p) => !p.quiet).map((p, i) => `<li><a class="tool" href="${p.path}"><span class="tool-n">${String(i + 1).padStart(2, "0")}</span><span class="tool-t">${E(p.name)}</span><span class="tool-d">${E(p.text)}</span></a></li>`).join("")}</ul>
@@ -64,7 +64,6 @@ const seoStatic = `<section id="seo-static" class="home">
     </section>
   </section>`;
 swap("/*HIGHLIGHTS*/[]", JSON.stringify(HIGHLIGHTS.map((h) => ({ ...h, icon: iconSvg(h.path) }))));
-swap("/*CASTCARD*/\"\"", JSON.stringify(CASTCARD));
 swap("/*COVERAGE*/\"\"", JSON.stringify(COVERAGE));
 swap("/*HUNT_CARDS*/", homeCards().map((c) => "  " + JSON.stringify(c) + ",").join("\n"));
 swap("/*HUNT_SPANS*/{ birds: {}, gaps: {}, year: [] }", JSON.stringify(cardSpans()));

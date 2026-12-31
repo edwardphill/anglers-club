@@ -106,7 +106,7 @@ The hit list is the species someone is going after (`users.hit_list`), picked in
 - Saving takes Google. Everyone can see the trip and the first name on it (the profile's, or else the Google account's), unless the person unticks their name. "Happy to have company" is what shows "I'm in" to others; tapping that saves the same river and day for them.
 - Fishing trips on every club's open calendar in the three states show too, by the club's name. `waterIn()` reads the river out of the club's own words; one it can't place is listed under the map and has no figure.
 - `/cast-map/<id>` is the link someone texts to a friend. It names them, so it is `noindex`, never cached and gone when the trip is. Only the person's own trip carries its id in the API.
-- Names stay out of the page's HTML, the sitemap, `llms.txt`, the feed and the MCP server. The home page card (`CASTCARD` in `lib/brand.js`) shows figures without names.
+- Names stay out of the page's HTML, the sitemap, `llms.txt`, the feed and the MCP server. The map at the top of the home page (`COVERAGE` in `lib/brand.js`) is the way in: it shows figures without names.
 - The last river picked and the last trip (to ask how it went) are kept on the device only. "Near me" sorts the list in the browser and sends nothing.
 - A profile card shows the person's next trip, unless their name is off it.
 
