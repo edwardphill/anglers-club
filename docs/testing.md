@@ -20,7 +20,7 @@ Tests that guard the structure itself:
 | `database` | a table is open to the public API, the table list can't run twice or drops something, or a column that belongs to a person isn't handled when they sign in |
 | `csp` | a page holds a script the security policy would refuse |
 | `deploy` | a function reads a data file `vercel.json` doesn't pack with it |
-| `mcp-coverage` | a public page has no MCP tool and no reason for that |
+| `mcp-coverage` | a public page has no MCP tool and no reason for that, or one with a tool is missing from the sitemap or `llms.txt` |
 | `events` | a tracked action has no plain words on the admin page or no line in `docs/analytics.md` |
 | `docs` | a file in `lib/`, `api/` or the settings isn't in the docs, or a link in them is broken |
 
