@@ -195,3 +195,9 @@ People with the link can also download the spots for onX. `scripts/lock_grouse_o
 ## News
 
 `/news` (`lib/news.js`) is one page of headlines and links. Feeds, columns and links are in `data/news.json`; the feeds are read about once an hour and one that is down is skipped. The admin can add a headline on the page, and the newest one becomes the top story. The festival calendar on it comes from `festivals` and `films` in the same file; each event comes off the day after it ends, so add next year's dates as they are posted, each with the day it was added, which dates it in the feed. `lib/events.js` hands them to the page, its schema.org details, the sitemap, `llms.txt`, the `fishing_events` MCP tool, `/data/fishing-events.json`, the feed and the IndexNow notice.
+
+## Speed
+
+Every page loads `public/tap.js`: whatever is touched reacts at once, the next page is fetched while the finger is down, a line runs along the top until it arrives, and Android phones buzz. iPhones only buzz for Apple's own switch control, so `public/buzz.js` is a trial that puts one over each button; `?buzz=1` on any page turns it on for that device and `?buzz=0` turns it off.
+
+Photos people post take `?w=400`, `640` or `960` for a smaller copy (`lib/resize.js`). Inter is served from `public/fonts`. On a deploy, script addresses carry `?v=<commit>` (`stamp` in `lib/analytics.js`), so browsers keep them; `vercel.json` sets how long everything else is kept. `tests/speed.test.mjs` covers these.
