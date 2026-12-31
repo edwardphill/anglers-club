@@ -17,7 +17,7 @@ await page.setContent(`<style>@font-face{font-family:"Anton TV";src:url(${uri("f
 .b{position:absolute;left:0;right:0;bottom:0;height:150px;background:#0F3D2E;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 56px}.b b{display:block;font-size:62px;line-height:1.1;letter-spacing:-.04em}.b span{font-size:29px;color:#EBC07A}.b i{font:400 32px/1.12 "Anton TV";text-transform:uppercase;text-align:right}</style>
 <svg class="m" viewBox="0 0 1018 660" fill="none" stroke-linejoin="round">${Object.values(M.states).map((d) => `<path d="${d}" fill="#FBF8EF" stroke="#5E6F64" stroke-width="1"/>`).join("")}${lit}<path d="${M.big}" stroke="#6F9DAF" stroke-width="1.4"/><path d="${M.lakes}" fill="#C5DBE1"/>${M.peaks.map(([a]) => `<path d="${a}" fill="#F6F2E4" stroke="#6E7C66"/>`).join("")}</svg>
 ${[[-111.6, 45.5, 0, 1], [-105.4, 39.1, 4, 1], [-84.35, 35.75, 0, -1], [-77.2, 40.8, 2, -1], [-84.5, 44.6, 3, -1], [-92.5, 36.2, 1, 1], [-121.2, 44.6, 5, 1]].map(stand).join("")}
-<div class="b"><div><b>US Cast Map</b><span>Going fishing? Light up your state</span></div><i>Tennessee Valley<br>Angler</i></div>`);
+<div class="b"><div><b>US Cast Map</b><span>Who's fishing across the US</span></div><i>Tennessee Valley<br>Angler</i></div>`);
 await page.evaluate(() => Promise.all([document.fonts.load('10px "Anton TV"'), document.fonts.load("700 10px Inter")]));
 await page.screenshot({ path: pub("us-cast-map.png") });
 await browser.close();
