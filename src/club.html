@@ -595,13 +595,13 @@ body.in-tools .wrap,body.in-tools .pubnav{max-width:760px;padding-left:max(18px,
 @media(max-width:760px){.talk{grid-template-columns:1fr;gap:26px}.talk-pins{min-height:240px}.talk-list{min-height:205px}}
 .sk-say{margin:12px 0 10px;padding-inline:4px;font-size:.95rem}
 /*STRIP_CSS*/
-.top-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.top-grid>li{display:flex}@media(min-width:761px){.top-grid>li:last-child:nth-child(3n+1){grid-column:1/-1}}
+.top-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:12px}   /* ten cards: two rows of five. On a computer no card ever stretches to fill a row (Edward asked twice) */
+.top-grid>li{display:flex}
 .top{display:flex;flex-direction:column;gap:5px;width:100%;min-height:128px;text-align:left;background:var(--tc);color:var(--ti,#fff);border:0;border-radius:12px;padding:16px;text-decoration:none;cursor:pointer;font:inherit}
 .top-t{font-weight:600;font-size:1.12rem;line-height:1.2;letter-spacing:-.01em}.top-d{font-size:.9rem;line-height:1.4}.top-w{margin-top:auto;align-self:flex-start;font-size:.78rem;font-weight:500;line-height:1;border:1px solid #fff;border-radius:99px;padding:5px 9px}
 .top:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 @media (hover:hover){.top:hover{filter:brightness(1.14)}}
-@media (max-width:760px){.top-grid{grid-template-columns:1fr 1fr;gap:9px}.top-grid>li:last-child:nth-child(odd){grid-column:1/-1}.top{padding:14px 13px;min-height:116px}.top-t{font-size:1.05rem}}
+@media (max-width:899px){.top-grid{grid-template-columns:1fr 1fr;gap:9px}.top-grid>li:last-child:nth-child(odd){grid-column:1/-1}.top{padding:14px 13px;min-height:116px}.top-t{font-size:1.05rem}}
 .sec-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding-inline:2px}
 .tools-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .tools-grid>li{display:flex}
@@ -634,7 +634,6 @@ header.club.home .ridge{height:clamp(96px,11vw,150px);object-fit:cover;object-po
 .home .hero{gap:12px;max-width:none}.home .hero h2{font-size:clamp(1.9rem,5.4vw,2.9rem);line-height:1.02;letter-spacing:-.045em}.home .hero p{max-width:60ch}
 .home .home-h{font-size:1.6rem;font-weight:700;letter-spacing:-.04em}
 .home .top{position:relative;min-height:142px;padding-right:18px}.home .top-t{font-weight:700;font-size:1.22rem;letter-spacing:-.03em}.home .top-d{max-width:22ch;padding-bottom:26px}
-@media(min-width:761px){.home .top-grid>li:last-child:nth-child(3n+1) .top{min-height:0}.home .top-grid>li:last-child:nth-child(3n+1) .top-d{max-width:none;padding-bottom:0}}
 .top-i{position:absolute;right:14px;bottom:14px;width:26px;height:26px;fill:currentColor;opacity:.9}
 @media(max-width:640px){header.club.home .club-in{padding-bottom:12px}header.club.home .ridge{margin-top:0}}
 /* When someone comes on, an angler fades in at the start of the links above the logo, casts over them, and the line leaves the number of people online behind it (public/cast.js, public/live.js). It takes no room, so the links don't move. */
