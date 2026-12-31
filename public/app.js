@@ -1207,8 +1207,7 @@ async function ensureTroutMap() {
     await loadLand();
     buildMap();
     TM.built = true; previewCard();
-    TM.pz.set({ k: 1, x: 0, y: 0 });
-    if ($("#tm-map").clientWidth < 600) { const [x0, y0] = proj(-128, 56), [x1, y1] = proj(-66, 26); TM.pz.set(TM.pz.fitZ(x0, y0, x1, y1)); }   // phones open on North America; All shows the world
+    TM.pz.set(northAmerica());   // the map opens here; World shows the rest
     if (msg) msg.remove();
     $("#tm-ctl").hidden = false;
     paintMap(); applyZoom();
@@ -1216,6 +1215,18 @@ async function ensureTroutMap() {
     console.error(e);
     if (msg) msg.innerHTML = `The chart didn't load. <button class="linkbtn" type="button" data-act="tm-retry">Try again</button>`;
   } finally { TM.building = false; }
+}
+// All of North America in the frame: the Aleutians to Newfoundland, Ellesmere Island to Panama.
+function northAmerica() {
+  const pts = [[-168, 66], [-168, 53], [-141, 70], [-70, 83], [-52, 47], [-77, 7]].map(([lon, lat]) => proj(lon, lat));
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  return TM.pz.fitZ(Math.min(...xs) - 4, Math.min(...ys) - 4, Math.max(...xs) + 4, Math.max(...ys) + 4);
+}
+function troutView(z) {
+  if (!TM.pz) return;
+  TM.sel = null; TM.gbFor = null; $("#tm-gbif").innerHTML = "";
+  if (TM.focus) { TM.focus = null; renderTroutTab(); } else paintMap();
+  TM.pz.animateTo(z);
 }
 function buildMap() {
   const L = window.TROUT_LAND, W = L.w, out = outlineD(), phone = $("#tm-map").clientWidth < 600;
@@ -1288,12 +1299,12 @@ function troutZoomed(pz) {
   const lg = $("#tm-labels");
   lg.setAttribute("font-size", (13 * u).toFixed(3)); lg.setAttribute("stroke-width", (3.2 * u).toFixed(3));
   // Names never overlap: the species you picked first, then broad ranges before forms; the rest appear as you zoom in.
-  const taken = [];
+  const taken = [], vx = -pz.Z.x / k, vr = vx + pz.W / k;   // the frame's left and right edges: a name never runs past them
   [...TM.labels].sort((a, b) => (b[1].id === TM.sel) - (a[1].id === TM.sel) || isForm(a[1]) - isForm(b[1]) || b[1].rad - a[1].rad).forEach(([el, sp]) => {
     let show = sp.id === TM.sel || (((k >= 3 && !isForm(sp)) || k >= 6.5) && !(TM.focus && sp.board !== TM.focus));
     if (show) {
       const [cx, cy] = TM.pts.get(sp.id), w = (sp.name.length * 6.9 + 4) * u, right = [cx + 8 * u, cy - 7 * u, cx + 8 * u + w, cy + 8 * u], left = [cx - 8 * u - w, cy - 7 * u, cx - 8 * u, cy + 8 * u];
-      const free = (b) => !taken.some((t) => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]), box = free(right) ? right : free(left) ? left : null;
+      const free = (b) => b[0] >= vx && b[2] <= vr && !taken.some((t) => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]), box = free(right) ? right : free(left) ? left : null;
       if (box) {
         taken.push(box);
         el.setAttribute("text-anchor", box === right ? "start" : "end");
@@ -3269,7 +3280,8 @@ document.addEventListener("click", async (e) => {
     case "ga-evretry": GA.ev = null; GA.evErr = false; renderGA(); break;
     case "tm-zin": if (TM.pz) TM.pz.zoomStep(2); break;
     case "tm-zout": if (TM.pz) TM.pz.zoomStep(0.5); break;
-    case "tm-world": if (!TM.pz) break; TM.sel = null; TM.gbFor = null; $("#tm-gbif").innerHTML = ""; if (TM.focus) { TM.focus = null; renderTroutTab(); } else paintMap(); TM.pz.animateTo({ k: 1, x: 0, y: 0 }); break;
+    case "tm-na": if (TM.pz) troutView(northAmerica()); break;
+    case "tm-world": troutView({ k: 1, x: 0, y: 0 }); break;
     case "tm-unfocus": focusBoard(TM.focus); break;
     case "tm-retry": ensureTroutMap(); break;
     case "tm-save": await saveMapImage(); break;

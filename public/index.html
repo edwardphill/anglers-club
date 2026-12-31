@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
-<link rel="preload" href="/app.js?v=6949fbc169" as="script">
+<link rel="preload" href="/app.js?v=a2f4782786" as="script">
 <script>window.flyq=window.flyq||[];function flyTrack(n,p){if(n==="view")window.flyPage?flyPage(p.path):window.flyAt=p.path;else(window.flyC=window.flyC||[]).push(n);window.flyq.push([n,p||{},1])}</script><script src="/analytics.js" defer></script><script src="/visit.js" defer></script><script src="/chat.js" defer></script><script src="/live.js" defer></script><script src="/tap.js" defer></script>
 <title>Trout fishing in Tennessee, North Carolina and Georgia | TVAngler</title>
 <meta name="description" content="Trout and fly fishing in Tennessee, western North Carolina and North Georgia: stocking maps and dates, flies for your river, fly shops, guides and a forum.">
@@ -331,7 +331,8 @@ details.adv[open]>div{display:grid;gap:12px;margin-top:12px}
 .tm-ctl{position:absolute;top:18px;right:18px;display:grid;gap:6px}
 .tm-ctl .icon-btn{background:var(--paper);width:36px;height:36px}
 .tm-ctl .icon-btn.world{font:500 .56rem/1 var(--caps);letter-spacing:.01em}
-@media (max-width:640px){.tm-ctl{position:static;display:flex;justify-content:flex-end;gap:8px;margin-top:8px}.tm-map{padding:8px}}
+#tm-ctl{left:18px;justify-items:end;pointer-events:none}#tm-ctl button{pointer-events:auto}.tm-views{position:absolute;top:0;left:0;display:flex;gap:6px}.tm-views .btn{background:var(--paper);white-space:nowrap}
+@media (max-width:640px){.tm-views{position:static;order:-1;margin-right:auto;gap:8px}#tm-ctl button{min-height:44px;min-width:44px}.tm-ctl{position:static;display:flex;justify-content:flex-end;gap:8px;margin-top:8px}.tm-map{padding:8px}}
 .tm-loading{display:grid;place-items:center;aspect-ratio:960/313;color:var(--muted);}
 .tm-tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--ground);font:400 .95rem/1.25 var(--body);padding:5px 10px;white-space:nowrap;transform:translate(-50%,calc(-100% - 12px));z-index:2}
 .tm-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;padding:10px 4px 2px}
@@ -900,7 +901,7 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
               <div class="tm-ctl" id="tm-ctl" hidden>
                 <button class="icon-btn" type="button" data-act="tm-zin" aria-label="Zoom in">+</button>
                 <button class="icon-btn" type="button" data-act="tm-zout" aria-label="Zoom out">−</button>
-                <button class="icon-btn world" type="button" data-act="tm-world" aria-label="Show the whole map">ALL</button>
+                <span class="tm-views"><button class="btn ghost small" type="button" data-act="tm-na">North America</button><button class="btn ghost small" type="button" data-act="tm-world">World</button></span>
               </div>
               <div class="tm-tip" id="tm-tip" hidden></div>
             </div>
@@ -950,6 +951,6 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
 <dialog class="sheet name-sheet" id="name-dlg" aria-label="Your name"><div class="sh" id="name-body"></div></dialog>
 <div id="toast" role="status" aria-live="polite" popover="manual"></div>
 
-<script src="/app.js?v=6949fbc169"></script>
+<script src="/app.js?v=a2f4782786"></script>
 </body>
 </html>
