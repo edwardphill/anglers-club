@@ -10,8 +10,8 @@
   var SHOW = "join";
   if (!arm || SHOW === "off") return;
   var HOLD = 2400;   // how long the number stays once it is out, in milliseconds
-  // The angler is 33 units tall. The rod is near true to scale (9 ft to 6 ft would be 50); the line is long so the loop shows at this size.
-  var ROD = 43, LINE = 128, STOP = Math.PI / 3;   // STOP: an hour hand at 10 or 2 is 60 degrees off straight up
+  // The angler is 33 units tall. The rod is near true to scale (9 ft to 6 ft would be 50); the line is long so the loop shows at this size and reaches out over the menu.
+  var ROD = 43, LINE = 230, STOP = Math.PI / 3;   // STOP: an hour hand at 10 or 2 is 60 degrees off straight up
   // Each swing eases in and out. The line starts to roll out before the rod has stopped, and the next swing starts before the
   // line is quite straight, so nothing ever halts. Sides: -1 is 10 o'clock (behind), 1 is 2 o'clock (ahead).
   var SWING = .68, ROLL = 1, LEAD = .34, OVERLAP = .16;
@@ -68,8 +68,8 @@
     for (k = 1; k < pts.length - 1; k++) d += "Q" + f(pts[k][0]) + " " + f(pts[k][1]) + " " + f((pts[k][0] + pts[k + 1][0]) / 2) + " " + f((pts[k][1] + pts[k + 1][1]) / 2);
     d += "L" + f(pts[k][0]) + " " + f(pts[k][1]);
     line.setAttribute("d", d);
-    // On the last cast the fly's end of the line passes over the number and leaves it standing on the line.
-    label.style.clipPath = "inset(-4px " + (r === end ? 100 * (1 - clamp(2 * roll - 1)) : 100).toFixed(1) + "% -4px 0)";
+    // On the last cast the fly's end of the line passes over the number, which starts a little under halfway out, and leaves it standing on the line.
+    label.style.clipPath = "inset(-4px " + (r === end ? 100 * (1 - clamp((2 * roll - 1.45) / .55)) : 100).toFixed(1) + "% -4px 0)";
   }
   var from = 0, away = 0, again = false;
   function done() {

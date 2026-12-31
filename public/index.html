@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
-<link rel="preload" href="/app.js?v=317d1ff6dd" as="script">
+<link rel="preload" href="/app.js?v=c5a4261c58" as="script">
 <script>window.flyq=window.flyq||[];function flyTrack(n,p){if(n==="view")window.flyPage?flyPage(p.path):window.flyAt=p.path;else(window.flyC=window.flyC||[]).push(n);window.flyq.push([n,p||{},1])}</script><script src="/analytics.js" defer></script><script src="/visit.js" defer></script><script src="/chat.js" defer></script><script src="/live.js" defer></script><script src="/tap.js" defer></script><script src="/feedback.js" defer></script>
 <title>Trout fishing in Tennessee, North Carolina and Georgia | TVAngler</title>
 <meta name="description" content="Trout and fly fishing in Tennessee, western North Carolina and North Georgia: stocking maps and dates, flies for your river, fly shops, guides and a forum.">
@@ -599,20 +599,22 @@ header.club .kicker{position:relative;z-index:1}header.club.home .kicker{margin-
 header.club.tools .club-in{width:100%;box-sizing:border-box;flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 24px;padding-block:18px 14px;text-align:left}
 header.club.tools h1.wordmark{font-size:1rem}
 header.club.tools .club-acts .btn{min-height:40px;border-color:#B9C7BF;background:var(--paper);max-width:50vw;overflow:hidden;text-overflow:ellipsis}
-header.club:is(.tools,.home) #site-nav{display:flex;flex-wrap:wrap;gap:4px 16px;order:3;width:100%}#site-nav a{font:500 .85rem/1.4 var(--sans);color:var(--muted);text-decoration:none}#site-nav a:hover,#site-nav a[aria-current]{color:var(--ink)}#site-nav a[aria-current]{text-decoration:underline;text-decoration-color:var(--green);text-decoration-thickness:2px;text-underline-offset:6px}
+header.club:is(.tools,.home) #site-nav{display:flex;flex-wrap:wrap;gap:4px 16px}.menu{position:relative;order:3;width:100%}.menu:has(>[hidden]){display:none}#site-nav a{font:500 .85rem/1.4 var(--sans);color:var(--muted);text-decoration:none}#site-nav a:hover,#site-nav a[aria-current]{color:var(--ink)}#site-nav a[aria-current]{text-decoration:underline;text-decoration-color:var(--green);text-decoration-thickness:2px;text-underline-offset:6px}
 @media(min-width:900px){header.club:is(.tools,.home) #site-nav{gap:4px 14px;justify-content:space-between}#site-nav a{font-size:.88rem}}
 @media(max-width:899px){header.club:is(.tools,.home){grid-template-columns:minmax(0,1fr)}header.club:is(.tools,.home) #site-nav{flex-wrap:nowrap;gap:0 20px;overflow-x:auto;scrollbar-width:none;width:calc(100% + 36px);margin:0 -18px;padding:0 44px 0 18px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}#site-nav::-webkit-scrollbar{display:none}#site-nav a{padding:12px 0;white-space:nowrap;flex:none;font-size:.95rem}}
 /* The open tools share the header and column of the site's other pages (header.site and main in lib/pages.js), so nothing shifts between tabs. */
 body.in-tools .pubnav{text-align:left}body.in-tools .pubnav a{color:var(--muted);text-decoration:underline;border-bottom:0}
 body.in-tools .wrap:not(.club-in),body.in-tools .pubnav{max-width:760px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
 /* Home on a wider screen: the logo stays centered and the account button sits in the top right corner, as on the other pages. */
-header.club.home .club-in{width:100%;box-sizing:border-box}@media(min-width:641px){header.club.home .club-acts{position:absolute;top:18px;right:max(18px,env(safe-area-inset-right,0px))}header.club.home .club-acts .btn{min-height:40px;border-color:#B9C7BF;background:var(--paper)}}
+header.club.home .club-in{width:100%;box-sizing:border-box}@media(min-width:641px){header.club.home .club-acts{position:absolute;top:76px;right:max(18px,env(safe-area-inset-right,0px))}header.club.home .club-acts .btn{min-height:40px;border-color:#B9C7BF;background:var(--paper)}}
 /* Home: what people are asking and catching, right under the map. The lists hold their height while they load. */
 .talk{display:grid;grid-template-columns:3fr 2fr;gap:18px 32px;padding:8px 0 14px}.talk>div{display:flex;flex-direction:column;gap:10px;min-width:0}.talk .btn{align-self:flex-start;text-decoration:none;display:inline-flex;align-items:center;margin-top:auto}
 .talk-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.talk-h a{font-size:.9rem;color:var(--green)}.home .talk .home-h{font-size:1.35rem}
 .talk-list{min-height:200px}.talk-t{display:grid;gap:2px;padding:11px 0;border-top:1px solid var(--hair);color:var(--ink);text-decoration:none}.talk-t b{font-weight:600}.talk-t:hover b{text-decoration:underline;text-underline-offset:3px}
 .talk-q{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.95rem;line-height:1.45}.talk-m{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:.86rem;color:var(--muted)}.talk-m em{font-style:normal;font-weight:500;color:var(--green)}
-.talk-pins{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;min-height:264px;border-top:1px solid var(--hair);padding-top:12px}.talk-p{display:block;background:#FDFCF8;border:1px solid var(--hair);padding:7px 7px 9px;color:var(--ink);text-decoration:none;font-size:.84rem;line-height:1.35}.talk-p img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#D9D5CA;margin-bottom:7px}.talk-p span{display:block;overflow-wrap:anywhere}.talk-p span+span{color:var(--muted)}.talk-p.sale{background:#F5D667}.talk-p.sale span+span{color:var(--ink)}.talk-p em{display:block;font-style:normal;font-weight:600}.talk-p:hover{border-color:var(--green)}
+/* The two cards hang from a pin, a little crooked, like the prints on the Fly Board itself (.tack in lib/board.js). */
+.talk-pins{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start;min-height:264px;border-top:1px solid var(--hair);padding:20px 6px 10px}.talk-p{position:relative;display:block;background:#FDFCF8;padding:9px 9px 12px;box-shadow:0 1px 1px rgba(30,15,5,.22),0 5px 11px rgba(30,15,5,.18);transform:rotate(-1.4deg);transition:transform .18s;color:var(--ink);text-decoration:none;font-size:.84rem;line-height:1.35}.talk-p img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#D9D5CA;margin-bottom:7px}.talk-p span{display:block;overflow-wrap:anywhere}.talk-p span+span{color:var(--muted)}.talk-p.sale{background:#F5D667}.talk-p.sale span+span{color:var(--ink)}.talk-p em{display:block;font-style:normal;font-weight:600}.talk-p.sale{--pin:#1F5F8B;transform:rotate(1.2deg)}.talk-p:hover,.talk-p:focus-visible{transform:none}@media(prefers-reduced-motion:reduce){.talk-p{transition:none}}
+.talk-p::before{content:"";position:absolute;z-index:1;top:-7px;left:50%;width:17px;height:17px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9 0 12%,transparent 30%),radial-gradient(circle at 50% 50%,var(--pin,#C8322B) 0 45%,color-mix(in srgb,var(--pin,#C8322B) 72%,#000) 100%);box-shadow:3px 5px 4px rgba(30,15,5,.42)}
 @media(max-width:760px){.talk{grid-template-columns:1fr;gap:26px}.talk-pins{min-height:240px}.talk-list{min-height:205px}}
 .sk-say{margin:12px 0 10px;padding-inline:4px;font-size:.95rem}
 .ts-strip{display:flex;align-items:center;gap:14px;background:#0F3D2E;color:#fff;border-radius:12px;padding:10px 16px 10px 12px;margin:0 0 16px;text-decoration:none;line-height:1.35}.ts-strip img{flex:none;width:64px;height:64px}.ts-strip b,.ts-strip span span{display:block}.ts-strip b{font-weight:600;font-size:1.08rem}.ts-strip span span{font-size:.94rem}.ts-strip:hover b{text-decoration:underline;text-underline-offset:3px}.ts-strip:focus-visible{outline:3px solid #DB7B32;outline-offset:2px}
@@ -659,13 +661,14 @@ header.club.home .ridge{height:clamp(96px,11vw,150px);object-fit:cover;object-po
 .home .top{position:relative;min-height:142px;padding-right:18px}.home .top-t{font-weight:700;font-size:1.22rem;letter-spacing:-.03em}.home .top-d{max-width:22ch;padding-bottom:26px}
 .top-i{position:absolute;right:14px;bottom:14px;width:26px;height:26px;fill:currentColor;opacity:.9}
 @media(max-width:640px){header.club.home .club-in{padding-bottom:12px}header.club.home .ridge{margin-top:0}}
-/* When someone comes on, an angler fades in on top of the logo, casts along it, and the line leaves the number of people online behind it (public/cast.js, public/live.js). It takes no room, so nothing moves. */
-.kick{display:contents}.live{display:none}
-header.club.home .kick{display:block;position:relative;height:24px}header.club.home .kicker{display:none}
-header.club.home .live{display:block;position:absolute;z-index:2;left:2px;bottom:-2px;line-height:0;color:var(--muted);pointer-events:none;opacity:0;visibility:hidden;transition:opacity .7s,visibility 0s .7s}
+/* Home: the menu runs across the top. When someone comes on, an angler fades in at its start, casts over it, and the line leaves the number of people online behind it (public/cast.js, public/live.js). It takes no room, so the links don't move. */
+.live{display:none}header.club.home .kicker{display:none}
+header.club.home .club-in{padding-top:34px}header.club.home .menu{order:-1;margin-bottom:8px}
+header.club.home .live{display:block;position:absolute;z-index:2;right:100%;bottom:4px;margin-right:7px;line-height:0;color:var(--muted);pointer-events:none;opacity:0;visibility:hidden;transition:opacity .7s,visibility 0s .7s}
 header.club.home .live.on{opacity:1;visibility:visible;transition:opacity .35s}
 .cast{display:block;overflow:visible;fill:#0F3D2E}.cast-s{fill:none;stroke:#0F3D2E;stroke-linecap:round;stroke-linejoin:round}
-#live-n{position:absolute;left:20px;bottom:19px;font:500 .72rem/1 var(--sans);letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:899px){header.club.home .live{margin-right:6px;bottom:16px}header.club.home .club-in{padding-top:18px}header.club.home .menu{margin-bottom:0}}
+#live-n{position:absolute;left:52px;bottom:19px;font:500 .72rem/1 var(--sans);letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* Home: the mountain rises. The page ends in the ridge's five bands (scripts/mountain-rise.mjs), which come up as it is scrolled into view and run into a dark green footer. Moved by the scroll position alone; browsers without scroll timelines, and people who ask for less motion, see it already risen. The height is the National Park Service's. */
 @property --ft{syntax:"<integer>";inherits:true;initial-value:6593}
 @property --k{syntax:"<integer>";inherits:true;initial-value:6}
@@ -698,7 +701,7 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
     <div class="brand">
       <span class="patch lg" id="hd-patch" hidden></span>
       <div class="brand-t">
-        <div class="kick"><span class="live" id="live" role="img" aria-label="People online"><svg class="cast" viewBox="9 24.5 14 36" width="5" height="12.9" aria-hidden="true"><g id="cast-body"><path d="M12.6 33.6Q15 32.4 17.4 33.8Q19 36 18.4 40L17.8 45.5L20.6 60.5H17.6L15.2 49.5L12.9 60.5H9.8L12 46Q10.8 38 12.6 33.6Z"/><circle cx="16" cy="29.8" r="2.7"/><path d="M12.9 28.9Q13.2 25.6 16 25.6Q18.6 25.6 19 28.3L22 29.1Q17.5 29.9 11.4 29.5Z"/><path class="cast-s" d="M15 37L18.6 43L22.4 41.4" stroke-width="2"/></g><path class="cast-s" id="cast-arm" stroke-width="2.6"/><path class="cast-s" id="cast-rod" stroke-width="2.3"/><path class="cast-s" id="cast-line" stroke-width="2"/></svg><span id="live-n"></span></span><p class="kicker" id="hd-kicker"></p></div>
+        <p class="kicker" id="hd-kicker"></p>
         <h1 id="hd-title" class="wordmark"><a href="/"><span>Tennessee Valley</span> <b>Angler</b></a></h1>
       </div>
     </div>
@@ -710,7 +713,7 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
       <button class="btn primary w" id="start-btn" type="button" hidden>Start a club</button>
       <button class="btn primary w" id="post-btn" type="button" hidden>Post a trip</button>
     </div>
-    <nav id="site-nav" aria-label="Site"><a href="/forum">Forum</a> <a href="/fly-board">Fly Board</a> <a href="/stocking">Trout stocking</a> <a href="/picker">Fly Picker</a> <a href="/rivers">Rivers</a> <a href="/shops">Shops &amp; guides</a> <a href="/tennessee-master-angler">Master Angler</a> <a href="/trout">Trout map</a> <a href="/festivals">Festivals</a> <a href="/news">News</a></nav>
+    <div class="menu"><span class="live" id="live" role="img" aria-label="People online"><svg class="cast" viewBox="9 24.5 14 36" width="5" height="12.9" aria-hidden="true"><g id="cast-body"><path d="M12.6 33.6Q15 32.4 17.4 33.8Q19 36 18.4 40L17.8 45.5L20.6 60.5H17.6L15.2 49.5L12.9 60.5H9.8L12 46Q10.8 38 12.6 33.6Z"/><circle cx="16" cy="29.8" r="2.7"/><path d="M12.9 28.9Q13.2 25.6 16 25.6Q18.6 25.6 19 28.3L22 29.1Q17.5 29.9 11.4 29.5Z"/><path class="cast-s" d="M15 37L18.6 43L22.4 41.4" stroke-width="2"/></g><path class="cast-s" id="cast-arm" stroke-width="2.6"/><path class="cast-s" id="cast-rod" stroke-width="2.3"/><path class="cast-s" id="cast-line" stroke-width="2"/></svg><span id="live-n"></span></span><nav id="site-nav" aria-label="Site"><a href="/forum">Forum</a> <a href="/fly-board">Fly Board</a> <a href="/stocking">Trout stocking</a> <a href="/picker">Fly Picker</a> <a href="/rivers">Rivers</a> <a href="/shops">Shops &amp; guides</a> <a href="/tennessee-master-angler">Master Angler</a> <a href="/trout">Trout map</a> <a href="/festivals">Festivals</a> <a href="/news">News</a></nav></div>
   </div>
   <img class="ridge" src="/ridge.svg" width="2400" height="260" alt="">
 </header>
@@ -954,6 +957,6 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
 <dialog class="sheet name-sheet" id="name-dlg" aria-label="Your name"><div class="sh" id="name-body"></div></dialog>
 <div id="toast" role="status" aria-live="polite" popover="manual"></div>
 
-<script src="/app.js?v=317d1ff6dd"></script>
+<script src="/app.js?v=c5a4261c58"></script>
 </body>
 </html>
