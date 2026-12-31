@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Makes the two things the admin page's visitor maps need that the site didn't have:
-//   public/state-map.js         the outline of each state and where its number goes, from the us-atlas package (Census Bureau, public domain)
+//   public/state-map.js         the outline of each state and where its number goes, and county lines around us, from the us-atlas package (Census Bureau, public domain)
 //   data/nearby-towns.json   where towns are in the states around ours, from the cities.json package (GeoNames, CC BY 4.0).
 //                            data/towns.json already has Tennessee, North Carolina and Georgia.
 // Run by hand; neither changes from one build to the next.
@@ -21,7 +21,7 @@ function thin(p, eps) {
 }
 const T = read(atlas, "states-albers-10m.json"), { scale: k, translate: t } = T.transform;
 // Arcs are shared by the states on both sides, so thinning the arcs keeps the borders together.
-const arcs = T.arcs.map((a) => { let x = 0, y = 0; return thin(a.map(([dx, dy]) => [(x += dx) * k[0] + t[0], (y += dy) * k[1] + t[1]]), 0.7); });
+const arcs = T.arcs.map((a) => { let x = 0, y = 0; return thin(a.map(([dx, dy]) => [(x += dx) * k[0] + t[0], (y += dy) * k[1] + t[1]]), 0.25); });
 const ring = (r) => r.flatMap((i, n) => { const a = i < 0 ? [...arcs[~i]].reverse() : arcs[i]; return n ? a.slice(1) : a; });
 const area = (r) => r.reduce((s, [x, y], i) => { const [u, v] = r[(i + 1) % r.length]; return s + x * v - u * y; }, 0) / 2;
 function middle(r) { const A = area(r); let x = 0, y = 0; r.forEach(([a, b], i) => { const [c, d] = r[(i + 1) % r.length], f = a * d - c * b; x += (a + c) * f; y += (b + d) * f; }); return [x / 6 / A, y / 6 / A]; }
@@ -35,9 +35,18 @@ for (const g of T.objects.states.geometries) {
   const d = polys.flat().map((r) => "M" + r.slice(0, -1).map((p) => p.map((v) => +v.toFixed(1)).join(" ")).join("L") + "Z").join("");
   out[code] = [d, Math.round(x + nx), Math.round(y + ny)];
 }
+// County lines for the closer map: the arcs two counties of one state share, near our part of the country (x 560 to 830, y 260 to 500 in the drawing).
+const C = read(atlas, "counties-albers-10m.json"), { scale: ck, translate: ct } = C.transform, used = {};
+for (const g of C.objects.counties.geometries) for (const i of g.arcs.flat(Infinity)) (used[i < 0 ? ~i : i] ||= []).push(g.id.slice(0, 2));
+const lines = C.arcs.map((a, i) => {
+  if (!used[i] || used[i].length !== 2 || used[i][0] !== used[i][1]) return "";
+  let x = 0, y = 0; const p = a.map(([dx, dy]) => [(x += dx) * ck[0] + ct[0], (y += dy) * ck[1] + ct[1]]);
+  return p.some(([u, v]) => u > 560 && u < 830 && v > 260 && v < 500) ? "M" + thin(p, 0.3).map((q) => q.map((v) => +v.toFixed(1)).join(" ")).join("L") : "";
+}).join("");
 fs.writeFileSync("public/state-map.js", `// The states for the admin page's visitor map: code -> [outline, x, y of its number], in a 975 x 610 drawing.
 // Made by scripts/make-visitor-map.mjs from us-atlas (Census Bureau, public domain). Do not edit.
 window.STATE_MAP = ${JSON.stringify(out)};
+window.COUNTY_LINES = "${lines}";
 `);
 
 const near = {}, key = (s) => s.normalize("NFD").toLowerCase().replace(/^(mt\.?|mount) /, "mount ").replace(/[^a-z]+/g, " ").trim();

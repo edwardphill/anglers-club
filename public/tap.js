@@ -5,7 +5,7 @@
   var SEL = "a[href],button,summary,[role=button],[role=tab],label:has(>input[type=radio]),label:has(>input[type=checkbox])", down = null, at = 0, buzzed = 0, got = {};
   var css = document.createElement("style");
   css.textContent = "a,button,summary,label,input,select,textarea,[role=button],[role=tab]{touch-action:manipulation}html{-webkit-tap-highlight-color:transparent}" +
-    "[data-down]{opacity:.68;scale:.97}" +
+    "[data-down]{opacity:.68;scale:.97}[data-down=wide]{scale:none}" +
     "#tap-go{position:fixed;z-index:2147483000;top:0;left:0;height:3px;width:100%;background:#A8321F;transform-origin:0 0;transform:scaleX(0);pointer-events:none}#tap-go.on{transform:scaleX(.9);transition:transform 6s cubic-bezier(.05,.8,.2,1)}" +
     "@media(prefers-reduced-motion:reduce){[data-down]{scale:none}#tap-go.on{transition:none}}";
   document.head.appendChild(css);
@@ -29,7 +29,7 @@
     up(true);
     var n = e.target.closest(SEL);
     if (!n || n.disabled || n.closest("svg")) return;
-    down = n; at = Date.now(); n.setAttribute("data-down", "");
+    down = n; at = Date.now(); n.setAttribute("data-down", n.offsetWidth > 200 ? "wide" : "");   // a wide one would shrink out from under a press near its edge, and the click would be lost
     var u = page(n), c = navigator.connection;
     // Kept by the browser for the minute the page may be kept, so the tap that follows finds it already there.
     if (u && !got[u] && !(c && c.saveData)) { got[u] = 1; setTimeout(function () { delete got[u]; }, 50000); fetch(u, { credentials: "same-origin" }).catch(function () {}); }
