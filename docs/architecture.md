@@ -55,7 +55,8 @@ visitor ──► Vercel ──► public/          files: the app, scripts, pic
 | `chat.js`, `chat-page.js`, `live.js` | live chat, its page, who is on now |
 | `profiles.js` | member profiles |
 | `feedback.js` | visitors' suggestions for what to build |
-| `castmap.js`, `castmap-css.js` | the Cast Map: who is going to which river, on which day; its styles |
+| `castmap.js`, `castmap-css.js` | the Cast Map and the US Cast Map: who is going to which river, on which day; their styles |
+| `us-waters.js`, `us-proj.js` | the rivers of all 50 states for the US Cast Map; where a place lands on its drawing |
 | `clubs.js` | club input checks |
 | `challenge.js`, `challenge-badge.js`, `challenge-art.js` | the Three-State Trout Challenge and its badge |
 | `master.js`, `master-api.js` | the Master Angler tracker |
@@ -90,7 +91,7 @@ visitor ──► Vercel ──► public/          files: the app, scripts, pic
 | `landing.js`, `about.js` | product pages; the About page |
 | `mcp.js`, `opendata.js`, `indexnow.js` | the MCP server; data files and feed; telling Bing |
 | `visitor-map.js` | where a visitor's town goes on the admin page's map |
-| `admin.js`, `visits.js`, `search-console.js`, `mcp-count.js` | the admin page; visitor counts; what people searched on Google; how much the MCP server is used |
+| `admin.js`, `visits.js`, `search-console.js`, `mcp-count.js`, `weekly.js` | the admin page; visitor counts; what people searched on Google; how much the MCP server is used; the week's totals, written to the log for the weekly note |
 
 ## The rest
 

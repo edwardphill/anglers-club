@@ -153,6 +153,22 @@ r = (await admin(boss.token)).body; assert.equal(r.days.reduce((t, d) => t + d.g
   assert.deepEqual(m.callers.map((c) => [c.name, c.today, c.tools.today]).sort(), [["Claude", 2, 1], ["Didn't say", 1, 0], ["Directories and checkers", 1, 0]]); ok("requests to the MCP server are counted by kind of caller and tool, and not what was asked");
 }
 
+// The week's totals for the weekly note: whole days only, no one's name or words, and nothing in the answer.
+{
+  const { weekly } = await import("../lib/weekly.js"), day = (n) => dayOf(Date.now() - n * 864e5);
+  sql(`delete from visits; delete from page_views; insert into visits values ('${day(0)}', 100), ('${day(1)}', 5), ('${day(7)}', 2), ('${day(8)}', 4), ('${day(15)}', 50); insert into page_views values ('${day(1)}', '/picker', 3), ('${day(9)}', '/picker', 1), ('${day(0)}', '/news', 9);
+    insert into feedback (id, user_id, body, page, at) select 'w' || i, case when i = 1 then (select id from users where email = 'boss@example.com') end, 'SECRETWORDS', '/', extract(epoch from now()) * 1000 - 86400000.0 * 2 from generate_series(1, 2) i;
+    update board_pins set at = at - 86400000.0 * 2; update catches set at = at - 86400000.0 * 9; update users set at = extract(epoch from now()) * 1000 - 86400000.0 * 2`);
+  const w = await weekly();
+  assert.deepEqual(w.visitors.map((d) => d[1]), [4, 2, 5]); assert.deepEqual([w.about.week, w.about.before], [[day(7), day(1)], [day(14), day(8)]]); assert.equal(w.about.since.visitors, day(15));
+  assert.deepEqual(w.pages, [["Fly Picker (/picker)", 3, 1]]); assert.deepEqual([w.added.board, w.added.trout, w.added.suggestions, w.added.signups], [[1, 0], [0, 2], [1, 0], [2, 0]]);
+  const lines = [], log = console.log; console.log = (...a) => lines.push(a.join(" "));
+  let out; try { out = await call(api, { query: { on: "weekly" }, ip: "10.7.7.7" }); } finally { console.log = log; }
+  assert.deepEqual([out.status, out.body], [200, { ok: true }]); assert.equal(lines.filter((l) => /^WEEKLY [a-z]+ /.test(l)).length, Object.keys(w).length); assert.ok(!/SECRET|@example|Bob/.test(lines.join()));
+  sql("update attempts set n = 10 where key like 'weekly:%'"); assert.equal((await call(api, { query: { on: "weekly" }, ip: "10.7.7.7" })).status, 429);
+  ok("the week's totals go to the log, by whole days, without names, words or the admin's own, and the answer holds none of them");
+}
+
 // A database made before this page gets the new table and column.
 sql("delete from schema_applied; drop table search_reading; drop table mcp_calls; drop table event_counts; drop table home_net; drop table visit_places; drop table page_views; drop table visits; alter table users drop column merged;");
 const { ensureSchema } = await import("../lib/db.js?again"); await ensureSchema(); assert.equal((await visit()).status, 200); assert.equal((await admin(boss.token)).body.days[29].visitors, 1); ok("an existing database is updated in place");
