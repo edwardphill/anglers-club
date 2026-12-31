@@ -21,6 +21,7 @@ const LEFT_OUT = {
   "/fly-board/photo/:id": "photo file", "/forum/photo/:id": "photo file", "/photos/:id": "photo file",
   "/clubs": "for people on the site, not assistants", "/grouse": "shared by link only", "/grouse/data/:file": "shared by link only", "/admin": "private", "/river-watch/:key": "a draft, not listed",
   "/my-shop": "a shop's own account", "/river-report-tool": "for shops to post with", "/for-shops": "for shop owners",
+  "/trip-site": "a private trip site to buy, in llms.txt", "/trip-site/example": "a sample trip, kept out of search",
   "/about": "who runs the site, in llms.txt and the search details", "/privacy": "the privacy policy", "/mcp": "how to add this server",
 };
 // Files for machines, and the site's own calls.

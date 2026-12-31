@@ -113,6 +113,10 @@ While two or more people are on the site, a Chat tab sits in the corner of every
 
 When someone comes on, an angler appears at the start of the links above the home page logo, casts, and the unfurling line uncovers how many people have the site open; then it fades out (`lib/live.js`, `public/live.js`, `public/cast.js`). `SHOW` in `public/cast.js` keeps it there all the time ("always") or takes it off ("off"). Every page in view sends a random device id about once a minute (every 20 seconds on the home page); a device not heard from for two and a half minutes no longer counts, and its row is deleted by the next one that checks in. Bots are left out, and test copies of the site show the number without adding to it. Unlike the daily count, the admin is included.
 
+## Private trip sites
+
+`/trip-site` (`tripSitePage` in `lib/landing.js`) sells one thing: a private site for a group's trip. Its buttons go to `TRIP_ORDER`. The sample trip at `/trip-site/example` is built: change it in the regional kit and run `EXAMPLE=<this repo>/public/trip-site node scripts/build.mjs` there. The first day's creek is open; the other creeks, the doc and the forum are named but their data isn't in the file. It's `noindex` and has no inline scripts. `art/site.webp` and `art/site-phone.webp` are screenshots of it: retake them when it changes.
+
 ## Hunting seasons
 
 `/hunting` and `/hunting/<bird>` (`lib/hunting-pages.js`) are built from `data/hunting.json`: one entry per bird, and every fact names its source. The same entry feeds the home page card, `/dove-fields` and `/grouse` (their season line), the `hunting_seasons` MCP tool, `/data/hunting-seasons.json`, the feed, sitemap, `llms.txt` and IndexNow. "Open today" is worked out from the dates on each request. Each spring, when TWRA sets the next seasons: change the dates, the titles and descriptions, `season`, `posted` and `checked`, then run the build and `tests/hunting.test.mjs`. The look (`lib/bird-look.js`) comes from the grouse report: Audubon's print of the bird, a dark green plaque, tweed and Libre Caslon. `scripts/make_hunting_art.py` cuts the pictures.

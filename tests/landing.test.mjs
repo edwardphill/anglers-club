@@ -17,7 +17,7 @@ const base = "https://test.example";
 const ld = (html) => JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(html)[1]);
 let n = 0; const ok = (label) => { n++; console.log("ok", n, label); };
 
-const pages = [["tripplanner", "/trip-planner", "Trip planner"], ["rivertool", "/river-report-tool", "River report tool"], ["forshops", "/for-shops", "Fly shop AI discoverability"]];
+const pages = [["tripplanner", "/trip-planner", "Trip planner"], ["rivertool", "/river-report-tool", "River report tool"], ["forshops", "/for-shops", "Fly shop AI discoverability"], ["tripsite", "/trip-site", "A private site for your fishing trip"]];
 for (const [kind, path, h1] of pages) {
   const r = await call({ kind }); assert.equal(r.status, 200, kind);
   const h = r.body;
@@ -68,6 +68,19 @@ assert.ok(/guarantee/i.test(h) && /Is this your shop\?/i.test(h) && h.includes('
 assert.ok(h.includes("10 days"), "the 10-day window matches LIVE_DAYS");
 assert.ok(ld(h)["@graph"].some((x) => x["@type"] === "Service"));
 ok("the shop page promises no AI recommendations, says shops join Is this your shop, states the 10-day window, and carries Service data");
+
+// ---- Private trip sites ----
+h = (await call({ kind: "tripsite" })).body;
+assert.ok(h.split('href="/trip-site/order"').length === 3 && h.includes('href="/trip-site/example"') && !/\$\d|mailto:/.test(h.split("<footer>")[0]), "two buttons to the order page, a sample to try, and no price in the text");
+assert.ok(!/fly shops? can|trout club|your own region|hand(ed)? over/i.test(h.split("<footer>")[0]), "one thing for sale: a private trip site");
+{
+  const x = readFileSync(new URL("../public/trip-site/example.html", import.meta.url), "utf8"), js = readFileSync(new URL("../public/trip-site/js/example.js", import.meta.url), "utf8");
+  assert.ok(!/<script(?![^>]*\bsrc=)|\son[a-z]+="/i.test(x), "no inline scripts");
+  assert.ok(x.includes('content="noindex,follow"') && x.includes("<b>Sample trip</b>") && x.includes("The plan is a sample.") && x.includes('href="/trip-site/order"'));
+  const D = JSON.parse(/const DATA=(.*);$/m.exec(js)[1]); assert.deepEqual(Object.keys(D.rivers), ["timber-coulee-creek"], "only the open day's data is sent");
+  assert.ok(!/undefined|NaN|\[object/.test(x)); for (const e of ["example_try", "example_wall", "example_buy"]) assert.ok(js.includes(e), e);
+}
+ok("the trip site page sells one thing, links the order page and a sample, and the sample is marked, kept out of search and carries only what is open");
 
 // ---- site-wide files ----
 const rb = robots(base);

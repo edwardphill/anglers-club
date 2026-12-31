@@ -70,6 +70,8 @@
     { "source": "/about", "destination": "/api/page?kind=about" },
     { "source": "/chat", "destination": "/api/page?kind=chat" },
     { "source": "/clubs", "destination": "/api/page?kind=clubs" },
+    { "source": "/trip-site", "destination": "/api/page?kind=tripsite" },
+    { "source": "/trip-site/example", "destination": "/trip-site/example.html" },
     { "source": "/fishing", "destination": "/api/page?kind=fishing" },
     { "source": "/fishing/near/:slug", "destination": "/api/page?kind=town&slug=:slug" },
     { "source": "/fishing/:slug", "destination": "/api/page?kind=area&slug=:slug" },

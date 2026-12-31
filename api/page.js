@@ -5,7 +5,7 @@
 //   /fly-board  /fly-board/<id>   (the Fly Board; pinning is lib/board-api.js)
 //   /three-state-trout  /three-state-trout/<id>   (the challenge and a finisher's badge, lib/challenge.js)
 //   /forum  /forum/c/<category>  /forum/t/<slug>-<id>   (the forum; posting is api/forum.js)
-//   /fly-picker  /trip-planner  /for-shops  /rivers  /rivers/south-holston  /shops  /shops/<slug>  /guides  /guides/<slug>  /dove-fields  /dove-fields/<slug>  /sitemap.xml  /robots.txt  /llms.txt
+//   /fly-picker  /trip-planner  /for-shops  /trip-site  /rivers  /rivers/south-holston  /shops  /shops/<slug>  /guides  /guides/<slug>  /dove-fields  /dove-fields/<slug>  /sitemap.xml  /robots.txt  /llms.txt
 //   /stocking/tennessee  /stocking/north-carolina  /stocking/georgia   (lib/stocking-pages.js; the map is the app, at /stocking)
 //   /stocking/calendar  /stocking/box  /calendar/<key>.ics  /embed/stocking/<key>   (lib/stocking-dates.js)
 //   /fishing  /fishing/<area>   (lib/area-pages.js)
@@ -17,7 +17,7 @@ import { createRequire } from "node:module";
 import { q, ensureSchema } from "../lib/db.js";
 import { str, siteBase, logError } from "../lib/http.js";
 import { LIVE_DAYS, DAY, ymd, shopOut, reportOut, REPORT_COLS } from "../lib/shops.js";
-import { tripPlannerPage, riverReportToolPage, forShopsPage, clubsPage } from "../lib/landing.js";
+import { tripPlannerPage, riverReportToolPage, forShopsPage, clubsPage, tripSitePage } from "../lib/landing.js";
 import { riverPage, shopPage, riversIndex, ownShops, guidePage, ownGuides, sitemap, robots, llms, riverKey } from "../lib/pages.js";
 import { riverStocking, todayAt } from "../lib/facts.js";
 import { stockingState, stockingPage } from "../lib/stocking-pages.js";
@@ -97,6 +97,7 @@ async function build(req) {
   if (kind === "about") return html(aboutPage({ base }));
   if (kind === "chat") return html(chatPage({ base }));
   if (kind === "forshops") return html(forShopsPage({ base }));
+  if (kind === "tripsite") return html(tripSitePage({ base }));
   if (kind === "riverwatch") {
     const ed = edition(str(req.query.key, 40));
     return ed ? html(riverWatchPage({ base, ed, now })) : notFound("That River Watch page");
