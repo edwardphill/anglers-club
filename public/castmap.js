@@ -324,8 +324,8 @@
   }
   // One bar under the map. Before you're on: the button, with your figure on it to drag. After: text a friend, or change it.
   function bar() {
-    var my = mine()[0], box = $("cm-bar"), key = my ? my.id : "go"; if (!S.d || box.getAttribute("data-is") === key) return; box.setAttribute("data-is", key);
-    if (my) { box.innerHTML = '<button type="button" class="cta" data-send="' + esc(my.id) + '">Text it to a friend</button><button type="button" class="cm-b" data-edit="' + esc(my.id) + '">Change</button>'; return; }
+    var my = mine()[0], box = $("cm-bar"), key = my ? my.id : "go"; if (!S.d || box.getAttribute("data-is") === key) return; box.setAttribute("data-is", key); box.classList.toggle("on", !!my);
+    if (my) { box.innerHTML = '<button type="button" class="cm-b" data-send="' + esc(my.id) + '">Text it to a friend</button><button type="button" class="cm-ln" data-edit="' + esc(my.id) + '">Change</button>'; return; }
     box.innerHTML = '<button type="button" class="cta" id="cm-add">I\'m going fishing</button><button type="button" class="cm-tray" aria-label="Drag yourself onto the map">' + small(color()) + "</button>";
     $("cm-add").onclick = function () { form(); }; draggable(box.lastChild);
   }
