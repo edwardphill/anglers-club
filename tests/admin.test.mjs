@@ -106,7 +106,34 @@ assert.deepEqual(who("ann@example.com"), [2, 0, 2, 1, 0]); assert.deepEqual(who(
 sql("update users set at = at - 86400000.0 * 40 where email = 'ann@example.com'");
 r = (await admin(boss.token)).body; assert.equal(r.days.reduce((t, d) => t + d.google + d.name, 0), 1); assert.equal(r.totals.all, 2); assert.equal(r.users[1].email, "ann@example.com"); assert.ok(r.users[1].seen > r.users[1].at); ok("older signups stay in the total and the list, newest first");
 
+// Google Search Console: the admin's pass is used once and not kept, and what Google sends is checked before it is saved.
+{
+  const real = globalThis.fetch, asked = [], PASS = "ya29.a-made-up-pass-for-tests", look = (token, pass = PASS) => call(api, { method: "POST", query: { on: "admin" }, body: { op: "search", pass }, token });
+  let reply = null;
+  const row = (key, impressions, clicks, position) => ({ keys: [key], impressions, clicks, position });
+  const ROWS = { date: [row("2026-12-28", 30, 2, 10), row("2026-12-29", 10, 1, 2)], query: [row("tellico river stocking", 12, 2, 3.04), row("<b>trout</b>", 5, 0, 20)],
+    page: [row("https://tvangler.com/stocking", 6, 1, 2), row("https://www.tvangler.com/stocking", 2, 1, 6), row("https://tvangler.com//evil.example/x", 1, 0, 9), row("junk", 1, 0, 1)], country: [row("usa", 38, 3, 8), row("zzz", 1, 0, 8)] };
+  globalThis.fetch = async (url, o) => { const b = JSON.parse(o.body); asked.push({ url, b, auth: o.headers.Authorization }); return reply || new Response(JSON.stringify({ rows: ROWS[b.dimensions[0]] })); };
+  try {
+    assert.equal((await admin(boss.token)).body.search.last, null);
+    for (const t of [undefined, ann.token, bob.token]) assert.ok([401, 403].includes((await look(t)).status)); assert.equal((await look(boss.token, "no")).status, 400); assert.equal(asked.length, 0);
+    const s = (await look(boss.token)).body.search.last;
+    assert.ok(asked.every((a) => a.url === "https://searchconsole.googleapis.com/webmasters/v3/sites/sc-domain%3Atvangler.com/searchAnalytics/query" && a.auth === "Bearer " + PASS)); assert.equal(asked.length, 4);
+    assert.deepEqual([s.shown, s.clicks, s.spot, s.last], [40, 3, 8, "2026-12-29"]);
+    assert.deepEqual(s.searches[0], { name: "tellico river stocking", shown: 12, clicks: 2, spot: 3 });
+    assert.deepEqual(s.pages.map((p) => [p.path, p.shown, p.spot]), [["/stocking", 8, 3], ["/evil.example/x", 1, 9]]); assert.ok(s.pages[0].name !== "/stocking");
+    assert.deepEqual(s.countries.map((c) => c.name), ["United States", "Unknown"]);
+    assert.deepEqual((await admin(boss.token)).body.search.last, s); assert.ok(!spawnSync("psql", [...conn, "-Atc", "select * from search_reading"]).stdout.toString().includes(PASS));
+    ok("the admin can read Google searches, and the pass isn't kept");
+    const says = async (status, o) => { reply = { ok: false, status, json: async () => o }; return look(boss.token); };
+    r = await says(403, { error: { details: [{ reason: "SERVICE_DISABLED" }] } }); assert.match(r.body.link, /^https:\/\/console\.cloud\.google\.com\//);
+    r = await says(403, { error: { message: "User does not have sufficient permission" } }); assert.equal(r.status, 400); assert.match(r.body.error, /account/);
+    assert.equal((await says(401, {})).status, 400); assert.equal((await says(500, {})).status, 502);
+    assert.deepEqual((await admin(boss.token)).body.search.last, s); ok("a refusal from Google says what to do and leaves the last reading alone");
+  } finally { globalThis.fetch = real; }
+}
+
 // A database made before this page gets the new table and column.
-sql("delete from schema_applied; drop table event_counts; drop table home_net; drop table visit_places; drop table page_views; drop table visits; alter table users drop column merged;");
+sql("delete from schema_applied; drop table search_reading; drop table event_counts; drop table home_net; drop table visit_places; drop table page_views; drop table visits; alter table users drop column merged;");
 const { ensureSchema } = await import("../lib/db.js?again"); await ensureSchema(); assert.equal((await visit()).status, 200); assert.equal((await admin(boss.token)).body.days[29].visitors, 1); ok("an existing database is updated in place");
 console.log("all admin checks passed");

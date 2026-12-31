@@ -54,6 +54,67 @@
     };
     return add(w, el("p", !h ? "Tap this while you're on your home Wi-Fi. Nobody on it will be counted, signed in or not." : h.here ? "You're on your home internet. Nobody on it is counted." : "Your home internet isn't counted, but you're not on it now. If you are at home, its address has changed, so save it again."), b, err);
   }
+  // Google Search Console: what people searched for, the pages Google sent them to and their countries. Google's own window
+  // gives this browser a pass for an hour; the server uses it once and keeps only the numbers.
+  var pass = "", passUntil = 0, gsi;
+  function google() {
+    return gsi = gsi || new Promise(function (ok, no) {
+      if (window.google && window.google.accounts && window.google.accounts.oauth2) return ok();
+      var s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.async = true;
+      s.onload = function () { ok(); }; s.onerror = function () { gsi = null; s.remove(); no(new Error("Google didn't load. Check your connection and try again.")); };
+      document.head.appendChild(s);
+    });
+  }
+  function allow(s) {
+    if (pass && Date.now() < passUntil) return Promise.resolve();
+    return google().then(function () {
+      return new Promise(function (ok, no) {
+        window.google.accounts.oauth2.initTokenClient({ client_id: s.client, scope: s.scope, prompt: "",
+          callback: function (r) {
+            if (!r || !r.access_token) return no(new Error("Google didn't give permission. Press the button again."));
+            if (String(r.scope || "").split(" ").indexOf(s.scope) < 0) return no(new Error("The box for Search Console wasn't ticked in Google's window. Press the button again and tick it."));
+            pass = r.access_token; passUntil = Date.now() + (Number(r.expires_in) - 120) * 1000; ok();
+          },
+          error_callback: function (e) { no(new Error(e && e.type === "popup_failed_to_open" ? "Your browser blocked Google's window. Allow pop-ups for this site and press the button again." : "Google's window closed before you finished. Press the button again.")); }
+        }).requestAccessToken();
+      });
+    });
+  }
+  function searches(s) {
+    var w = el("div"), j = s.last, note = el("p", "", "si-err"), b = el("button", j ? "Get the latest" : "Connect Google Search Console", "cta" + (j ? " ghost" : ""));
+    function rows(head, list, first) {
+      var t = table([head, "Shown", "Clicks", "Spot"], list.map(function (r) { return [first ? first(r) : r.name, num(r.shown), num(r.clicks), r.spot == null ? "–" : r.spot.toFixed(1)]; }), 1);
+      [].forEach.call(t.querySelectorAll("td:first-child"), function (c) { c.className = "ad-w"; }); return t;
+    }
+    b.type = "button"; note.setAttribute("role", "status");
+    if (s.client) google().catch(function () {});   // ahead of the press, or the browser takes Google's window for a pop-up ad
+    b.onclick = function () {
+      b.disabled = true; note.textContent = "";
+      allow(s).then(function () {
+        return fetch("/api/admin", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + A.get().token }, body: JSON.stringify({ op: "search", pass: pass }) });
+      }).then(function (r) { return r.json(); }).then(function (o) {
+        if (o.search) return w.replaceWith(searches(o.search));
+        if (!o.link) { pass = ""; throw new Error(o.error); }   // so the next press asks Google again, maybe with another account
+        b.disabled = false; note.textContent = o.error + " ";
+        var a = el("a", "Turn it on"); a.href = o.link; a.target = "_blank"; a.rel = "noopener"; note.appendChild(a);
+      }).catch(function (e) { b.disabled = false; note.textContent = (e && e.message) || "That didn't work. Try again."; });
+    };
+    add(w, el("h2", "Google searches"));
+    if (!s.client) return add(w, el("p", "Google sign-in isn't set up here, so this can't be read.", "muted"));
+    if (!j) add(w, el("p", "See what people type into Google before they land here, the pages they find and the countries they're in. Use the Google account that has Search Console."));
+    else {
+      add(w, el("p", (j.last ? day(j.from) + " to " + day(j.last) : "The four weeks from " + day(j.from)) + ", read " + when(j.at) + ". Google runs two or three days behind.", "muted"));
+      if (!j.shown) add(w, el("p", "Google has nothing to show yet. A site new to Search Console takes a few days."));
+      else {
+        add(w, add(el("div", null, "ad-n"), tile("Clicks from Google", j.clicks), tile("Times shown", j.shown), add(el("div"), el("span", "Average spot"), el("b", j.spot == null ? "–" : j.spot.toFixed(1)))));
+        if (j.searches.length) add(w, rows("Search", j.searches));
+        if (j.pages.length) add(w, el("div", null, "ad-gap"), rows("Page found", j.pages, page));
+        if (j.countries.length) add(w, el("div", null, "ad-gap"), rows("Country", j.countries));
+        add(w, el("p", "Spot is where the site sat in the results; 1 is the top. Google keeps rare searches to itself, so the list won't add up to the total.", "muted"));
+      }
+    }
+    return add(w, add(el("div", null, "ad-h"), b, note));
+  }
   function some(n) { return n ? num(n) : "–"; }
 
   function draw(j) {
@@ -74,6 +135,7 @@
     if (j.states.length) add(box, places("State or country", j.states));
     if (j.towns.length) add(box, el("div", null, "ad-gap"), places("Town", j.towns));
     add(box,
+      searches(j.search),
       el("h2", "What people added"),
       table(["", "Today", "7 days", "In all"], [["Forum posts", j.posted.forum], ["Fly Board posts", j.posted.board], ["Trout logged", j.posted.trout], ["Clubs started", j.posted.clubs], ["Club calendar dates", j.posted.dates]].map(function (r) { return [r[0], num(r[1].today), num(r[1].week), num(r[1].all)]; }), 1),
       el("p", "Forum posts are threads and replies. Fly Board posts are photos and flyers. Calendar dates count on the day they were added, and canceled ones don't.", "muted"),
