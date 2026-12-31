@@ -197,7 +197,7 @@
   // Your own comes first, and a tap on it opens it. Without one, that place says "Add yours".
   function first() {
     var p = A.mine(), ul = document.querySelector(".mb ul"), b = p && ul && [].filter.call(ul.querySelectorAll("[data-member]"), function (n) { return JSON.parse(n.getAttribute("data-member")).id === p.id; })[0];
-    if (!b) return; ul.firstElementChild.hidden = true; ul.insertBefore(b.parentNode, ul.firstChild); b.lastElementChild.textContent = "You"; ul.scrollLeft = 0;
+    if (!b) return; ul.querySelector("[data-profile-open]").parentNode.hidden = true; ul.insertBefore(b.parentNode, ul.firstChild); b.lastElementChild.textContent = "You"; ul.scrollLeft = 0;
   }
   function people() {
     document.addEventListener("click", function (ev) {
