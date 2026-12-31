@@ -341,7 +341,13 @@
   }
   // Under the bar: what the button does, and once you're on, your points.
   function tip() {
-    var p; if (!S.d) return; p = S.d.me && S.d.me.score; $("cm-tip").innerHTML = mine().length ? "<b>" + p.points + " points.</b> " + (p.more ? "Move to a new spot for 10 more." : "That's 2 new spots today. More count tomorrow.") : (p && p.points ? "<b>" + p.points + " points.</b> " : "") + "Add yourself to the map to claim your spot.";
+    var p; if (!S.d) return; p = S.d.me && S.d.me.score; $("cm-tip").innerHTML = mine().length ? friends(mine()[0]) + "<b>" + p.points + " points.</b> " + (p.more ? "Move to a new spot for 10 more." : "That's 2 new spots today. More count tomorrow.") : (p && p.points ? "<b>" + p.points + " points.</b> " : "") + "Add yourself to the map to claim your spot.";
+  }
+  // Who answered your text, with the way to your own page, where a name can be taken off.
+  function friends(t) {
+    var n = (t.joined || []).map(function (x) { return esc(x.name); }), more = n.length - 3; if (!n.length) return "";
+    if (more > 0) n = n.slice(0, 3).concat(more + " more");
+    return '<a class="cm-in" href="/cast-map/' + esc(t.id) + '">' + (n.length > 1 ? n.slice(0, -1).join(", ") + " and " + n[n.length - 1] + " are" : n[0] + " is") + " in</a>";
   }
   // What you just got, over the map for a few seconds.
   function toast(big, small) {
@@ -367,10 +373,13 @@
     else if (v("off")) { b.disabled = true; call({ op: "remove", id: v("off") }).then(function () { track("cast_remove"); close(); return load(); }).catch(function (x) { b.disabled = false; window.alert(x.message); }); }
   }
   function send(id) {
-    var t = mine().filter(function (x) { return x.id === id; })[0], url = location.origin + "/cast-map/" + id, text = "I'm fishing " + the(R[t.river].name) + ". Want to come?";
-    if (navigator.share) { navigator.share({ text: text, url: url }).then(function () { track("share", { method: "sheet", content_type: "cast" }); }).catch(function () {}); return; }
-    var done = function (ok) { var b = document.querySelector((dlg ? ".cm-d " : "") + '[data-send="' + id + '"]'); if (b) b.textContent = ok ? "Link copied" : url; };
-    if (navigator.clipboard) navigator.clipboard.writeText(text + " " + url).then(function () { track("share", { method: "copy", content_type: "cast" }); done(true); }, function () { done(false); }); else done(false);
+    var t = mine().filter(function (x) { return x.id === id; })[0];
+    share("I'm fishing " + the(R[t.river].name) + ". Want to come?", location.origin + "/cast-map/" + id, "cast", function (ok) { var b = document.querySelector((dlg ? ".cm-d " : "") + '[data-send="' + id + '"]'); if (b) b.textContent = ok ? "Link copied" : location.origin + "/cast-map/" + id; });
+  }
+  // The phone's own share sheet, or the words and the link copied; `done` hears about a copy.
+  function share(text, url, type, done) {
+    if (navigator.share) { navigator.share({ text: text, url: url }).then(function () { track("share", { method: "sheet", content_type: type }); }).catch(function () {}); return; }
+    if (navigator.clipboard) navigator.clipboard.writeText(text + " " + url).then(function () { track("share", { method: "copy", content_type: type }); done(true); }, function () { done(false); }); else done(false);
   }
 
   /* ---------- the form ---------- */
@@ -539,12 +548,40 @@
   if (A) A.on(function () { if (!dlg) load().catch(function () {}); });
 
   /* ---------- the page a friend gets ---------- */
+  // The page a friend gets. "I'm in" takes a first name and nothing else; going on the map as well is offered after, and that takes Google.
   function friend() {
-    var b = $("cm-in"), err = $("cm-err");
-    track("cast_invite_view");
-    b.onclick = function () {
-      err.textContent = ""; b.disabled = true; track("cast_join", { origin: "invite" });
-      save({ river: ONE.river, color: read("tv-cast-color") || D.colors.filter(function (c) { return c !== ONE.color; })[Math.floor(Math.random() * (D.colors.length - 1))], company: true, named: read(NAMED) !== "no" }).then(function (ok) { if (ok) location.href = HERE; else b.disabled = false; }).catch(function (e) { b.disabled = false; err.textContent = e.message; });
+    var f = $("cm-join"), b = $("cm-in"), err = $("cm-err"), who = $("cm-who"), first = $("cm-first"), note = $("cm-note"), list = $("cm-joined"), r = R[ONE.river], host = false;
+    var saved = function () { var n = A.known(); return n && n.split(/\s+/)[0]; }, link = location.origin + "/cast-map/" + ONE.id;
+    function fail(x) { b.disabled = false; err.textContent = x.message; }
+    function show(all) {
+      var me = all.filter(function (x) { return x.you; })[0];
+      list.hidden = !all.length;
+      list.innerHTML = all.map(function (x) { return '<li class="cm-row"><span class="cm-av" style="background:' + CLUB + '" aria-hidden="true">' + esc(Array.from(x.name)[0].toUpperCase()) + "</span><span><b>" + esc(x.name) + '</b><span class="muted">' + (x.you ? "You're in" : "In") + "</span></span>" + (x.id ? '<button type="button" class="cm-b" data-leave="' + esc(x.id) + '">Take off</button>' : "") + "</li>"; }).join("");
+      who.hidden = host || !!me || !!saved(); b.disabled = false;
+      b.textContent = host ? "Text it to a friend" : me ? "Text it to someone else" : "I'm in";
+      b.setAttribute("data-do", host || me ? "send" : "join");
+      if (host) note.textContent = "This is what your friends see. Their names show up here when they're in.";
+      else if (me) note.innerHTML = '<button type="button" class="cm-ln" id="cm-too">Put me on the Cast Map too</button>';
+      else note.textContent = (ONE.name || "Your friend") + " and anyone else with this link will see your first name.";
+    }
+    function join() {
+      err.textContent = ""; b.disabled = true;
+      var n = first.value.trim(), named = saved() ? Promise.resolve() : !n ? Promise.reject(new Error("Add your first name.")) : A.get() ? A.post({ type: "rename", name: n }).then(function (j) { A.set({ token: A.get().token, user: j.user }); }) : A.enter({ type: "guest", name: n });
+      named.then(function () { return call({ op: "join", id: ONE.id }); }).then(function (d) { track("cast_join", { origin: "invite" }); show(d.joined); }).catch(function (x) { fail(x); if (!saved()) first.focus(); });
+    }
+    f.onsubmit = function (e) {
+      e.preventDefault(); if (b.getAttribute("data-do") !== "send") { join(); return; }
+      share(host ? "I'm fishing " + the(r.name) + ". Want to come?" : (ONE.name || "A friend") + " is fishing " + the(r.name) + " and I'm in. Want to come?", link, host ? "cast" : "cast_invite", function (ok) { b.textContent = ok ? "Link copied" : link; });
     };
+    list.onclick = function (e) { var x = e.target.closest("[data-leave]"); if (!x) return; x.disabled = true; call({ op: "leave", id: x.getAttribute("data-leave") }).then(function (d) { show(d.joined); }).catch(function (y) { x.disabled = false; err.textContent = y.message; }); };
+    note.onclick = function (e) {
+      if (!e.target.closest("#cm-too")) return; err.textContent = "";
+      save({ river: ONE.river, color: read("tv-cast-color") || D.colors.filter(function (c) { return c !== ONE.color; })[Math.floor(Math.random() * (D.colors.length - 1))], company: true, named: read(NAMED) !== "no" }).then(function (ok) { if (ok) location.href = HERE; }).catch(fail);
+    };
+    track("cast_invite_view");
+    A.ready.then(function () {
+      var a = A.get();
+      return fetch("/api/cast?op=trip&id=" + encodeURIComponent(ONE.id), { headers: a ? { Authorization: "Bearer " + a.token } : {} }).then(function (x) { if (!x.ok) throw 0; return x.json(); });
+    }).then(function (d) { host = d.host; show(d.joined); }).catch(function () { show([]); });
   }
 })();

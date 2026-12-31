@@ -47,7 +47,7 @@ ok("a transaction saves everything or nothing, keeps its error, and many can run
 // ---- a saved name joining the Google account it belongs to ----
 // Every column that points at a person is either moved by mergeGuest or listed here with the reason it stays.
 const STAYS = {
-  "sessions.user_id": "ended", "river_requests.user_id": "moved, one per river", "members.user_id": "moved, one per club",
+  "sessions.user_id": "ended", "river_requests.user_id": "moved, one per river", "cast_joins.user_id": "moved, one per trip", "members.user_id": "moved, one per club",
   "chat_blocks.user_id": "copied", "chat_blocks.blocked_id": "copied", "chat_bans.user_id": "copied", "chat_here.user_id": "gone in seconds",
   "forum_reports.reporter_id": "a report stays with whoever made it", "chat_reports.reporter_id": "the same",
   "fly_shops.created_by": "needs Google", "shop_members.user_id": "needs Google", "shop_drafts.user_id": "needs Google", "guides.user_id": "needs Google", "shop_claims.user_id": "needs Google", "profiles.user_id": "needs Google", "cast_trips.user_id": "needs Google", "cast_spots.user_id": "needs Google",
