@@ -82,9 +82,9 @@ const notFound = (what) => ({ status: 404, type: "text/html; charset=utf-8", cac
 async function build(req) {
   const now = Date.now(), base = baseUrl(req);
   const kind = str(req.query && req.query.kind, 20);
-  const html = (body) => ({ status: 200, type: "text/html; charset=utf-8", cache: "public, s-maxage=300, stale-while-revalidate=3600", body });
+  const html = (body) => ({ status: 200, type: "text/html; charset=utf-8", cache: "public, max-age=60, s-maxage=300, stale-while-revalidate=3600", body });
   // The forum changes by the minute, so its pages are kept only briefly (no stale copy is served while it refreshes).
-  const forumHtml = (body) => ({ status: 200, type: "text/html; charset=utf-8", cache: "public, s-maxage=10", body });
+  const forumHtml = (body) => ({ status: 200, type: "text/html; charset=utf-8", cache: "public, max-age=10, s-maxage=10", body });
 
   if (kind === "robots") return { status: 200, type: "text/plain; charset=utf-8", cache: "public, s-maxage=3600", body: robots(base) };
 
