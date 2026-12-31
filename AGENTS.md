@@ -49,4 +49,4 @@ npm test -- chat     # only the test files with "chat" in the name
 
 ## Words on the site
 
-Plain and short, the way an angler would say it. Rules, seasons and limits come from the state agency, with a link and the day they were checked, never from a shop or from memory.
+Plain and short, the way an angler would say it. Names of pages and tools are in title case everywhere they stand alone (menu, cards, page headings, footer): Trout Stocking, Shops & Guides. Sentences, section headings and buttons are not. Rules, seasons and limits come from the state agency, with a link and the day they were checked, never from a shop or from memory.

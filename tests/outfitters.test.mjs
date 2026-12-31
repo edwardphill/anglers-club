@@ -48,7 +48,7 @@ ok("the news page shows titles and links only, drops old and unsafe items, survi
   const { coming, EVENTS } = await import("../lib/events.js"), { festivalsPage } = await import("../lib/festivals.js"), at = (t) => festivalsPage({ base: "https://t.example", now: Date.parse(t) });
   for (const x of EVENTS) assert.ok(x.name && x.place && x.hours && /^https:\/\//.test(x.url) && [x.from, x.to, x.listed].every((d) => /^\d{4}-\d\d-\d\d$/.test(d)) && x.from <= x.to && /, (TN|NC|GA)$/.test(x.town), x.name + " is complete");
   const p = at("2026-12-30T18:00:00Z"), list = coming(Date.parse("2026-12-30T18:00:00Z"));
-  assert.ok(p.includes("<h1>Fly fishing festivals</h1>") && !/festival/i.test(newsPage({ base: "https://t.example", now: Date.parse("2026-12-30T18:00:00Z") }).split("<main>")[1].split("<footer>")[0]) && p.includes('<time datetime="2027-01-09"><span>Jan</span> 9\u201310</time>') && p.includes("Fly Fishing &amp; Whiskey") && p.includes('<span>Apr</span> 24</time>'));
+  assert.ok(p.includes("<h1>Fly Fishing Festivals</h1>") && !/festival/i.test(newsPage({ base: "https://t.example", now: Date.parse("2026-12-30T18:00:00Z") }).split("<main>")[1].split("<footer>")[0]) && p.includes('<time datetime="2027-01-09"><span>Jan</span> 9\u201310</time>') && p.includes("Fly Fishing &amp; Whiskey") && p.includes('<span>Apr</span> 24</time>'));
   assert.ok(p.includes('data-fest="Fly Fishing Film Tour, Asheville, NC, 2027-03-13" data-kind="film"') && p.includes('data-fest="FLOW Fest Expo, Asheville, NC, 2027-03-13" data-kind="festival"'));
   assert.ok(EVENTS.every((x) => `${x.name}, ${x.town}, ${x.from}`.length <= 100), "Analytics cuts a value at 100 characters");
   assert.ok(list.every((x, i) => !i || list[i - 1].from <= x.from));
