@@ -732,7 +732,7 @@ const TOOLS = [
   { group: "fishing", name: "Fly Picker", text: "Ranks flies for your river and date using hatch charts and local reports.", tab: "flies", tag: "Open to everyone", c: "#0F3D2E", ink: "#FFFFFF" },
   { group: "fishing", name: "Stocking calendar", text: "See which waters get trout next and when.", tab: "stocking", tag: "Open to everyone", c: "#1D5C63", ink: "#FFFFFF" },
   { group: "fishing", name: "News", text: "Southeast fly fishing headlines, blogs and channels on one page.", href: "/news", tag: "New", c: "#0F3D2E", ink: "#FFFFFF" },
-  { group: "soon", name: "Trip planner", text: "Ask where and when to go. Answers use hatches, stocking, flows and weather, and link to their sources.", tab: "planner", tag: "Work in progress", c: "#1D5C63", ink: "#FFFFFF" },
+  { group: "fishing", name: "Trip planner", text: "Ask where and when to go. Answers use hatches, stocking, flows and weather, and link to their sources.", tab: "planner", tag: "Open to everyone", c: "#1D5C63", ink: "#FFFFFF" },
   { group: "fishing", name: "Trout map", text: "A personal life list of every native trout and char, drawn on a world chart.", tab: "trout", tag: "Open to everyone", c: "#1D5C63", ink: "#FFFFFF" },
   { group: "fishing", name: "Tennessee Master Angler", text: "Log your trophy fish and see how close you are to the state's next patch. Covers 27 species.", href: "/tennessee-master-angler", tag: "Sign in to save", c: "#A8321F", ink: "#FFFFFF" },
   { group: "fishing", name: "Fly shops and guides", text: "Independent shops and guides from Nashville to Knoxville, western North Carolina and North Georgia.", href: "/shops", tag: "New", c: "#EBC07A", ink: "#0A2A20" },
