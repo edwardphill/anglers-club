@@ -93,4 +93,20 @@ for (const [ph, fl] of [[40, 8], [23, 5], [9, 3], [3, 3], [0, 4], [5, 0], [1, 1]
 }
 ok("flyers are scattered evenly, never side by side while there are photos enough");
 assert.equal(psql("select relrowsecurity from pg_class where relname='board_inquiries'"), "t");
+
+// The US Fly Board: one table, the home board, a second one below it for other states, and a page with everything.
+{
+  psql("delete from board_pins"); says = "OK";
+  const split = async () => { const h = (await PAGE("board")).body, i = h.indexOf('id="us"'); return [h.slice(0, i), h.slice(i)]; }, put = async (x) => { const z = await B({ op: "pin", photo, name: "Bo", ...x }, bo.token, "10.60.0.1"); assert.equal(z.body.status, "live", JSON.stringify(z.body)); return idOf(z); };
+  assert.ok((await split())[1].includes("Be the first") && /noindex/.test((await PAGE("usboard")).body) && !(await PAGE("sitemap")).body.includes("/us-fly-board"));
+  const mt = await put({ us: true, state: "MT", river: "Madison River", fish: "Brown trout" }), tn = await put({ us: true, state: "TN", river: "Tellico River" }), wv = await put({ us: true, state: "WV", river: "Elk River" }), none = await put({ us: true, river: "Elk River" }), here = await put({}), odd = await put({ state: "MT" }), fake = await put({ us: true, state: "constructor" });
+  const [top, low] = await split(), all = (await PAGE("usboard")).body;
+  for (const x of [tn, here, odd]) assert.ok(top.includes(x) && !low.includes(x) && all.includes(x), x);
+  for (const x of [mt, wv, none, fake]) assert.ok(!top.includes(x) && low.includes(x) && all.includes(x), x);
+  assert.ok(low.includes("Madison River, MT") && !/noindex/.test(all) && (await PAGE("sitemap")).body.includes("/us-fly-board")); ok("the home board keeps to the home states, and every other state's pins hang below it and on the US board");
+  r = await PAGE("boardpin", { id: wv }); assert.ok(r.body.includes('href="/us-fly-board">US Fly Board') && !r.body.includes("/rivers/elk") && r.body.includes("Elk River, WV")); assert.equal(psql(`select state || river_key from board_pins where id = '${none}'`), ""); ok("a river that shares a name with one of ours isn't taken for it");
+  const usl = await google("ussell"), raft = idOf(await B({ ...sale, us: true, state: "ID", title: "Raft", place: "Boise" }, usl.token, "10.61.0.1")), both = idOf(await B({ ...sale, us: true, state: "GA", title: "Canoe", place: "Helen, Georgia" }, usl.token, "10.61.0.1"));
+  const [t2, l2] = await split(); assert.ok(!t2.includes(raft) && l2.includes(raft) && l2.includes("Boise, ID") && t2.includes(both) && !t2.includes("Georgia, GA")); ok("flyers follow the same rule and say their state once");
+  r = await call(board, { query: { op: "latest" } }); assert.ok(!r.body.pins.some((x) => x.url.includes(raft) || [mt, wv, none, fake].some((i) => x.url.includes(i)))); assert.equal(r.body.us.length, 3); assert.ok(r.body.us.every((u) => [mt, wv, none, fake].some((i) => u.includes(i)))); ok("the front page's own photo is a home one, and the US card shows other states first");
+}
 console.log("all board checks passed");

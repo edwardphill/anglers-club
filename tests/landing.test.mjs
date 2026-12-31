@@ -148,6 +148,7 @@ ok("the cards fill whole rows, and no two that touch share a color");
   assert.deepEqual(AWAY_TOOLS.map((t) => t.path), ["/picker", "/clubs", "/forum", "/trout"], "four, so the row is full");
   assert.ok(home.includes(AWAY) && home.includes("topTools() + AWAY"), "in the page from the start and in the app: run npm run build");
   assert.ok(AWAY.includes('href="/us-cast-map"'), "the US Cast Map is there too");
+  assert.ok(AWAY.includes('href="/us-fly-board"') && home.includes("us.innerHTML = (r.us"), "and the US Fly Board, with its newest photos");
   assert.ok(/anywhere in the US/.test(AWAY_TOOLS[0].text) && !/\bTVA\b/.test(AWAY), "the Fly Picker claims the US and no more");
   ok("people outside the area get a row of the four tools that work where they are");
 }
