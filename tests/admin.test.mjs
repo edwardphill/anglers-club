@@ -107,6 +107,6 @@ sql("update users set at = at - 86400000.0 * 40 where email = 'ann@example.com'"
 r = (await admin(boss.token)).body; assert.equal(r.days.reduce((t, d) => t + d.google + d.name, 0), 1); assert.equal(r.totals.all, 2); assert.equal(r.users[1].email, "ann@example.com"); assert.ok(r.users[1].seen > r.users[1].at); ok("older signups stay in the total and the list, newest first");
 
 // A database made before this page gets the new table and column.
-sql("drop table event_counts; drop table home_net; drop table visit_places; drop table page_views; drop table visits; alter table users drop column merged;");
+sql("delete from schema_applied; drop table event_counts; drop table home_net; drop table visit_places; drop table page_views; drop table visits; alter table users drop column merged;");
 const { ensureSchema } = await import("../lib/db.js?again"); await ensureSchema(); assert.equal((await visit()).status, 200); assert.equal((await admin(boss.token)).body.days[29].visitors, 1); ok("an existing database is updated in place");
 console.log("all admin checks passed");

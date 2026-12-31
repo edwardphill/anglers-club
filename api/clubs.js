@@ -2,7 +2,7 @@
 // POST /api/clubs: start a club. The named person who starts it becomes its organizer.
 import crypto from "node:crypto";
 import { route, readBody, clientIp } from "../lib/http.js";
-import { q, ensureSchema } from "../lib/db.js";
+import { q, tx, ensureSchema } from "../lib/db.js";
 import { currentUser, requireUser, newId, limit, cleanName, ownName } from "../lib/auth.js";
 import { clubInput, clubOut, slug } from "../lib/clubs.js";
 
@@ -34,21 +34,19 @@ export default route(["GET", "POST"], async (req) => {
   const memberId = newId("m");
   const now = Date.now();
 
-  await q(
-    `insert into clubs (id, name, city, state, kinds, waters, tz, lat, lon, region, owner_id, at)
-     values ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9, $10, $11, $12)`,
-    [id, data.name, data.city, data.state, data.kinds, JSON.stringify(data.waters), data.tz,
-      data.lat, data.lon, data.region, memberId, now],
-  );
-  try {
+  // A club and its organizer are saved together, or not at all.
+  await tx(async (q) => {
+    await q(
+      `insert into clubs (id, name, city, state, kinds, waters, tz, lat, lon, region, owner_id, at)
+       values ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9, $10, $11, $12)`,
+      [id, data.name, data.city, data.state, data.kinds, JSON.stringify(data.waters), data.tz,
+        data.lat, data.lon, data.region, memberId, now],
+    );
     await q(
       `insert into members (id, club_id, handle, role, user_id, at) values ($1, $2, $3, 'owner', $4, $5)`,
       [memberId, id, handle || cleanName(user.name) || "Organizer", user.id, now],
     );
-  } catch (e) {
-    await q("delete from clubs where id = $1", [id]);
-    throw e;
-  }
+  });
   const [club] = await q("select * from clubs where id = $1", [id]);
   return { club: clubOut(club), memberId };
 });

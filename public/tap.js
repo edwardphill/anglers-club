@@ -2,7 +2,7 @@
 // line runs along the top until it arrives, and phones that let a website buzz give a short one.
 (function () {
   "use strict";
-  var SEL = "a[href],button,summary,[role=button],[role=tab],label:has(>input[type=radio]),label:has(>input[type=checkbox])", root = document.documentElement, down = null, at = 0, buzzed = 0, got = {};
+  var SEL = "a[href],button,summary,[role=button],[role=tab],label:has(>input[type=radio]),label:has(>input[type=checkbox])", down = null, at = 0, buzzed = 0, got = {};
   var css = document.createElement("style");
   css.textContent = "a,button,summary,label,input,select,textarea,[role=button],[role=tab]{touch-action:manipulation}html{-webkit-tap-highlight-color:transparent}" +
     "[data-down]{opacity:.68;scale:.97}" +

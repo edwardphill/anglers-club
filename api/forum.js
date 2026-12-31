@@ -20,7 +20,7 @@ import { chatApi } from "../lib/chat.js";
 import { adminApi } from "../lib/admin.js";
 import { profileApi, heldProfiles, judgeProfile, ownStatus } from "../lib/profiles.js";
 import { photosInput, screen, savePhotos, heldPhotos, judge, photoResponse } from "../lib/forum-photos.js";
-import { route, readBody, str, clientIp, HttpError } from "../lib/http.js";
+import { route, readBody, str, clientIp, HttpError, photoRoute } from "../lib/http.js";
 import { ensureSchema, q } from "../lib/db.js";
 import { requireUser, currentUser, limit, keyed } from "../lib/auth.js";
 import { isAdmin } from "../lib/shops.js";
@@ -83,11 +83,12 @@ const forumApi = route(["GET", "POST"], async (req, res) => {
   throw new HttpError(400, "That isn't something the forum does.");
 });
 
-async function forumPhoto(req, res) {
-  try { await ensureSchema(); await photoResponse(req, res); } catch (e) { console.error(e); res.statusCode = 500; res.end("Something went wrong."); }
-}
+const forumPhoto = photoRoute(async (req, res) => { await ensureSchema(); await photoResponse(req, res); });
+
+// Everything this function serves, by the ?on= that vercel.json's rewrites add. No ?on= is the forum itself.
+const APIS = { board: boardApi, master: masterApi, trout: troutApi, visit: visitApi, live: liveApi, chat: chatApi, admin: adminApi, profile: profileApi, forumphoto: forumPhoto };
 
 export default (req, res) => {
   const on = req.query && req.query.on;
-  return (on === "board" ? boardApi : on === "master" ? masterApi : on === "trout" ? troutApi : on === "visit" ? visitApi : on === "live" ? liveApi : on === "chat" ? chatApi : on === "admin" ? adminApi : on === "profile" ? profileApi : on === "forumphoto" ? forumPhoto : forumApi)(req, res);
+  return (typeof on === "string" && Object.hasOwn(APIS, on) ? APIS[on] : forumApi)(req, res);
 };

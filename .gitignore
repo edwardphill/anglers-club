@@ -6,3 +6,4 @@ private/
 public/stocking.html
 public/picker.html
 public/trout.html
+!.env.example
