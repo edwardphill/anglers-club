@@ -23,8 +23,16 @@
     });
   }
   function enter(body) { return post(body).then(function (j) { asked = false; var how = body.type === "google" ? "google" : "name"; if (j.created) flyTrack("sign_up", { method: how }); flyTrack("login", { method: how }); set({ token: j.token, user: j.user }); return who().then(function () { return j; }); }); }
+  // Google refuses to sign anyone in inside another app's own browser, where a link tapped in Instagram or Facebook opens.
+  var UA = navigator.userAgent, APP = /Instagram/.test(UA) ? "Instagram" : /FBAN|FBAV|FB_IAB/.test(UA) ? "Facebook" : /musical_ly|BytedanceWebview|TikTok/i.test(UA) ? "TikTok" : /Snapchat/.test(UA) ? "Snapchat" : "";
+  function outside(box) {
+    var b = el("button", "Copy the link", "cta ghost"); b.type = "button"; box.textContent = ""; box.className = "";
+    box.appendChild(el("p", "Google won't let people sign in from inside " + APP + ". Open the menu in the corner and choose your phone's browser, or copy the link and paste it there.")); box.appendChild(b);
+    b.onclick = function () { var no = function () { window.prompt("Copy this link", location.href); }; if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(function () { b.textContent = "Link copied"; }, no); else no(); };
+  }
   function google(box) {
     if (!gcid) { box.hidden = true; return; }
+    if (APP) { outside(box); return; }
     gsi = gsi || new Promise(function (ok, no) {
       var s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.async = true;
       s.onload = function () {

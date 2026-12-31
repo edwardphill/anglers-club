@@ -71,6 +71,7 @@
     { "source": "/chat", "destination": "/api/page?kind=chat" },
     { "source": "/us-cast-map", "destination": "/api/page?kind=uscast" },
     { "source": "/cast-map", "destination": "/api/page?kind=castmap" },
+    { "source": "/cast-map/picture/:id", "destination": "/api/forum?on=cast&op=picture&river=:id" },
     { "source": "/cast-map/:id", "destination": "/api/page?kind=casttrip&id=:id" },
     { "source": "/clubs", "destination": "/api/page?kind=clubs" },
     { "source": "/fishing", "destination": "/api/page?kind=fishing" },

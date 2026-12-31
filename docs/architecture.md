@@ -55,6 +55,7 @@ visitor ──► Vercel ──► public/          files: the app, scripts, pic
 | `chat.js`, `chat-page.js`, `live.js` | live chat, its page, who is on now |
 | `profiles.js` | member profiles |
 | `feedback.js` | visitors' suggestions for what to build |
+| `cast-picture.js` | the picture a Cast Map link shows in a text, with the river's name on it |
 | `castmap.js`, `castmap-css.js` | the Cast Map and the US Cast Map: who is going to which river; their styles |
 | `us-states.js` | the 50 states and their letters, for the US Cast Map and the US Fly Board |
 | `us-waters.js`, `us-proj.js` | the rivers of all 50 states for the US Cast Map; where a place lands on its drawing |

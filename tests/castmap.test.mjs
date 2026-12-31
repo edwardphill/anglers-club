@@ -107,4 +107,25 @@ await go("clinch", false); assert.equal((await score()).points, 40); assert.equa
 psql(`update users set trout_hidden = true where id = '${bo.user.id}'`); assert.equal(await score(), null); assert.equal((await score(bo.token)).points, 50); assert.ok(!JSON.stringify((await list()).trips).includes("points"));
 ok("the score is on the profile, without spots their name was off, and only for them when they left a leaderboard");
 
+psql("delete from cast_trips; delete from attempts");
+const shared = (await save({ river: "tellico" }, ann.token)).body.id, who = async (token) => (await call(forum, { query: { on: "cast", op: "trip", id: shared }, token })).body, join = (token, id = shared) => P({ op: "join", id }, token);
+assert.equal((await join()).status, 401); assert.equal((await join(guest.token, "nope")).status, 404); assert.equal((await join(ann.token)).status, 400); assert.equal((await join(guest.token)).status, 200); assert.equal((await join(guest.token)).status, 200);
+const nobody = (await call(auth, { method: "POST", body: { type: "guest", name: "" } })).body; if (nobody.token) assert.equal((await join(nobody.token)).status, 400);
+let w = await who(); assert.deepEqual(w, { host: false, joined: [{ name: "Gus" }] }); w = await who(guest.token); assert.equal(w.joined[0].you, true); w = await who(ann.token); assert.equal(w.host, true); assert.ok(w.joined[0].id && !w.joined[0].you);
+assert.deepEqual((await list(ann.token)).trips.find((t) => t.you).joined.map((j) => j.name), ["Gus"]); assert.ok(!JSON.stringify([await list(), await us(), await list(guest.token)]).includes("Gus")); assert.ok(!(await link(shared)).body.includes("Gus"));
+assert.equal(psql("select count(*) from cast_trips"), "1");
+ok("a friend is in with only a first name: people with the link see it, the map doesn't, and it puts nobody on the map");
+assert.equal((await P({ op: "leave", id: w.joined[0].id }, bo.token)).status, 404); assert.equal((await P({ op: "leave", id: w.joined[0].id }, ann.token)).status, 200); assert.deepEqual((await who()).joined, []);
+await join(guest.token); await save({ river: "clinch" }, ann.token); assert.deepEqual((await who()).joined, []); await join(guest.token); assert.equal((await who()).joined.length, 1); await save({ river: "hiwassee" }, ann.token); await dropPast(); assert.equal(psql("select count(*) from cast_joins"), "0");
+await join(guest.token); await P({ op: "remove", id: shared }, ann.token); assert.equal(psql("select count(*) from cast_joins"), "0");
+ok("the host or the friend can take a name off and nobody else can, and the names go when the figure moves or comes off");
+
+const pic = (river, c = "0") => call(forum, { query: { on: "cast", op: "picture", river, c } });
+for (const id of ["tellico", "mt.madison-river"]) { const x = await pic(id); assert.equal(x.status, 200); assert.equal(x.headers["content-type"], "image/png"); assert.equal(x.body.subarray(1, 4).toString(), "PNG"); assert.equal(x.body.readUInt32BE(16), 1200); assert.ok(x.body.length < 2e5); assert.match(x.headers["cache-control"], /s-maxage=604800/); }
+assert.equal((await pic("nope")).status, 404); assert.equal((await pic("tellico", "99")).status, 200);
+const again = (await save({ river: "clinch", color: COLORS[2] }, ann.token)).body.id; assert.ok((await link(again)).body.includes("/cast-map/picture/clinch?c=2"));
+const { pictureSvg } = await import("../lib/cast-picture.js"), { figure } = await import("../lib/castmap.js");
+for (const w of WATERS) { const at = /<circle cx="([\d.-]+)" cy="([\d.-]+)" r="13"/.exec(pictureSvg({ river: w, home: true, figure: figure(COLORS[0]) })); assert.ok(at[1] > 40 && at[1] < 1160 && at[2] > 170 && at[2] < 390, w.id); }
+ok("a text shows a picture of its own river, wherever the river is, and an unknown one shows nothing");
+
 process.exit(0);

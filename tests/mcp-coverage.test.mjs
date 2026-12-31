@@ -19,7 +19,7 @@ const COVERED = {
   "/cast-map": "find_river", "/us-cast-map": "find_river",   // the rivers only: who is on the maps stays on the pages
 };
 const LEFT_OUT = {
-  "/members/photo/:id": "people's faces and names", "/chat": "people's conversations", "/cast-map/:id": "one person's trip", "/three-state-trout/:id": "one person's badge",
+  "/members/photo/:id": "people's faces and names", "/chat": "people's conversations", "/cast-map/:id": "one person's trip", "/cast-map/picture/:id": "picture file", "/three-state-trout/:id": "one person's badge",
   "/fly-board/photo/:id": "photo file", "/forum/photo/:id": "photo file", "/photos/:id": "photo file",
   "/clubs": "for people on the site, not assistants", "/grouse": "shared by link only", "/grouse/data/:file": "shared by link only", "/admin": "private", "/river-watch/:key": "a draft, not listed",
   "/my-shop": "a shop's own account", "/river-report-tool": "for shops to post with", "/for-shops": "for shop owners",
