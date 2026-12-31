@@ -9,6 +9,7 @@
   if (!/^G-[A-Z0-9]+$/.test(ID)) { window.flyq = { push: function () {} }; return; }
 
   var clean = function (path) {
+    path = path.replace(/^\/cast-map\/.+/, "/cast-map/trip");   // the address of one person's trip stays here
     var keep = new URLSearchParams();
     new URLSearchParams(location.search).forEach(function (v, k) { if (/^utm_/.test(k)) keep.set(k, v); });
     var s = keep.toString();
@@ -32,7 +33,7 @@
     depth = 0;
     var from = last; last = path; site = siteOf(path);
     // Club screens, Fly Board photos and challenge badges get a fixed title: their own titles can carry an angler's name.
-    gtag("set", { page_location: clean(path), page_title: /^\/club\//.test(path) ? "Club" : /^\/fly-board\/./.test(path) ? "Fly Board photo" : /^\/three-state-trout\/./.test(path) ? "Challenge badge" : document.title });
+    gtag("set", { page_location: clean(path), page_title: /^\/club\//.test(path) ? "Club" : /^\/fly-board\/./.test(path) ? "Fly Board photo" : /^\/three-state-trout\/./.test(path) ? "Challenge badge" : /^\/cast-map\/./.test(path) ? "Cast Map trip" : document.title });
     if (from) gtag("set", { page_referrer: location.origin + from });
     gtag("event", "page_view", { site: site });
   }
