@@ -1,11 +1,7 @@
 // The map at the top of the home page: the site's drawn map with the area it covers brought forward, from Nashville and
 // Chattanooga to North Georgia, western North Carolina and Knoxville. A still picture with no pins (the pins are on /shops),
 // so it needs no script. npm run build writes public/coverage-wide.svg, public/coverage-phone.svg and public/cast-map-base.svg.
-const AREA = [[50, 145], [82, 110], [170, 96], [280, 98], [380, 86], [470, 74], [540, 98], [558, 146], [528, 204], [470, 262], [404, 304], [330, 322], [258, 318], [186, 294], [116, 246], [64, 194]];
-const curve = (p) => p.map((b, i) => {
-  const n = p.length, a = p[(i + n - 1) % n], c = p[(i + 1) % n], d = p[(i + 2) % n], f = (v) => v.toFixed(1);
-  return `${i ? "" : `M${b}`}C${f(b[0] + (c[0] - a[0]) / 6)},${f(b[1] + (c[1] - a[1]) / 6)} ${f(c[0] - (d[0] - b[0]) / 6)},${f(c[1] - (d[1] - b[1]) / 6)} ${c}`;
-}).join("") + "Z";
+import { ZONE } from "../lib/brand.js";
 // Drops the pieces of a path that lie wholly outside the picture. Pieces start with an absolute M and run on in relative steps.
 export function near(path, [x, y, w, h]) {
   return path.split(/(?=M)/).filter((s) => {
@@ -18,7 +14,7 @@ export function near(path, [x, y, w, h]) {
 }
 // box: what's shown, in map units. px: map units in one screen pixel at the size it's usually seen. names: [text, x, y, anchor].
 function draw(M, font, box, px, names, regions) {
-  const [x, y, w, h] = box, area = curve(AREA), n = (v) => +(v * px).toFixed(2), P = (d) => near(d, box), town = Object.fromEntries(M.towns.map(([t, a, b]) => [t, [a, b]]));
+  const [x, y, w, h] = box, area = ZONE, n = (v) => +(v * px).toFixed(2), P = (d) => near(d, box), town = Object.fromEntries(M.towns.map(([t, a, b]) => [t, [a, b]]));
   const homes = Object.values(M.home).map(P);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.join(" ")}" width="${Math.round(w / px)}" height="${Math.round(h / px)}"><style>
 @font-face{font-family:C;src:url(data:font/woff2;base64,${font}) format("woff2")}
