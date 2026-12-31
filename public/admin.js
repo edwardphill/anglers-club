@@ -2,24 +2,70 @@
 (function () {
   "use strict";
   var box = document.getElementById("ad"), A = window.FlyAuth, turn = 0, today = "", span = "month";
-  var BLUE = "#1D5C63", RED = "#A8321F", GREEN = "#0F6B4F", GRAY = "#A9B8B0", HEAT = "#8F2415";
+  var BLUE = "#1D5C63", RED = "#A8321F", GREEN = "#0F6B4F", GRAY = "#A9B8B0", HEAT = "#8F2415", TOP = 6;
   function el(tag, text, cls) { var n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
   function add(p) { for (var i = 1; i < arguments.length; i++) p.appendChild(arguments[i]); return p; }
   function svg(tag, at) { var n = document.createElementNS("http://www.w3.org/2000/svg", tag); for (var k in at) n.setAttribute(k, at[k]); return n; }
   function num(n) { return n.toLocaleString("en-US"); }
-  function day(s, long) { return new Date(s + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", weekday: long ? "short" : undefined, month: "short", day: "numeric" }); }
+  function day(s) { return new Date(s + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" }); }
   function when(ms) { return new Date(ms).toLocaleDateString("en-US", { timeZone: "America/Chicago", month: "short", day: "numeric", year: "numeric" }); }
   function signups(d) { return d.google + d.name; }
   function sum(days, f) { return days.reduce(function (t, d) { return t + (f(d) || 0); }, 0); }
 
-  function tile(label, n) { return add(el("div"), el("span", label), el("b", n == null ? "–" : num(n))); }
+  function tile(label, n) { return add(el("div"), el("b", n == null ? "–" : num(n)), el("span", label)); }
+  // A section with a heading that folds it away. Which ones are folded is remembered on this device.
+  var folded = [];
+  try { folded = [].concat(JSON.parse(localStorage.getItem("tv-admin-folded") || "[]")); } catch (e) {}
+  function section(key, title) {
+    var d = el("details", null, "ad-s"); d.id = "ad-" + key; d.open = folded.indexOf(key) < 0;
+    d.addEventListener("toggle", function () {
+      if (!d.isConnected) return;   // an old one, swapped out while its event was on the way
+      folded = folded.filter(function (k) { return k !== key; }); if (!d.open) folded.push(key);
+      try { localStorage.setItem("tv-admin-folded", JSON.stringify(folded)); } catch (e) {}
+      foldAll();
+    });
+    add(d, add(el("summary"), el("h2", title)));
+    for (var i = 2; i < arguments.length; i++) if (arguments[i]) d.appendChild(arguments[i]);
+    return d;
+  }
+  var all = el("button", "", "ad-all"); all.type = "button";
+  function sections() { return [].slice.call(box.querySelectorAll(".ad-s")); }
+  function anyOpen() { return sections().some(function (d) { return d.open; }); }
+  function foldAll() { all.textContent = anyOpen() ? "Fold all" : "Open all"; }
+  all.onclick = function () { var to = !anyOpen(); sections().forEach(function (d) { d.open = to; }); foldAll(); };
+  // The list of sections: down the side on a computer, a row that stays at the top and swipes on a phone. Pressing one opens it if it's folded.
+  var JUMPS = [["days", "Visitors and signups"], ["google", "Google searches"], ["places", "Where visitors are"], ["pages", "Top pages"], ["actions", "What people did"], ["posts", "What people added"], ["ai", "AI assistants"], ["ideas", "What people want built"], ["people", "Everyone"]];
+  var side = el("nav", null, "ad-side"), links = {}, went = "", at = "", due = false;
+  side.setAttribute("aria-label", "Sections of this page");
+  JUMPS.forEach(function (o) {
+    var a = links[o[0]] = el("a", o[1]); a.href = "#ad-" + o[0];
+    a.onclick = function (e) {
+      var d = document.getElementById("ad-" + o[0]); if (!d) return;
+      e.preventDefault(); d.open = true; went = o[0]; d.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); d.firstChild.focus({ preventScroll: true }); mark();
+    };
+    side.appendChild(a);
+  });
+  side.appendChild(all);
+  // Marks the section being read, or the one just pressed: the last few are too near the end to reach the top.
+  function mark() {
+    due = false; var now = went;
+    if (!now) sections().forEach(function (d) { if (!now || d.getBoundingClientRect().top < 140) now = d.id.slice(3); });
+    if (now === at || !links[now]) return;
+    if (links[at]) links[at].removeAttribute("aria-current");
+    at = now; var a = links[at]; a.setAttribute("aria-current", "true");
+    if (side.scrollWidth > side.clientWidth) side.scrollTo({ left: a.offsetLeft - 60, behavior: "smooth" });
+  }
+  window.addEventListener("scroll", function () { if (!due && side.isConnected) { due = true; requestAnimationFrame(mark); } }, { passive: true });
+  ["wheel", "touchmove", "keydown"].forEach(function (k) { window.addEventListener(k, function () { went = ""; }, { passive: true }); });
+
   // Lines with the space under them shaded, one point for each day. parts: [color, number of a day, what it's called], stacked
-  // from the bottom; say(day) is the line of text above. Days with no number (not counted yet) leave a gap.
-  function chart(title, days, parts, say) {
-    var W = 720, H = 150, step = W / Math.max(1, days.length - 1), has = function (d) { return parts[0][1](d) != null; };
+  // from the bottom; say(day) is the line of text above. Days with no number (not counted yet) leave a gap. big: the number to
+  // lead with, and what it is.
+  function chart(title, days, parts, say, big, what) {
+    var W = 720, H = 100, step = W / Math.max(1, days.length - 1), has = function (d) { return parts[0][1](d) != null; };
     var upTo = function (d, k) { return parts.slice(0, k).reduce(function (t, p) { return t + (p[1](d) || 0); }, 0); }, top = Math.max.apply(null, days.map(function (d) { return upTo(d, parts.length); })), max = Math.max(1, top);
     var end = days.filter(has).pop();   // the newest day with a number
-    var fig = el("div", null, "ad-c"), tip = el("p", "", "ad-tip"), s = svg("svg", { viewBox: "0 0 " + W + " " + H, preserveAspectRatio: "none", role: "img", "aria-label": title + ", " + days.length + " days. Busiest day: " + num(top) + "." + (end ? " Latest: " + say(end) + "." : "") });
+    var fig = add(el("div", null, "ad-c"), el("h3", title)), tip = el("p", "", "ad-tip"), s = svg("svg", { viewBox: "0 0 " + W + " " + H, preserveAspectRatio: "none", role: "img", "aria-label": title + ", " + days.length + " days. Busiest day: " + num(top) + "." + (end ? " Latest: " + say(end) + "." : "") });
     function at(i, k) { return (i * step).toFixed(1) + " " + (H - upTo(days[i], k) / max * (H - 8)).toFixed(1); }
     function line(d, color, width) { return svg("path", { d: d, fill: "none", stroke: color, "stroke-width": width, "stroke-linecap": "round", "stroke-linejoin": "round", "vector-effect": "non-scaling-stroke" }); }
     var runs = [], run = null;
@@ -34,7 +80,7 @@
     s.appendChild(line("M0 " + H + "H" + W, "#B9C7BF", 1));
     var mark = svg("g", {}); s.appendChild(mark);
     function show(d) {
-      tip.textContent = day(d.day, true) + ": " + (has(d) ? say(d) : "not counted yet"); mark.textContent = "";
+      tip.textContent = day(d.day) + ": " + (has(d) ? say(d) : "not counted yet"); mark.textContent = "";
       var i = days.indexOf(d), x = (i * step).toFixed(1); mark.appendChild(line("M" + x + " 0V" + H, "#8DA096", 1));
       if (has(d)) parts.forEach(function (p, k) { mark.appendChild(line("M" + at(i, k + 1) + "h0", "#fff", 12)); mark.appendChild(line("M" + at(i, k + 1) + "h0", p[0], 8)); });
     }
@@ -45,27 +91,28 @@
     s.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") show(end || days[days.length - 1]); });
     show(end || days[days.length - 1]);
     if (parts.length > 1) { var key = el("p", null, "ad-key"); parts.forEach(function (p) { var i = el("i"); i.style.background = p[0]; add(key, add(el("span"), i, document.createTextNode(p[2]))); }); add(fig, key); }
-    return add(fig, tip, el("p", "Busiest day: " + num(top), "ad-top"), s, add(el("div", null, "ad-x"), el("span", day(days[0].day)), el("span", days[days.length - 1].day === today ? "Today" : day(days[days.length - 1].day))));
+    if (what) add(fig, add(el("p", null, "ad-big"), el("b", big == null ? "–" : num(big)), el("span", what)));
+    return add(fig, tip, s, add(el("div", null, "ad-x"), el("span", day(days[0].day)), el("span", "most " + num(top), "ad-most"), el("span", days[days.length - 1].day === today ? "Today" : day(days[days.length - 1].day))));
   }
   function count(f, one, many) { return function (d) { var n = f(d); return num(n) + " " + (n === 1 ? one : many); }; }
-  // Bars, longest first. rows: { name (text or a node), small, n }. The first ten show; the rest fold away.
+  // Bars, longest first, each with its name and number on it. rows: { name (text or a node), small, n }. The first few show; the rest fold away.
   function bars(title, rows, color, none, note) {
     var w = el("div", null, "ad-b"), max = Math.max.apply(null, rows.map(function (r) { return r.n; }).concat(1));
     function list(part) {
       var ol = el("ol");
       part.forEach(function (r) {
         var name = add(el("div"), r.name && r.name.nodeType ? r.name : el("span", r.name)), bar = el("div", null, "ad-bar" + (r.n ? "" : " ad-zero"));
-        if (r.small) add(name, el("small", r.small));
+        if (r.small) add(name, el("small", r.small, r.small.length > 34 ? "ad-long" : ""));
         bar.style.cssText = "width:" + r.n / max * 100 + "%;background:" + color;
-        add(ol, add(el("li"), add(el("div", null, "ad-r"), name, el("b", num(r.n))), bar));
+        add(ol, add(el("li"), bar, add(el("div", null, "ad-r"), name, el("b", num(r.n)))));
       });
       return ol;
     }
     add(w, el("h3", title));
     if (note && rows.length) add(w, el("p", note, "muted ad-note"));
     if (!rows.length) return add(w, el("p", none || "Nothing yet.", "muted"));
-    add(w, list(rows.slice(0, 10)));
-    if (rows.length > 10) add(w, add(el("details", null, "ad-d2"), el("summary", "Show " + (rows.length - 10) + " more"), list(rows.slice(10))));
+    add(w, list(rows.slice(0, TOP)));
+    if (rows.length > TOP) add(w, add(el("details", null, "ad-d2"), el("summary", "Show " + (rows.length - TOP) + " more"), list(rows.slice(TOP))));
     return w;
   }
   // The visitor maps: one hue, darker for more. A few busy places would leave the rest looking empty, so shade goes by the square root.
@@ -133,16 +180,6 @@
     if (all > sum) add(w, el("p", people(all - sum) + " from farther off, or a town the map doesn't know.", "muted ad-top"));
     return w;
   }
-  // Cells from `right` up to `end` are numbers, set to the right.
-  function table(heads, rows, right, end) {
-    function side(i) { return i >= right && i < (end || 99) ? "r" : ""; }
-    var t = el("table"), tr = el("tr"), b = el("tbody");
-    heads.forEach(function (h, i) { var c = el("th", h, side(i)); c.scope = "col"; tr.appendChild(c); });
-    rows.forEach(function (r) { var x = el("tr"); r.forEach(function (c, i) { x.appendChild(c && c.nodeType ? add(el("td", null, side(i)), c) : el("td", c, side(i))); }); b.appendChild(x); });
-    var w = el("div", null, "ad-t"); w.tabIndex = 0; w.setAttribute("role", "region"); w.setAttribute("aria-label", heads.join(", "));
-    return add(w, add(t, add(el("thead"), tr), b));
-  }
-
   function page(p) {
     if (p.path.indexOf("/club/") === 0) return p.name;   // a club's own address is never kept
     var a = el("a", p.name); a.href = p.path; a.title = p.path; return a;
@@ -186,7 +223,7 @@
     });
   }
   function searches(s) {
-    var w = el("div"), j = s.last, note = el("p", "", "si-err"), b = el("button", j ? "Get the latest" : "Connect Google Search Console", "cta" + (j ? " ghost" : ""));
+    var j = s.last, w = section("google", "Google searches"), note = el("p", "", "si-err"), b = el("button", j ? "Get the latest" : "Connect Google Search Console", "cta" + (j ? " ghost" : ""));
     function rows(title, list, first) {
       return bars(title, list.slice().sort(function (a, b) { return b.shown - a.shown; }).map(function (r) { return { name: first ? first(r) : r.name, n: r.shown, small: num(r.clicks) + (r.clicks === 1 ? " click" : " clicks") + (r.spot == null ? "" : ", spot " + r.spot.toFixed(1)) }; }), BLUE);
     }
@@ -203,26 +240,25 @@
         var a = el("a", "Turn it on"); a.href = o.link; a.target = "_blank"; a.rel = "noopener"; note.appendChild(a);
       }).catch(function (e) { b.disabled = false; note.textContent = (e && e.message) || "That didn't work. Try again."; });
     };
-    add(w, el("h2", "Google searches"));
     if (!s.client) return add(w, el("p", "Google sign-in isn't set up here, so this can't be read.", "muted"));
     if (!j) add(w, el("p", "See what people type into Google before they land here, the pages they find and the countries they're in. Use the Google account that has Search Console."));
     else {
-      add(w, el("p", (j.last ? day(j.from) + " to " + day(j.last) : "The four weeks from " + day(j.from)) + ", read " + when(j.at) + ". Google runs two or three days behind.", "muted"));
+      add(w, el("p", (j.last ? day(j.from) + " to " + day(j.last) : "The four weeks from " + day(j.from)) + ", read " + when(j.at) + ". Google runs two or three days behind." + (j.shown && j.spot != null ? " On average the site sat at spot " + j.spot.toFixed(1) + "; 1 is the top." : ""), "muted"));
       if (!j.shown) add(w, el("p", "Google has nothing to show yet. A site new to Search Console takes a few days."));
       else {
-        add(w, add(el("div", null, "ad-n"), tile("Clicks from Google", j.clicks), tile("Times shown", j.shown), add(el("div"), el("span", "Average spot"), el("b", j.spot == null ? "–" : j.spot.toFixed(1)))));
-        if (j.days) add(w, add(el("div", null, "ad-2"),
-          add(el("div"), el("h3", "Times shown each day"), chart("Times shown on Google", j.days, [[BLUE, function (d) { return d.shown; }]], count(function (d) { return d.shown; }, "time shown", "times shown"))),
-          add(el("div"), el("h3", "Clicks each day"), chart("Clicks from Google", j.days, [[GREEN, function (d) { return d.clicks; }]], count(function (d) { return d.clicks; }, "click", "clicks")))));
+        if (j.days) add(w, add(el("div", null, "ad-duo"),
+          chart("Shown on Google", j.days, [[BLUE, function (d) { return d.shown; }]], count(function (d) { return d.shown; }, "time", "times"), j.shown, "times"),
+          chart("Clicks from Google", j.days, [[GREEN, function (d) { return d.clicks; }]], count(function (d) { return d.clicks; }, "click", "clicks"), j.clicks, "clicks")));
+        else add(w, add(el("div", null, "ad-n"), tile("Clicks from Google", j.clicks), tile("Times shown", j.shown)));
         add(w, rows("What people searched", j.searches), add(el("div", null, "ad-2"), rows("Pages Google showed", j.pages, page), rows("Countries", j.countries)));
-        add(w, el("p", "The bars are times shown. Spot is where the site sat in the results; 1 is the top. Google keeps rare searches to itself, so the list won't add up to the total.", "muted"));
+        add(w, el("p", "The bars are times shown. Google keeps rare searches to itself, so the list won't add up to the total.", "muted"));
       }
     }
     return add(w, add(el("div", null, "ad-h"), b, note));
   }
   // What visitors asked for (public/feedback.js), the ones not ticked off first.
   function ideas(j) {
-    var w = el("div"), f = j.feedback, shown = j.actions.filter(function (a) { return a.event === "feedback_shown"; })[0], err = el("p", "", "si-err"); err.setAttribute("role", "status");
+    var f = j.feedback, err = el("p", "", "si-err"); err.setAttribute("role", "status");
     function list(rows) {
       var ol = el("ol");
       rows.forEach(function (r) {
@@ -243,14 +279,13 @@
       });
       return ol;
     }
-    var open = f.list.filter(function (r) { return !r.done; }), done = f.list.filter(function (r) { return r.done; }), b = el("div", null, "ad-b ad-f");
+    var w = section("ideas", "What people want built"), open = f.list.filter(function (r) { return !r.done; }), done = f.list.filter(function (r) { return r.done; }), b = el("div", null, "ad-b ad-f");
     add(b, open.length ? list(open) : el("p", f.list.length ? "All caught up." : "Nothing yet.", "muted"));
     if (done.length) add(b, add(el("details", null, "ad-d2"), el("summary", num(done.length) + " done"), list(done)));
-    return add(w, el("h2", "What people want built"), el("p", "The pop-up that asks is off for now. What people already sent stays here.", "muted"),
-      add(el("div", null, "ad-n"), tile("Suggestions in all", f.all), tile("People asked, last 30 days", shown ? shown.month : 0)),
-      chart("Suggestions", f.days, [[GREEN, function (d) { return d.n; }]], count(function (d) { return d.n; }, "suggestion", "suggestions")), err, b);
+    add(w, el("p", "The pop-up that asks is off for now. What people already sent stays here.", "muted"));
+    if (f.days.some(function (d) { return d.n; })) add(w, chart("Suggestions", f.days, [[GREEN, function (d) { return d.n; }]], count(function (d) { return d.n; }, "suggestion", "suggestions"), f.all, "in all"));
+    return add(w, err, b);
   }
-  function some(n) { return n ? num(n) : "–"; }
 
   // Who asks for the AI tools, in plain words. The names are the ones lib/mcp-count.js sorts callers into; any other is an assistant.
   var CALLER = {
@@ -267,31 +302,33 @@
     var w = el("div"), m = j.mcp;
     function rows(list, name, small) { return list.map(function (r) { return { name: name ? name(r) : r.name, n: r[span], small: small && small(r), code: r.code, at: r.at }; }).filter(function (r) { return r.n; }).sort(function (a, b) { return b.n - a.n; }); }
     function maps(states, towns) {
-      var all = states.reduce(function (t, r) { return t + r.n; }, 0), full = box.clientWidth, two = full >= 654;   // two across from where .ad-2 fits them
+      var all = states.reduce(function (t, r) { return t + r.n; }, 0), full = box.clientWidth - (window.matchMedia("(min-width:900px)").matches ? 204 : 0), two = full >= 654;   // two across from where .ad-2 fits them
       var wide = (two ? (full - 14) / 2 : full) - 34;
       return all ? add(el("div", null, "ad-2 ad-ms"), townMap(towns, all, wide), usMap(states, all, wide)) : el("div");
     }
-    var none = span === "today" ? "Nothing yet today." : "Nothing in these days.";
+    var none = span === "today" ? "Nothing yet today." : "Nothing in these days.", over = span === "today" ? "today" : span === "week" ? "in 7 days" : "in 30 days";
+    function total(days) { return sum(days.slice(span === "today" ? -1 : span === "week" ? -7 : -30), function (d) { return d.n; }); }
+    function each(d) { return d.n; }
+    function posts(title, key, one, many) { var p = j.posted[key]; return chart(title, p.days, [[RED, each]], count(each, one, many), p[span], over); }
     add(w,
-      el("h2", "Top pages"),
-      el("p", j.pagesSince ? "Times each page was opened, counted since " + day(j.pagesSince) + ". Yours are left out." : "Counting starts with the next page someone opens.", "muted"),
-      bars("Pages", rows(j.pages, page), BLUE, none),
-      el("h2", "Where visitors are"),
-      el("p", j.placesSince ? "Counted since " + day(j.placesSince) + ". A guess from each visitor's internet connection, so the town can be off, mostly on phones." : "Counting starts with the next visitor.", "muted"),
-      maps(rows(j.states), rows(j.towns)),
-      add(el("div", null, "ad-2"), bars("States and countries", rows(j.states), HEAT, none), bars("Towns", rows(j.towns), HEAT, none)),
-      el("h2", "AI assistants"),
-      el("p", "The site has tools that Claude, ChatGPT and other assistants can use to answer someone's fishing question, such as finding stocking dates. " + (m.since ? "This is who asked for them, counted since " + day(m.since) + "." : "Counting starts the next time one is asked for."), "muted"),
-      el("p", m.byAssistants[span] ? "Assistants used a tool " + num(m.byAssistants[span]) + (m.byAssistants[span] === 1 ? " time" : " times") + (span === "today" ? " today." : " in these days.") + " That's the number to watch. It includes any time you ask one yourself." : "No assistant has used a tool yet " + (span === "today" ? "today" : "in these days") + ". That isn't a fault: the tools are new, and robots find them before people do."),
-      add(el("div", null, "ad-n"), tile("Times an assistant used a tool", m.byAssistants[span]), tile("Times anyone used one, robots too", m.used[span])),
-      chart("Requests for the AI tools", m.days, [[GREEN, function (d) { return d.assistants; }, "AI assistants"], [GRAY, function (d) { return d.others; }, "Robots and callers with no name"]], function (d) { return num(d.assistants) + " from assistants, " + num(d.others) + " from the rest"; }),
-      add(el("div", null, "ad-2"), bars("Who asked", rows(m.callers).map(function (r) { var c = caller(m.callers.filter(function (x) { return x.name === r.name; })[0]); return { name: c.name, small: c.small, n: r.n }; }), GREEN, none, "The number is requests, not people. One visit can make several: say hello, read the list of tools, use one."), bars("Tools used", rows(m.tools), GREEN, "No tool used " + (span === "today" ? "today." : "in these days."))),
-      el("h2", "What people added"),
-      bars("Posts and more", [["Forum posts", j.posted.forum], ["Fly Board posts", j.posted.board], ["Trout logged", j.posted.trout], ["Clubs started", j.posted.clubs], ["Club calendar dates", j.posted.dates]].map(function (r) { return { name: r[0], n: r[1][span], small: num(r[1].all) + " in all" }; }).sort(function (a, b) { return b.n - a.n; }), RED),
-      el("p", "Forum posts are threads and replies. Fly Board posts are photos and flyers. Calendar dates count on the day they were added, and canceled ones don't.", "muted"),
-      el("h2", "What people did"),
-      el("p", j.actionsSince ? "Every tracked action, counted since " + day(j.actionsSince) + ". The small name is the event in Google Analytics. Yours are left out." : "Every tracked action shows here, starting with the next one. New features show up by themselves.", "muted"),
-      bars("Actions", rows(j.actions, null, function (a) { return a.event; }), RED, none));
+      section("places", "Where visitors are",
+        el("p", j.placesSince ? "Counted since " + day(j.placesSince) + ". A guess from each visitor's internet connection, so the town can be off, mostly on phones." : "Counting starts with the next visitor.", "muted"),
+        maps(rows(j.states), rows(j.towns)),
+        add(el("div", null, "ad-2"), bars("States and countries", rows(j.states), HEAT, none), bars("Towns", rows(j.towns), HEAT, none))),
+      section("pages", "Top pages",
+        el("p", j.pagesSince ? "Times each page was opened, counted since " + day(j.pagesSince) + ". Yours are left out." : "Counting starts with the next page someone opens.", "muted"),
+        add(el("div", null, "ad-2"), chart("Pages opened", j.pageDays, [[BLUE, each]], count(each, "page", "pages"), total(j.pageDays), over), bars("Pages", rows(j.pages, page), BLUE, none))),
+      section("actions", "What people did",
+        el("p", j.actionsSince ? "Every tracked action, counted since " + day(j.actionsSince) + ". The small name is the event in Google Analytics. Yours are left out." : "Every tracked action shows here, starting with the next one. New features show up by themselves.", "muted"),
+        add(el("div", null, "ad-2"), chart("Actions", j.actionDays, [[RED, each]], count(each, "action", "actions"), total(j.actionDays), over), bars("Which ones", rows(j.actions, null, function (a) { return a.event; }), RED, none))),
+      section("posts", "What people added",
+        add(el("div", null, "ad-five"), posts("Forum posts", "forum", "post", "posts"), posts("Fly Board posts", "board", "post", "posts"), posts("Trout logged", "trout", "trout", "trout"), posts("Clubs started", "clubs", "club", "clubs"), posts("Club dates", "dates", "date", "dates")),
+        el("p", "Since the start: " + num(j.posted.forum.all) + " forum posts, " + num(j.posted.board.all) + " on the Fly Board, " + num(j.posted.trout.all) + " trout, " + num(j.posted.clubs.all) + " clubs and " + num(j.posted.dates.all) + " club dates. Forum posts are threads and replies. Fly Board posts are photos and flyers. Club dates count on the day they were added, and canceled ones don't.", "muted")),
+      section("ai", "AI assistants",
+        el("p", "The site has tools that Claude, ChatGPT and other assistants can use to answer someone's fishing question, such as finding stocking dates. " + (m.since ? "This is who asked for them, counted since " + day(m.since) + "." : "Counting starts the next time one is asked for."), "muted"),
+        el("p", m.byAssistants[span] ? "Assistants used a tool " + num(m.byAssistants[span]) + (m.byAssistants[span] === 1 ? " time " : " times ") + over + ", and " + num(m.used[span]) + " counting robots. The first is the number to watch. It includes any time you ask one yourself." : "No assistant has used a tool yet " + (span === "today" ? "today" : "in these days") + ". That isn't a fault: the tools are new, and robots find them before people do."),
+        chart("Requests for the AI tools", m.days, [[GREEN, function (d) { return d.assistants; }, "AI assistants"], [GRAY, function (d) { return d.others; }, "Robots and callers with no name"]], function (d) { return num(d.assistants) + " from assistants, " + num(d.others) + " from the rest"; }),
+        add(el("div", null, "ad-2"), bars("Who asked", rows(m.callers).map(function (r) { var c = caller(m.callers.filter(function (x) { return x.name === r.name; })[0]); return { name: c.name, small: c.small, n: r.n }; }), GREEN, none, "The number is requests, not people. One visit can make several: say hello, read the list of tools, use one."), bars("Tools used", rows(m.tools), GREEN, "No tool used " + (span === "today" ? "today." : "in these days.")))));
     return w;
   }
 
@@ -301,27 +338,28 @@
     pick.setAttribute("role", "group"); pick.setAttribute("aria-label", "Days to count");
     [["today", "Today"], ["week", "7 days"], ["month", "30 days"]].forEach(function (o) {
       var b = el("button", o[1]); b.type = "button"; b.setAttribute("aria-pressed", String(o[0] === span));
-      b.onclick = function () { span = o[0]; [].forEach.call(pick.children, function (c) { c.setAttribute("aria-pressed", String(c === b)); }); var next = ranked(j); body.replaceWith(next); body = next; };
+      b.onclick = function () { span = o[0]; [].forEach.call(pick.children, function (c) { c.setAttribute("aria-pressed", String(c === b)); }); var next = ranked(j); body.replaceWith(next); body = next; foldAll(); };
       pick.appendChild(b);
     });
-    box.textContent = "";
-    add(box,
-      add(el("div", null, "ad-n"), tile("Visitors today", now.visitors), tile("Signups today", signups(now)), tile("Signups, last 7 days", sum(week, signups)), tile("Signed up in all", j.totals.all)),
-      el("h2", "Daily visitors"),
-      el("p", j.since ? "Counted since " + day(j.since) + ". Each device counts once a day, and this one is never counted." : "Counting starts with the next visitor. This device is never counted.", "muted"),
-      chart("Daily visitors", j.days, [[BLUE, v]], count(v, "visitor", "visitors")), home(j.home),
-      el("h2", "Daily signups"),
-      el("p", num(j.totals.google) + " with Google and " + num(j.totals.name) + " with just a name so far.", "muted"),
-      chart("Daily signups", j.days, [[RED, signups]], count(signups, "signup", "signups")),
-      ideas(j), searches(j.search), pick, body);
-    var det = el("details", null, "ad-d2");
-    add(box, add(det, el("summary", "Show the numbers by day"), table(["Day", "Visitors", "Signups", "Google", "Name only"], j.days.slice().reverse().map(function (d) { return [day(d.day, true), d.visitors == null ? "–" : num(d.visitors), num(signups(d)), num(d.google), num(d.name)]; }), 1)));
-    add(box, el("h2", "Everyone who has signed up"));
-    if (j.users.length < j.totals.all) add(box, el("p", "The newest " + num(j.users.length) + " of " + num(j.totals.all) + ".", "muted"));
-    add(box, j.users.length ? table(["Name", "Forum", "Board", "Trout", "Clubs", "Dates", "Email", "Signed up", "Last here"], j.users.map(function (u) { return [u.name || "No name", some(u.forum), some(u.board), some(u.trout), some(u.clubs), some(u.dates), u.email || "Name only", when(u.at), when(u.seen)]; }), 1, 6) : el("p", "No one yet."));
+    function posted(u) { return [[u.forum, "forum"], [u.board, "Fly Board"], [u.trout, "trout"], [u.clubs, u.clubs === 1 ? "club" : "clubs"], [u.dates, u.dates === 1 ? "date" : "dates"]].filter(function (p) { return p[0]; }); }
+    box.textContent = ""; box.className = "ad-grid";
+    add(box, side, add(el("div", null, "ad-main"),
+      section("days", "Visitors and signups",
+        add(el("div", null, "ad-duo"),
+          chart("Visitors", j.days, [[BLUE, v]], count(v, "visitor", "visitors"), now.visitors, "today"),
+          chart("Signups", j.days, [[RED, signups]], count(signups, "signup", "signups"), signups(now), "today")),
+        el("p", (j.since ? "Visitors are counted since " + day(j.since) + ", each device once a day, never this one. " : "Counting starts with the next visitor, never this device. ") + num(j.totals.all) + (j.totals.all === 1 ? " person has" : " people have") + " signed up in all (" + num(sum(week, signups)) + " in the last 7 days), " + num(j.totals.google) + " with Google and " + num(j.totals.name) + " with just a name.", "muted"),
+        home(j.home)),
+      searches(j.search), pick, body, ideas(j),
+      section("people", "Everyone who has signed up",
+        bars("Newest first", j.users.map(function (u) {
+          var p = posted(u);
+          return { name: u.name || "No name", n: p.reduce(function (t, x) { return t + x[0]; }, 0), small: [u.email || "Name only", "joined " + when(u.at), "last here " + when(u.seen)].concat(p.map(function (x) { return num(x[0]) + " " + x[1]; })).join(", ") };
+        }), GRAY, "No one yet.", "The number is everything each person has added: posts, trout, clubs and dates." + (j.users.length < j.totals.all ? " These are the newest " + num(j.users.length) + " of " + num(j.totals.all) + "." : "")))));
+    foldAll(); mark();
   }
   function gate(text) {
-    box.textContent = ""; var b = el("button", "Sign in with Google", "cta"); b.type = "button"; b.style.cssText = "border:0;cursor:pointer;min-height:44px";
+    box.className = ""; box.textContent = ""; var b = el("button", "Sign in with Google", "cta"); b.type = "button"; b.style.cssText = "border:0;cursor:pointer;min-height:44px";
     b.onclick = function () { A.ask("Sign in with the Google account that runs the site.", true); };
     add(box, el("p", text), b);
   }
@@ -333,9 +371,9 @@
         if (t !== turn) return;
         if (r.ok) { try { localStorage.setItem("tv-mine", "1"); } catch (e) {} return draw(j); }   // so visit.js leaves this device out from now on
         if (r.status === 401 || (r.status === 403 && !(me.user && me.user.google))) return gate(j.error);
-        box.textContent = ""; box.appendChild(el("p", j.error));
+        box.className = ""; box.textContent = ""; box.appendChild(el("p", j.error));
       });
-    }).catch(function () { if (t === turn) { box.textContent = ""; box.appendChild(el("p", "The page didn't load. Refresh to try again.")); } });
+    }).catch(function () { if (t === turn) { box.className = ""; box.textContent = ""; box.appendChild(el("p", "The page didn't load. Refresh to try again.")); } });
   }
   A.ready.then(function () { load(); A.on(load); });
 })();
