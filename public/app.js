@@ -823,10 +823,13 @@ function renderHome() {
 // The two threads last posted in, the newest Fly Board photo and the newest thing for sale, read once a visit. If they can't be read, the headings and buttons still work.
 let TALKED = null;
 function fillTalk() {
-  if (!TALKED) TALKED = api("forum?op=latest").catch(() => ({ threads: [], pins: [] }));
+  if (!TALKED) TALKED = api("forum?op=latest").catch(() => null);
   TALKED.then((r) => {
     const list = $("#v-home #talk-list"), pins = $("#v-home #talk-pins");
+    if (!r) TALKED = null;   // asked again the next time the page is drawn
     if (!list || !pins) return;
+    // Not "nothing yet": there may well be threads and photos, they just didn't come through.
+    if (!r) { list.innerHTML = `<p class="muted">The latest threads didn't load. <a href="/forum">Open the forum</a></p>`; pins.innerHTML = `<p class="muted">The latest photos didn't load. <a href="/fly-board">Open the Fly Board</a></p>`; return; }
     list.innerHTML = r.threads.map((t) => `<a class="talk-t" href="${esc(t.url)}"><b>${esc(t.title)}</b><span class="talk-q">${esc(t.text)}</span><span class="talk-m">${t.comments} ${t.comments === 1 ? "comment" : "comments"}, ${esc(ago(t.lastAt))}<em>Reply</em></span></a>`).join("") || `<p class="muted">No threads yet. Start the first one.</p>`;
     pins.innerHTML = r.pins.map((p) => `<a class="talk-p${p.sale ? " sale" : ""}" href="${esc(p.url)}">${p.photo ? `<img src="${esc(p.photo)}" alt="${esc(p.alt)}" loading="lazy">` : ""}<span>${p.sale ? "<em>For sale</em> " : ""}${esc(p.name)}</span>${p.text ? `<span>${esc(p.text)}</span>` : ""}</a>`).join("") || `<p class="muted">No photos yet. Pin the first one.</p>`;
   });
