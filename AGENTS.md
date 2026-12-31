@@ -42,6 +42,7 @@ npm test -- chat     # only the test files with "chat" in the name
 - **A page**: draw it in `lib/`, add its `kind` to `api/page.js`, its address to `vercel.json`, and its tests. Pages work without JavaScript.
 - **An API**: a file in `lib/` wrapped in `route()`, added to `APIS` in `api/forum.js` with a rewrite in `vercel.json`. A new file in `api/` is a new function, for something with its own time limit or data.
 - **A public feature** also gets a tool in `lib/mcp.js`, or a stated reason it has none in `tests/mcp-coverage.test.mjs`.
+- **A home page card** (`HIGHLIGHTS` in `lib/brand.js`): the cards must fill whole rows, with none stretched to fill a gap, so a new one means new columns in `.top-grid` (`src/club.html`). No two that touch share a color, on a computer or a phone.
 - **A new file in `lib/`** gets a comment at its top and a line in `docs/architecture.md`. A test checks both.
 - **An Analytics event**: `flyTrack(name, params)` and a row in `docs/analytics.md`. Never names, emails, typed text or places.
 

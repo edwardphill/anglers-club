@@ -595,8 +595,8 @@ body.in-tools .wrap,body.in-tools .pubnav{max-width:760px;padding-left:max(18px,
 @media(max-width:760px){.talk{grid-template-columns:1fr;gap:26px}.talk-pins{min-height:240px}.talk-list{min-height:205px}}
 .sk-say{margin:12px 0 10px;padding-inline:4px;font-size:.95rem}
 /*STRIP_CSS*/
-.top-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.top-grid>li{display:flex}@media(min-width:761px){.top-grid>li:last-child:nth-child(3n+2){grid-column:1/-1}}   /* the Cast Map card is the first */
+.top-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:12px}   /* ten cards: two rows of five. On a computer no card ever stretches to fill a row (Edward asked twice) */
+.top-grid>li{display:flex}
 /* The Cast Map's card: the map with the figures on it, and one line under it (beside it on a wide screen). */
 .top-grid>.wide{grid-column:1/-1}.castc{display:grid;grid-template-columns:1fr 440px;width:100%;border-radius:12px;overflow:hidden;background:#0F3D2E;color:#fff;text-decoration:none}.castc-m{position:relative;order:2;aspect-ratio:290/165;background:#FCFAF2;border:1px solid #0F3D2E;border-left:0}.castc-m img,.castc-m svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .castc-t{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:14px;padding:18px}.castc-t b{display:block;font-weight:700;font-size:1.6rem;line-height:1.2;letter-spacing:-.035em;margin-bottom:3px}.castc-t i{flex:none;font-style:normal;font-weight:600;font-size:.94rem;line-height:1;background:#EBC07A;color:#0A2A20;border-radius:8px;padding:15px 16px}
@@ -605,7 +605,7 @@ body.in-tools .wrap,body.in-tools .pubnav{max-width:760px;padding-left:max(18px,
 .top-t{font-weight:600;font-size:1.12rem;line-height:1.2;letter-spacing:-.01em}.top-d{font-size:.9rem;line-height:1.4}.top-w{margin-top:auto;align-self:flex-start;font-size:.78rem;font-weight:500;line-height:1;border:1px solid #fff;border-radius:99px;padding:5px 9px}
 .top:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 @media (hover:hover){.top:hover{filter:brightness(1.14)}}
-@media (max-width:760px){.top-grid{grid-template-columns:1fr 1fr;gap:9px}.top-grid>li:last-child:nth-child(even){grid-column:1/-1}.top{padding:14px 13px;min-height:116px}.top-t{font-size:1.05rem}}
+@media (max-width:899px){.top-grid{grid-template-columns:1fr 1fr;gap:9px}.top-grid>li:last-child:nth-child(even){grid-column:1/-1}.top{padding:14px 13px;min-height:116px}.top-t{font-size:1.05rem}}
 .sec-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding-inline:2px}
 .tools-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .tools-grid>li{display:flex}
@@ -638,7 +638,6 @@ header.club.home .ridge{height:clamp(96px,11vw,150px);object-fit:cover;object-po
 .home .hero{gap:12px;max-width:none}.home .hero h2{font-size:clamp(1.9rem,5.4vw,2.9rem);line-height:1.02;letter-spacing:-.045em}.home .hero p{max-width:60ch}
 .home .home-h{font-size:1.6rem;font-weight:700;letter-spacing:-.04em}
 .home .top{position:relative;min-height:142px;padding-right:18px}.home .top-t{font-weight:700;font-size:1.22rem;letter-spacing:-.03em}.home .top-d{max-width:22ch;padding-bottom:26px}
-@media(min-width:761px){.home .top-grid>li:last-child:nth-child(3n+2) .top{min-height:0}.home .top-grid>li:last-child:nth-child(3n+2) .top-d{max-width:none;padding-bottom:0}}
 .top-i{position:absolute;right:14px;bottom:14px;width:26px;height:26px;fill:currentColor;opacity:.9}
 @media(max-width:640px){header.club.home .club-in{padding-bottom:12px}header.club.home .ridge{margin-top:0}}
 /* When someone comes on, an angler fades in at the start of the links above the logo, casts over them, and the line leaves the number of people online behind it (public/cast.js, public/live.js). It takes no room, so the links don't move. */

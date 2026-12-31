@@ -95,7 +95,7 @@
   }
 
   /* ---------- the map ---------- */
-  var svg, map, figs, tapped = "", pinned = null, wideNow = null, OPEN = { x0: -86.42, x1: -81.55, y0: 34.5, y1: 36.7 }, WHOLE = { x0: -88.2, x1: -80.3, y0: 33.6, y1: 37 };
+  var svg, map, figs, tapped = "", tapAt = [0, 0, 0], opening = 0, touch = false, pinned = null, wideNow = null, OPEN = { x0: -86.42, x1: -81.55, y0: 34.5, y1: 36.7 }, WHOLE = { x0: -88.2, x1: -80.3, y0: 33.6, y1: 37 };
   function build(list) {
     // The part of the country most trips are in, or all of it when someone is going further out.
     var out = list.some(function (t) { var r = R[t.river]; return r && (r.lon < OPEN.x0 + .1 || r.lon > OPEN.x1 - .1 || r.lat < OPEN.y0 || r.lat > OPEN.y1); });
@@ -108,11 +108,15 @@
     mapBox.insertAdjacentHTML("afterbegin", window.DrawnMap.markup("cm-svg", f, ["TN", "NC", "GA"], "Map of trout rivers and who is going to them", ""));
     svg = mapBox.querySelector("svg.dm"); figs = document.createElementNS("http://www.w3.org/2000/svg", "g"); svg.querySelector(".z").appendChild(figs);
     map = window.DrawnMap.start(svg, f, { group: false, maxK: 12, labelPins: true, focus: !ONE, onPin: function (id) { tapRiver(id); }, onDraw: place, blocks: held,
-      onTapAt: function (e) { var g = e.target.closest && e.target.closest(".fg"), m = g || map.at(e.clientX, e.clientY, e.pointerType === "mouse" ? 6 : 18); tapped = g ? g.getAttribute("data-river") : m ? m.ids[0] : ""; } });
+      onTapAt: function (e) { var two, g = e.target.closest && e.target.closest(".fg"), m = g || map.at(e.clientX, e.clientY, e.pointerType === "mouse" ? 6 : 18); two = Date.now() - tapAt[0] < 320 && Math.hypot(e.clientX - tapAt[1], e.clientY - tapAt[2]) < 32; clearTimeout(opening);
+        tapAt = two ? [0, 0, 0] : [Date.now(), e.clientX, e.clientY]; tapped = two ? "" : g ? g.getAttribute("data-river") : m ? m.ids[0] : ""; touch = e.pointerType !== "mouse"; if (two) closer(e.clientX, e.clientY); } });
     // The sheet opens on the click that ends a tap, not before it: on a phone that click would land on the sheet and close it.
-    svg.addEventListener("click", function () { var id = tapped; tapped = ""; if (id) tapRiver(id); });
+    // On a touch screen it waits a moment more, in case a second tap is coming to zoom in.
+    svg.addEventListener("click", function () { var id = tapped; tapped = ""; if (!id) return; clearTimeout(opening); if (touch) opening = setTimeout(function () { tapRiver(id); }, 280); else tapRiver(id); });
     map.proj = f.proj; map.per = f.perDeg;
   }
+  // Two quick taps zoom in on that spot.
+  function closer(cx, cy) { var pz = map.pz, z = pz.Z, b = svg.getBoundingClientRect(), x = (cx - b.left) * pz.W / b.width, y = (cy - b.top) * pz.H / b.height, k = Math.min(12, z.k * 2.4); pz.animateTo({ k: k, x: x - (x - z.x) * k / z.k, y: y - (y - z.y) * k / z.k }); }
   var stands = [];   // the rivers with someone on them: { r, at, who }
   // Pins for the best-known rivers until there's room for all of them. A river with someone on it always has one.
   function pins() {
@@ -159,6 +163,8 @@
       g.innerHTML = '<rect x="-20" y="-40" width="40" height="46" fill="transparent"/>' + shown.map(function (t, i) { var dir = i === 1 ? -s.dir : s.dir, c = t.club ? CLUB : t.color; return '<g transform="translate(' + (n > 1 ? [6, -6, 0][i] * s.dir : 0) + ' 0) scale(.95) translate(0 -61)"><g data-c="' + c + '" data-dir="' + dir + '"' + (t.you ? " data-you" : "") + ">" + figure(1, c, dir, true) + "</g></g>"; }).reverse().join("") +
         (label ? '<text class="nm" x="' + s.dir * 14 + '" y="-8" style="fill:' + (n > 1 ? "#0F3D2E" : s.who[0].club ? CLUB : s.who[0].color) + ";text-anchor:" + (s.dir > 0 ? "start" : "end") + '">' + esc(label) + "</text>" : "") + '<text class="rn" y="19">' + esc(brief(s.r)) + "</text>";
       figs.appendChild(g); s.el = g;
+      // Your own figure can be picked up and put on another river; the day stays the same.
+      if (you.length && !ONE) { g.classList.add("own"); draggable(g, you[0]); }
     });
     names(); pinned = null; pins(); map.redraw();
   }
@@ -187,7 +193,7 @@
     if (went && went.day < S.today && plus(went.day, 8) > S.today && R[went.river]) html += '<div class="cm-how"><span>How was the ' + esc(R[went.river].name) + '? <a href="/forum?new=1&amp;cat=rivers&amp;title=' + encodeURIComponent(R[went.river].name + ", " + md(went.day)) + '" data-went="1">Tell people</a></span><button type="button" data-went="0" aria-label="Close">×</button></div>';
     html += my.map(function (t) {
       var r = R[t.river], n = S.d.trips.filter(function (x) { return !x.you && x.river === t.river && x.day === t.day; }), other = n.length > 1 ? " " + n.length + " others are too." : n.length ? " " + esc(n[0].name || "Someone else") + " is too." : "";
-      return '<section class="cm-mine"><div><h2>You\'re going to the ' + esc(r.name) + '</h2><p class="muted">' + full(t.day) + "." + other + '</p></div><button type="button" class="cta" data-send="' + esc(t.id) + '">Text it to a friend</button><dl class="cm-facts" data-facts="' + esc(t.river + "|" + t.day) + '" hidden></dl><div class="cm-two"><button type="button" class="cm-b" data-edit="' + esc(t.id) + '">Change</button><button type="button" class="cm-b" data-off="' + esc(t.id) + '">Take me off</button></div></section>';
+      return '<section class="cm-mine"><div><h2>You\'re going to the ' + esc(r.name) + '</h2><p class="muted">' + full(t.day) + "." + other + ' Drag your figure to change rivers.</p></div><button type="button" class="cta" data-send="' + esc(t.id) + '">Text it to a friend</button><dl class="cm-facts" data-facts="' + esc(t.river + "|" + t.day) + '" hidden></dl><div class="cm-two"><button type="button" class="cm-b" data-edit="' + esc(t.id) + '">Change</button><button type="button" class="cm-b" data-off="' + esc(t.id) + '">Take me off</button></div></section>';
     }).join("");
     html += '<ul class="cm-list">' + (rest.length ? (my.length ? "<li><h2>Also going out</h2></li>" : "") + rest.map(function (t) { return row(t); }).join("") : my.length || !S.d ? "" : '<li class="cm-row"><span></span><span class="muted">' + (S.day ? "Nobody has said yet for " + full(S.day) + "." : "Nobody has said yet.") + " Go first, and text it to a friend.</span></li>") + "</ul>";
     $("cm-below").innerHTML = html;
@@ -246,7 +252,7 @@
     d.addEventListener("click", act); var b = d.querySelector("#cm-too"); if (b) b.onclick = function () { form(id, S.day || here[0].day); };
   }
   var spot = null;
-  function form(river, day, old) {
+  function form(river, day, old, near3) {
     var s = { river: river || "", day: day || S.day || "", color: color(), company: old ? old.company : true, named: old ? old.named : true, q: "" }, last = read(LAST);
     // Today, tomorrow, and the weekend coming; any other day is one more tap.
     var near = [0, 1]; for (var i = 2; i < 9 && near.length < 4; i++) if ([0, 6].indexOf(new Date(plus(S.today, i) + "T12:00:00Z").getUTCDay()) >= 0) near.push(i);
@@ -255,6 +261,7 @@
     function choices() {
       var q = s.q.toLowerCase().trim(), seen = {}, out = [], add = function (id, why) { if (R[id] && !seen[id]) { seen[id] = 1; out.push([R[id], why]); } };
       if (q) { rivers.map(function (r) { var n = r.name.toLowerCase(), i = n.indexOf(q); return [r, i === 0 ? 0 : i > 0 && n[i - 1] === " " ? 1 : i > 0 ? 2 : r.where.toLowerCase().indexOf(q) === 0 ? 3 : 9]; }).filter(function (x) { return x[1] < 9; }).sort(function (a, b) { return a[1] - b[1]; }).slice(0, 5).forEach(function (x) { add(x[0].id, x[0].where); }); return out; }
+      (near3 || []).forEach(function (id) { add(id, R[id].where); });
       if (s.river) add(s.river, last === s.river ? "Last time" : R[s.river].where);
       if (spot) { rivers.map(function (r) { return [r, Math.hypot((r.lon - spot[0]) * .813, r.lat - spot[1]) * 69]; }).sort(function (a, b) { return a[1] - b[1]; }).slice(0, 5).forEach(function (x) { add(x[0].id, Math.round(x[1]) + " miles"); }); return out.slice(0, 5); }
       if (last) add(last, "Last time");
@@ -309,28 +316,37 @@
   }
   $("cm-add").onclick = function () { form(); };
 
-  /* ---------- dragging the figure on ---------- */
-  function draggable(t) {
-    var ghost = null, aim = null, from = null, ring = null, dragged = 0;
+  /* ---------- dragging the figure on, or from one river to another ---------- */
+  // trip: the one being moved, when `t` is your own figure on the map. A drop between rivers offers the three nearest.
+  function draggable(t, trip) {
+    var ghost = null, aim = null, from = null, ring = null, tag = null, dragged = 0, own = trip ? t.querySelector("[data-you]").parentNode : t, hue = function () { return trip ? trip.color : color(); };
     function move(e) {
       var y = e.clientY - 30, best = null, bd = 34;   // the figure stands above the finger, so it isn't hidden
       ghost.style.transform = "translate(" + (e.clientX - 46) + "px," + (y - 65) + "px)";
       map.marks().forEach(function (m) { var p = map.pz.screenOf(m.x, m.y), d = Math.hypot(p[0] - e.clientX, p[1] - y); if (d < bd) { bd = d; best = m; } });
       if (best === aim) return; aim = best; if (ring) ring.remove(); ring = null;
+      tag.textContent = aim ? R[aim.ids[0]].name : ""; tag.hidden = !aim;
       if (aim) { ring = document.createElementNS("http://www.w3.org/2000/svg", "circle"); ring.setAttribute("class", "aim"); ring.setAttribute("r", 13); aim.el.appendChild(ring); }
     }
-    t.onpointerdown = function (e) { if (e.button) return; from = [e.clientX, e.clientY]; t.setPointerCapture(e.pointerId); };
+    t.onpointerdown = function (e) { if (e.button || !e.isPrimary) return; e.stopPropagation(); from = [e.clientX, e.clientY]; t.setPointerCapture(e.pointerId); };
     t.onpointermove = function (e) {
-      if (!from || (!ghost && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 6)) return;
-      if (!ghost) { ghost = document.createElementNS("http://www.w3.org/2000/svg", "svg"); ghost.id = "cm-ghost"; ghost.setAttribute("viewBox", "-46 -4 110 96"); ghost.innerHTML = figure(1, color(), 1, true); document.body.appendChild(ghost); t.style.visibility = "hidden"; }
+      if (!from || (!ghost && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 8)) return;
+      if (!ghost) {
+        ghost = document.createElementNS("http://www.w3.org/2000/svg", "svg"); ghost.id = "cm-ghost"; ghost.setAttribute("viewBox", "-46 -4 110 96"); ghost.innerHTML = figure(1, hue(), 1, true); document.body.appendChild(ghost); own.style.visibility = "hidden";
+        tag = document.createElement("div"); tag.className = "cm-aim"; tag.hidden = true; mapBox.appendChild(tag);
+      }
       move(e);
     };
     function drop(e) {
-      var hit = aim, was = ghost; from = null; if (ghost) ghost.remove(); if (ring) ring.remove(); ghost = aim = ring = null; t.style.visibility = "";
-      if (hit && e.type === "pointerup") { track("cast_drag"); setTimeout(function () { form(hit.ids[0]); }, 30); }
-      if (was) dragged = Date.now();
+      var hit = aim, was = ghost, b = mapBox.getBoundingClientRect(), y = e.clientY - 30; from = null; [ghost, ring, tag].forEach(function (x) { if (x) x.remove(); }); ghost = aim = ring = tag = null; own.style.visibility = "";
+      if (!was) return; dragged = Date.now(); if (e.type !== "pointerup") return;
+      if (hit && trip) { if (hit.ids[0] !== trip.river) { track("cast_drag"); save({ river: hit.ids[0], day: trip.day, color: trip.color, company: trip.company, named: trip.named }, trip).catch(function (x) { window.alert(x.message); }); } return; }
+      if (!hit && (e.clientX < b.left || e.clientX > b.right || y < b.top || y > b.bottom)) return;
+      var p = map.pz.mapOf(e.clientX, y), near = hit ? null : rivers.map(function (r) { var q = map.proj(r.lon, r.lat); return [r.id, Math.hypot(q[0] - p[0], q[1] - p[1])]; }).sort(function (a, c) { return a[1] - c[1]; }).slice(0, 3).map(function (x) { return x[0]; });
+      track("cast_drag"); setTimeout(function () { form(hit ? hit.ids[0] : near[0], trip && trip.day, trip, near); }, 30);
     }
-    t.onpointerup = drop; t.onpointercancel = drop; t.onclick = function () { if (Date.now() - dragged > 400) form(); };
+    t.onpointerup = drop; t.onpointercancel = drop; t.onclick = function (e) { e.stopPropagation(); if (Date.now() - dragged > 400) { if (trip) tapRiver(trip.river); else form(); } };
+    t.addEventListener("touchmove", function (e) { if (from) e.preventDefault(); }, { passive: false });   // the page stays put while the figure moves
   }
 
   mapBox.insertAdjacentHTML("beforeend", '<div class="cm-zoom"><button type="button" aria-label="Zoom in">+</button><button type="button" aria-label="Zoom out">−</button></div>');
