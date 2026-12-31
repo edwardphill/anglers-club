@@ -49,7 +49,7 @@
   }
   function count(f, one, many) { return function (d) { var n = f(d); return num(n) + " " + (n === 1 ? one : many); }; }
   // Bars, longest first. rows: { name (text or a node), small, n }. The first ten show; the rest fold away.
-  function bars(title, rows, color, none) {
+  function bars(title, rows, color, none, note) {
     var w = el("div", null, "ad-b"), max = Math.max.apply(null, rows.map(function (r) { return r.n; }).concat(1));
     function list(part) {
       var ol = el("ol");
@@ -62,6 +62,7 @@
       return ol;
     }
     add(w, el("h3", title));
+    if (note && rows.length) add(w, el("p", note, "muted ad-note"));
     if (!rows.length) return add(w, el("p", none || "Nothing yet.", "muted"));
     add(w, list(rows.slice(0, 10)));
     if (rows.length > 10) add(w, add(el("details", null, "ad-d2"), el("summary", "Show " + (rows.length - 10) + " more"), list(rows.slice(10))));
@@ -156,6 +157,16 @@
   }
   function some(n) { return n ? num(n) : "–"; }
 
+  // Who asks for the AI tools, in plain words. The names are the ones lib/mcp-count.js sorts callers into; any other is an assistant.
+  var CALLER = {
+    "Directories and checkers": ["Directories and checkers (robots)", "Websites that list AI tools, and robots that test whether ours is up. Not anglers."],
+    "Didn't say": ["No name given", "Gave no name we know. Often someone's test program."],
+    "Another AI app": ["Another AI app", "An assistant other than the big names, working for a person."]
+  };
+  function caller(c) {
+    var k = CALLER[c.name], n = c.tools[span];
+    return { name: k ? k[0] : c.name, small: (k ? k[1] : "An AI assistant, working for a person.") + (n ? " Used a tool " + num(n) + (n === 1 ? " time." : " times.") : " Looked around, didn't use a tool.") };
+  }
   // The bars that follow the Today / 7 days / 30 days buttons.
   function ranked(j) {
     var w = el("div"), m = j.mcp;
@@ -169,10 +180,11 @@
       el("p", j.placesSince ? "Counted since " + day(j.placesSince) + ". A guess from each visitor's internet connection, so the town can be off, mostly on phones." : "Counting starts with the next visitor.", "muted"),
       add(el("div", null, "ad-2"), bars("States and countries", rows(j.states), BLUE, none), bars("Towns", rows(j.towns), BLUE, none)),
       el("h2", "AI assistants"),
-      el("p", (m.since ? "Requests to the site's tools for AI assistants (/mcp), counted since " + day(m.since) + "." : "Counting starts with the next request to the site's tools for AI assistants (/mcp).") + " Most callers are directories checking that it works. Callers name themselves, and your own use through an assistant counts too.", "muted"),
-      add(el("div", null, "ad-n"), tile("Tools used by assistants", m.byAssistants[span]), tile("Tools used by anyone", m.used[span])),
-      chart("Requests to the AI tools", m.days, [[GREEN, function (d) { return d.assistants; }, "AI assistants"], [GRAY, function (d) { return d.others; }, "Directories, checkers and callers that didn't say"]], function (d) { return num(d.assistants) + " from assistants, " + num(d.others) + " from the rest"; }),
-      add(el("div", null, "ad-2"), bars("Tools used", rows(m.tools), GREEN, none), bars("Who's calling", rows(m.callers, null, function (c) { return "Used a tool " + num(c.tools[span]) + (c.tools[span] === 1 ? " time" : " times"); }), GREEN, none)),
+      el("p", "The site has tools that Claude, ChatGPT and other assistants can use to answer someone's fishing question, such as finding stocking dates. " + (m.since ? "This is who asked for them, counted since " + day(m.since) + "." : "Counting starts the next time one is asked for."), "muted"),
+      el("p", m.byAssistants[span] ? "Assistants used a tool " + num(m.byAssistants[span]) + (m.byAssistants[span] === 1 ? " time" : " times") + (span === "today" ? " today." : " in these days.") + " That's the number to watch. It includes any time you ask one yourself." : "No assistant has used a tool yet " + (span === "today" ? "today" : "in these days") + ". That isn't a fault: the tools are new, and robots find them before people do."),
+      add(el("div", null, "ad-n"), tile("Times an assistant used a tool", m.byAssistants[span]), tile("Times anyone used one, robots too", m.used[span])),
+      chart("Requests for the AI tools", m.days, [[GREEN, function (d) { return d.assistants; }, "AI assistants"], [GRAY, function (d) { return d.others; }, "Robots and callers with no name"]], function (d) { return num(d.assistants) + " from assistants, " + num(d.others) + " from the rest"; }),
+      add(el("div", null, "ad-2"), bars("Who asked", rows(m.callers).map(function (r) { var c = caller(m.callers.filter(function (x) { return x.name === r.name; })[0]); return { name: c.name, small: c.small, n: r.n }; }), GREEN, none, "The number is requests, not people. One visit can make several: say hello, read the list of tools, use one."), bars("Tools used", rows(m.tools), GREEN, "No tool used " + (span === "today" ? "today." : "in these days."))),
       el("h2", "What people added"),
       bars("Posts and more", [["Forum posts", j.posted.forum], ["Fly Board posts", j.posted.board], ["Trout logged", j.posted.trout], ["Clubs started", j.posted.clubs], ["Club calendar dates", j.posted.dates]].map(function (r) { return { name: r[0], n: r[1][span], small: num(r[1].all) + " in all" }; }).sort(function (a, b) { return b.n - a.n; }), RED),
       el("p", "Forum posts are threads and replies. Fly Board posts are photos and flyers. Calendar dates count on the day they were added, and canceled ones don't.", "muted"),
