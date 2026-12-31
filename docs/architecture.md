@@ -54,6 +54,7 @@ visitor ──► Vercel ──► public/          files: the app, scripts, pic
 | `board.js`, `board-api.js`, `flyers.js` | the Fly Board, its API, flyers and inquiries |
 | `chat.js`, `chat-page.js`, `live.js` | live chat, its page, who is on now |
 | `profiles.js` | member profiles |
+| `feedback.js` | visitors' suggestions for what to build |
 | `clubs.js` | club input checks |
 | `challenge.js`, `challenge-badge.js`, `challenge-art.js` | the Three-State Trout Challenge and its badge |
 | `master.js`, `master-api.js` | the Master Angler tracker |

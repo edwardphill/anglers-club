@@ -86,6 +86,7 @@
     { "source": "/api/live", "destination": "/api/forum?on=live" },
     { "source": "/api/chat", "destination": "/api/forum?on=chat" },
     { "source": "/api/admin", "destination": "/api/forum?on=admin" },
+    { "source": "/api/feedback", "destination": "/api/forum?on=feedback" },
     { "source": "/api/profile", "destination": "/api/forum?on=profile" },
     { "source": "/members/photo/:id", "destination": "/api/forum?on=profile&photo=:id" },
     { "source": "/admin", "destination": "/api/page?kind=admin" },

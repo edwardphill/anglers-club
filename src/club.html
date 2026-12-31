@@ -4252,8 +4252,8 @@ async function boot() {
       HOME_LINKS = `<a href="/my-shop">${+a.claims} shop or guide claim${+a.claims === 1 ? "" : "s"} to approve</a>`;   // in place of the links, which fill the line on a phone
     }
     if ("claims" in a) {   // sent only to the site admin: the way to the visitors and signups page
-      $("#site-nav").insertAdjacentHTML("beforeend", ' <a href="/admin">Admin</a>');
-      HOME_LINKS = HOME_LINKS.replace('<a href="/news">news</a>', '<a href="/admin">admin</a>');   // in its place, since the line is full on a phone and News has a card
+      $("#site-nav").insertAdjacentHTML("beforeend", ` <a href="/admin">Admin${a.ideas ? ` (${+a.ideas} new)` : ""}</a>`);
+      HOME_LINKS = HOME_LINKS.replace('<a href="/news">news</a>', `<a href="/admin">admin${a.ideas ? ` (${+a.ideas})` : ""}</a>`);   // in its place, since the line is full on a phone and News has a card
     }
     if (S.auth && !a.user) { S.auth = null; saveAuth(); }
     else if (S.auth && a.user) { S.auth.user = a.user; saveAuth(); }

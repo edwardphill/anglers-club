@@ -16,6 +16,7 @@ Google Analytics (GA4) loads on every page from `public/analytics.js`, built fro
 | Do people use profiles? | `form_open` with `form` `profile` (`origin`: `forum`, `account`, `card` or `app`) against `profile_save`, `profile_remove`, `member_open` (`origin`: `members`, `thread` or `chat`), `member_report`. Never whose |
 | Do people talk to each other? | `chat_available` (two or more people were on), `chat_open` (`origin`: `tab`, `unread` or `page`), `chat_join` (first message in the room on this page), `chat_message` (`kind`: `room` or `private`), `chat_private_open` (`origin`), `chat_private_start`, `chat_report` (`kind`), `chat_block`, `chat_clear` |
 | Do stocking dates travel? | `calendar_add` (`method`: `apple`, `google`, `outlook` or `address`) and `box_copy`, both with `kind` (`water`, `county`, `area` or `near`) and the `water`, `county`, `state` or `choice` (an area) picked; a town is never named. Searches on both pages are `site_search` (`tool`: `stocking_calendar` or `stocking_box`). Visits from a box on another site arrive as source `stocking-box`, medium `embed` |
+| Do people suggest things? | `feedback_shown` (once per device) against `feedback_sent` and `feedback_close`. Never what they wrote |
 | What's broken? | `request_failed` (`endpoint`, `status`), `site_error` (`error`, `at`) |
 | River Watch | `stocking_map`, `dam_schedule`, `to_flyfisher`, `partner_click`, `subscribe_click`, `column_click` (`link`) |
 
