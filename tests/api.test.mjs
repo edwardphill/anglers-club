@@ -37,11 +37,6 @@ function call(name, { method = "GET", query = {}, body, token, ip = "10.0.0.1" }
     handlers[name]({ method, query, body, headers: { authorization: token ? `Bearer ${token}` : "", "x-forwarded-for": ip } }, res);
   });
 }
-const signIn = async (sub, name, extra = {}) => {
-  const r = await call("auth", { method: "POST", body: { type: "google", credential: G.mint({ sub, email: `${sub}@example.com`, name, picture: `https://example.com/${sub}.jpg` }), ...extra } });
-  assert.equal(r.status, 200, JSON.stringify(r.body));
-  return r.body;
-};
 const guest = async (name, extra = {}, ip) => {
   const r = await call("auth", { method: "POST", ip, body: { type: "guest", name, ...extra } });
   assert.equal(r.status, 200, JSON.stringify(r.body));
@@ -241,14 +236,14 @@ r = await act(ed, club, "nonsense", {});
 assert.equal(r.status, 400); ok("unknown action refused");
 
 // A database set up before guests (production) is migrated on the next cold start.
-spawnSync("psql", [...conn, "-q", "-c", "update users set google_sub = id where google_sub is null; alter table users alter column google_sub set not null;"], { encoding: "utf8" });
+spawnSync("psql", [...conn, "-q", "-c", "delete from schema_applied; update users set google_sub = id where google_sub is null; alter table users alter column google_sub set not null;"], { encoding: "utf8" });
 assert.equal(psql("select is_nullable from information_schema.columns where table_name = 'users' and column_name = 'google_sub'"), "NO");
 const migrated = await import(`../lib/db.js?migrate=${Date.now()}`);
 await migrated.ensureSchema();
 assert.equal(psql("select is_nullable from information_schema.columns where table_name = 'users' and column_name = 'google_sub'"), "YES"); ok("databases from the Google-only days allow guests");
 
 // A database from the password days picks up the new tables on the next cold start.
-spawnSync("psql", [...conn, "-q", "-c", "drop table sessions; drop table users cascade;"], { encoding: "utf8" });
+spawnSync("psql", [...conn, "-q", "-c", "delete from schema_applied; drop table sessions; drop table users cascade;"], { encoding: "utf8" });
 const fresh = await import(`../lib/db.js?again=${Date.now()}`);
 await fresh.ensureSchema();
 assert.equal(psql("select relrowsecurity from pg_class where oid = to_regclass('public.sessions')"), "t");

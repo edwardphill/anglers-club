@@ -18,12 +18,12 @@
 // The River report tool: a shop's whole job is the photo. Claude transcribes the whiteboard into a written report for
 // each river on it and describes the photo in words (an image alone can't be read); the shop checks and publishes.
 // A shop's words never act as instructions. Public pages and results only ever show published reports from active shops.
-import { route, readBody, clientIp, str, HttpError } from "../lib/http.js";
+import { route, readBody, clientIp, str, HttpError, photoRoute } from "../lib/http.js";
 import { q, ensureSchema } from "../lib/db.js";
 import { requireUser, newId, limit } from "../lib/auth.js";
 import { stripJpeg } from "../lib/jpeg.js";
 import {
-  goodSite, RIVERS, LIVE_DAYS, DAY, ymd, ageDays, isLive, slugify, isAdmin, clean, oneLine,
+  goodSite, RIVERS, LIVE_DAYS, DAY, ymd, slugify, isAdmin, clean, oneLine,
   reportFields, checkReport, draftFromPhoto, drafting, DRAFT_MODEL, photoDescription, shopOut, reportOut, REPORT_COLS,
 } from "../lib/shops.js";
 import { announce } from "../lib/indexnow.js";
@@ -540,7 +540,7 @@ const handler = route(["GET", "POST"], async (req) => {
 
 export default async function (req, res) {
   if (req.method === "GET" && req.query && req.query.photo) {
-    try { return await servePhoto(req, res); } catch (e) { console.error(e); res.statusCode = 500; return res.end("Something went wrong."); }
+    return photoRoute(servePhoto)(req, res);
   }
   return handler(req, res);
 }

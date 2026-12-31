@@ -308,6 +308,11 @@ function patchScripts(text, local) {
     "  const onOutcome = async e => {\n    const btn = e.target.closest(\"button[data-outcome]\");", "outcome handler start");
   out = swap(out, "      } catch (_) { /* storage blocked: the pressed state still shows */ }\n    }\n  });\n",
     "      } catch (_) { /* storage blocked: the pressed state still shows */ }\n    }\n  };\n  $(\"flies\").addEventListener(\"click\", onOutcome);\n  if ($(\"pick\")) $(\"pick\").addEventListener(\"click\", onOutcome);\n", "outcome handler end");
+  // Which fly each report points to never changes, but it was worked out again for every fly in every answer, thousands of
+  // times over. It is looked up now: each phrase's flies once, then each report's pick for each fly once.
+  out = swap(out, "  function sourceMatches(token, fly) {\n", "  const once = (seen, k, make) => { if (!seen.has(k)) seen.set(k, make()); return seen.get(k); };\n  const fits = new Map(), picks = new Map();\n  const fliesFor = token => once(fits, token, () => Object.values(DATA.flies).filter(f => sourceMatches(token, f)).map(f => f.id));\n\n  function sourceMatches(token, fly) {\n", "sourceMatches function");
+  out = swap(out, "      const pick = ordered.find(p => p.match.some(t => sourceMatches(t, fly)));\n", "      const pick = picks.get(s).get(fly.id);\n", "citations pick");
+  out = swap(out, "      const ordered = s.picks.filter(p => p.named).concat(s.picks.filter(p => !p.named));\n", "      once(picks, s, () => {\n        const by = new Map(), ordered = s.picks.filter(p => p.named).concat(s.picks.filter(p => !p.named));\n        for (const p of ordered) for (const t of p.match) for (const id of fliesFor(t)) if (!by.has(id)) by.set(id, p);\n        return by;\n      });\n", "citations order");
   return out;
 }
 

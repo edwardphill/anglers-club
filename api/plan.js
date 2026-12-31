@@ -3,7 +3,7 @@
 // city? } } stands in for the club, and an anonymous caller is limited by a hash of their address instead of a name.
 // Errors before the answer starts come back as JSON; the answer itself streams as
 // newline-delimited JSON events (see lib/planner.js).
-import { readBody, str, HttpError, siteBase, clientKey, clientIp } from "../lib/http.js";
+import { readBody, str, HttpError, siteBase, clientKey, clientIp, logError } from "../lib/http.js";
 import { q, ensureSchema } from "../lib/db.js";
 import { requireUser, currentUser, limit } from "../lib/auth.js";
 import { publicPlace } from "../lib/places.js";
@@ -66,7 +66,7 @@ export default async function handler(req, res) {
     res.end();
   } catch (e) {
     const status = e instanceof HttpError ? e.status : 500;
-    if (status === 500) console.error(e);
+    if (status >= 500) logError(req, e, status);
     const message = status === 500 ? "Something went wrong on the server. Try again in a moment." : e.message;
     if (!res.headersSent) {
       res.statusCode = status;

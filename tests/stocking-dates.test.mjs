@@ -42,8 +42,8 @@ h = calendarPage({ base, now }); assert.ok(h.includes(`<link rel="canonical" hre
 ok("the calendar page offers the three calendars and escapes what is typed");
 
 // Analytics hears what kind of thing was picked, and never a town or the words typed.
-const sentBy = (html, click) => { const out = [], on = {}, src = /<script>(\(function\(\)\{var say[\s\S]*?)<\/script>/.exec(html)[1];
-  new Function("window", "flyTrack", "document", "navigator", src)({ flyTrack: 1 }, (a, b) => out.push([a, b]), { addEventListener: (k, f) => { on[k] = f; }, getElementById: () => ({ select() {}, value: "" }), execCommand: () => true }, {});
+const sentBy = (html, click) => { const out = [], on = {}, page = /id="stocking-share">(.*?)<\/script>/.exec(html)[1], src = readFileSync(new URL("../public/stocking-share.js", import.meta.url), "utf8");
+  new Function("window", "flyTrack", "document", "navigator", src)({ flyTrack: 1 }, (a, b) => out.push([a, b]), { addEventListener: (k, f) => { on[k] = f; }, getElementById: () => ({ select() {}, value: "", textContent: page }), execCommand: () => true }, {});
   if (click) on.click({ target: { closest: (q) => (q === click[0] ? { dataset: click[1] } : null) } }); return JSON.parse(JSON.stringify(out)); };
 let sent = sentBy(calendarPage({ base, query: { for: "Townsend, TN" }, now }), ["[data-cal]", { cal: "google" }]);
 assert.deepEqual(sent, [["site_search", { tool: "stocking_calendar", results: "1" }], ["calendar_add", { method: "google", kind: "near", state: "TN" }]]);

@@ -265,6 +265,10 @@ const FP = (() => {
   // The fishing reports behind a pick (flypicker/sources.py): reports from this region that named
   // the fly, or called for its kind, best first. Named before kind, within a month of the date,
   // this river's own, then newest.
+  const once = (seen, k, make) => { if (!seen.has(k)) seen.set(k, make()); return seen.get(k); };
+  const fits = new Map(), picks = new Map();
+  const fliesFor = token => once(fits, token, () => Object.values(DATA.flies).filter(f => sourceMatches(token, f)).map(f => f.id));
+
   function sourceMatches(token, fly) {
     for (const raw of token.split(" ")) {
       const neg = raw.startsWith("!"), term = raw.replace(/^!+/, "");
@@ -280,8 +284,12 @@ const FP = (() => {
     const S = DATA.sources, found = [];
     for (const s of S.sources) {
       if (s.region !== region) continue;
-      const ordered = s.picks.filter(p => p.named).concat(s.picks.filter(p => !p.named));
-      const pick = ordered.find(p => p.match.some(t => sourceMatches(t, fly)));
+      once(picks, s, () => {
+        const by = new Map(), ordered = s.picks.filter(p => p.named).concat(s.picks.filter(p => !p.named));
+        for (const p of ordered) for (const t of p.match) for (const id of fliesFor(t)) if (!by.has(id)) by.set(id, p);
+        return by;
+      });
+      const pick = picks.get(s).get(fly.id);
       if (!pick) continue;
       const d = Math.abs(Number(s.date.slice(5, 7)) - month) % 12;
       const key = [pick.named, Math.min(d, 12 - d) <= 1, !!river && (s.place === river || s.place.startsWith(river + "_")), s.date];
