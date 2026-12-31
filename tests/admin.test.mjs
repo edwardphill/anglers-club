@@ -90,7 +90,7 @@ r = (await admin(boss.token)).body; assert.deepEqual(r.states.map((p) => [p.name
 assert.deepEqual(r.towns.map((p) => [p.name, p.week]), [["Chattanooga, TN", 2], ["Montréal, Canada", 1], ["Signal Mountain, TN", 1]]); assert.equal(r.placesSince, r.today); ok("visitors are counted once by state and town, and an unknown place is left out");
 
 // What people posted: what is up, by day and by person.
-assert.deepEqual(r.posted.forum, { today: 0, week: 0, all: 0 });
+assert.deepEqual(r.posted.forum, { today: 0, week: 0, month: 0, all: 0 });
 sql(`insert into forum_threads (id, category, title, body, author_id, author_name, at, last_at, hidden) select 't' || i, 'rivers', 't', 'b', (select id from users where email = 'ann@example.com'), 'Ann', d, d, i = 3 from (values (1, extract(epoch from now()) * 1000), (2, extract(epoch from now()) * 1000 - 86400000.0 * 20), (3, extract(epoch from now()) * 1000)) v(i, d);
 insert into forum_posts (id, thread_id, body, author_id, author_name, at) select 'p1', 't1', 'b', id, 'Bob', extract(epoch from now()) * 1000 from users where email = 'bob@example.com';
 insert into board_pins (id, author_id, author_name, fish, river, caught_on, fly, b64, width, height, status, at) select 'b' || s, id, 'Bob', '', '', '', '', '', 1, 1, s, extract(epoch from now()) * 1000 from users, (values ('live'), ('held')) v(s) where email = 'bob@example.com';`);
@@ -99,7 +99,7 @@ sql(`insert into catches (id, user_id, species_id, at) select 'mine', id, 'brook
 sql(`insert into clubs (id, name, city, state, tz, lat, lon, region, owner_id, at) values ('c1', 'SECRETCLUB', 'X', 'TN', 'America/Chicago', 0, 0, '', 'm1', extract(epoch from now()) * 1000 - 86400000.0 * 3);
 insert into members (id, club_id, role, user_id, at) select 'm1', 'c1', 'owner', id, 0 from users where email = 'ann@example.com'; insert into members (id, club_id, user_id, at) select 'm2', 'c1', id, 0 from users where email = 'bob@example.com';
 insert into trips (id, club_id, host_id, kind, water, date, canceled, at) select 'd' || i, 'c1', case when i < 3 then 'm2' else 'gone' end, 'fish', 'SECRETWATER', '2027-01-01', i = 2, extract(epoch from now()) * 1000 from generate_series(1, 3) i`);
-r = (await admin(boss.token)).body; assert.ok(!/SECRET/.test(JSON.stringify(r))); assert.deepEqual(r.posted, { forum: { today: 2, week: 2, all: 3 }, board: { today: 1, week: 1, all: 1 }, trout: { today: 2, week: 2, all: 2 }, clubs: { today: 0, week: 1, all: 1 }, dates: { today: 2, week: 2, all: 2 } });
+r = (await admin(boss.token)).body; assert.ok(!/SECRET/.test(JSON.stringify(r))); assert.deepEqual(r.posted, { forum: { today: 2, week: 2, month: 3, all: 3 }, board: { today: 1, week: 1, month: 1, all: 1 }, trout: { today: 2, week: 2, month: 2, all: 2 }, clubs: { today: 0, week: 1, month: 1, all: 1 }, dates: { today: 2, week: 2, month: 2, all: 2 } });
 const who = (e) => { const u = r.users.find((x) => x.email === e); return [u.forum, u.board, u.trout, u.clubs, u.dates]; };
 assert.deepEqual(who("ann@example.com"), [2, 0, 2, 1, 0]); assert.deepEqual(who("bob@example.com"), [1, 1, 0, 0, 1]); assert.ok(!r.users.some((u) => u.email === "boss@example.com")); assert.ok(!r.users.some((u) => "id" in u)); ok("forum posts, Fly Board posts, trout logged, clubs and calendar dates are counted in all and for each person, without what was taken down or is waiting");
 
@@ -111,7 +111,8 @@ r = (await admin(boss.token)).body; assert.equal(r.days.reduce((t, d) => t + d.g
   const real = globalThis.fetch, asked = [], PASS = "ya29.a-made-up-pass-for-tests", look = (token, pass = PASS) => call(api, { method: "POST", query: { on: "admin" }, body: { op: "search", pass }, token });
   let reply = null;
   const row = (key, impressions, clicks, position) => ({ keys: [key], impressions, clicks, position });
-  const ROWS = { date: [row("2026-12-28", 30, 2, 10), row("2026-12-29", 10, 1, 2)], query: [row("tellico river stocking", 12, 2, 3.04), row("<b>trout</b>", 5, 0, 20)],
+  const D = [2, 1].map((back) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date(Date.now() - back * 864e5)));
+  const ROWS = { date: [row(D[0], 30, 2, 10), row(D[1], 10, 1, 2)], query: [row("tellico river stocking", 12, 2, 3.04), row("<b>trout</b>", 5, 0, 20)],
     page: [row("https://tvangler.com/stocking", 6, 1, 2), row("https://www.tvangler.com/stocking", 2, 1, 6), row("https://tvangler.com//evil.example/x", 1, 0, 9), row("junk", 1, 0, 1)], country: [row("usa", 38, 3, 8), row("zzz", 1, 0, 8)] };
   globalThis.fetch = async (url, o) => { const b = JSON.parse(o.body); asked.push({ url, b, auth: o.headers.Authorization }); return reply || new Response(JSON.stringify({ rows: ROWS[b.dimensions[0]] })); };
   try {
@@ -119,7 +120,8 @@ r = (await admin(boss.token)).body; assert.equal(r.days.reduce((t, d) => t + d.g
     for (const t of [undefined, ann.token, bob.token]) assert.ok([401, 403].includes((await look(t)).status)); assert.equal((await look(boss.token, "no")).status, 400); assert.equal(asked.length, 0);
     const s = (await look(boss.token)).body.search.last;
     assert.ok(asked.every((a) => a.url === "https://searchconsole.googleapis.com/webmasters/v3/sites/sc-domain%3Atvangler.com/searchAnalytics/query" && a.auth === "Bearer " + PASS)); assert.equal(asked.length, 4);
-    assert.deepEqual([s.shown, s.clicks, s.spot, s.last], [40, 3, 8, "2026-12-29"]);
+    assert.deepEqual([s.shown, s.clicks, s.spot, s.last], [40, 3, 8, D[1]]);
+    assert.equal(s.days.length, 28); assert.deepEqual(s.days.slice(24), [{ day: s.days[24].day, shown: 0, clicks: 0 }, { day: D[0], shown: 30, clicks: 2 }, { day: D[1], shown: 10, clicks: 1 }, { day: s.days[27].day, shown: null, clicks: null }]);
     assert.deepEqual(s.searches[0], { name: "tellico river stocking", shown: 12, clicks: 2, spot: 3 });
     assert.deepEqual(s.pages.map((p) => [p.path, p.shown, p.spot]), [["/stocking", 8, 3], ["/evil.example/x", 1, 9]]); assert.ok(s.pages[0].name !== "/stocking");
     assert.deepEqual(s.countries.map((c) => c.name), ["United States", "Unknown"]);
@@ -133,7 +135,21 @@ r = (await admin(boss.token)).body; assert.equal(r.days.reduce((t, d) => t + d.g
   } finally { globalThis.fetch = real; }
 }
 
+// The MCP server: who calls, by the name they give, and which tools they use.
+{
+  const { whoCalls } = await import("../lib/mcp-count.js");
+  for (const [ua, client, who] of [["Claude-User", "", "Claude"], ["python-httpx/0.28.1", "claude-ai", "Claude"], ["claude-code/2.1 (cli)", "claude-code", "Claude Code"], ["openai-mcp/1.0.0", "", "ChatGPT"], ["node", "cursor-vscode", "Cursor"], ["node", "Visual Studio Code", "VS Code or Copilot"],
+    ["Glama/1.0 (+https://glama.ai/bot)", "claude-ai", "Directories and checkers"], ["Mozilla/5.0 (compatible; ClaudeBot/1.0; +claudebot@anthropic.com)", "", "Directories and checkers"], ["AgentRegistryProbe/1.0", "", "Directories and checkers"], ["node", "", "Didn't say"], [undefined, { a: 1 }, "Didn't say"]]) assert.equal(whoCalls(ua, client), who, String(ua) + " " + client);
+  const mcp = (method, params, ua, extra = {}) => call(page, { method: "POST", query: { kind: "mcp" }, body: { jsonrpc: "2.0", id: 1, method, params, ...extra }, ua });
+  assert.equal((await admin(boss.token)).body.mcp.since, null);
+  await mcp("initialize", { clientInfo: { name: "claude-ai" } }, "node"); await mcp("tools/call", { name: "area_guide", arguments: { area: "SECRETAREA" } }, "Claude-User"); await mcp("tools/list", {}, "x-probe/1 (+https://x.example)"); await mcp("tools/call", { name: "made_up" }, "node"); await mcp("notifications/initialized", {}, "Claude-User", { id: undefined });
+  process.env.VERCEL_ENV = "preview"; await mcp("ping", {}, "Claude-User"); delete process.env.VERCEL_ENV;
+  const m = (await admin(boss.token)).body.mcp; assert.ok(!/SECRET|made_up/.test(JSON.stringify(m)));
+  assert.deepEqual([m.days[29].assistants, m.days[29].others, m.days[28].others], [2, 2, null]); assert.deepEqual(m.used, { today: 1, week: 1, month: 1 }); assert.deepEqual(m.byAssistants, m.used); assert.equal(m.tools.length, 1); assert.ok(m.tools[0].name !== "area_guide");
+  assert.deepEqual(m.callers.map((c) => [c.name, c.today, c.tools.today]).sort(), [["Claude", 2, 1], ["Didn't say", 1, 0], ["Directories and checkers", 1, 0]]); ok("requests to the MCP server are counted by kind of caller and tool, and not what was asked");
+}
+
 // A database made before this page gets the new table and column.
-sql("delete from schema_applied; drop table search_reading; drop table event_counts; drop table home_net; drop table visit_places; drop table page_views; drop table visits; alter table users drop column merged;");
+sql("delete from schema_applied; drop table search_reading; drop table mcp_calls; drop table event_counts; drop table home_net; drop table visit_places; drop table page_views; drop table visits; alter table users drop column merged;");
 const { ensureSchema } = await import("../lib/db.js?again"); await ensureSchema(); assert.equal((await visit()).status, 200); assert.equal((await admin(boss.token)).body.days[29].visitors, 1); ok("an existing database is updated in place");
 console.log("all admin checks passed");
