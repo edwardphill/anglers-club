@@ -25,7 +25,7 @@ assert.equal((await send("Hatch charts for the Watauga\n\n\n\n<b>please</b>\u202
 assert.equal((await send("Boat ramps", { token: bob.token, more: { page: "/x?secret=1" } })).status, 200);
 assert.equal((await send("mine", { token: boss.token })).status, 200);
 let f = await seen(boss.token);
-assert.deepEqual(f.list.map((r) => [r.body, r.name, r.page]), [["mine", "boss", "Trout stocking"], ["Boat ramps", "Bob", "/x"], ["Hatch charts for the Watauga\n\n<b>please</b>", "", "Trout stocking"]]);
+assert.deepEqual(f.list.map((r) => [r.body, r.name, r.page]), [["mine", "boss", "Trout Stocking"], ["Boat ramps", "Bob", "/x"], ["Hatch charts for the Watauga\n\n<b>please</b>", "", "Trout Stocking"]]);
 assert.ok(!JSON.stringify(f).includes("secret")); assert.equal(f.all, 2); assert.equal(f.days[29].n, 2); assert.equal(f.days.length, 30);
 ok("anyone can send one, a signed-in name goes with it, and the admin's own aren't counted");
 

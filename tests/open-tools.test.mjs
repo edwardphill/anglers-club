@@ -157,14 +157,14 @@ ok("inside a club the guide still needs a saved name and a real club");
 const PAGE = (kind, extra = {}) => new Promise((resolve) => { const headers = {}; const res = { statusCode: 200, setHeader(k, v) { headers[k.toLowerCase()] = v; }, status(c) { this.statusCode = c; return this; }, json(o) { resolve({ status: this.statusCode, body: o }); }, end(b) { resolve({ status: this.statusCode, body: b, headers }); } }; page({ method: "GET", query: { kind, ...extra }, headers: { host: "test.example" } }, res); });
 r = await PAGE("clubs");
 assert.equal(r.status, 200); const h = String(r.body);
-assert.ok(h.includes("<h1>Club calendar</h1>") && h.includes('rel="canonical" href="https://test.example/clubs"') && h.includes("SoftwareApplication") && h.includes("FAQPage"));
+assert.ok(h.includes("<h1>Club Calendar</h1>") && h.includes('rel="canonical" href="https://test.example/clubs"') && h.includes("SoftwareApplication") && h.includes("FAQPage"));
 assert.ok(h.includes('href="/picker"') && h.includes('href="/plan"') && h.includes('href="/stocking"') && h.includes('href="/trout"'), "it says the tools are open and links them");
 assert.ok(h.includes('href="/#start"'));
 const ag = String((await PAGE("tripplanner")).body);
 assert.ok(ag.includes('class="cta" href="/plan"') && /Free\. Pick your state/.test(ag) && !/trip planner tab of a club/.test(ag));
-ok("the Club calendar page exists, and the trip planner page opens the tool for anyone");
+ok("the Club Calendar page exists, and the trip planner page opens the tool for anyone");
 const sm = String((await PAGE("sitemap")).body), ll = String((await PAGE("llms")).body);
-assert.ok(sm.includes("<loc>https://test.example/clubs</loc>") && ll.includes("[Club calendar](https://test.example/clubs)"));
-ok("the sitemap and llms.txt list the Club calendar");
+assert.ok(sm.includes("<loc>https://test.example/clubs</loc>") && ll.includes("[Club Calendar](https://test.example/clubs)"));
+ok("the sitemap and llms.txt list the Club Calendar");
 
 console.log(`\nAll ${n} checks passed.`);
