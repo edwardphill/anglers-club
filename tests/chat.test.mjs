@@ -30,6 +30,7 @@ assert.equal((await say(null, "x")).status, 401); let r = await get(null); asser
 for (const t of ["", "   ", "see www.spam.example", "go to spam.com now", "x".repeat(501), "you f@ggot"]) assert.equal((await say(bob, t)).status, 400, t); assert.equal((await say(bob, "Size 18, a.m. only. 2.5 ft of water")).status, 200); ok("links, slurs, blanks and long messages are refused, ordinary ones aren't");
 
 await get(bob); await get(gus); assert.deepEqual((await get(ann)).here.map((p) => p.name), ["Bob", "gus"]); assert.equal((await say(ann, "hey", id(boss))).status, 403);
+const pk = await get(null, { op: "peek" }); assert.deepEqual(pk.here.map((p) => p.name), ["Ann", "Bob", "gus"]); assert.ok(!JSON.stringify(pk).includes(id(ann))); ok("the closed chat shows who has it open, without ids");
 assert.equal((await say(ann, "private one", id(bob))).status, 200); assert.equal((await get(bob, { op: "peek" })).unread, 1); assert.deepEqual(bodies(await get(gus)).includes("private one"), false); assert.deepEqual(bodies(await get(gus, { with: id(bob) })), []); assert.deepEqual(bodies(await get(boss, { with: id(ann) })), []);
 assert.deepEqual(bodies(await get(bob, { with: id(ann) })), ["private one"]); assert.equal((await get(bob, { op: "peek" })).unread, 0); assert.equal((await call(api, { query: { on: "chat", with: id(ann) } })).status, 401); ok("a private message reaches one person and nobody else, the admin included");
 

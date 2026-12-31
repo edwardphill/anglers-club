@@ -10,7 +10,7 @@ import { homeMaps } from "./home-map.mjs";
 import { applyLocal } from "./fp-local.mjs";
 import { mountainRise } from "./mountain-rise.mjs";
 import { toolPages } from "./tool-pages.mjs";
-import { ANALYTICS_TAG } from "../lib/analytics.js";
+import { ANALYTICS_TAG, FONT_TAGS, stamp } from "../lib/analytics.js";
 import { homeCards, cardSpans } from "../lib/hunting.js";
 import { BRAND, HOME_TITLE, HOME_DESC, PRODUCTS, OTHER, HIGHLIGHTS, COVERAGE, HERO, TALK, STRIP, STRIP_CSS, iconSvg, NAV, INDEPENDENT, orgLd, siteLd, searchTitle } from "../lib/brand.js";
 
@@ -71,6 +71,7 @@ swap("/*TALK*/\"\"", JSON.stringify(TALK));
 swap("/*STRIP*/\"\"", JSON.stringify(STRIP));
 swap("/*STRIP_CSS*/", STRIP_CSS);
 swap("<!--SEO_HEAD-->", seoHead);
+swap("<!--FONT_TAGS-->", FONT_TAGS);
 swap("<!--NAV-->", NAV.map(([h, t]) => `<a href="${h}">${E(t)}</a>`).join(" "));
 swap("<!--INDEPENDENT-->", E(INDEPENDENT));
 swap("<!--SEO_STATIC-->", seoStatic);
@@ -138,7 +139,7 @@ ${body}
 `;
 
 mkdirSync(join(root, "public"), { recursive: true });
-writeFileSync(join(root, "public/index.html"), html);
+writeFileSync(join(root, "public/index.html"), stamp(html));
 // /stocking, /picker and /trout are the same app, but each is its own page to a search engine: its own title, description,
 // canonical address and structured data, and its own words for a reader that doesn't run JavaScript. vercel.json sends each
 // address to its file. They are built on every deploy and not kept in git.
@@ -150,7 +151,7 @@ for (const t of toolPages({ E, SITE, species: trout.TROUT_SPECIES })) {
   }
   // The Fly Picker's own page has it ready before the app draws, so nothing jumps.
   if (t.path === "/picker") h = h.replace('<link rel="preload"', () => `<link rel="preload" href="${fpSrc}" as="script">\n<link rel="preload"`).replace(`<script src="${appSrc}">`, () => `<script src="${fpSrc}"></script>\n<script src="${appSrc}">`);
-  writeFileSync(join(root, `public${t.path}.html`), h);
+  writeFileSync(join(root, `public${t.path}.html`), stamp(h));
 }
 // Google Analytics: only a production build carries the measurement ID, so previews and local runs don't count as visits.
 const gaId = process.env.VERCEL_ENV === "production" ? String(process.env.GA_MEASUREMENT_ID || "").trim() : "";

@@ -79,9 +79,9 @@ const notFound = (what) => ({ status: 404, type: "text/html; charset=utf-8", cac
 async function build(req) {
   const now = Date.now(), base = baseUrl(req);
   const kind = str(req.query && req.query.kind, 20);
-  const html = (body) => ({ status: 200, type: "text/html; charset=utf-8", cache: "public, s-maxage=300, stale-while-revalidate=3600", body });
+  const html = (body) => ({ status: 200, type: "text/html; charset=utf-8", cache: "public, max-age=60, s-maxage=300, stale-while-revalidate=3600", body });
   // The forum changes by the minute, so its pages are kept only briefly (no stale copy is served while it refreshes).
-  const forumHtml = (body) => ({ status: 200, type: "text/html; charset=utf-8", cache: "public, s-maxage=10", body });
+  const forumHtml = (body) => ({ status: 200, type: "text/html; charset=utf-8", cache: "public, max-age=10, s-maxage=10", body });
 
   if (kind === "robots") return { status: 200, type: "text/plain; charset=utf-8", cache: "public, s-maxage=3600", body: robots(base) };
 
@@ -166,7 +166,8 @@ async function build(req) {
   }
   if (kind === "news") {
     const added = (await changes()).filter((r) => r.kind === "news" && !r.hidden).slice(0, 12).map((r) => ({ name: r.name, ...r.data }));
-    return forumHtml(newsPage({ base, added, feed: await headlines(now) }));
+    // Reading other sites' headlines takes a second or two, so a visitor gets the last copy while a new one is made. Adding a link reloads at a new address, which skips it.
+    return { ...html(newsPage({ base, added, feed: await headlines(now) })), cache: "public, max-age=10, s-maxage=60, stale-while-revalidate=86400" };
   }
   if (kind === "guide") {
     const [g] = await guidesWhere("and slug = $1", [str(req.query.slug, 60).toLowerCase()]);

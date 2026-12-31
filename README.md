@@ -141,7 +141,7 @@ When someone comes on, an angler appears at the start of the links above the hom
 
 ## Live chat
 
-While two or more people are on the site, a Chat tab sits in the corner of every page except the admin page and River Watch (`public/chat.js`, `lib/chat.js`, `/api/chat`). It opens one room everyone can read, and from there one-to-one messages. Talking takes a name, the same saved name as the rest of the site; Google is optional and is what keeps one-to-one conversations. The room's messages, and one-to-one ones between two people with only a name, are deleted after a day.
+While two or more people are on the site, a Chat tab sits in the corner of every page except the admin page and River Watch (`public/chat.js`, `lib/chat.js`, `/api/chat`). It opens one room everyone can read, and from there one-to-one messages. The closed button shows how many are online and the faces of up to three people who have the chat open. An empty room offers three first lines, and people can write before giving a name. Talking takes a name, the same saved name as the rest of the site; Google is optional and is what keeps one-to-one conversations. The room's messages, and one-to-one ones between two people with only a name, are deleted after a day.
 
 - `/chat` (`lib/chat-page.js`) is the public page about it, in the sitemap, `llms.txt`, IndexNow and the footer. No message, name or count goes on that page or into any page, the feed, the open data or the MCP server; `/api/` is closed to crawlers. Any link or button with `data-chat`, and the Chat card on the home page, opens the chat where you are.
 - There is no open connection: an open chat asks for news every 4 seconds, every 20 after five quiet minutes, and not at all in a background tab. A shut one asks when `public/live.js` checks in.
@@ -195,3 +195,9 @@ People with the link can also download the spots for onX. `scripts/lock_grouse_o
 ## News
 
 `/news` (`lib/news.js`) is one page of headlines and links. Feeds, columns and links are in `data/news.json`; the feeds are read about once an hour and one that is down is skipped. The admin can add a headline on the page, and the newest one becomes the top story. The festival calendar on it comes from `festivals` and `films` in the same file; each event comes off the day after it ends, so add next year's dates as they are posted, each with the day it was added, which dates it in the feed. `lib/events.js` hands them to the page, its schema.org details, the sitemap, `llms.txt`, the `fishing_events` MCP tool, `/data/fishing-events.json`, the feed and the IndexNow notice.
+
+## Speed
+
+Every page loads `public/tap.js`: whatever is touched reacts at once, the next page is fetched while the finger is down, a line runs along the top until it arrives, and Android phones buzz. iPhones only buzz for Apple's own switch control, so `public/buzz.js` is a trial that puts one over each button; `?buzz=1` on any page turns it on for that device and `?buzz=0` turns it off.
+
+Photos people post take `?w=400`, `640` or `960` for a smaller copy (`lib/resize.js`). Inter is served from `public/fonts`. On a deploy, script addresses carry `?v=<commit>` (`stamp` in `lib/analytics.js`), so browsers keep them; `vercel.json` sets how long everything else is kept. `tests/speed.test.mjs` covers these.

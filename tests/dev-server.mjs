@@ -33,7 +33,7 @@ function rewrite(url) {
   return url;
 }
 
-const headers = JSON.parse(readFileSync(join(root, "vercel.json"), "utf8")).headers[0].headers;
+const headers = JSON.parse(readFileSync(join(root, "vercel.json"), "utf8")).headers.find((h) => h.source === "/(.*)").headers;
 http.createServer(async (req, res) => {
   for (const h of headers) if (h.key !== "Strict-Transport-Security") res.setHeader(h.key, h.value);
   const url = rewrite(new URL(req.url, "http://localhost"));
