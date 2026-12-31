@@ -36,7 +36,7 @@
     who.textContent = "";
     if (a && a.user && a.user.name) {
       var change = el("button", { type: "button", text: "Change name" });
-      change.onclick = function () { document.getElementById("fly-me").click(); };
+      change.onclick = function () { A.account(); };
       who.appendChild(document.createTextNode("Posting as "));
       who.appendChild(el("b", { text: a.user.name }));
       who.appendChild(document.createTextNode(" · "));
@@ -156,6 +156,7 @@
   function reveal() {
     var own = {}, yours = document.querySelector("[data-profile-open] > span");
     if (yours) { yours.textContent = me.profile ? "Edit yours" : "Add yours"; document.querySelector(".mb .plus").textContent = me.profile ? "✎" : "+"; }
+    first();
     me.own.threads.concat(me.own.posts).forEach(function (id) { own[id] = true; });
     [].forEach.call(document.querySelectorAll("button[data-own]"), function (b) { if (own[b.getAttribute("data-id")] || me.admin) b.hidden = false; });
     if (me.admin) {
@@ -193,6 +194,11 @@
   }
 
   /* ---------- members (lib/profiles.js) ---------- */
+  // Your own comes first, and a tap on it opens it. Without one, that place says "Add yours".
+  function first() {
+    var p = A.mine(), ul = document.querySelector(".mb ul"), b = p && ul && [].filter.call(ul.querySelectorAll("[data-member]"), function (n) { return JSON.parse(n.getAttribute("data-member")).id === p.id; })[0];
+    if (!b) return; ul.firstElementChild.hidden = true; ul.insertBefore(b.parentNode, ul.firstChild); b.lastElementChild.textContent = "You"; ul.scrollLeft = 0;
+  }
   function people() {
     document.addEventListener("click", function (ev) {
       var b = ev.target.closest && ev.target.closest("[data-member],[data-profile-open]"); if (!b) return;
@@ -202,7 +208,7 @@
     });
     // Members are asked for here, not written in the page, so search engines and AI tools don't get them.
     var ul = document.querySelector(".mb ul"), t = document.getElementById("fx-thread");
-    if (ul) call("/api/profile?op=members", "GET").then(function (j) { ul.insertAdjacentHTML("beforeend", j.html); }).catch(function () {});
+    if (ul) call("/api/profile?op=members", "GET").then(function (j) { ul.insertAdjacentHTML("beforeend", j.html); return A.ready.then(first); }).catch(function () {});
     if (t) call("/api/profile?op=thread&id=" + encodeURIComponent(t.getAttribute("data-id")), "GET").then(function (j) {
       Object.keys(j.by).forEach(function (id) { var p = document.getElementById(id), by = p && p.querySelector(".fx-by"); if (by) by.insertAdjacentHTML("afterbegin", j.by[id]); });
     }).catch(function () {});
