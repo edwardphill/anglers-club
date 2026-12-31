@@ -79,7 +79,7 @@ visitor ──► Vercel ──► public/          files: the app, scripts, pic
 | --- | --- |
 | `shops.js`, `guides.js` | rules for shops and their reports; for guides |
 | `directory.js`, `listings.js`, `claims.js`, `outfitters.js` | everyone listed; adding and removing; "Is this your shop?"; the map page |
-| `news.js`, `events.js` | headlines; festivals |
+| `news.js`, `events.js`, `festivals.js` | headlines; the list of festivals and film nights; the page that shows it |
 
 **Being found, and running the site**
 
