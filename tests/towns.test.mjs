@@ -18,3 +18,11 @@ assert.ok(!page("bryson-city-nc").includes("/rivers/little-river"), "a river ove
 assert.ok(page("blue-ridge-ga").includes("doesn&#39;t publish dates ahead of time") || page("blue-ridge-ga").includes("doesn't publish dates ahead of time"));
 assert.ok(page("townsend-tn", { shops: [{ name: "<b>Shop</b>", city: "Townsend", state: "TN", lat: 35.67, lon: -83.75 }] }).includes("&lt;b&gt;Shop"));
 console.log("ok the next stocking, state lines, what North Carolina and Georgia don't publish, and shop names are escaped");
+
+// Special seasons: what is closed or catch and release that day, from lib/seasons.js.
+const on = (slug, at) => page(slug, { now: Date.parse(at) });
+assert.equal(on("bristol-tn", "2026-12-31T15:00:00Z").match(/Closed to all fishing/g).length, 1, "the South Holston closure is said once"); assert.ok(!/Closed to all fishing: South Holston/.test(on("bristol-tn", "2027-02-10T15:00:00Z")));
+assert.ok(on("gatlinburg-tn", "2026-12-31T15:00:00Z").includes("closed every Thursday") && !on("gatlinburg-tn", "2027-07-10T15:00:00Z").includes("closed every Thursday"));
+assert.ok(on("asheville-nc", "2026-12-31T15:00:00Z").includes("October 1 through June 4") && on("asheville-nc", "2027-02-15T15:00:00Z").includes("Hatchery Supported waters"), "the coming end, and a closing a month ahead");
+assert.ok(!on("helen-ga", "2026-12-31T15:00:00Z").includes("Sope Creek"), "Atlanta's Chattahoochee isn't Helen's");
+console.log("ok seasons on each town page are the ones on that day");
