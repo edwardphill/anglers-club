@@ -98,6 +98,7 @@
     { "source": "/festivals", "destination": "/api/page?kind=festivals" },
     { "source": "/news", "destination": "/api/page?kind=news" },
     { "source": "/fly-board", "destination": "/api/page?kind=board" },
+    { "source": "/us-fly-board", "destination": "/api/page?kind=usboard" },
     { "source": "/fly-board/photo/:id", "destination": "/api/forum?on=board&photo=:id" },
     { "source": "/fly-board/:id", "destination": "/api/page?kind=boardpin&id=:id" },
     { "source": "/three-state-trout", "destination": "/api/page?kind=challenge" },
