@@ -86,6 +86,7 @@ visitor ──► Vercel ──► public/          files: the app, scripts, pic
 | File | What it is |
 | --- | --- |
 | `landing.js`, `about.js` | product pages; the About page |
+| `trip-plan.js`, `trip-orders.js`, `trip-pages.js` | private trip sites: the price, orders and payment, the buyer's and admin's pages |
 | `mcp.js`, `opendata.js`, `indexnow.js` | the MCP server; data files and feed; telling Bing |
 | `admin.js`, `visits.js` | the admin page; visitor counts |
 

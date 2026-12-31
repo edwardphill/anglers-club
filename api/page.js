@@ -39,6 +39,7 @@ import { edition, riverWatchPage } from "../lib/riverwatch.js";
 import { aboutPage } from "../lib/about.js";
 import { chatPage } from "../lib/chat-page.js";
 import { adminPage } from "../lib/admin.js";
+import { orderPage, deskPage } from "../lib/trip-pages.js";
 import { masterPage } from "../lib/master.js";
 import { areaBySlug } from "../lib/areas.js";
 import { townPage } from "../lib/town-pages.js";
@@ -94,6 +95,8 @@ async function build(req) {
   if (kind === "rivertool") return html(riverReportToolPage({ base }));
   if (kind === "clubs") return html(clubsPage({ base }));
   if (kind === "admin") return html(adminPage({ base }));   // no numbers in it; they come from /api/admin
+  if (kind === "triporder") return html(orderPage({ base }));   // both are empty shells too; orders come from /api/trips
+  if (kind === "tripdesk") return html(deskPage({ base }));
   if (kind === "about") return html(aboutPage({ base }));
   if (kind === "chat") return html(chatPage({ base }));
   if (kind === "forshops") return html(forShopsPage({ base }));

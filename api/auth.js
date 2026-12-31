@@ -9,6 +9,7 @@
 import { route, readBody, clientIp, str, HttpError } from "../lib/http.js";
 import { q, ensureSchema } from "../lib/db.js";
 import { currentUser, newId, newToken, sha, limit, userOut, cleanName, linkLegacy, newAsks, isAdmin, ownName, reservedName, firstName, waitingClaims, mergeGuest } from "../lib/auth.js";
+import { waitingOrders } from "../lib/trip-orders.js";
 import { verifyGoogleIdToken } from "../lib/google.js";
 
 const bearer = (req) => String(req.headers?.authorization || "").replace(/^Bearer\s+/i, "").trim();
@@ -23,7 +24,7 @@ export default route(["GET", "POST"], async (req) => {
   await ensureSchema();
   if (req.method === "GET") {
     const u = await currentUser(req);
-    return { googleClientId: process.env.GOOGLE_CLIENT_ID || "", user: u ? userOut(u) : null, asks: u ? await newAsks(u) : 0, ...(isAdmin(u) ? { claims: await waitingClaims() } : {}) };
+    return { googleClientId: process.env.GOOGLE_CLIENT_ID || "", user: u ? userOut(u) : null, asks: u ? await newAsks(u) : 0, ...(isAdmin(u) ? { claims: await waitingClaims(), orders: await waitingOrders() } : {}) };
   }
 
   const b = readBody(req);
