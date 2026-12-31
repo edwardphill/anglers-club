@@ -67,6 +67,13 @@ ok("the news page shows titles and links only, drops old and unsafe items, survi
   assert.ok(at({ key: "wrong-key-wrong-key" }).body.includes("That link doesn't work anymore")); assert.equal(at({}, "grouse=wrong-key-wrong-key", "gbif_grouse_tn.json").status, 404); assert.equal(at({}, "", "index.html").status, 404);
   assert.ok(!existsSync(new URL("../public/grouse/index.html", import.meta.url)) && !existsSync(new URL("../public/grouse/data", import.meta.url)));
   if (process.env.GROUSE_KEY) { r = at({ key: process.env.GROUSE_KEY }); assert.equal(r.status, 302); assert.ok(at({}, "grouse=" + process.env.GROUSE_KEY).body.includes("Ruffed Grouse")); }
+  const { withOnx } = await import("../lib/grouse.js"), was = process.env.GROUSE_ONX_KEY; process.env.GROUSE_ONX_KEY = "not-the-right-key-at-all";
+  assert.ok(!at().body.includes("onX")); assert.equal(at({}, "", "TN-Grouse-Since-2000.gpx").status, 404);
+  if (was) process.env.GROUSE_ONX_KEY = was; else delete process.env.GROUSE_ONX_KEY;
+  assert.equal(at({}, "", "TN-Grouse-Since-2000.gpx").status, 404);
+  const box = withOnx('<body><h3 style="margin-top:0">Combined dataset (download)</h3></body>'); assert.ok(box.indexOf('id="onx"') > 0 && box.indexOf('id="onx"') < box.indexOf("Combined dataset")); assert.ok(withOnx("<body></body>").includes('id="onx"'));
+  const { ownLeaflet } = await import("../lib/grouse.js"), page = ownLeaflet('<link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">');
+  assert.ok(!page.includes("unpkg")); for (const [, f] of page.matchAll(/(?:href|src)="([^"]+)"/g)) assert.ok(existsSync(new URL("../public" + f, import.meta.url)), f);
   ok("the grouse map opens only with its link, and nothing of it is public");
 }
 // ---- adding and removing, against a real database ----

@@ -66,11 +66,19 @@ assert.equal(r.status, 401); ok("posting without a name is refused");
 // ---- what a thread may hold ----
 const T = (over) => F({ op: "thread", category: "rivers", title: "South Holston flows this week", body: "Anyone fished the tailwater since the release schedule changed?", ...over }, riley.token, "10.1.1.1");
 for (const [label, over, re] of [
-  ["category", { category: "politics" }, /category/i], ["short title", { title: "Hi" }, /title/i], ["short body", { body: "ok" }, /more/i],
+  ["category", { category: "politics" }, /category/i], ["short title", { title: "Hi" }, /title/i],
   ["link in the title", { title: "Check www.spam.example now" }, /links out of the title/i],
   ["four links", { body: "a http://a.example b http://b.example c http://c.example d http://d.example" }, /3 links/],
 ]) { r = await T(over); assert.equal(r.status, 400, label + " " + JSON.stringify(r.body)); assert.match(r.body.error, re, label); }
-ok("a bad category, a short title or post, a link in the title and more than three links are refused");
+ok("a bad category, a short title, a link in the title and more than three links are refused");
+
+// ---- a question can be all in its title ----
+r = await T({ title: "Is the Hiwassee fishing well?", body: "" }); assert.equal(r.status, 200, JSON.stringify(r.body));
+{ const p = await PAGE("forumthread", { key: keyOf(r.body.url) }); assert.equal(p.status, 200); assert.match(p.body, /<h1>Is the Hiwassee fishing well\?<\/h1>/); }
+psql("delete from attempts where key like 'forum-thread-gap%'");
+r = await T({ title: "Is the  Hiwassee fishing well?", body: "" }); assert.equal(r.status, 409, "the same bare question twice");
+psql("delete from forum_threads"); unthrottle();
+ok("a thread needs only a title, and the same one can't be posted twice");
 
 // ---- starting a thread; the page; escaping ----
 const nasty = `Use <script>alert(1)</script> & "quotes" www.example.com/a?b=1&c=2 and https://flyai.example/x)`;
@@ -202,6 +210,9 @@ ok("every forum table has row-level security");
   const top = psql("select title from forum_threads where not hidden order by last_at desc limit 2").split("\n").filter(Boolean), r = await GET("latest");
   assert.equal(r.status, 200); assert.deepEqual(r.body.threads.map((t) => t.title), top);
   assert.ok(r.body.threads.every((t) => t.url.startsWith("/forum/t/") && !("author" in t) && t.comments >= 1 && t.lastAt > 0) && Array.isArray(r.body.pins));
+  psql("insert into board_pins (id, author_id, author_name, fish, river, caught_on, fly, hand, b64, width, height, status, at) select 'bphome', id, 'Zebulon', 'Brown trout', 'Elk River', '2026-10-10', '', 0, 'x', 10, 10, 'live', 9e12 from users limit 1");
+  const pin = (await GET("latest")).body.pins[0]; assert.deepEqual([pin.name, pin.text], ["Brown trout", "Elk River"]); assert.ok(!JSON.stringify(pin).includes("Zebulon"), "the front page photo names the fish, not the person");
+  psql("delete from board_pins where id = 'bphome'");
   ok("anyone can read the newest threads for the home page, and a hidden one isn't among them");
 }
 

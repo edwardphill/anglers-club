@@ -14,7 +14,12 @@
     { "source": "/forum/c/:old(general|hunting|clubs)", "destination": "/forum", "permanent": false }
   ],
   "headers": [
-    { "source": "/(app|fp).js", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }] },
+    { "source": "/", "headers": [{ "key": "Cache-Control", "value": "public, max-age=60" }] },
+    { "source": "/:file(index|stocking|picker|trout|plan|privacy)?", "headers": [{ "key": "Cache-Control", "value": "public, max-age=60" }] },
+    { "source": "/:file([\\w-]+\\.js)", "has": [{ "type": "query", "key": "v" }], "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+    { "source": "/fonts/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+    { "source": "/(birds|board|challenge|trout-art)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }] },
+    { "source": "/(.*)\\.svg", "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=604800" }] },
     { "source": "/embed/(.*)", "headers": [
       { "key": "Content-Security-Policy", "value": "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors *" },
       { "key": "X-Content-Type-Options", "value": "nosniff" },

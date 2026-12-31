@@ -4,5 +4,5 @@ import postgres from "postgres";
 
 export function usePsql(conn) {
   const at = (flag) => conn[conn.indexOf(flag) + 1];
-  globalThis.__nacSqlFactory = () => postgres({ host: at("-h"), port: Number(at("-p")), username: at("-U"), database: at("-d"), ssl: false, prepare: false, max: 1, idle_timeout: 1, onnotice() {} });
+  globalThis.__nacSqlFactory = () => postgres({ host: at("-h"), port: Number(at("-p")), username: at("-U"), database: at("-d"), ssl: false, prepare: false, max: 3, idle_timeout: 1, onnotice() {} });
 }

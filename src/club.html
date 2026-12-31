@@ -1,8 +1,6 @@
 <title>Trout fishing in Tennessee, North Carolina and Georgia | TVAngler</title>
 <!--SEO_HEAD-->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<!--FONT_TAGS-->
 <style>
 /* Brand: clean and technical, in the spirit of RentalTide. Off-white ground, white panels, thin lines everywhere.
    Dark green is the accent (buttons, links, kickers), mint a small highlight, and each tool has its own color. Inter for everything. */
@@ -377,7 +375,10 @@ details.adv[open]>div{display:grid;gap:12px;margin-top:12px}
 .tm-catches li{border:1px solid var(--hair);background:var(--ground);padding:10px 14px;display:grid;gap:3px}
 .tm-catches .cm-h b{font-size:1.05rem}
 .tm-catches .cm-h button{margin-left:0;padding:8px 0;min-height:36px}.tm-catches .cm-h b{margin-right:auto}
-.tm-add{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:4;justify-self:center;min-height:50px;padding:0 26px!important;font-size:1.02rem!important;border-radius:99px!important;box-shadow:0 6px 20px rgba(12,26,20,.28)}
+.tm-dock{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:4;justify-self:center}
+@media (max-width:640px){.tm-dock{bottom:0;justify-self:stretch;margin-inline:-16px;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 10px);background:var(--ground);border-top:1px solid var(--hair)}.tm-dock .tm-add{width:100%;box-shadow:none}}
+@media (max-width:640px){body:has(#v-trout:not([hidden])) .tvc-tab{bottom:calc(env(safe-area-inset-bottom,0px) + 82px)}}/* the chat button sits above Log a fish, not on it */
+.tm-add{min-height:50px;padding:0 26px!important;font-size:1.02rem!important;border-radius:99px!important;box-shadow:0 6px 20px rgba(12,26,20,.28)}
 #sp-hero{display:grid;gap:10px}.sp-own{display:block;width:100%;height:auto;min-height:180px;max-height:52vh;object-fit:cover;background:var(--ground);border-radius:10px}
 #sp-hero .tm-photo img{border-radius:10px}
 .sp-pics{display:flex;gap:8px;overflow-x:auto;padding:2px}.sp-pics button{flex:none;width:64px;height:64px;padding:0;border:0;border-radius:8px;overflow:hidden;background:var(--ground);color:var(--muted);font:500 .72rem/1.2 var(--sans);cursor:pointer}.sp-pics img{width:100%;height:100%;object-fit:cover;display:block}.sp-pics [aria-pressed=true]{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--green)}
@@ -484,7 +485,7 @@ body:has(.lg-bar) #toast{bottom:calc(env(safe-area-inset-bottom,0px) + 90px)}
 /* Brand layer: surfaces, labels and shapes */
 h1,h2,h3{letter-spacing:-.015em}
 .brand h1{font-size:clamp(1.8rem,5vw,2.5rem);line-height:1.1;letter-spacing:-.025em;font-weight:700}
-.view-h{font-size:clamp(1.5rem,4vw,1.9rem);letter-spacing:-.02em}
+.view-h{font-size:1.9rem;font-weight:700;letter-spacing:-.02em}
 .tv-title{font-size:clamp(1.6rem,4.5vw,2.1rem);letter-spacing:-.02em}
 .tm-big{font-size:clamp(2.6rem,8vw,3.6rem);line-height:1;font-weight:700;letter-spacing:-.03em}
 .home-h,.tm-sec-h h2,.cal-head h2{font-size:1.35rem;font-weight:600}
@@ -544,7 +545,7 @@ details.adv summary{font-style:normal}
 .f label,.f .lab,.facts dt,.sh-sec>h3,.tm-cap,.tp-src h4,.md h4{text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)}
 .kicker{font-size:.72rem}
 .tline,.tv-kind{font-size:.68rem}
-.facts dt,.f label,.f .lab,.sh-sec>h3,.announce h3,.tm-cap,.tm-tier-h,.tp-src h4,.md h4,.sk-when{font-size:.68rem}
+.facts dt,.f label,.f .lab,.sh-sec>h3,.announce h3,.tm-cap,.tm-tier-h,.tp-src h4,.md h4,.sk-when{font-size:.8rem}.f label,.f .lab{font-size:.85rem}.stamp .dow,.stamp .mon,.stamp .wk,.tm-flag,.tm-ctl .icon-btn.world{font-size:.75rem}
 .f label,.f .lab{display:grid}
 .f .sub{text-transform:none;letter-spacing:0;font-family:var(--sans);font-size:.85rem}
 .tm-tier-h em{text-transform:none;font-family:var(--sans);letter-spacing:0;font-style:normal;font-size:.88rem}
@@ -572,13 +573,13 @@ header.club .kicker{position:relative;z-index:1}header.club.home .kicker{margin-
 .wordmark a{color:inherit;text-decoration:none;display:grid;gap:.1em}
 .tool.soon-card,.tool.soon-card:hover,.tool.soon-card:active{background:#ECEEEB;border-color:#DDE1DC;color:#5A635D;cursor:default;transform:none}.tool.soon-card::before{background:#C5CBC5!important}.tool.soon-card .tool-d,.tool.soon-card:hover .tool-d,.tool.soon-card:active .tool-d{color:#5A635D}
 @media(max-width:400px){.tablist{gap:4px 12px}.tab{font-size:.84rem}.tabs-in{gap:10px}}
-@media(max-width:640px){header.club .kicker{font-size:min(.66rem,2.85vw);white-space:nowrap}.wrap .chip,.wrap .btn.small,.wrap .linkbtn.req,.tp-ex button{min-height:40px}.club-acts .btn,.club-acts .sx-btn,.tm-ctl .icon-btn{min-height:40px}.tm-ctl .icon-btn{min-width:40px}#tp-state,#tp-city{font-size:16px;min-height:42px}.pubnav a{display:inline-block;padding:8px 2px;border-bottom:0}}
+@media(max-width:640px){header.club .kicker{font-size:min(.66rem,2.85vw);white-space:nowrap}.wrap .chip,.wrap .btn.small,.wrap .linkbtn.req,.tp-ex button{min-height:40px}.club-acts .btn,.club-acts .sx-btn,.tm-ctl .icon-btn{min-height:40px}.tm-ctl .icon-btn{min-width:40px}#tp-state,#tp-city{font-size:16px;min-height:42px}.pubnav a{display:inline-block;padding:10px 2px;border-bottom:0}.wrap .chip,.wrap .btn,dialog .btn,dialog .btn.small,dialog .sx-btn,dialog .sx-tabs button,dialog .icon-btn,.kindpick label,.wrap .sk-lnk{min-height:44px}dialog .icon-btn{min-width:44px}.kindpick label{padding:15px 6px 12px}}
 #site-nav{display:none}
 header.club.tools .club-in{width:100%;box-sizing:border-box;flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 24px;padding-block:18px 14px;text-align:left}
 header.club.tools h1.wordmark{font-size:1rem}
 header.club.tools .club-acts .btn{min-height:40px;border-color:#B9C7BF;background:var(--paper);max-width:50vw;overflow:hidden;text-overflow:ellipsis}
 header.club.tools #site-nav{display:flex;flex-wrap:wrap;gap:4px 16px;order:3;width:100%}#site-nav a{font:500 .85rem/1.4 var(--sans);color:var(--muted);text-decoration:none}#site-nav a:hover,#site-nav a[aria-current]{color:var(--ink)}#site-nav a[aria-current]{text-decoration:underline;text-decoration-color:var(--green);text-decoration-thickness:2px;text-underline-offset:6px}
-@media(max-width:640px){header.club.tools #site-nav{gap:0 16px}#site-nav a{padding:5px 0}}
+@media(max-width:640px){header.club.tools{grid-template-columns:minmax(0,1fr)}header.club.tools #site-nav{flex-wrap:nowrap;gap:0 20px;overflow-x:auto;scrollbar-width:none;width:calc(100% + 36px);margin:0 -18px;padding:0 44px 0 18px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}#site-nav::-webkit-scrollbar{display:none}#site-nav a{padding:12px 0;white-space:nowrap;flex:none;font-size:.95rem}}
 /* The open tools share the column of the site's other pages (main and header.site in lib/pages.js), so nothing shifts between tabs. */
 body.in-tools .wrap,body.in-tools .pubnav{max-width:760px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
 /* Home on a wider screen: the logo stays centered and the account button sits in the top right corner, as on the other pages. */
@@ -592,8 +593,8 @@ body.in-tools .wrap,body.in-tools .pubnav{max-width:760px;padding-left:max(18px,
 @media(max-width:760px){.talk{grid-template-columns:1fr;gap:26px}.talk-pins{min-height:240px}.talk-list{min-height:205px}}
 .sk-say{margin:12px 0 10px;padding-inline:4px;font-size:.95rem}
 /*STRIP_CSS*/
-.top-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.top-grid>li{display:flex}.top-grid>li:last-child:nth-child(4n+1){grid-column:1/-1}.top-grid>li:last-child:nth-child(4n+1) .top{min-height:0}.top-grid>li:last-child:nth-child(4n+1) .top-d{max-width:none;padding-right:44px}.top-grid>li:last-child:nth-child(4n+1) .top-i{margin-top:-26px}
+.top-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.top-grid>li{display:flex}
 .top{display:flex;flex-direction:column;gap:5px;width:100%;min-height:128px;text-align:left;background:var(--tc);color:var(--ti,#fff);border:0;border-radius:12px;padding:16px;text-decoration:none;cursor:pointer;font:inherit}
 .top-t{font-weight:600;font-size:1.12rem;line-height:1.2;letter-spacing:-.01em}.top-d{font-size:.9rem;line-height:1.4}.top-w{margin-top:auto;align-self:flex-start;font-size:.78rem;font-weight:500;line-height:1;border:1px solid #fff;border-radius:99px;padding:5px 9px}
 .top:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
@@ -905,7 +906,7 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
             </div>
             <div id="tm-list"></div>
           </section>
-          <button class="btn primary tm-add" type="button" data-act="tm-log">+ Log a fish</button>
+          <div class="tm-dock"><button class="btn primary tm-add" type="button" data-act="tm-log">+ Log a fish</button></div>
         </div>
       </div>
     </div>
@@ -1329,6 +1330,7 @@ async function signOut() {
 // Where to go once the page has loaded: the club or trip a link pointed at, else the home page.
 function afterBoot() {
   if (S.wantShop) { S.wantShop = false; setTimeout(() => { if (window.NacShops) window.NacShops.open("mine"); }, 0); }
+  if (S.wantMsg) { const [, kind, slug] = S.wantMsg; S.wantMsg = null; setTimeout(() => { if (window.NacShops) window.NacShops.open("messages", { compose: { kind, slug, shop: null, report: null } }); }, 0); }
   if (S.wantStart) { S.wantStart = false; setTimeout(async () => { if (!S.readOnly && await ensureIdentity("Add your name to start a club. You'll be its organizer.")) openSheet("new"); }, 0); }
   if (S.chose || (S.pubTab && S.pub && !S.clubId)) { S.pubTab = null; scheduleRender(); return; }   // a tool link stays on the tool, and a choice made while loading wins
   const only = S.clubs.size === 1 ? [...S.clubs.keys()][0] : null;
@@ -1460,6 +1462,8 @@ function currentView() {
   return "club";
 }
 let HOME_LINKS = $("#hd-kicker").innerHTML;   // the section links above the logo, as written in the page
+// On a phone the menu is one row that slides; it opens with this page's name in view (public/signin.js does the same).
+function menuHere(n) { const a = n.querySelector('[aria-current="page"]'); if (a && n.scrollWidth > n.clientWidth) n.scrollLeft = a.offsetLeft - n.offsetLeft - 18; }
 function renderHeader(v) {
   const c = club(), inClub = (v === "club" || v === "gate") && c;
   const patch = $("#hd-patch");
@@ -1476,6 +1480,7 @@ function renderHeader(v) {
   document.querySelector("header.club").classList.toggle("home", !inClub && v !== "tools");
   $("#site-nav").hidden = v !== "tools";
   document.querySelectorAll("#site-nav a").forEach((a) => (a.getAttribute("href") === "/" + TOOL_PATH[S.tab] ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+  menuHere($("#site-nav"));
   const known = !!(S.auth && S.auth.user && S.auth.user.google);
   $("#who-btn").hidden = !(v === "tools" && known); $("#who-btn").textContent = known ? myName() : "";
   $("#home-btn").hidden = !inClub;
@@ -1489,7 +1494,7 @@ const TOOLS = [
   { group: "fishing", name: "Fly Picker", text: "Ranks flies for your river and date using hatch charts and local reports.", tab: "flies", tag: "Open to everyone", c: "#0F3D2E", ink: "#FFFFFF" },
   { group: "fishing", name: "Stocking calendar", text: "See which waters get trout next and when.", tab: "stocking", tag: "Open to everyone", c: "#1D5C63", ink: "#FFFFFF" },
   { group: "fishing", name: "News", text: "Southeast fly fishing headlines, blogs and channels on one page.", href: "/news", tag: "New", c: "#0F3D2E", ink: "#FFFFFF" },
-  { group: "soon", name: "Trip planner", text: "Ask where and when to go. Answers use hatches, stocking, flows and weather, and link to their sources.", tab: "planner", tag: "Work in progress", c: "#1D5C63", ink: "#FFFFFF" },
+  { group: "fishing", name: "Trip planner", text: "Ask where and when to go. Answers use hatches, stocking, flows and weather, and link to their sources.", tab: "planner", tag: "Open to everyone", c: "#1D5C63", ink: "#FFFFFF" },
   { group: "fishing", name: "Trout map", text: "A personal life list of every native trout and char, drawn on a world chart.", tab: "trout", tag: "Open to everyone", c: "#1D5C63", ink: "#FFFFFF" },
   { group: "fishing", name: "Tennessee Master Angler", text: "Log your trophy fish and see how close you are to the state's next patch. Covers 27 species.", href: "/tennessee-master-angler", tag: "Sign in to save", c: "#A8321F", ink: "#FFFFFF" },
   { group: "fishing", name: "Fly shops and guides", text: "Independent shops and guides from Nashville to Knoxville, western North Carolina and North Georgia.", href: "/shops", tag: "New", c: "#EBC07A", ink: "#0A2A20" },
@@ -1497,7 +1502,7 @@ const TOOLS = [
   { group: "hunting", name: "Public TN dove fields", text: "A map of TWRA's public dove fields in all four regions.", href: "/dove-fields", bird: "dove", tag: "Public page", c: "#DB7B32", ink: "#0A2A20" },
   { group: "hunting", name: "TN grouse map", text: "More than 740 ruffed grouse sightings on one map, with the public land to try first.", href: "/grouse", bird: "grouse", tag: "Map by request", c: "#A8321F", ink: "#FFFFFF" },
 /*HUNT_CARDS*/
-  { group: "shops", name: "River report tool", text: "Photograph the weekly whiteboard and publish it as a written river report.", href: "/river-report-tool", tag: "By invitation", c: "#1D5C63", ink: "#FFFFFF" },
+  { group: "shops", name: "River report tool", text: "Photograph the weekly whiteboard and publish it as a written river report.", href: "/river-report-tool", tag: "Claim your shop to use it", c: "#1D5C63", ink: "#FFFFFF" },
   { group: "community", name: "The Fly Board", text: "A cork board for your best fish. Fresh or salt. Plus local classifieds: boats, gear and events.", href: "/fly-board", tag: "Open to everyone", c: "#A8321F", ink: "#FFFFFF" },
   { group: "community", name: "Forum", text: "Freshwater, saltwater, gear, fly tying, shops and guides. Anyone can read. Add a name to post.", href: "/forum", tag: "Open to everyone", c: "#DB7B32", ink: "#0A2A20" },
   { group: "community", name: "Club calendar", text: "Start a shared trip calendar for your city. Friends can RSVP, talk about each trip and leave catch reports.", act: "new-club", tag: "Start a club", c: "#0F3D2E", ink: "#FFFFFF" },
@@ -1579,12 +1584,15 @@ function renderHome() {
 // The two threads last posted in, the newest Fly Board photo and the newest thing for sale, read once a visit. If they can't be read, the headings and buttons still work.
 let TALKED = null;
 function fillTalk() {
-  if (!TALKED) TALKED = api("forum?op=latest").catch(() => ({ threads: [], pins: [] }));
+  if (!TALKED) TALKED = api("forum?op=latest").catch(() => null);
   TALKED.then((r) => {
     const list = $("#v-home #talk-list"), pins = $("#v-home #talk-pins");
+    if (!r) TALKED = null;   // asked again the next time the page is drawn
     if (!list || !pins) return;
+    // Not "nothing yet": there may well be threads and photos, they just didn't come through.
+    if (!r) { list.innerHTML = `<p class="muted">The latest threads didn't load. <a href="/forum">Open the forum</a></p>`; pins.innerHTML = `<p class="muted">The latest photos didn't load. <a href="/fly-board">Open the Fly Board</a></p>`; return; }
     list.innerHTML = r.threads.map((t) => `<a class="talk-t" href="${esc(t.url)}"><b>${esc(t.title)}</b><span class="talk-q">${esc(t.text)}</span><span class="talk-m">${t.comments} ${t.comments === 1 ? "comment" : "comments"}, ${esc(ago(t.lastAt))}<em>Reply</em></span></a>`).join("") || `<p class="muted">No threads yet. Start the first one.</p>`;
-    pins.innerHTML = r.pins.map((p) => `<a class="talk-p${p.sale ? " sale" : ""}" href="${esc(p.url)}">${p.photo ? `<img src="${esc(p.photo)}" alt="${esc(p.alt)}" loading="lazy">` : ""}<span>${p.sale ? "<em>For sale</em> " : ""}${esc(p.name || "Angler")}</span><span>${esc(p.text)}</span></a>`).join("") || `<p class="muted">No photos yet. Pin the first one.</p>`;
+    pins.innerHTML = r.pins.map((p) => `<a class="talk-p${p.sale ? " sale" : ""}" href="${esc(p.url)}">${p.photo ? `<img src="${esc(p.photo)}" alt="${esc(p.alt)}" loading="lazy">` : ""}<span>${p.sale ? "<em>For sale</em> " : ""}${esc(p.name)}</span>${p.text ? `<span>${esc(p.text)}</span>` : ""}</a>`).join("") || `<p class="muted">No photos yet. Pin the first one.</p>`;
   });
 }
 function renderGate() {
@@ -1656,6 +1664,8 @@ function ensureFlyPicker() {
     root.appendChild(tpl.content.cloneNode(true));
     S.fp = startFlyPicker(root, fpDefaults());
     S.fpClub = S.clubId;
+    // Someone who came back finds the river they picked last time already set.
+    if (!S.clubId) try { const r = localStorage.getItem("tv-river"); if (FP_RIVERS[r]) S.fp.set({ river: r }); } catch (e) { /* storage blocked */ }
     trackPicker(root);
     if (window.NacShops) window.NacShops.attachFlyPicker(root, S.fp);   // the shops' river reports in the results
     if (window.NacWaitlist) window.NacWaitlist.attach(root);   // "Request a river" saves to the waitlist
@@ -1668,6 +1678,7 @@ function trackPicker(root) {
   const at = () => ({ river: v("river") && FP_RIVERS[v("river")] ? FP_RIVERS[v("river")].name : "Other water", water_type: v("water_type"), region: v("region") });
   root.addEventListener("change", (e) => {
     const field = e.target.name || e.target.id;
+    if (field === "river" && v("river")) try { localStorage.setItem("tv-river", v("river")); } catch (err) { /* storage blocked */ }
     if (e.target.closest("#f") && !["lat", "lon", "place"].includes(field)) flyTrack("flypicker_change", { field, ...at(), month: v("date").slice(5, 7) });
   });
   root.addEventListener("click", (e) => {
@@ -2907,7 +2918,7 @@ function renderPlanner() {
   const pb = $("#tp-place"); pb.hidden = !open;
   if (open) {
     const sel = $("#tp-state");
-    if (!sel.options.length) sel.innerHTML = `<option value="">Choose a state</option>` + Object.entries(ST).sort((a, b) => a[1][0].localeCompare(b[1][0])).map(([k, v]) => `<option value="${k}">${esc(v[0])}</option>`).join("");
+    if (!sel.options.length) sel.innerHTML = `<option value="">Choose a state</option>` + Object.entries(ST).sort((a, b) => (["GA", "NC", "TN"].indexOf(b[0]) - ["GA", "NC", "TN"].indexOf(a[0])) || a[1][0].localeCompare(b[1][0])).map(([k, v]) => `<option value="${k}">${esc(v[0])}</option>`).join("");
     sel.value = pl.state; const ci = $("#tp-city"); if (document.activeElement !== ci) ci.value = pl.city;
   }
   const ta = $("#tp-q");
@@ -2993,8 +3004,9 @@ const SK = {
 // Tennessee and North Carolina share this map and list (dated schedules with a pin per water); Georgia has its own screen.
 const SK_FILES = { TN: ["/stocking-tn.js", "STOCKING"], NC: ["/stocking-nc.js", "STOCKING_NC"] };
 // Which state's schedule shows: a Georgia or North Carolina club opens on its own state, everyone else on Tennessee, until they pick.
+function lastState() { try { const s = localStorage.getItem("tv-state"); return ["TN", "NC", "GA"].includes(s) ? s : ""; } catch (e) { return ""; } }
 function skState() {
-  if (!SK.state) { const c = club(); SK.state = c && (c.state === "GA" || c.state === "NC") ? c.state : "TN"; }
+  if (!SK.state) { const c = club(); SK.state = c && (c.state === "GA" || c.state === "NC") ? c.state : (!c && lastState()) || "TN"; }
   return SK.state;
 }
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -3665,7 +3677,7 @@ function clubFields(c, isNew) {
   const custom = c && sd && (Math.abs(c.lat - sd[1]) > 0.001 || Math.abs(c.lon - sd[2]) > 0.001);
   return `
     <div class="row2">
-      <label>City<input name="city" maxlength="60" required placeholder="e.g. Bozeman" value="${esc(c?.city || "")}"></label>
+      <label>City<input name="city" maxlength="60" required placeholder="e.g. Chattanooga" value="${esc(c?.city || "")}"></label>
       <label>State<select name="state" required>${stateOptions(c?.state || "")}</select></label>
     </div>
     <label>Club name<input name="name" maxlength="80" placeholder="City Anglers Club" value="${esc(c?.name || "")}" ${isNew ? "" : 'data-touched="1"'}></label>
@@ -3676,8 +3688,8 @@ function clubFields(c, isNew) {
         <input type="radio" name="kinds" id="${isNew ? "n" : "e"}k-both" value="both" ${kd === "both" ? "checked" : ""}><label for="${isNew ? "n" : "e"}k-both" class="both">Both</label>
       </div>
     </div>
-    <label>Home waters and spots <span class="sub">Comma or line separated. They show up as suggestions when someone posts a trip.</span>
-      <textarea name="waters" rows="3" maxlength="2400" placeholder="e.g. Gallatin River, Madison River, Hyalite Reservoir">${esc((c?.waters || []).join(", "))}</textarea></label>
+    <label>Home waters and spots (optional) <span class="sub">Comma or line separated. They show up as suggestions when someone posts a trip.</span>
+      <textarea name="waters" rows="3" maxlength="2400" placeholder="e.g. Hiwassee River, Tellico River, Citico Creek">${esc((c?.waters || []).join(", "))}</textarea></label>
     <details class="adv"${custom ? " open" : ""}><summary>Time zone, location and Fly Picker region</summary><div>
       <label>Time zone<select name="tz">${zoneOptions(c?.tz || "America/Chicago")}</select></label>
       <div class="lab"><span>Club location for sunrise and sunset <span class="sub">Defaults to a main city in your state. In Google Maps, long-press a spot to copy its coordinates.</span></span>
@@ -3822,7 +3834,7 @@ document.addEventListener("click", async (e) => {
   const skw = e.target.closest("[data-skw]");
   if (skw) { openWater(+skw.dataset.skw); return; }
   const sksa = e.target.closest("[data-sksa]");
-  if (sksa) { flyTrack("stocking_filter", { filter: "state", choice: sksa.dataset.sksa }); SK.state = sksa.dataset.sksa; SK.sel = null; GA.sel = null; renderStockingTab(); return; }
+  if (sksa) { flyTrack("stocking_filter", { filter: "state", choice: sksa.dataset.sksa }); SK.state = sksa.dataset.sksa; try { localStorage.setItem("tv-state", SK.state); } catch (err) { /* storage blocked */ } SK.sel = null; GA.sel = null; renderStockingTab(); return; }
   const gaw = e.target.closest("[data-gaw]");
   if (gaw) { gaOpen(+gaw.dataset.gaw); return; }
   const gag = e.target.closest("[data-gag]");
@@ -4207,6 +4219,7 @@ async function boot() {
   const pubPath = { picker: "flies", plan: "planner", stocking: "stocking", trout: "trout", "my-shop": "flies" }[(/^\/(picker|plan|stocking|trout|my-shop)\/?$/.exec(location.pathname) || [])[1]];
   if (pubPath && !want) { S.pub = true; S.tab = pubPath; S.wantTab = null; S.pubTab = pubPath; }
   S.wantShop = /^\/my-shop\/?$/.test(location.pathname) && !want;   // /my-shop: the River report tool's button opens the shop panel
+  S.wantMsg = /^message-(shop|guide)-([a-z0-9-]{1,80})$/.exec(h);   // the Message button on a shop or guide page
   S.pendingClub = want; S.pendingTrip = wantTrip; S.wantStart = h === "start";   // /#start: the Club calendar page's button
   renderAll();
   try {

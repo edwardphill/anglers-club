@@ -2,7 +2,7 @@
 //   GET  /api/forum?op=me                        what the caller may do (admin buttons, which posts are theirs)
 //   GET  /api/forum?op=latest                    the two threads last posted in, the newest Fly Board photo and the newest thing for sale, for the home page (open to everyone)
 //   GET  /api/forum?op=reported                  admin: hidden and reported posts
-//   POST /api/forum { op: "thread", category, title, body, photos, website }     photos: up to four JPEGs, base64
+//   POST /api/forum { op: "thread", category, title, body, photos, website }     body may be empty; photos: up to four JPEGs, base64
 //   POST /api/forum { op: "reply", thread, body, photos, website }               with a photo, the words are optional
 //   POST /api/forum { op: "report", kind, id, reason }
 //   POST /api/forum { op: "remove", kind, id }   the author hides their own post (an admin may too)
@@ -33,12 +33,12 @@ const forumApi = route(["GET", "POST"], async (req, res) => {
   if (req.method === "GET") {
     const op = str(req.query && req.query.op, 20);
     if (op === "latest") {
-      // No names (Edward, 2026-12-30). The first post counts as a comment, so a new thread says 1.
+      // No names, on the threads or the photo (Edward, 2026-12-30). The first post counts as a comment, so a new thread says 1.
       const [{ threads }, pins] = await Promise.all([listThreads(), latestPins()]);
       res.setHeader("Cache-Control", "public, s-maxage=30");
       return {
         threads: threads.slice(0, 2).map((t) => ({ url: threadPath(t), title: t.title, text: trim(t.body, 140), comments: t.replies + 1, lastAt: t.lastAt })),
-        pins: pins.map((p) => ({ url: pinPath(p), photo: p.w ? `/fly-board/photo/${p.id}.jpg` : "", ...(p.kind === "sale" ? { sale: true, name: p.title, text: [p.price, p.place].filter(Boolean).join(", "), alt: "Photo on the flyer: " + p.title } : { name: p.name, text: [p.fish, p.river].filter(Boolean).join(", "), alt: altText(p) }) })),
+        pins: pins.map((p) => ({ url: pinPath(p), photo: p.w ? `/fly-board/photo/${p.id}.jpg?w=640` : "", ...(p.kind === "sale" ? { sale: true, name: p.title, text: [p.price, p.place].filter(Boolean).join(", "), alt: "Photo on the flyer: " + p.title } : { name: p.fish || "A catch", text: p.river, alt: altText({ ...p, name: "" }) }) })),
       };
     }
     const user = await currentUser(req);
@@ -64,7 +64,7 @@ const forumApi = route(["GET", "POST"], async (req, res) => {
     // New names are free, so the address is limited too.
     await limit(`forum-ip:${op}:${clientIp(req)}`, op === "thread" ? 10 : 80, 24 * 3600e3, "That's a lot of posts from this connection today. Try again tomorrow.");
     if (op === "thread") {
-      const photos = photosInput(b), t = await createThread(user, threadInput(b, photos.length), () => screen(user, photos));
+      const photos = photosInput(b), t = await createThread(user, threadInput(b), () => screen(user, photos));
       return { ok: true, url: threadPath(t), held: await savePhotos(user, "thread", t.id, t.photos) };
     }
     const id = str(b.thread, 40);

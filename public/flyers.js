@@ -62,7 +62,8 @@
   var act = $("[data-pin][data-kind]"), ask = $("#ask");
   if (ask) {
     var f = $("form", ask), msg = $(".fb-msg", ask), go = $('[type="submit"]', f), began = false;
-    A.ready.then(function () { if (!f.elements.name.value) f.elements.name.value = A.known(); });
+    A.ready.then(function () { if (!f.elements.name.value) f.elements.name.value = A.known();
+      try { if (!f.elements.contact.value) f.elements.contact.value = localStorage.getItem("tv-contact") || ""; } catch (e) {} });   // what they typed last time, kept on this device
     f.addEventListener("input", function () { if (!began) { began = true; flyTrack("form_open", { form: "inquiry" }); } });
     f.onsubmit = function (ev) {
       ev.preventDefault(); msg.textContent = "";
@@ -71,6 +72,7 @@
       if (miss) { msg.textContent = { name: "Add your name.", contact: "Add a phone number or email, so they can reach you.", message: "Write a short message." }[miss]; f.elements[miss].focus(); return; }
       go.disabled = true; go.textContent = "Sending…";
       (A.get() ? Promise.resolve() : A.enter({ type: "guest", name: v.name })).then(function () { return B.call("/api/board", "POST", v); }).then(function () {
+        try { localStorage.setItem("tv-contact", v.contact); } catch (e) {}
         flyTrack("inquiry_sent", { kind: act.getAttribute("data-kind") });
         ask.textContent = ""; var h = el("h2", "Message sent"); h.tabIndex = -1; ask.appendChild(h); ask.appendChild(el("p", "They'll get back to you at " + v.contact + ".")); h.focus();
       }).catch(function (e) { msg.textContent = e.message; go.disabled = false; go.textContent = "Send"; });

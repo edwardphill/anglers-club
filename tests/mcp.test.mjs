@@ -106,6 +106,7 @@ try {
   const opt = await fetch(site + "/mcp", { method: "OPTIONS" }); assert.equal(opt.status, 204); assert.match(opt.headers.get("access-control-allow-headers"), /Mcp-Name/);
   const get = await fetch(site + "/mcp", { headers: { accept: "text/event-stream" } }); assert.equal(get.status, 405); assert.match(get.headers.get("allow"), /POST/);
   const human = await fetch(site + "/mcp", { headers: { accept: "text/html" } }), htm = await human.text(); assert.equal(human.status, 200); assert.ok(htm.includes("<h1>Use our tools in your AI assistant</h1>") && htm.includes("plan_a_trip"));
+  for (const accept of ["*/*", "text/plain"]) assert.equal((await fetch(site + "/mcp", { headers: { accept } })).status, 200, "a crawler gets the page");
   assert.equal((await fetch(site + "/mcp", { method: "DELETE" })).status, 405);
   let last; for (let i = 0; i < 310; i++) last = await post({ jsonrpc: "2.0", id: i, method: "tools/call", params: { name: "master_angler", arguments: {} } }, { "x-forwarded-for": "9.9.9.9" });
   assert.equal(last.body.result.isError, true); assert.match(last.body.result.content[0].text, /more than 300/);
