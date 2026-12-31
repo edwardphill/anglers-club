@@ -2,7 +2,7 @@
 // put yourself on it, and the page a friend gets. The map itself is public/drawn-map.js. On the home page only the card runs:
 // window.FlyCastMap.card(box) puts the figures over its picture.
 //   Two ways to say where: tap a river (or the button) and pick from a short list, or drag the figure onto the map.
-//   What this device remembers, and the server doesn't: the last river picked, and the last trip, to ask how it went.
+//   What this device remembers, and the server doesn't: the last river picked and your color.
 (function () {
   "use strict";
   var CLUB = "#26332B", calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -71,6 +71,26 @@
     return setInterval(function () { if (busy || !root.isConnected || !seen || (idle && idle())) return; var all = root.querySelectorAll("[data-c]"); if (all.length) cast(all[n++ % all.length]); }, 80);
   }
 
+  // On the country's maps everyone casts at once, a wave from west to east: anglers all over the US (Edward, 2026-12-30). The first
+  // dozen move and the rest stand, so a phone keeps up. across: how far over someone stands, 0 to 1.
+  function wave(root, idle) {
+    var seen = true, all = [], at = 0, stop = false;
+    if (calm.matches) return function () {};
+    if (window.IntersectionObserver) new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; }).observe(root);
+    requestAnimationFrame(function step(now) {
+      if (stop) return; requestAnimationFrame(step);
+      if (!seen || (idle && idle())) return;
+      if (now - at > 400) { at = now; all = [].slice.call(root.querySelectorAll("[data-c]"), 0, 12).map(function (g) { return { b: g.querySelectorAll("[data-b]"), p: g.querySelectorAll("[data-p]"), x: +g.getAttribute("data-across") || 0 }; }); }
+      all.forEach(function (o) {
+        var t = (now / 1000 - o.x * 1.6) % TOTAL, p = parts(t < 0 ? t + TOTAL : t), i;
+        for (i = 0; i < o.b.length; i++) o.b[i].setAttribute("transform", p[0]);
+        for (i = 0; i < o.p.length; i++) o.p[i].setAttribute("d", p[+o.p[i].getAttribute("data-p")]);
+      });
+    });
+    return function () { stop = true; };
+  }
+  var casting = function (k, name) { return "Anglers casting in " + (k === 1 && name ? name : k + " states"); };
+
   /* ---------- the home page map ---------- */
   // Its pictures are scripts/home-map.mjs's, one for a phone and one wider; the box is the part of the drawn map each one shows.
   // The US Cast Map's card further down is the same with its own picture (public/us-map-base.svg).
@@ -79,12 +99,12 @@
     (usKept || (usKept = fetch("/api/cast?op=home&us=1").then(function (r) { if (!r.ok) throw 0; return r.json(); }))).then(function (d) {
       if (!box.isConnected || box.firstChild) return;
       var size = SMALL * 1018 / (box.parentNode.clientWidth || 354);
-      box.innerHTML = '<svg viewBox="0 -7 1018 660" aria-hidden="true"><g fill="#EBB95E" stroke="#5E6F64" stroke-width="1.4" style="mix-blend-mode:multiply">' + d.lit.map(function (x) { return '<path d="' + x[1] + '"/>'; }).join("") + "</g>" + d.trips.map(function (t) { return '<g transform="translate(' + t.at[0] + " " + t.at[1] + ") scale(" + size.toFixed(4) + ') translate(0 -61)"><g data-c="' + t.color + '">' + figure(t.color, t.at[0] > 620 ? -1 : 1, true) + "</g></g>"; }).join("") + "</svg>";
-      var n = document.getElementById("us-n"); if (n && d.lit.length) n.textContent = d.lit.length + " of 50 states lit up so far";
-      clearInterval(usTurns); usTurns = takeTurns(box);
+      box.innerHTML = '<svg viewBox="0 -7 1018 660" aria-hidden="true"><g fill="#EBB95E" stroke="#5E6F64" stroke-width="1.4" style="mix-blend-mode:multiply">' + d.lit.map(function (x) { return '<path d="' + x[1] + '"/>'; }).join("") + "</g>" + d.trips.map(function (t) { return '<g transform="translate(' + t.at[0] + " " + t.at[1] + ") scale(" + size.toFixed(4) + ') translate(0 -61)"><g data-across="' + f2(t.at[0] / 1018) + '" data-c="' + t.color + '">' + figure(t.color, t.at[0] > 620 ? -1 : 1, true) + "</g></g>"; }).join("") + "</svg>";
+      var n = document.getElementById("us-n"); if (n && d.lit.length > 4) n.textContent = casting(d.lit.length);   // said once it's true
+      if (usTurns) usTurns(); usTurns = wave(box);
     }).catch(function () { usKept = null; });
   }
-  var usKept = null, usTurns = 0;
+  var usKept = null, usTurns = null;
   var kept = null, turns = 0, phone = window.matchMedia("(max-width:640px)");
   function card(box) {
     usCard(document.getElementById("us-figs"));
@@ -110,15 +130,17 @@
   if (!src || !mapBox || !window.DrawnMap) return;
 
   /* ---------- the page ---------- */
-  var D = JSON.parse(src.textContent), ONE = D.one, A = window.FlyAuth, R = {}, LAST = "tv-cast-last", WENT = "tv-cast-went", NAMED = "tv-cast-named", $ = function (id) { return document.getElementById(id); };
+  var D = JSON.parse(src.textContent), ONE = D.one, A = window.FlyAuth, R = {}, LAST = "tv-cast-last", NAMED = "tv-cast-named", $ = function (id) { return document.getElementById(id); };
   function add(r) { return R[r[0]] || (R[r[0]] = { id: r[0], name: r[1], where: r[2], lat: r[3], lon: r[4], main: r[5], st: r[6] }); }
   var rivers = D.rivers.map(add), US = D.us && window.USMap, HERE = US ? "/us-cast-map" : "/cast-map", FAR = US ? 24 : 12;
-  var S = { day: "", d: null, today: new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()), fresh: "" };
+  var S = { d: null, today: new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()), fresh: "" };
   function read(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
   function keep(k, v) { try { if (v) localStorage.setItem(k, JSON.stringify(v)); else localStorage.removeItem(k); } catch (e) {} }
   var plus = function (d, n) { return new Date(Date.parse(d + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10); };
   var say = function (d, o) { o.timeZone = "UTC"; return new Date(d + "T12:00:00Z").toLocaleDateString("en-US", o); };
-  var wk = function (d) { return d === S.today ? "Today" : say(d, { weekday: "short" }); }, md = function (d) { return say(d, { month: "short", day: "numeric" }); };
+  var md = function (d) { return say(d, { month: "short", day: "numeric" }); };
+  // Only a club's trip has a day. In one short word for the map: "today", "Sat" this week, "Jan 8" after that.
+  var short = function (d) { return d === S.today ? "today" : d < plus(S.today, 7) ? say(d, { weekday: "short" }) : md(d); };
   var full = function (d) { return d === S.today ? "Today, " + md(d) : say(d, { weekday: "long", month: "short", day: "numeric" }); };
   var the = function (n) { return (/ (Creek|Run|Brook|Kill|Falls)$/.test(n) ? "" : "the ") + n; };
   var brief = function (r) { return r.name.replace(/ River( below.*)?$/, ""); };
@@ -129,11 +151,8 @@
     });
   }
   var mine = function () { return S.d ? S.d.trips.filter(function (t) { return t.you; }) : []; };
-  // Who shows for the day picked: people first, then clubs.
-  function going() {
-    var on = function (t) { return !S.day || t.day === S.day; };
-    return S.d ? S.d.trips.filter(on).concat(S.d.clubs.filter(on)) : [];
-  }
+  // Everyone who's going: people first, then clubs.
+  function going() { return S.d ? S.d.trips.concat(S.d.clubs) : []; }
 
   /* ---------- the map ---------- */
   var svg, map, figs, tapped = "", tapAt = [0, 0, 0], opening = 0, touch = false, pinned = null, wideNow = null, OPEN = { x0: -87.5, x1: -81.02, y0: 34.3, y1: 36.95 }, WHOLE = { x0: -88.2, x1: -80.3, y0: 33.6, y1: 37 };
@@ -162,7 +181,7 @@
   }
   function tap(id) { if (id.charAt(0) === "@") { var st = id.slice(1), g = figs.querySelector('[data-river="' + id + '"]'); if (g) toState(st); else tapState(st, map.pz.mapOf(tapAt[1], tapAt[2])); } else tapRiver(id); }
 
-  /* ---------- the country: states that light up ---------- */
+  /* ---------- the country: a state turns gold when someone is going there ---------- */
   // Which state is under a spot on the screen, or right beside it, for a finger on a coast or a small state. "@MT", or "".
   function stateAt(cx, cy) {
     var p = map.pz.mapOf(cx, cy), u = map.pz.unit(), land = svg.querySelectorAll(".us-land path"), hit = "", t = svg.createSVGPoint();
@@ -186,19 +205,18 @@
   }
   // You're on: the map goes to your state and the light spreads out from your river.
   function celebrate(t, first) {
-    var r = R[t.river], n = lit(), all = Object.keys(n).length, name = US.names[r.st], f = map.f, p = f.proj(r.lon, r.lat), b = stateBox(r.st), path = svg.querySelector('.us-lit [data-st="' + r.st + '"]'), old = mapBox.querySelector(".cm-yay"); if (old) old.remove();
-    mapBox.insertAdjacentHTML("beforeend", '<div class="cm-yay" role="status"><b>' + (first ? "You lit up " + esc(name) : n[r.st] + " going in " + esc(name)) + "</b><span>" + (first ? all + " of 50 states lit" : "You're one of them") + "</span></div>");
+    var r = R[t.river], n = lit(), name = US.names[r.st], f = map.f, p = f.proj(r.lon, r.lat), b = stateBox(r.st), path = svg.querySelector('.us-lit [data-st="' + r.st + '"]'), old = mapBox.querySelector(".cm-yay"); if (old) old.remove();
+    mapBox.insertAdjacentHTML("beforeend", '<div class="cm-yay" role="status"><b>' + (first ? "First one in " + esc(name) : n[r.st] + " going in " + esc(name)) + "</b><span>" + esc(r.name) + "</span></div>");
     var yay = mapBox.lastChild; setTimeout(function () { yay.classList.add("gone"); setTimeout(function () { yay.remove(); }, 500); }, 6000);
     toState(r.st); if (calm.matches || !path) return;
     var clip = document.createElementNS("http://www.w3.org/2000/svg", "clipPath"), c = document.createElementNS("http://www.w3.org/2000/svg", "circle"), far = Math.hypot(b.width, b.height) * 1.05, t0 = 0;
     clip.id = "cm-spread"; c.setAttribute("cx", (p[0] - f.tx) / f.s); c.setAttribute("cy", (p[1] - f.ty) / f.s); c.setAttribute("r", 0); clip.appendChild(c); path.parentNode.appendChild(clip); path.setAttribute("clip-path", "url(#cm-spread)");
     requestAnimationFrame(function step(now) { t0 = t0 || now + 450; var k = cl((now - t0) / 1300); c.setAttribute("r", (far * (1 - Math.pow(1 - k, 3))).toFixed(1)); if (k < 1 && path.isConnected) requestAnimationFrame(step); else path.removeAttribute("clip-path"); });
   }
-  // How many states are lit, and a few that are waiting for someone. The well-known fishing states come up first, in a new order each day.
-  var FISHY = "MT CO WY ID PA NY MI WI OR WA UT AR VT ME VA WV MO CA NM MN AK NH MA CT MD TN NC GA TX FL SC KY AL NJ AZ NV IA OH IL IN OK LA SD NE KS ND MS RI DE HI".split(" ");
+  // How many states have someone going.
   function meter() {
-    var n = lit(), k = Object.keys(n).length, day = Date.parse(S.today) / 864e5, dark = FISHY.filter(function (s) { return !n[s]; }), top = dark.slice(0, 12), from = top.length ? day * 3 % top.length : 0, pick = top.slice(from).concat(top.slice(0, from)).slice(0, 3);
-    $("cm-lit").innerHTML = "<p><b>" + k + " of 50</b> states lit</p>" + '<div class="cm-ticks" aria-hidden="true">' + FISHY.map(function (x, i) { return "<i" + (i < k ? ' class="on"' : "") + "></i>"; }).join("") + "</div>" + (pick.length ? '<div class="cm-dark">' + pick.map(function (s) { return '<button type="button" class="cm-b" data-light="' + s + '">' + "Light up " + esc(US.names[s]) + "</button>"; }).join("") + "</div>" : "<p>All 50. Every state has someone going fishing.</p>");
+    var on = Object.keys(lit()), k = on.length;
+    $("cm-lit").innerHTML = k ? "<p>" + casting(k, US.names[on[0]]) + "</p>" + '<div class="cm-ticks" aria-hidden="true">' + Array(51).join("x").split("").map(function (x, i) { return "<i" + (i < k ? ' class="on"' : "") + "></i>"; }).join("") + "</div>" : "";
   }
   var lists = {};
   function stateRivers(st) { return lists[st] || (lists[st] = fetch("/api/cast?op=rivers&st=" + st).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { return d.rivers.map(add); }).catch(function () { delete lists[st]; throw new Error("The rivers didn't load. Try again."); })); }
@@ -207,7 +225,7 @@
   // A state: who's going there, and its best-known rivers, or the ones nearest the tap (p, in map units) once the map is close enough for that to mean something.
   function tapState(st, p) {
     var name = US.names[st], here = going().filter(function (t) { return R[t.river].st === st; }), exact = p && apart();
-    var d = sheet('<h2 tabindex="-1" autofocus>' + esc(name) + "</h2>" + (here.length ? '<ul class="cm-list">' + here.slice(0, 4).map(function (t) { return row(t); }).join("") + "</ul>" : '<p class="cm-first">' + (lit()[st] ? "Nobody that day yet." : "Nobody has added a trip here yet.") + "</p>") +
+    var d = sheet('<h2 tabindex="-1" autofocus>' + esc(name) + "</h2>" + (here.length ? '<ul class="cm-list">' + here.slice(0, 4).map(function (t) { return row(t); }).join("") + "</ul>" : '<p class="cm-first">' + "Nobody has added a river here yet." + "</p>") +
       '<div class="cm-pick"><p class="cm-ask">Which river?</p><div class="cm-opts"><p class="muted">Finding rivers…</p></div><div class="cm-find"><input type="search" placeholder="Another river in ' + esc(name) + '" aria-label="Another river in ' + esc(name) + '" autocomplete="off" enterkeyhint="search"></div></div>', name), box = d.querySelector(".cm-opts"), inp = d.querySelector("input");
     stateRivers(st).then(function (all) {
       var four = exact ? nearest(all, p, 5) : all.filter(function (r) { return r.main; }).sort(function (a, b) { return a.main - b.main; }); box.innerHTML = opts(four);
@@ -273,13 +291,14 @@
       var you = s.who.filter(function (t) { return t.you; }), shown = you.concat(s.who.filter(function (t) { return !t.you; })).slice(0, 3), n = s.who.length, g = document.createElementNS("http://www.w3.org/2000/svg", "g");
       // Face inward, away from the edge; two people cast away from each other.
       s.dir = s.at[0] > map.pz.W * .62 ? -1 : 1;
-      var label = n > 1 ? n + " going" : s.who[0].you ? "You" : s.who[0].club ? "Club trip" : s.who[0].name || ""; if (label.length > 13) label = label.slice(0, 12) + "…";
-      s.side = s.dir; s.wide = label.length * 7.6 + 6;
+      var label = n > 1 ? (you.length ? "You + " + (n - 1) : n + " going") : s.who[0].you ? "You" : s.who[0].club ? "Club trip" : s.who[0].name || ""; if (label.length > 13) label = label.slice(0, 12) + "…";
+      var on = split && n === 1 && s.who[0].club ? " " + short(s.who[0].day) : "";
+      s.side = s.dir; s.wide = label.length * 7.6 + on.length * 6.6 + 6;
       g.setAttribute("class", "fg"); g.setAttribute("data-river", s.id);
-      g.innerHTML = (split ? '<rect x="-20" y="-30" width="40" height="44" fill="transparent"/>' : '<rect x="-11" y="-24" width="22" height="26" fill="transparent"/>') + shown.map(function (t, i) { var dir = i === 1 ? -s.dir : s.dir, c = t.club ? CLUB : t.color; return '<g transform="translate(' + (n > 1 ? [4, -4, 0][i] * s.dir : 0) + ' -4) scale(' + SMALL + ') translate(0 -61)"><g data-c="' + c + '"' + (t.you ? " data-you" : "") + ">" + figure(c, dir, true) + "</g></g>"; }).reverse().join("") +
-        (label ? '<text class="nm" x="' + s.dir * 9 + '" y="-5" style="fill:' + (n > 1 ? "#0F3D2E" : s.who[0].club ? CLUB : s.who[0].color) + ";text-anchor:" + (s.dir > 0 ? "start" : "end") + '">' + esc(label) + "</text>" : "") + '<text class="rn" y="17">' + (split ? esc(brief(s.r)) : "") + "</text>";
+      g.innerHTML = (split ? '<rect x="-20" y="-30" width="40" height="44" fill="transparent"/>' : '<rect x="-11" y="-24" width="22" height="26" fill="transparent"/>') + shown.map(function (t, i) { var dir = i === 1 ? -s.dir : s.dir, c = t.club ? CLUB : t.color; return '<g transform="translate(' + (n > 1 ? [4, -4, 0][i] * s.dir : 0) + ' -4) scale(' + SMALL + ') translate(0 -61)"><g data-across="' + f2(s.at[0] / map.pz.W) + '" data-c="' + c + '"' + (t.you ? " data-you" : "") + ">" + figure(c, dir, true) + "</g></g>"; }).reverse().join("") +
+        (label ? '<text class="nm" x="' + s.dir * 9 + '" y="-5" style="fill:' + (you.length ? you[0].color : n > 1 ? "#0F3D2E" : s.who[0].club ? CLUB : s.who[0].color) + ";text-anchor:" + (s.dir > 0 ? "start" : "end") + '">' + esc(label) + (on ? "<tspan>" + on + "</tspan>" : "") + "</text>" : "") + '<text class="rn" y="17">' + (split ? esc(brief(s.r)) : "") + "</text>";
       figs.appendChild(g); s.el = g;
-      // Your own figure can be picked up and put on another river; the day stays the same.
+      // Your own figure can be picked up and put on another river.
       if (you.length && !ONE) { g.classList.add("own"); draggable(g, you[0]); }
     });
     names(); pinned = null; pins(); map.redraw();
@@ -287,65 +306,48 @@
 
   if (ONE) { build([]); drawFigures(); takeTurns(mapBox); friend(); return; }
 
-  /* ---------- the days, and who is going ---------- */
-  function days() {
-    var has = {}; if (S.d) S.d.trips.concat(S.d.clubs).forEach(function (t) { has[t.day] = 1; });
-    var list = [0, 1, 2, 3, 4, 5, 6].map(function (n) { return plus(S.today, n); }); Object.keys(has).sort().forEach(function (d) { if (list.indexOf(d) < 0) list.push(d); });
-    $("cm-days").innerHTML = '<button type="button" class="cm-day" data-day="" aria-pressed="' + !S.day + '">All<small>days</small></button>' + list.slice(0, 21).map(function (d) { return '<button type="button" class="cm-day' + (has[d] ? " has" : "") + '" data-day="' + d + '" aria-pressed="' + (S.day === d) + '" aria-label="' + full(d) + (has[d] ? ", someone is going" : "") + '">' + wk(d) + "<small>" + md(d) + "</small></button>"; }).join("");
-  }
-  $("cm-days").addEventListener("click", function (e) { var b = e.target.closest("[data-day]"); if (!b) return; S.day = b.getAttribute("data-day"); var x = $("cm-days").scrollLeft; draw(); $("cm-days").scrollLeft = x; track("cast_day"); });
+  /* ---------- who is going ---------- */
   function face(t) {
     if (t.club) return '<span class="cm-av" style="background:' + CLUB + '" aria-hidden="true">' + esc(Array.from(t.club)[0].toUpperCase()) + "</span>";
     var inside = t.member && t.member.photo ? '<img src="' + esc(t.member.photo) + '" alt="">' : esc(t.name ? Array.from(t.name)[0].toUpperCase() : "?");
     return t.member ? '<button type="button" class="cm-av" style="background:' + t.color + '" data-member="' + esc(t.member.id) + '" aria-label="' + esc(t.name) + "'s profile\">" + inside + "</button>" : '<span class="cm-av" style="background:' + t.color + '" aria-hidden="true">' + inside + "</span>";
   }
   function row(t, noRiver) {
-    var r = R[t.river], who = t.club ? '<a href="' + esc(t.url) + '">' + esc(t.club) + "</a>" : esc(t.you ? "You" : t.name || "Someone"), at = mine().some(function (m) { return m.day === t.day && m.river === t.river; });
-    var act = t.club ? '<a class="cm-b" style="display:grid;place-items:center;text-decoration:none" href="' + esc(t.url) + '">Open</a>' : t.you ? "" : t.company && !at ? '<button type="button" class="cm-b" data-in="' + esc(t.river + "|" + t.day) + '">I\'m in</button>' : "";
-    return '<li class="cm-row">' + face(t) + "<span><b>" + (noRiver ? who : esc(r ? r.name : t.water)) + '</b><span class="muted">' + (noRiver ? full(t.day) : who + ", " + full(t.day)) + "</span></span>" + act + (t.id && !t.you ? '<button type="button" class="cm-b" data-off="' + esc(t.id) + '">Take off</button>' : "") + "</li>";
+    var r = R[t.river], who = t.club ? '<a href="' + esc(t.url) + '">' + esc(t.club) + "</a>" : esc(t.you ? "You" : t.name || "Someone"), at = mine().some(function (m) { return m.river === t.river; });
+    var act = t.club ? '<a class="cm-b" style="display:grid;place-items:center;text-decoration:none" href="' + esc(t.url) + '">Open</a>' : t.you ? "" : t.company && !at ? '<button type="button" class="cm-b" data-in="' + esc(t.river) + '">I\'m in</button>' : "";
+    return '<li class="cm-row">' + face(t) + "<span><b>" + who + '</b><span class="muted">' + [noRiver ? "" : esc(r ? r.name : t.water), t.club ? full(t.day) : ""].filter(Boolean).join(", ") + "</span></span>" + act + (t.id && !t.you ? '<button type="button" class="cm-b" data-off="' + esc(t.id) + '">Take off</button>' : "") + "</li>";
   }
   function dots(on) { return '<fieldset class="cm-cols" aria-label="Your color">' + D.colors.map(function (c, i) { return '<label><input type="radio" name="c" value="' + c + '" aria-label="Color ' + (i + 1) + '"' + (c === on ? " checked" : "") + '><i style="background:' + c + '"></i></label>'; }).join("") + "</fieldset>"; }
   function below() {
-    var my = mine(), rest = going().filter(function (t) { return !t.you; }), html = "", went = read(WENT);
-    if (went && went.day < S.today && plus(went.day, 8) > S.today && R[went.river]) html += '<div class="cm-how"><span>How was ' + esc(the(R[went.river].name)) + '? <a href="/forum?new=1&amp;cat=rivers&amp;title=' + encodeURIComponent(R[went.river].name + ", " + md(went.day)) + '" data-went="1">Tell people</a></span><button type="button" data-went="0" aria-label="Close">×</button></div>';
-    // Once you're on: where and when, one button, and everything else behind Change (Edward: "too much info should be simpler").
-    html += my.map(function (t, i) {
-      var r = R[t.river], n = S.d.trips.filter(function (x) { return !x.you && x.river === t.river && x.day === t.day; }), other = n.length > 1 ? ", with " + n.length + " others" : n.length ? ", with " + esc(n[0].name || "someone else") : "", won = US && lit()[r.st] === 1;
-      if (i) return '<div class="cm-row cm-more"><span><b>' + esc(r.name) + '</b><span class="muted">' + full(t.day) + other + '</span></span><button type="button" class="cm-b" data-edit="' + esc(t.id) + '">Change</button></div>';
-      return '<section class="cm-mine"><div><h2>' + (won ? "You lit up " + esc(US.names[r.st]) : "You're going to " + esc(the(r.name))) + '</h2><p class="muted">' + (won ? esc(r.name) + ", " : "") + full(t.day) + other + '</p></div><button type="button" class="cta" data-send="' + esc(t.id) + '">Text it to a friend</button><p class="cm-two"><button type="button" data-edit="' + esc(t.id) + '">Change</button><button type="button" data-more="1">Add another day</button></p></section>';
-    }).join("");
-    html += '<ul class="cm-list">' + (rest.length ? (my.length ? "<li><h2>Also going out</h2></li>" : "") + rest.map(function (t) { return row(t); }).join("") : my.length || !S.d ? "" : '<li class="cm-row"><span></span><span class="muted">' + (S.day ? "Nobody has said yet for " + full(S.day) + "." : "Nobody has said yet.") + " Go first, and text it to a friend.</span></li>") + "</ul>";
-    $("cm-below").innerHTML = html;
-    $("cm-go").hidden = !!my.length;
+    var rest = going().filter(function (t) { return !t.you; });
+    $("cm-below").innerHTML = rest.length ? '<ul class="cm-list">' + rest.map(function (t) { return row(t); }).join("") + "</ul>" : "";
   }
-  function tray() {
-    var t = mapBox.querySelector(".cm-tray"), want = S.d && !mine().length;
-    if (!want) { if (t) t.remove(); return; }
-    if (t) return;
-    t = document.createElement("button"); t.type = "button"; t.className = "cm-tray"; t.innerHTML = small(color()) + (US ? "<span>Drag me to your state,<br>or tap it</span>" : "<span>Drag me to a river,<br>or tap one</span>"); mapBox.appendChild(t); draggable(t);
+  // One bar under the map. Before you're on: the button, with your figure on it to drag. After: text a friend, or change it.
+  function bar() {
+    var my = mine()[0], box = $("cm-bar"), key = my ? my.id : "go"; if (!S.d || box.getAttribute("data-is") === key) return; box.setAttribute("data-is", key);
+    if (my) { box.innerHTML = '<button type="button" class="cta" data-send="' + esc(my.id) + '">Text it to a friend</button><button type="button" class="cm-b" data-edit="' + esc(my.id) + '">Change</button>'; return; }
+    box.innerHTML = '<button type="button" class="cta" id="cm-add">I\'m going fishing</button><button type="button" class="cm-tray" aria-label="Drag yourself onto the map">' + small(color()) + "</button>";
+    $("cm-add").onclick = function () { form(); }; draggable(box.lastChild);
   }
   // Your color is picked for you the first time; the dots behind Change set another.
   var luck = D.colors[Math.floor(Math.random() * D.colors.length)];
   function color() { return (S.d && S.d.me && S.d.me.color) || read("tv-cast-color") || luck; }
-  function draw() { days(); build(going()); if (US) { light(); meter(); } drawFigures(); below(); tray(); }
+  function draw() { build(going()); if (US) { light(); meter(); } drawFigures(); below(); bar(); }
   function load() {
-    return call().then(function (d) { var was = US && S.fresh ? lit() : null, r; (d.rivers || []).forEach(add); S.d = d; S.today = d.today; if (S.day && S.day < d.today) S.day = ""; draw(); r = was && mine().filter(function (t) { return t.river === S.fresh; })[0]; if (r) celebrate(r, !was[R[r.river].st]); var y = S.fresh && mapBox.querySelector("[data-you]"); S.fresh = ""; if (y) { busy = false; cast(y); } });
+    return call().then(function (d) { var was = US && S.fresh ? lit() : null, r; (d.rivers || []).forEach(add); S.d = d; S.today = d.today; draw(); r = was && mine().filter(function (t) { return t.river === S.fresh; })[0]; if (r) celebrate(r, !was[R[r.river].st]); var y = S.fresh && mapBox.querySelector("[data-you]"); S.fresh = ""; if (y && !US) { busy = false; cast(y); } });
   }
 
-  $("cm-below").addEventListener("click", act);
-  if (US) $("cm-lit").addEventListener("click", function (e) { var b = e.target.closest("[data-light]"); if (b) tapState(b.getAttribute("data-light")); });
+  $("cm-below").addEventListener("click", act); $("cm-bar").addEventListener("click", act);
   function act(e) {
     var b = e.target.closest("button,a"); if (!b) return; var v = function (k) { return b.getAttribute("data-" + k); };
-    if (v("in")) { var p = v("in").split("|"); track("cast_join", { origin: "map" }); b.disabled = true; save({ river: p[0], day: p[1], color: color(), company: true, named: read(NAMED) !== "no" }).then(function (ok) { b.disabled = false; if (ok) placed(); }).catch(function (x) { b.disabled = false; window.alert(x.message); }); }
+    if (v("in")) { track("cast_join", { origin: "map" }); b.disabled = true; save({ river: v("in"), color: color(), company: true, named: read(NAMED) !== "no" }).then(function (ok) { b.disabled = false; if (ok) placed(); }).catch(function (x) { b.disabled = false; window.alert(x.message); }); }
     else if (v("member")) { var t = S.d.trips.filter(function (x) { return x.member && x.member.id === v("member"); })[0]; close(); A.profile().then(function (P) { P.card(t.member, { origin: "cast", admin: S.d.me && S.d.me.admin }); }); }
     else if (v("send")) send(v("send"));
-    else if (v("more")) form();
-    else if (v("edit")) { var m = mine().filter(function (x) { return x.id === v("edit"); })[0]; form(m.river, m.day, m); }
-    else if (v("off")) { b.disabled = true; call({ op: "remove", id: v("off") }).then(function () { var w = read(WENT); if (w && w.id === v("off")) keep(WENT, null); track("cast_remove"); close(); return load(); }).catch(function (x) { b.disabled = false; window.alert(x.message); }); }
-    else if (v("went")) { keep(WENT, null); if (v("went") === "0") below(); else track("cast_report"); }
+    else if (v("edit")) { var m = mine().filter(function (x) { return x.id === v("edit"); })[0]; form(m.river, m); }
+    else if (v("off")) { b.disabled = true; call({ op: "remove", id: v("off") }).then(function () { track("cast_remove"); close(); return load(); }).catch(function (x) { b.disabled = false; window.alert(x.message); }); }
   }
   function send(id) {
-    var t = mine().filter(function (x) { return x.id === id; })[0], url = location.origin + "/cast-map/" + id, text = (US && lit()[R[t.river].st] === 1 ? "I lit up " + US.names[R[t.river].st] + " on the US Cast Map. " : "") + "I'm going to " + the(R[t.river].name) + " " + (t.day === S.today ? "today" : say(t.day, { weekday: "long" }) + ", " + md(t.day)) + ". Want to come?";
+    var t = mine().filter(function (x) { return x.id === id; })[0], url = location.origin + "/cast-map/" + id, text = "I'm going to " + the(R[t.river].name) + ". Want to come?";
     if (navigator.share) { navigator.share({ text: text, url: url }).then(function () { track("share", { method: "sheet", content_type: "cast" }); }).catch(function () {}); return; }
     var done = function (ok) { var b = document.querySelector((dlg ? ".cm-d " : "") + '[data-send="' + id + '"]'); if (b) b.textContent = ok ? "Link copied" : url; };
     if (navigator.clipboard) navigator.clipboard.writeText(text + " " + url).then(function () { track("share", { method: "copy", content_type: "cast" }); done(true); }, function () { done(false); }); else done(false);
@@ -360,38 +362,25 @@
     d.showModal(); return d;
   }
   function placed() { close(); scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" }); }
-  var last5 = null;
-  // Today, tomorrow, and the weekend coming; any other day is one more tap.
-  function nearDays() {
-    if (last5 && last5[0] === S.today) return last5;
-    var near = [0, 1]; for (var i = 2; i < 9 && near.length < 4; i++) if ([0, 6].indexOf(new Date(plus(S.today, i) + "T12:00:00Z").getUTCDay()) >= 0) near.push(i);
-    return (last5 = near.map(function (n) { return plus(S.today, n); }));
-  }
-  var DATE = function () { return '<div class="cm-date" hidden><input type="date" id="cm-date" aria-label="Day" min="' + S.today + '" max="' + plus(S.today, D.ahead) + '"></div>'; };
-  function openDate(i) { i.parentNode.hidden = false; i.focus(); try { i.showPicker(); } catch (x) {} }
-  // A river: who's going, and the days. The tap on a day puts you on the map; everything else can wait until after.
+  // A river: who's going, and one button. There's no day to pick (Edward, 2026-12-30).
   function tapRiver(id) {
-    var here = going().filter(function (t) { return t.river === id; }), on = {}; mine().forEach(function (t) { if (t.river === id) on[t.day] = 1; });
+    var here = going().filter(function (t) { return t.river === id; }), me = here.filter(function (t) { return t.you; })[0];
     var d = sheet('<h2 tabindex="-1" autofocus>' + esc(R[id].name) + "</h2>" + (here.length ? '<ul class="cm-list">' + here.map(function (t) { return row(t, true); }).join("") + "</ul>" : "") +
-      '<div class="cm-pick"><p class="cm-ask">When are you going?</p><div class="cm-when" id="cm-when">' + nearDays().map(function (x) { return '<button type="button" class="cm-day" data-w="' + x + '" aria-pressed="' + !!on[x] + '">' + wk(x) + "<small>" + md(x) + "</small></button>"; }).join("") + '<button type="button" class="cm-day" data-w="">Other<small>day</small></button></div>' + DATE() + '<button type="button" class="cta" id="cm-dgo" hidden></button>' +
-      '<p class="cm-err" role="alert"></p><label class="cm-sw"><input type="checkbox" id="cm-nm"' + (read(NAMED) !== "no" ? " checked" : "") + '> Show my first name</label><p class="muted" id="cm-say"></p></div>', R[id].name);
-    var el = function (q) { return d.querySelector(q); }, i = el("#cm-date"), nm = el("#cm-nm");
-    function go(day, b) {
-      if (d.busy) return; d.busy = true; el(".cm-err").textContent = ""; if (b) b.setAttribute("aria-pressed", "true");
-      save({ river: id, day: day, color: color(), company: true, named: nm.checked }).then(function (ok) { d.busy = false; if (ok) placed(); else if (b) b.setAttribute("aria-pressed", "false"); }).catch(function (x) { d.busy = false; if (b) b.setAttribute("aria-pressed", "false"); el(".cm-err").textContent = x.message; });
-    }
-    function say() { promise(el("#cm-say"), nm.checked); } say(); nm.onchange = function () { keep(NAMED, nm.checked ? "yes" : "no"); say(); };
-    d.addEventListener("click", function (e) { var b = e.target.closest("[data-w]"); if (!b) { act(e); return; } if (b.getAttribute("data-w")) go(b.getAttribute("data-w"), b); else openDate(i); });
-    var dgo = el("#cm-dgo"); i.onchange = function () { var ok = this.value >= S.today && this.value <= this.max; dgo.hidden = !ok; if (ok) dgo.textContent = "I'm going " + full(this.value); }; dgo.onclick = function () { go(i.value); };
-    track("form_open", { form: "cast", origin: "river" });
+      (me ? "" : '<div class="cm-pick"><button type="button" class="cta" id="cm-put">I\'m going</button><p class="cm-err" role="alert"></p><label class="cm-sw"><input type="checkbox" id="cm-nm"' + (read(NAMED) !== "no" ? " checked" : "") + '> Show my first name</label><p class="muted" id="cm-say"></p></div>'), R[id].name);
+    track("form_open", { form: "cast", origin: "river" }); d.addEventListener("click", act); if (me) return;
+    var el = function (q) { return d.querySelector(q); }, nm = el("#cm-nm"), put = el("#cm-put"), say = function () { promise(el("#cm-say"), nm.checked); };
+    say(); nm.onchange = function () { keep(NAMED, nm.checked ? "yes" : "no"); say(); };
+    put.onclick = function () {
+      el(".cm-err").textContent = ""; put.disabled = true;
+      save({ river: id, color: color(), company: true, named: nm.checked }).then(function (ok) { put.disabled = false; if (ok) placed(); }).catch(function (x) { put.disabled = false; el(".cm-err").textContent = x.message; });
+    };
   }
-  function promise(p, named) { p.innerHTML = (named ? "Anyone can see your first name, the river and the day" : "Anyone can see the river and the day") + " until the day is over."; }
+  function promise(p, named) { p.textContent = "Anyone can see " + (named ? "your first name and " : "") + "the river. Move or take yourself off anytime."; }
   var spot = null, asking = 0;
-  function form(river, day, old, near3) {
+  function form(river, old, near3) {
     if (!old && river && !near3) { tapRiver(river); return; }
-    var s = { river: river || "", day: day || S.day || "", color: color(), company: old ? old.company : true, named: old ? old.named : true, q: "" }, last = read(LAST);
-    var near = nearDays();
-    if (!s.day) s.day = near.filter(function (d) { return new Date(d + "T12:00:00Z").getUTCDay() === 6; })[0] || near[0]; if (!old) s.river = "";
+    var s = { river: river || "", color: color(), company: old ? old.company : true, named: old ? old.named : true, q: "" }, last = read(LAST);
+    if (!old) s.river = "";
     function choices() {
       var q = s.q.toLowerCase().trim(), seen = {}, out = [], add = function (id, why) { if (R[id] && !seen[id]) { seen[id] = 1; out.push([R[id], why]); } };
       if (q && US) return s.hits || [];
@@ -405,14 +394,10 @@
       (US ? ["mt.madison-river", "tellico", "pa.penns-creek"] : ["tellico", "hiwassee", "clinch"]).forEach(function (id) { if (out.length < 3) add(id, R[id].where); });
       return out.slice(0, 3);
     }
-    var d = sheet('<form novalidate><h2 tabindex="-1" autofocus>Where to?</h2><div class="cm-opts" id="cm-opts"></div><div class="cm-find"><input id="cm-q" type="search" placeholder="Another river" aria-label="Another river" autocomplete="off" enterkeyhint="search"><button type="button" class="cm-b" id="cm-near">Near me</button></div><p class="cm-err" role="alert"></p>' + (!old ? "" : '<h2>When?</h2><div class="cm-when" id="cm-when"></div>' + DATE() + dots(s.color) +
-      '<div><label class="cm-sw"><input type="checkbox" id="cm-co"' + (s.company ? " checked" : "") + '> Happy to have company</label><label class="cm-sw"><input type="checkbox" id="cm-nm"' + (s.named ? " checked" : "") + '> Show my first name</label></div><button class="cta" type="submit">Save</button><p class="cm-two"><button type="button" data-send="' + esc(old.id) + '">Text it to a friend</button><button type="button" data-off="' + esc(old.id) + '">Take me off</button></p><p class="muted" id="cm-say"></p>') + "</form>", "I'm going fishing");
+    var d = sheet('<form novalidate><h2 tabindex="-1" autofocus>Where to?</h2><div class="cm-opts" id="cm-opts"></div><div class="cm-find"><input id="cm-q" type="search" placeholder="Another river" aria-label="Another river" autocomplete="off" enterkeyhint="search"><button type="button" class="cm-b" id="cm-near">Near me</button></div><p class="cm-err" role="alert"></p>' + (!old ? "" : '' + dots(s.color) +
+      '<div><label class="cm-sw"><input type="checkbox" id="cm-co"' + (s.company ? " checked" : "") + '> Happy to have company</label><label class="cm-sw"><input type="checkbox" id="cm-nm"' + (s.named ? " checked" : "") + '> Show my first name</label></div><button class="cta" type="submit">Save</button><p class="cm-two"><button type="button" data-off="' + esc(old.id) + '">Take me off</button></p><p class="muted" id="cm-say"></p>') + "</form>", "I'm going fishing");
     var el = function (q) { return d.querySelector(q); }, err = el(".cm-err");
     function rows() { var l = choices(); el("#cm-opts").innerHTML = l.map(function (x) { return '<button type="button" class="cm-opt" data-r="' + x[0].id + '" aria-pressed="' + (x[0].id === s.river) + '">' + esc(x[0].name) + "<small>" + esc(x[1]) + "</small></button>"; }).join("") || '<p class="muted">That one isn\'t on the map.</p>'; }
-    function when() {
-      var other = near.indexOf(s.day) < 0;
-      el("#cm-when").innerHTML = near.map(function (x) { return '<button type="button" class="cm-day" data-w="' + x + '" aria-pressed="' + (x === s.day) + '">' + wk(x) + "<small>" + md(x) + "</small></button>"; }).join("") + '<button type="button" class="cm-day" data-w="" aria-pressed="' + other + '">' + (other ? wk(s.day) + "<small>" + md(s.day) + "</small>" : "Other<small>day</small>") + "</button>";
-    }
     rows();
     el("#cm-opts").onclick = function (e) { var b = e.target.closest("[data-r]"); if (b && !old) { close(); tapRiver(b.getAttribute("data-r")); } else if (b) { s.river = b.getAttribute("data-r"); s.q = el("#cm-q").value = ""; if (US) spot = null; err.textContent = ""; rows(); } };
     el("#cm-q").oninput = function () {
@@ -433,13 +418,7 @@
     track("form_open", { form: "cast", origin: old ? "change" : "button" });
     if (!old) { el("form").onsubmit = function (e) { e.preventDefault(); }; return; }
     d.querySelector(".cm-two").onclick = act;
-    var say = function () { promise(el("#cm-say"), el("#cm-nm").checked); }; when(); say(); el("#cm-nm").onchange = say;
-    el("#cm-when").onclick = function (e) {
-      var b = e.target.closest("[data-w]"), i = el("#cm-date"); if (!b) return;
-      if (b.getAttribute("data-w")) { s.day = b.getAttribute("data-w"); i.parentNode.hidden = true; when(); return; }
-      openDate(i);
-    };
-    el("#cm-date").onchange = function () { if (this.value >= S.today) { s.day = this.value; when(); } };
+    var say = function () { promise(el("#cm-say"), el("#cm-nm").checked); }; say(); el("#cm-nm").onchange = say;
     el("form").onsubmit = function (e) {
       e.preventDefault(); err.textContent = "";
       if (!s.river) { err.textContent = "Pick a river first."; return; }
@@ -448,18 +427,19 @@
       save(s, old).then(function (ok) { go.disabled = false; if (ok) placed(); }).catch(function (x) { go.disabled = false; go.textContent = was; err.textContent = x.message; });
     };
   }
-  // Signing in comes last, after the river and the day are picked, and nothing picked is lost. Changing the day of a trip moves it.
+  // Signing in comes last, after the river is picked, and nothing picked is lost.
   function save(s, old) {
-    return A.ask("Sign in with Google to put yourself on the map. Anyone can see " + (s.named ? "your first name, " : "") + "the river and the day.", true).then(function (ok) {
+    return A.ask("Sign in with Google to put yourself on the map. Anyone can see " + (s.named ? "your first name and " : "") + "the river.", true).then(function (ok) {
       var a = A.get(); if (!ok || !a || !a.user || !a.user.google) return false;
-      return call({ op: "save", river: s.river, day: s.day, color: s.color, company: s.company, named: s.named }).then(function (r) {
-        keep(LAST, s.river); keep("tv-cast-color", s.color); keep(WENT, { id: r.id, river: s.river, day: s.day });
+      return call({ op: "save", river: s.river, color: s.color, company: s.company, named: s.named }).then(function () {
+        keep(LAST, s.river); keep("tv-cast-color", s.color);
         track("cast_save", { kind: old ? "edit" : "new", named: s.named ? "yes" : "no" });
-        return (old && old.day !== s.day ? call({ op: "remove", id: old.id }) : Promise.resolve()).then(function () { if (S.d) { S.day = ""; S.fresh = s.river; return load(); } }).then(function () { return true; });
+        if (!S.d) return true;
+        S.fresh = s.river; return load().then(function () { return true; });
       });
     });
   }
-  $("cm-add").onclick = function () { form(); };
+  $("cm-add").onclick = function () { form(); };   // until the trips are in and bar() takes over
 
   /* ---------- dragging the figure on, or from one river to another ---------- */
   // trip: the one being moved, when `t` is your own figure on the map. A drop between rivers offers the three nearest.
@@ -488,15 +468,15 @@
     function drop(e) {
       var hit = aim, was = ghost, b = mapBox.getBoundingClientRect(), y = e.clientY - 30; from = null; [ghost, ring, tag].forEach(function (x) { if (x) x.remove(); }); ghost = aim = ring = tag = null; own.style.visibility = "";
       if (!was) return; dragged = Date.now(); if (US) svg.querySelectorAll(".us-land .aim").forEach(function (x) { x.classList.remove("aim"); }); over = ""; if (e.type !== "pointerup") return;
-      if (hit && trip) { if (hit.ids[0] !== trip.river) { track("cast_drag"); save({ river: hit.ids[0], day: trip.day, color: trip.color, company: trip.company, named: trip.named }, trip).catch(function (x) { window.alert(x.message); }); } return; }
+      if (hit && trip) { if (hit.ids[0] !== trip.river) { track("cast_drag"); save({ river: hit.ids[0], color: trip.color, company: trip.company, named: trip.named }, trip).catch(function (x) { window.alert(x.message); }); } return; }
       if (!hit && (e.clientX < b.left || e.clientX > b.right || y < b.top || y > b.bottom)) return;
       if (US && !hit) {
         var st = stateAt(e.clientX, y), q = map.pz.mapOf(e.clientX, y); if (!st) return; track("cast_drag"); st = st.slice(1);
         if (!trip) { setTimeout(function () { tapState(st, q); }, 30); return; }
-        stateRivers(st).then(function (all) { var l = nearest(all, q, 3).map(function (r) { return r.id; }); form(l[0], trip.day, trip, l); }).catch(function (x) { window.alert(x.message); }); return;
+        stateRivers(st).then(function (all) { var l = nearest(all, q, 3).map(function (r) { return r.id; }); form(l[0], trip, l); }).catch(function (x) { window.alert(x.message); }); return;
       }
       var p = map.pz.mapOf(e.clientX, y), near = hit ? null : rivers.map(function (r) { var q = map.proj(r.lon, r.lat); return [r.id, Math.hypot(q[0] - p[0], q[1] - p[1])]; }).sort(function (a, c) { return a[1] - c[1]; }).slice(0, 3).map(function (x) { return x[0]; });
-      track("cast_drag"); setTimeout(function () { if (trip) form(near[0], trip.day, trip, near); else form(hit && hit.ids[0], "", null, near); }, 30);
+      track("cast_drag"); setTimeout(function () { if (trip) form(near[0], trip, near); else form(hit && hit.ids[0], null, near); }, 30);
     }
     t.onpointerup = drop; t.onpointercancel = drop; t.onclick = function (e) { e.stopPropagation(); if (Date.now() - dragged > 400) { if (trip) tapRiver(trip.river); else form(); } };
     t.addEventListener("touchmove", function (e) { if (from) e.preventDefault(); }, { passive: false });   // the page stays put while the figure moves
@@ -505,7 +485,7 @@
   mapBox.insertAdjacentHTML("beforeend", '<div class="cm-zoom"><button type="button" aria-label="Zoom in">+</button><button type="button" aria-label="Zoom out">−</button></div>');
   mapBox.querySelector(".cm-zoom").onclick = function (e) { var b = e.target.closest("button"); if (b) map.pz.zoomStep(b.nextSibling ? 1.8 : 1 / 1.8); };
   draw();
-  takeTurns(mapBox, function () { return dlg; });
+  (US ? wave : takeTurns)(mapBox, function () { return dlg; });
   (A ? A.ready : Promise.resolve()).then(load).catch(function (e) { $("cm-below").innerHTML = '<p class="cm-err" role="alert">' + esc(e.message) + "</p>"; });
   // Signing in or out on this page changes which trips are yours.
   if (A) A.on(function () { if (!dlg) load().catch(function () {}); });
@@ -516,7 +496,7 @@
     track("cast_invite_view");
     b.onclick = function () {
       err.textContent = ""; b.disabled = true; track("cast_join", { origin: "invite" });
-      save({ river: ONE.river, day: ONE.day, color: read("tv-cast-color") || D.colors.filter(function (c) { return c !== ONE.color; })[Math.floor(Math.random() * (D.colors.length - 1))], company: true, named: read(NAMED) !== "no" }).then(function (ok) { if (ok) location.href = HERE; else b.disabled = false; }).catch(function (e) { b.disabled = false; err.textContent = e.message; });
+      save({ river: ONE.river, color: read("tv-cast-color") || D.colors.filter(function (c) { return c !== ONE.color; })[Math.floor(Math.random() * (D.colors.length - 1))], company: true, named: read(NAMED) !== "no" }).then(function (ok) { if (ok) location.href = HERE; else b.disabled = false; }).catch(function (e) { b.disabled = false; err.textContent = e.message; });
     };
   }
 })();
