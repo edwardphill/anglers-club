@@ -34,7 +34,7 @@
   function foldAll() { all.textContent = anyOpen() ? "Fold all" : "Open all"; }
   all.onclick = function () { var to = !anyOpen(); sections().forEach(function (d) { d.open = to; }); foldAll(); };
   // The list of sections: down the side on a computer, a row that stays at the top and swipes on a phone. Pressing one opens it if it's folded.
-  var JUMPS = [["days", "Overview"], ["places", "Where visitors are"], ["pages", "Top pages"], ["actions", "What people did"], ["posts", "What people added"], ["ai", "AI assistants"], ["google", "Google searches"], ["ideas", "What people want built"], ["people", "Everyone"]];
+  var JUMPS = [["days", "Overview"], ["ai", "AI assistants"], ["actions", "What people did"], ["google", "Google searches"], ["places", "Where visitors are"], ["pages", "Top pages"], ["posts", "What people added"], ["ideas", "What people want built"], ["people", "Everyone"]];
   var side = el("nav", null, "ad-side"), links = {}, went = "", at = "", due = false;
   side.setAttribute("aria-label", "Sections of this page");
   JUMPS.forEach(function (o) {
@@ -336,9 +336,9 @@
       el("p", j.since ? "Visitors are counted since " + day(j.since) + ", each device once a day, so someone who comes back tomorrow counts again. This device is never counted." : "Counting starts with the next visitor. This device is never counted.", "muted"),
       home(j));
   }
-  // The parts that follow the Today / 7 days / 30 days buttons.
+  // The parts that follow the Today / 7 days / 30 days buttons, in two halves: Google searches, which doesn't follow them, sits between.
   function ranked(j) {
-    var w = el("div"), m = j.mcp;
+    var w = el("div"), low = el("div"), m = j.mcp;
     function rows(list, name, small) { return list.map(function (r) { return { name: name ? name(r) : r.name, n: r[span], small: small && small(r), code: r.code, at: r.at, quiet: r.quiet, arrival: r.arrival }; }).filter(function (r) { return r.n; }).sort(function (a, b) { return b.n - a.n; }); }
     function maps(states, towns) {
       var all = states.reduce(function (t, r) { return t + r.n; }, 0), full = box.clientWidth - (window.matchMedia("(min-width:900px)").matches ? 204 : 0), two = full >= 654;   // two across from where .ad-2 fits them
@@ -350,6 +350,17 @@
     var did = rows(j.actions, null, function (a) { return a.event; });
     function posts(title, key, one, many) { var p = key === "chat" ? j.chat : j.posted[key]; return chart(title + ": " + num(p[span]), recent(p.days), [[PURPLE, each]], count(each, one, many)); }
     add(w,
+      section("ai", "AI assistants",
+        el("p", "The site has tools that Claude, ChatGPT and other assistants can use to answer someone's fishing question, such as finding stocking dates. " + (m.since ? "This is who asked for them, counted since " + day(m.since) + "." : "Counting starts the next time one is asked for."), "muted"),
+        el("p", m.byAssistants[span] ? "Assistants used a tool " + num(m.byAssistants[span]) + (m.byAssistants[span] === 1 ? " time " : " times ") + over + ", and " + num(m.used[span]) + " counting robots. The first is the number to watch. It includes any time you ask one yourself." : "No assistant has used a tool yet " + (span === "today" ? "today" : "in these days") + ". That isn't a fault: the tools are new, and robots find them before people do."),
+        chart("Requests for the AI tools", recent(m.days), [[TEAL, function (d) { return d.assistants; }, "AI assistants"], [GRAY, function (d) { return d.others; }, "Robots and callers with no name"]], function (d) { return num(d.assistants) + " from assistants, " + num(d.others) + " from the rest"; }),
+        add(el("div", null, "ad-2"), bars("Who asked", rows(m.callers).map(function (r) { var c = caller(m.callers.filter(function (x) { return x.name === r.name; })[0]); return { name: c.name, small: c.small, n: r.n }; }), TEAL, none, "The number is requests, not people. One visit can make several: say hello, read the list of tools, use one."), bars("Tools used", rows(m.tools), TEAL, "No tool used " + (span === "today" ? "today." : "in these days.")))),
+      section("actions", "What people did",
+        el("p", j.actionsSince ? "Every tracked action, counted since " + day(j.actionsSince) + ". The small name is the event in Google Analytics. Yours are left out." : "Every tracked action shows here, starting with the next one. New features show up by themselves.", "muted"),
+        add(el("div", null, "ad-2"), chart("Actions", recent(j.actionDays), [[PURPLE, each]], count(each, "action", "actions")), bars("Which ones", did.filter(function (a) { return !a.quiet && !a.arrival; }), PURPLE, none)),
+        bars("Visits sent by search and AI", did.filter(function (a) { return a.arrival; }), TEAL, none, "The least there were: some apps don't say they sent someone. These aren't in the chart above."),
+        did.some(function (a) { return a.quiet; }) ? bars("Shown to people, and errors", did.filter(function (a) { return a.quiet; }), GRAY, none, "Nobody tapped anything for these, so they aren't in the chart above.") : null));
+    add(low,
       section("places", "Where visitors are",
         el("p", j.placesSince ? "Counted since " + day(j.placesSince) + ". A guess from each visitor's internet connection, so the town can be off, mostly on phones." : "Counting starts with the next visitor.", "muted"),
         maps(rows(j.states), rows(j.towns)),
@@ -357,20 +368,10 @@
       section("pages", "Top pages",
         el("p", j.pagesSince ? "Times each page was opened, counted since " + day(j.pagesSince) + ". Yours are left out." : "Counting starts with the next page someone opens.", "muted"),
         add(el("div", null, "ad-2"), chart("Pages opened", recent(j.pageDays), [[BLUE, each]], count(each, "page", "pages")), bars("Pages", rows(j.pages, page), BLUE, none))),
-      section("actions", "What people did",
-        el("p", j.actionsSince ? "Every tracked action, counted since " + day(j.actionsSince) + ". The small name is the event in Google Analytics. Yours are left out." : "Every tracked action shows here, starting with the next one. New features show up by themselves.", "muted"),
-        add(el("div", null, "ad-2"), chart("Actions", recent(j.actionDays), [[PURPLE, each]], count(each, "action", "actions")), bars("Which ones", did.filter(function (a) { return !a.quiet && !a.arrival; }), PURPLE, none)),
-        bars("Visits sent by search and AI", did.filter(function (a) { return a.arrival; }), TEAL, none, "The least there were: some apps don't say they sent someone. These aren't in the chart above."),
-        did.some(function (a) { return a.quiet; }) ? bars("Shown to people, and errors", did.filter(function (a) { return a.quiet; }), GRAY, none, "Nobody tapped anything for these, so they aren't in the chart above.") : null),
       section("posts", "What people added",
         add(el("div", null, "ad-six"), posts("Forum posts", "forum", "post", "posts"), posts("Fly Board posts", "board", "post", "posts"), posts("Trout logged", "trout", "trout", "trout"), posts("Chat messages", "chat", "message", "messages"), posts("Clubs started", "clubs", "club", "clubs"), posts("Club dates", "dates", "date", "dates")),
-        el("p", "Since the start: " + num(j.posted.forum.all) + " forum posts, " + num(j.posted.board.all) + " on the Fly Board, " + num(j.posted.trout.all) + " trout, " + num(j.posted.clubs.all) + " clubs and " + num(j.posted.dates.all) + " club dates. " + (j.casting === 1 ? "1 person is" : num(j.casting) + " people are") + " on the Cast Map now. Forum posts include replies, and Fly Board posts include flyers. Canceled dates don't count.", "muted")),
-      section("ai", "AI assistants",
-        el("p", "The site has tools that Claude, ChatGPT and other assistants can use to answer someone's fishing question, such as finding stocking dates. " + (m.since ? "This is who asked for them, counted since " + day(m.since) + "." : "Counting starts the next time one is asked for."), "muted"),
-        el("p", m.byAssistants[span] ? "Assistants used a tool " + num(m.byAssistants[span]) + (m.byAssistants[span] === 1 ? " time " : " times ") + over + ", and " + num(m.used[span]) + " counting robots. The first is the number to watch. It includes any time you ask one yourself." : "No assistant has used a tool yet " + (span === "today" ? "today" : "in these days") + ". That isn't a fault: the tools are new, and robots find them before people do."),
-        chart("Requests for the AI tools", recent(m.days), [[TEAL, function (d) { return d.assistants; }, "AI assistants"], [GRAY, function (d) { return d.others; }, "Robots and callers with no name"]], function (d) { return num(d.assistants) + " from assistants, " + num(d.others) + " from the rest"; }),
-        add(el("div", null, "ad-2"), bars("Who asked", rows(m.callers).map(function (r) { var c = caller(m.callers.filter(function (x) { return x.name === r.name; })[0]); return { name: c.name, small: c.small, n: r.n }; }), TEAL, none, "The number is requests, not people. One visit can make several: say hello, read the list of tools, use one."), bars("Tools used", rows(m.tools), TEAL, "No tool used " + (span === "today" ? "today." : "in these days.")))));
-    return w;
+        el("p", "Since the start: " + num(j.posted.forum.all) + " forum posts, " + num(j.posted.board.all) + " on the Fly Board, " + num(j.posted.trout.all) + " trout, " + num(j.posted.clubs.all) + " clubs and " + num(j.posted.dates.all) + " club dates. " + (j.casting === 1 ? "1 person is" : num(j.casting) + " people are") + " on the Cast Map now. Forum posts include replies, and Fly Board posts include flyers. Canceled dates don't count.", "muted")));
+    return [w, low];
   }
 
   function draw(j) {
@@ -381,13 +382,13 @@
       var b = el("button", o[1]); b.type = "button"; b.setAttribute("aria-pressed", String(o[0] === span));
       b.onclick = function () {
         span = o[0]; [].forEach.call(pick.children, function (c) { c.setAttribute("aria-pressed", String(c === b)); });
-        var a = overview(j), c = ranked(j); top.replaceWith(a); body.replaceWith(c); top = a; body = c; foldAll();
+        var a = overview(j), c = ranked(j); top.replaceWith(a); body[0].replaceWith(c[0]); body[1].replaceWith(c[1]); top = a; body = c; foldAll();
       };
       pick.appendChild(b);
     });
     function posted(u) { return [[u.forum, "forum"], [u.board, "Fly Board"], [u.trout, "trout"], [u.clubs, u.clubs === 1 ? "club" : "clubs"], [u.dates, u.dates === 1 ? "date" : "dates"]].filter(function (p) { return p[0]; }); }
     box.textContent = ""; box.className = "ad-grid";
-    add(box, side, add(el("div", null, "ad-main"), add(el("div", null, "ad-top2"), pick), top, body, searches(j.search), ideas(j) || document.createTextNode(""),
+    add(box, side, add(el("div", null, "ad-main"), add(el("div", null, "ad-top2"), pick), top, body[0], searches(j.search), body[1], ideas(j) || document.createTextNode(""),
       section("people", "Everyone who has signed up",
         bars("Newest first", j.users.map(function (u) {
           var p = posted(u);
