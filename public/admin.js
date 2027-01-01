@@ -61,10 +61,13 @@
 
   // Lines with the space under them shaded, one point for each day. parts: [color, number of a day, what it's called], stacked
   // from the bottom; say(day) is the line of text above. Days with no number (not counted yet) leave a gap.
-  // The scale runs from 0 to a round number with a line halfway.
+  // The scale runs from 0 to a round number with a line halfway. Days are picked anywhere on the chart, by tapping or sliding
+  // sideways (sliding up or down still scrolls the page), or one at a time with the two arrows.
   function even(n) { var m = Math.pow(10, Math.floor(Math.log10(Math.max(1, n)))); return [1, 2, 3, 4, 5, 6, 8, 10].map(function (k) { return k * m; }).filter(function (k) { return k >= n; })[0]; }
   function chart(title, days, parts, say) {
-    var W = 720, H = 100, step = W / Math.max(1, days.length - 1), has = function (d) { return parts[0][1](d) != null; };
+    var has = function (d) { return parts[0][1](d) != null; }, from = days.findIndex(has);
+    if (from > 0) days = days.slice(Math.max(0, Math.min(from, days.length - 7)));   // no room spent on days before counting began, but never less than a week
+    var W = 720, H = 100, step = W / Math.max(1, days.length - 1);
     var upTo = function (d, k) { return parts.slice(0, k).reduce(function (t, p) { return t + (p[1](d) || 0); }, 0); }, top = Math.max.apply(null, days.map(function (d) { return upTo(d, parts.length); })), max = 2 * even(top / 2);
     var end = days.filter(has).pop();   // the newest day with a number
     var fig = add(el("div", null, "ad-c"), el("h3", title)), tip = el("p", "", "ad-tip"), s = svg("svg", { viewBox: "0 0 " + W + " " + H, preserveAspectRatio: "none", role: "img", "aria-label": title + ", " + days.length + " days. Busiest day: " + num(top) + "." + (end ? " Latest: " + say(end) + "." : "") });
@@ -82,21 +85,38 @@
     });
     s.appendChild(line("M0 " + H + "H" + W, "#C9CED8", 1));
     var mark = svg("g", {}); s.appendChild(mark);
-    function show(d) {
+    var last = end ? days.indexOf(end) : days.length - 1, picked = last, shown = -1;
+    function arrow(label, by) {
+      var b = el("button", null, "ad-step" + (by > 0 ? " next" : "")); b.type = "button"; b.setAttribute("aria-label", title + ": " + label);
+      b.addEventListener("click", function () { pick(picked + by); });
+      return b;
+    }
+    var prev = arrow("day before", -1), next = arrow("day after", 1);
+    function show(i) {
+      if (i === shown) return;
+      shown = i; var d = days[i], x = (i * step).toFixed(1);
       tip.textContent = day(d.day) + ": " + (has(d) ? say(d) : "not counted yet"); mark.textContent = "";
-      var i = days.indexOf(d), x = (i * step).toFixed(1); mark.appendChild(line("M" + x + " 0V" + H, "#9AA1AF", 1));
+      mark.appendChild(line("M" + x + " 0V" + H, "#9AA1AF", 1));
       if (has(d)) parts.forEach(function (p, k) { mark.appendChild(line("M" + at(i, k + 1) + "h0", "#fff", 11)); mark.appendChild(line("M" + at(i, k + 1) + "h0", p[0], 7)); });
     }
-    days.forEach(function (d, i) {
-      var hit = svg("rect", { "class": "hit", x: (i - .5) * step, y: 0, width: step, height: H });
-      hit.addEventListener("pointerenter", function () { show(d); }); hit.addEventListener("click", function () { show(d); }); s.appendChild(hit);
-    });
-    s.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") show(end || days[days.length - 1]); });
-    show(end || days[days.length - 1]);
+    function pick(i) {
+      picked = Math.max(0, Math.min(days.length - 1, i)); show(picked);
+      prev.setAttribute("aria-disabled", String(picked === 0)); next.setAttribute("aria-disabled", String(picked === days.length - 1));
+    }
+    pick(last);
     if (parts.length > 1) { var key = el("p", null, "ad-key"); parts.forEach(function (p) { var i = el("i"); i.style.background = p[0]; add(key, add(el("span"), i, document.createTextNode(p[2]))); }); add(fig, key); }
     var plot = add(el("div", null, "ad-plot"), s), mid = days[Math.floor((days.length - 1) / 2)];
     [max, max / 2, 0].forEach(function (n, i) { var y = el("span", num(n)); y.style.top = i * 50 + "%"; plot.appendChild(y); });
-    return add(fig, tip, plot, add(el("div", null, "ad-x"), el("span", day(days[0].day)), el("span", day(mid.day)), el("span", days[days.length - 1].day === today ? "Today" : day(days[days.length - 1].day))));
+    var axis = add(el("div", null, "ad-x"), el("span", day(days[0].day)), el("span", day(mid.day)), el("span", days[days.length - 1].day === today ? "Today" : day(days[days.length - 1].day)));
+    var touch = add(el("div", null, "ad-touch"), plot, axis);   // the numbers and dates around the lines can be touched too
+    function near(e) { var r = s.getBoundingClientRect(); return Math.max(0, Math.min(days.length - 1, Math.round((e.clientX - r.left) / r.width * (days.length - 1)))); }
+    var x0 = 0, y0 = 0;
+    touch.addEventListener("pointerdown", function (e) { x0 = e.clientX; y0 = e.clientY; });
+    touch.addEventListener("click", function (e) { pick(near(e)); });
+    touch.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") show(near(e)); else if (Math.abs(e.clientX - x0) > Math.abs(e.clientY - y0)) pick(near(e)); });
+    touch.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") show(picked); });
+    tip.setAttribute("aria-live", "polite");
+    return add(fig, add(el("div", null, "ad-read"), tip, prev, next), touch);
   }
   function count(f, one, many) { return function (d) { var n = f(d); return num(n) + " " + (n === 1 ? one : many); }; }
   // Bars, longest first, each with its name and number on it. rows: { name (text or a node), small, n }. The first few show; the rest fold away.
