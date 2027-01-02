@@ -928,7 +928,10 @@ function ensureFlyPicker() {
     S.fp = startFlyPicker(root, fpDefaults());
     S.fpClub = S.clubId;
     // Someone who came back finds the river they picked last time already set.
-    if (!S.clubId) try { const r = localStorage.getItem("tv-river"); if (FP_RIVERS[r]) S.fp.set({ river: r }); } catch (e) { /* storage blocked */ }
+    // A link can name the river (/picker?river=clinch), and that comes first.
+    const named = new URLSearchParams(location.search).get("river");
+    if (Object.hasOwn(FP_RIVERS, named)) S.fp.set({ river: named });
+    else if (!S.clubId) try { const r = localStorage.getItem("tv-river"); if (FP_RIVERS[r]) S.fp.set({ river: r }); } catch (e) { /* storage blocked */ }
     trackPicker(root);
     if (window.NacShops) window.NacShops.attachFlyPicker(root, S.fp);   // the shops' river reports in the results
     if (window.NacWaitlist) window.NacWaitlist.attach(root);   // "Request a river" saves to the waitlist
