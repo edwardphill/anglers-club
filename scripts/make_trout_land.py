@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Generates src/trout-land.js: the Trout Map's coastlines, lakes, rivers, borders and species ranges, already
-projected (Natural Earth 1, cropped to 20 S - 84 N) as SVG path data. The page places markers with the same constants,
+projected (Natural Earth 1, cropped to 57 S - 84 N) as SVG path data. The page places markers with the same constants,
 so it needs no map library.
 
 Each range is built from real watersheds: HydroBASINS level 7, which records what every basin drains into. The recipes
-are in scripts/trout_ranges.json. Run this when they change, then commit the output:
+are in scripts/trout_ranges.json. The same run draws public/trout-introduced.js from scripts/trout_introduced.json, the
+watersheds make_trout_introduced.py found each widely stocked species in outside its native range. Run this when they change, then commit the output:
 
     pip install shapely
     python3 scripts/make_trout_land.py <natural-earth-vector/geojson> <HydroBASINS GeoJSON folder>
@@ -21,6 +22,7 @@ A recipe is a list of rules; a range is everything any rule picks. Within one ru
   in      [area, ...]        basins with at least half their area inside: a country ("Norway"), a state or province
                              ("US:Maine", "IT:region=Sardegna", "iso:RU-MAG"), an outline [[lon, lat], ...] or a
                              circle {"at": [lon, lat], "deg": r}
+  not_in  [area, ...]        leave out any basin that touches these
   at      [[lon, lat], ...]  only the basins holding those points
   sea_km  n                  only basins within n river kilometers of the sea
   lake    [lon, lat]         the lake at that point, from Natural Earth (stands alone)
@@ -36,7 +38,8 @@ from shapely.ops import linemerge, unary_union
 if len(sys.argv) < 3: sys.exit(__doc__)
 NE, HB = sys.argv[1:3]
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-W, LAT_N, LAT_S = 960, 84, -20
+W, LAT_N, LAT_S = 960, 84, -57
+CARD_S = -20   # the saved pictures stop here; the chart on the page runs on to New Zealand and Patagonia
 CONFIG = {k: v for k, v in json.load(open(os.path.join(ROOT, "scripts/trout_ranges.json"), encoding="utf-8")).items() if k[0] != "_"}
 SPECIES = [json.loads(m) for m in re.findall(r'^\s*(\["[a-z-]+", .*\]),?\s*$', open(os.path.join(ROOT, "src/trout-species.js"), encoding="utf-8").read(), re.M)]
 MARK = {s[0]: (s[7], s[6]) for s in SPECIES}
@@ -48,7 +51,8 @@ def ne1(lon, lat):
             p * (1.007226 + p2 * (0.015085 + p4 * (-0.044475 + 0.028874 * p2 - 0.005916 * p4))))
 S = (W / 2) / ne1(180, 0)[0]
 TY = 4 + S * ne1(0, LAT_N)[1]
-H = math.ceil(S * (ne1(0, LAT_N)[1] - ne1(0, LAT_S)[1]) + 8)
+tall = lambda south: math.ceil(S * (ne1(0, LAT_N)[1] - ne1(0, south)[1]) + 8)
+H, FULL = tall(CARD_S), tall(LAT_S)
 def xy(lon, lat): x, y = ne1(lon, lat); return W / 2 + S * x, TY - S * y
 def project(g):
     def f(c):
@@ -134,7 +138,7 @@ else:
             p = x["properties"]
             if p.get("level") != 7 or not x["geometry"]: continue
             g = shape(x["geometry"])
-            if g.is_empty or g.bounds[3] < 20: continue
+            if g.is_empty: continue
             rows.append((p["HYBAS_ID"], p["NEXT_DOWN"], p["DIST_SINK"], p["ENDO"], p["UP_AREA"], valid(g)))
     if cache: pickle.dump(rows, open(cache, "wb"))
 if not rows: sys.exit("no level 7 basins found in " + HB)
@@ -186,49 +190,72 @@ def pick(rule):
         z = unary_union([region(a) for a in rule["in"]]); shapely.prepare(z)
         c = TREE.query(z); full = shapely.contains_properly(z, [GEO[i] for i in c]); s = set()
         for i, whole in zip(c, full):
-            if whole or GEO[i].intersection(z).area >= 0.5 * AREA[i]: s.add(int(i))
+            if GEO[i].bounds[3] < 20: continue   # no trout is native this far south, but "France" reaches to Guiana
+            if whole or GEO[i].intersection(valid(shapely.clip_by_rect(z, *GEO[i].bounds))).area >= 0.5 * AREA[i]: s.add(int(i))   # only the piece nearby: a whole coastline is slow
         both(s)
+    if "not_in" in rule:
+        z = unary_union([region(a) for a in rule["not_in"]]); got -= {int(i) for i in TREE.query(z, predicate="intersects")}
     if "not_up" in rule: got -= set().union(*(upstream(p) for p in rule["not_up"]))
     if "sea_km" in rule: got = {i for i in got if rows[i][3] == 0 and rows[i][2] <= rule["sea_km"]}
     return got
 
-ranges, report = {}, []
-for sid, recipe in CONFIG.items():
-    if sid not in MARK: sys.exit(f"{sid} is not in src/trout-species.js")
-    picked, parts = set(), []
-    for rule in recipe:
-        if "lake" in rule:
-            p = Point(rule["lake"]); g = [l for l in lakes_ll if l.covers(p)] or [min(lakes_ll, key=lambda l: l.distance(p))]
-            if g[0].distance(p) > 0.05: sys.exit(f"{sid}: no lake at {rule['lake']}")
-            parts.append(project(max(g, key=lambda l: l.area)).simplify(0.02))
-        else: picked |= pick(rule)
-    if picked:
-        g = shapely.coverage_union_all([LOW[i] for i in picked])
-        eps = min(0.3, max(0.03, math.sqrt(g.area) * 0.008))   # a small range keeps more detail
-        # Coastlines in the two datasets differ by a few km: let a range run out to the drawn coast, never into a neighbor.
-        ring = g.simplify(0.05).buffer(0.35, quad_segs=2)
-        rest = [LOW[i] for i in LTREE.query(ring, predicate="intersects") if int(i) not in picked]
-        if rest: ring = ring.difference(valid(shapely.coverage_union_all(rest)).buffer(0.02, quad_segs=1))
-        g = valid(g)
-        g = valid(unary_union([g, ring]).buffer(0)).intersection(land).simplify(eps * 0.6)
-        g = unary_union([p for p in polys(valid(g)) if p.area >= max(0.004, min(0.6, g.area * 0.002))])
-        parts.append(g)
-    g = valid(unary_union(parts))
-    if g.is_empty: sys.exit(f"{sid} drew nothing")
-    ranges[sid] = area_d(g, max(0.02, min(0.8, g.area * 0.002)))
-    ok = g.covers(Point(xy(*MARK[sid])))
-    if os.environ.get("VERBOSE"): log(sid)
-    report.append((sid, len(picked), round(float(sum(AREA[i] for i in picked)), 1), len(ranges[sid]), "" if ok else "MARKER OUTSIDE"))
+def outline(picked):
+    """One clean shape from a set of watersheds, run out to the drawn coast."""
+    g = shapely.coverage_union_all([LOW[i] for i in picked])
+    eps = min(0.3, max(0.03, math.sqrt(g.area) * 0.008))   # a small range keeps more detail
+    # Coastlines in the two datasets differ by a few km: let a range run out to the drawn coast, never into a neighbor.
+    ring = g.simplify(0.05).buffer(0.35, quad_segs=2)
+    rest = [LOW[i] for i in LTREE.query(ring, predicate="intersects") if int(i) not in picked]
+    if rest: ring = ring.difference(valid(shapely.coverage_union_all(rest)).buffer(0.02, quad_segs=1))
+    g = valid(g)
+    g = valid(unary_union([g, ring]).buffer(0)).intersection(land).simplify(eps * 0.6)
+    g = unary_union([p for p in polys(valid(g)) if p.area >= max(0.004, min(0.6, g.area * 0.002))])
+    return g
 
-out = dict(w=W, h=H, s=round(S, 6), tx=W / 2, ty=round(TY, 6), latN=LAT_N, latS=LAT_S, land=area_d(land, 0.2), lakes=area_d(lakes, 0.3),
-           rivers=lines_d(rivers), borders=lines_d(borders), states=lines_d(state_lines), ranges=ranges)
-body = ("// Generated by scripts/make_trout_land.py from HydroBASINS level 7 (Lehner and Grill 2013, hydrosheds.org), Natural Earth 1:10m\n"
-        "// (public domain) and scripts/trout_ranges.json. Do not edit.\n"
-        "// Natural Earth 1 projection: x = tx + s * X(lon, lat), y = ty - s * Y(lon, lat), lon/lat in radians.\n"
-        "// ranges: species id -> path of the watersheds (or the lake) it is native to. Paths use relative steps.\n"
-        "window.TROUT_LAND = " + json.dumps(out, separators=(",", ":")) + ";\n")
-open(os.path.join(ROOT, "src/trout-land.js"), "w", encoding="utf-8").write(body)
-for r in report:
-    if os.environ.get("VERBOSE") or r[4]: print(*r)
-print("src/trout-land.js:", len(body) // 1024, "KB:", {k: len(v) // 1024 for k, v in out.items() if isinstance(v, str)}, "ranges", sum(map(len, ranges.values())) // 1024, f"({len(ranges)} species)")
-if any(r[4] for r in report): sys.exit("Move those markers (lat, lon in src/trout-species.js) inside their ranges.")
+if __name__ == "__main__":
+    ranges, report = {}, []
+    for sid, recipe in CONFIG.items():
+        if sid not in MARK: sys.exit(f"{sid} is not in src/trout-species.js")
+        picked, parts = set(), []
+        for rule in recipe:
+            if "lake" in rule:
+                p = Point(rule["lake"]); g = [l for l in lakes_ll if l.covers(p)] or [min(lakes_ll, key=lambda l: l.distance(p))]
+                if g[0].distance(p) > 0.05: sys.exit(f"{sid}: no lake at {rule['lake']}")
+                parts.append(project(max(g, key=lambda l: l.area)).simplify(0.02))
+            else: picked |= pick(rule)
+        if picked:
+            parts.append(outline(picked))
+        g = valid(unary_union(parts))
+        if g.is_empty: sys.exit(f"{sid} drew nothing")
+        ranges[sid] = area_d(g, max(0.02, min(0.8, g.area * 0.002)))
+        ok = g.covers(Point(xy(*MARK[sid])))
+        if os.environ.get("VERBOSE"): log(sid)
+        report.append((sid, len(picked), round(float(sum(AREA[i] for i in picked)), 1), len(ranges[sid]), "" if ok else "MARKER OUTSIDE"))
+
+    out = dict(w=W, h=H, full=FULL, s=round(S, 6), tx=W / 2, ty=round(TY, 6), latN=LAT_N, latS=LAT_S, land=area_d(land, 0.2), lakes=area_d(lakes, 0.3),
+               rivers=lines_d(rivers), borders=lines_d(borders), states=lines_d(state_lines), ranges=ranges)
+    body = ("// Generated by scripts/make_trout_land.py from HydroBASINS level 7 (Lehner and Grill 2013, hydrosheds.org), Natural Earth 1:10m\n"
+            "// (public domain) and scripts/trout_ranges.json. Do not edit.\n"
+            "// Natural Earth 1 projection: x = tx + s * X(lon, lat), y = ty - s * Y(lon, lat), lon/lat in radians.\n"
+            "// h: the height down to 20 S, which the saved pictures show. full: the whole chart.\n"
+            "// ranges: species id -> path of the watersheds (or the lake) it is native to. Paths use relative steps.\n"
+            "window.TROUT_LAND = " + json.dumps(out, separators=(",", ":")) + ";\n")
+    open(os.path.join(ROOT, "src/trout-land.js"), "w", encoding="utf-8").write(body)
+    for r in report:
+        if os.environ.get("VERBOSE") or r[4]: print(*r)
+    print("src/trout-land.js:", len(body) // 1024, "KB:", {k: len(v) // 1024 for k, v in out.items() if isinstance(v, str)}, "ranges", sum(map(len, ranges.values())) // 1024, f"({len(ranges)} species)")
+    if any(r[4] for r in report): sys.exit("Move those markers (lat, lon in src/trout-species.js) inside their ranges.")
+
+    # ---- where people have put a species: its own small file, fetched only when a visitor opens one of these fish ----
+    intro = {k: v for k, v in json.load(open(os.path.join(ROOT, "scripts/trout_introduced.json"), encoding="utf-8")).items() if k[0] != "_"}
+    at = {r[0]: i for i, r in enumerate(rows)}
+    zones = {}
+    for sid, z in intro.items():
+        g = outline({at[b] for b in z["basins"]})
+        zones[sid] = {"d": area_d(g, 0.05), "countries": z["countries"], "watersheds": len(z["basins"])}
+    body = ("// Generated by scripts/make_trout_land.py from scripts/trout_introduced.json. Do not edit.\n"
+            "// species id -> the watersheds outside its native range where it has been recorded (GBIF, https://doi.org/10.15468/dl.crmffg),\n"
+            "// on the same projection as public/trout-land.js, and the countries they are in.\n"
+            "window.TROUT_INTRODUCED = " + json.dumps(zones, separators=(",", ":")) + ";\n")
+    open(os.path.join(ROOT, "public/trout-introduced.js"), "w", encoding="utf-8").write(body)
+    print("public/trout-introduced.js:", len(body) // 1024, "KB")

@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
-<link rel="preload" href="/app.js?v=9998ed629e" as="script">
+<link rel="preload" href="/app.js?v=ebab795a6a" as="script">
 <script>window.flyq=window.flyq||[];function flyTrack(n,p){if(n==="view")window.flyPage?flyPage(p.path):window.flyAt=p.path;else(window.flyC=window.flyC||[]).push(n);window.flyq.push([n,p||{},1])}</script><script src="/analytics.js" defer></script><script src="/visit.js" defer></script><script src="/chat.js" defer></script><script src="/live.js" defer></script><script src="/tap.js" defer></script>
 <title>Trout fishing in Tennessee, North Carolina and Georgia | TVAngler</title>
 <meta name="description" content="Trout and fly fishing in Tennessee, western North Carolina and North Georgia: stocking maps and dates, flies for your river, fly shops, guides and a forum.">
@@ -339,6 +339,14 @@ details.adv[open]>div{display:grid;gap:12px;margin-top:12px}
 .tm-legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.95rem;color:var(--muted);align-items:center}
 .tm-legend span{display:inline-flex;align-items:center;gap:7px}
 .tm-legend svg{width:16px;height:16px;flex:none}
+.tm-pick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 18px;align-items:center;width:100%}
+.tm-pick[hidden],.tm-legend[hidden]{display:none}
+.tm-pick b{font:600 1.05rem/1.2 var(--serif)}
+.tm-pick p{grid-column:1/-1;margin:0 0 8px;font-size:.95rem;color:var(--muted);max-width:62ch}
+.tm-pick .tm-legend{grid-column:1/-1;color:var(--ink)}
+.tm-pick .tm-legend svg{width:26px;height:16px}
+.tm-pick .btn{min-height:44px}
+.sp-zone{display:grid;gap:10px;justify-items:start}.sp-zone p{margin:0}
 .tm-note{font-size:.9rem;color:var(--muted);padding:0 4px}
 .tm-focus{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;background:var(--green-wash);border:1px solid var(--green);padding:10px 16px}
 .tm-boards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:0 22px;border-top:2px solid var(--ink)}
@@ -894,7 +902,7 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
       </div>
       <div id="v-trout" role="tabpanel" aria-labelledby="t-trout" hidden>
         <div class="tm">
-          <p class="tm-lede">This map has every native trout, char, taimen and lenok. When you log one, the map colors in where it lives. Nobody else can see which fish are on your list.</p>
+          <p class="tm-lede">This map has every native trout, char, taimen and lenok. When you log one, the map colors in the waters it's native to. Each trout counts once, wherever you catch it, so a brown trout from Tennessee and one from Germany are the same fish on your list. Nobody else can see which fish are on your list.</p>
           <div class="tm-score" id="tm-score"></div>
           <section class="tm-save" aria-labelledby="tm-save-h">
             <button class="tm-save-pic" type="button" data-act="tm-share" data-size="post" aria-label="Save or share your card"><img id="tm-save-img" alt="" hidden></button>
@@ -919,7 +927,8 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
               <div class="tm-tip" id="tm-tip" hidden></div>
             </div>
             <div class="tm-foot">
-              <div class="tm-legend" aria-label="Map key">
+              <div class="tm-pick" id="tm-pick" hidden></div>
+              <div class="tm-legend" id="tm-legend" aria-label="Map key">
                 <span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="#0F6B4F" stroke="#FFFFFF" stroke-width="1.5"/></svg>Caught</span>
                 <span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4.5" fill="#FFFFFF" stroke="#8DA096" stroke-width="1.6"/></svg>Still to catch</span>
                 <span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.8" fill="#FFFFFF" stroke="#8DA096" stroke-width="1.3"/></svg>Form</span>
@@ -964,6 +973,6 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
 <dialog class="sheet name-sheet" id="name-dlg" aria-label="Your name"><div class="sh" id="name-body"></div></dialog>
 <div id="toast" role="status" aria-live="polite" popover="manual"></div>
 
-<script src="/app.js?v=9998ed629e"></script>
+<script src="/app.js?v=ebab795a6a"></script>
 </body>
 </html>

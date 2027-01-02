@@ -39,6 +39,14 @@ window.TROUT_BOARDS = {
   japan: "Japan & Taiwan",
   amur: "Korea, China & the Amur",
 };
+// The trout people have carried far from home: where each is native, and where it lives now because someone put it there.
+// The chart draws both (public/trout-introduced.js); the sheet and the MCP server say both in words.
+window.TROUT_CARRIED = {
+  "brown-trout": { native: "Europe and western Asia", introduced: "North and South America, Australia, New Zealand, southern Africa and parts of Asia" },
+  "coastal-rainbow": { native: "the Pacific coast of North America", introduced: "the rest of the United States, Europe, South America, Australia, New Zealand, Japan and parts of Africa" },
+  "brook-trout": { native: "eastern North America", introduced: "the western United States and Canada, Europe, New Zealand, Chile and Argentina" },
+  "lake-trout": { native: "Canada, the Great Lakes and New England", introduced: "lakes in the western United States, Scandinavia and the Alps" },
+};
 window.TROUT_SPECIES = [
   ["coastal-cutthroat", "Coastal cutthroat", "O. c. clarkii", "Pacific coast, Alaska to N. California", 1, "cutthroat", 49.7, -125.3, "", "pnw", 5],
   ["westslope-cutthroat", "Westslope cutthroat", "O. c. lewisi", "Montana, Idaho, BC, Alberta, Washington", 1, "cutthroat", 47.6, -114.6, "", "rockies", 3.5],
@@ -1183,15 +1191,18 @@ const hasShape = (x) => !!(window.TROUT_LAND && window.TROUT_LAND.ranges && wind
 function shapeOf(x) {
   if (!hasShape(x)) return null;
   if (!TM.shapes.has(x.id)) {
-    const rings = window.TROUT_LAND.ranges[x.id].split("M").filter(Boolean).map((r) => {   // "x,yl dx,dy dx,dy…z": relative steps
-      const [at, steps] = r.replace("z", "").split("l"); let [px, py] = at.split(",").map(Number);
-      return [[px, py], ...steps.split(" ").map((p) => { const [dx, dy] = p.split(",").map(Number); return [px += dx, py += dy]; })];
-    });
-    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    rings.forEach((r) => r.forEach(([px, py]) => { x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); }));
-    TM.shapes.set(x.id, { rings, box: [x0, y0, x1, y1] });
+    TM.shapes.set(x.id, parseShape(window.TROUT_LAND.ranges[x.id]));
   }
   return TM.shapes.get(x.id);
+}
+function parseShape(d) {
+  const rings = d.split("M").filter(Boolean).map((r) => {   // "x,yl dx,dy dx,dy…z": relative steps
+    const [at, steps] = r.replace("z", "").split("l"); let [px, py] = at.split(",").map(Number);
+    return [[px, py], ...steps.split(" ").map((p) => { const [dx, dy] = p.split(",").map(Number); return [px += dx, py += dy]; })];
+  });
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  rings.forEach((r) => r.forEach(([px, py]) => { x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); }));
+  return { rings, box: [x0, y0, x1, y1] };
 }
 // Where a point (map units) falls: inside the shape, even-odd, so a lake or inland hole is not part of it.
 function inShape(sh, px, py) {
@@ -1247,9 +1258,15 @@ function northAmerica() {
   const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
   return TM.pz.fitZ(Math.min(...xs) - 4, Math.min(...ys) - 4, Math.max(...xs) + 4, Math.max(...ys) + 4);
 }
+// Both sides of the Atlantic on a phone, where the whole world is too small to read; the whole world on anything wider.
+function farView() {
+  if ($("#tm-map").clientWidth >= 600) return { k: 1, x: 0, y: 0 };
+  const [x0] = proj(-128, 45), [x1] = proj(42, 45), [, y0] = proj(0, 72), [, y1] = proj(0, -56);
+  return TM.pz.fitZ(x0, y0, x1, y1);
+}
 function troutView(z) {
   if (!TM.pz) return;
-  TM.sel = null; TM.gbFor = null; $("#tm-gbif").innerHTML = "";
+  TM.sel = zoneOf(TM.sel) ? TM.sel : null; TM.gbFor = null; $("#tm-gbif").innerHTML = "";
   if (TM.focus) { TM.focus = null; renderTroutTab(); } else paintMap();
   TM.pz.animateTo(z);
 }
@@ -1263,7 +1280,8 @@ function buildMap() {
   const labels = order.map((x) => { const [cx, cy] = TM.pts.get(x.id); return `<text data-sp="${x.id}" x="${cx.toFixed(1)}" y="${cy.toFixed(1)}">${esc(x.name)}</text>`; }).join("");
   const host = $("#tm-map");
   host.insertAdjacentHTML("afterbegin", `<svg id="tm-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="World chart of native trout ranges. The checklist below lists every species.">
-    <defs><clipPath id="tm-clip"><path d="${out}"/></clipPath><clipPath id="tm-crop"><rect width="${W}" height="${L.h}"/></clipPath></defs>
+    <defs><clipPath id="tm-clip"><path d="${out}"/></clipPath><clipPath id="tm-crop"><rect width="${W}" height="${L.full}"/></clipPath>
+      <pattern id="tm-stripe" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#EBC07A" fill-opacity="0.35"/><rect width="2.6" height="6" fill="#C9641C"/></pattern></defs>
     <g id="tm-z"><g clip-path="url(#tm-crop)">
       <g clip-path="url(#tm-clip)">
         <path d="${out}" fill="#E6EDF0"/>
@@ -1273,6 +1291,7 @@ function buildMap() {
         <path d="${L.lakes}" fill="#D3E1E8" stroke="#A9C3D1" stroke-width="0.5" vector-effect="non-scaling-stroke"/>
         <path d="${L.states}" fill="none" stroke="#C3CAC4" stroke-width="0.6" vector-effect="non-scaling-stroke"/>
         <path d="${L.borders}" fill="none" stroke="#A7B0A9" stroke-width="0.8" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/>
+        <path id="tm-intro" fill="url(#tm-stripe)" fill-rule="evenodd" stroke="#A84F12" stroke-width="0.5" stroke-opacity="0.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
         <g id="tm-terr">${terr}</g>
         <g id="tm-gbif" fill="#B3382C" fill-opacity="0.7"></g>
         <g id="tm-dots">${dots}</g>
@@ -1286,20 +1305,23 @@ function buildMap() {
   TM.dots = [...TM.svg.querySelectorAll("#tm-dots circle")].map((el) => [el, isForm(SPM.get(el.dataset.sp))]);
   TM.labels = [...TM.svg.querySelectorAll("#tm-labels text")].map((el) => [el, SPM.get(el.dataset.sp)]);
   TM.pz = makePanZoom(TM.svg, TM.zg, W, H, {
-    contentH: L.h, maxK: 60, onZoom: troutZoomed, onHover: hoverTip, onLeave: hideTip,
+    contentH: L.full, maxK: 60, onZoom: troutZoomed, onHover: hoverTip, onLeave: hideTip,
     onTap: (e) => { const id = hitTest(e.clientX, e.clientY, e.pointerType === "mouse" ? 12 : 20); if (id) { hideTip(); openSheet("species", { sp: id }); } },
   });
 }
 function paintMap() {
   if (!TM.built) return;
   const idx = catchIdx(), f = TM.focus;
-  const dim = (x) => (f && x.board !== f ? 0.16 : 1);
+  const zone = zoneOf(TM.sel);   // one widely stocked fish at a time: its native range solid, where people put it striped, the rest out of the way
+  const dim = (x) => (zone ? (x.id === TM.sel ? 1 : 0) : f && x.board !== f ? 0.16 : 1);
+  paintZone(zone);
   TM.svg.querySelectorAll("#tm-terr path").forEach((el) => {
     const x = SPM.get(el.dataset.sp), st = TM_STYLE[spState(x, idx)];
     el.setAttribute("fill", st.tf); el.setAttribute("fill-opacity", washOf(x, st));
     el.setAttribute("stroke", st.ts); el.setAttribute("stroke-opacity", x.rad >= 6 && TM.sel !== x.id ? st.tso * 0.35 : st.tso);
     el.setAttribute("stroke-width", TM.sel === x.id ? 2 : 0.9);
     if (st.dash) el.setAttribute("stroke-dasharray", st.dash); else el.removeAttribute("stroke-dasharray");
+    if (zone && TM.sel === x.id) { el.setAttribute("fill", "#0F6B4F"); el.setAttribute("fill-opacity", 0.62); el.setAttribute("stroke", "#0B5640"); el.setAttribute("stroke-opacity", 1); el.setAttribute("stroke-width", 0.9); }
     el.setAttribute("opacity", dim(x));
   });
   TM.dots.forEach(([el]) => {
@@ -1309,9 +1331,31 @@ function paintMap() {
     el.setAttribute("opacity", dim(x));
   });
   const ring = $("#tm-ring");
-  if (TM.sel && TM.pts.has(TM.sel)) { const [cx, cy] = TM.pts.get(TM.sel); ring.setAttribute("cx", cx); ring.setAttribute("cy", cy); ring.setAttribute("visibility", "visible"); }
+  if (TM.sel && !zone && TM.pts.has(TM.sel)) { const [cx, cy] = TM.pts.get(TM.sel); ring.setAttribute("cx", cx); ring.setAttribute("cy", cy); ring.setAttribute("visibility", "visible"); }
   else ring.setAttribute("visibility", "hidden");
   applyZoom();
+}
+// Where people have put a fish outside its native range (public/trout-introduced.js, fetched the first time one is shown).
+const CARRIED = window.TROUT_CARRIED || {};
+const zoneOf = (id) => (id && window.TROUT_INTRODUCED && window.TROUT_INTRODUCED[id]) || null;
+function loadZones() {
+  if (window.TROUT_INTRODUCED) return Promise.resolve();
+  if (!TM.zoning) TM.zoning = new Promise((res) => {
+    const el = document.createElement("script"); el.src = "/trout-introduced.js";
+    el.onload = res; el.onerror = () => { TM.zoning = null; el.remove(); res(); };   // without it the native range still shows
+    document.head.appendChild(el);
+  });
+  return TM.zoning;
+}
+function paintZone(zone) {
+  const el = $("#tm-intro"), key = $("#tm-pick"), x = zone && SPM.get(TM.sel), c = x && CARRIED[x.id];
+  if (zone) el.setAttribute("d", zone.d); else el.removeAttribute("d");
+  if (zone && !zone.shape) zone.shape = parseShape(zone.d);
+  $("#tm-legend").hidden = !!zone; key.hidden = !zone;
+  setHTML(key, !zone ? "" : `<b>${esc(x.name)}</b><button class="btn ghost small" type="button" data-act="tm-all">Show every trout</button>
+    <div class="tm-legend" aria-label="Map key"><span><svg viewBox="0 0 26 16" aria-hidden="true"><rect x="1" y="1" width="24" height="14" fill="#0F6B4F" fill-opacity="0.62" stroke="#0B5640"/></svg>Native</span>
+      <span><svg viewBox="0 0 26 16" aria-hidden="true"><rect x="1" y="1" width="24" height="14" fill="#F8EACD"/><path d="M5 1v14M11 1v14M17 1v14M23 1v14" stroke="#C9641C" stroke-width="2.6"/><rect x="1" y="1" width="24" height="14" fill="none" stroke="#A84F12"/></svg>Introduced by people</span></div>
+    <p>It counts once on your list, whether you catch it in the green or the stripes. ${esc(`It's native to ${c.native}, and people have introduced it to ${c.introduced}.`)}</p>`);
 }
 // Trout chart zoom: the pan/zoom helper moves the chart; this keeps markers and labels a
 // constant size on screen.
@@ -1319,6 +1363,7 @@ function applyZoom() { if (TM.pz) TM.pz.apply(); }
 function troutZoomed(pz) {
   const { k } = pz.Z, u = pz.unit(), L = window.TROUT_LAND;
   if (!u) return;
+  $("#tm-stripe").setAttribute("patternTransform", `scale(${(u * 0.7).toFixed(4)}) rotate(45)`);   // stripes stay the same width on screen
   const big = pz.ppu * L.w > 640 ? 1 : 1.15;
   TM.dots.forEach(([el, form]) => el.setAttribute("r", ((form ? 3.2 : 5) * big * u).toFixed(3)));
   const lg = $("#tm-labels");
@@ -1326,7 +1371,7 @@ function troutZoomed(pz) {
   // Names never overlap: the species you picked first, then broad ranges before forms; the rest appear as you zoom in.
   const taken = [], vx = -pz.Z.x / k, vr = vx + pz.W / k;   // the frame's left and right edges: a name never runs past them
   [...TM.labels].sort((a, b) => (b[1].id === TM.sel) - (a[1].id === TM.sel) || isForm(a[1]) - isForm(b[1]) || b[1].rad - a[1].rad).forEach(([el, sp]) => {
-    let show = sp.id === TM.sel || (((k >= 3 && !isForm(sp)) || k >= 6.5) && !(TM.focus && sp.board !== TM.focus));
+    let show = !zoneOf(TM.sel) && (sp.id === TM.sel || (((k >= 3 && !isForm(sp)) || k >= 6.5) && !(TM.focus && sp.board !== TM.focus)));
     if (show) {
       const [cx, cy] = TM.pts.get(sp.id), w = (sp.name.length * 6.9 + 4) * u, right = [cx + 8 * u, cy - 7 * u, cx + 8 * u + w, cy + 8 * u], left = [cx - 8 * u - w, cy - 7 * u, cx - 8 * u, cy + 8 * u];
       const free = (b) => b[0] >= vx && b[2] <= vr && !taken.some((t) => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]), box = free(right) ? right : free(left) ? left : null;
@@ -1352,6 +1397,8 @@ function fitIds(ids, maxK = 9) {
 // Nearest marker within tol screen pixels, else the smallest range under the point: a drawn shape (inside its lines) or a circle.
 function hitTest(cx, cy, tol) {
   const s = TM.pz.ppu, k = TM.pz.Z.k, [mx, my] = TM.pz.mapOf(cx, cy);
+  const zone = zoneOf(TM.sel);
+  if (zone) return inShape(zone.shape, mx, my) || inShape(shapeOf(SPM.get(TM.sel)), mx, my) ? TM.sel : null;
   let best = null, bd = tol, inside = null;
   SP.forEach((sp) => {
     const [px, py] = TM.pts.get(sp.id), [sx, sy] = TM.pz.screenOf(px, py);
@@ -1378,6 +1425,7 @@ function mapIntoView() {
   if (r.top < 60 || r.bottom > window.innerHeight) el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
 }
 function focusBoard(k) {
+  if (zoneOf(TM.sel)) TM.sel = null;
   TM.focus = TM.focus === k ? null : k;
   renderTroutTab();
   if (!TM.built) return;
@@ -1391,10 +1439,12 @@ async function showOnMap(id) {
   for (let i = 0; i < 40 && !TM.built; i++) await sleep(100);
   if (!TM.built) return;
   if (TM.focus && SPM.get(id).board !== TM.focus) TM.focus = null;
+  if (CARRIED[id]) await loadZones();
   TM.sel = id;
   renderTroutTab();
   const x = SPM.get(id), [px, py] = TM.pts.get(id);
-  if (shapeOf(x)) { const [a, b, c, d] = rangeBox(x); TM.pz.fit(a, b, c, d, 9, 14); }
+  if (zoneOf(id)) { flyTrack("trout_range_view", { species: x.name }); TM.pz.animateTo(farView()); }
+  else if (shapeOf(x)) { const [a, b, c, d] = rangeBox(x); TM.pz.fit(a, b, c, d, 9, 14); }
   else TM.pz.centerOn(px, py, Math.max(2.5, Math.min(10, window.TROUT_LAND.h / (rangePx(x) * 4.5))));
   mapIntoView();
 }
@@ -1588,6 +1638,7 @@ function speciesSheetMarkup(id) {
   return sheetTop("Checklist no. " + x.n) + `<div class="sh-scroll">
     <div id="sp-hero"></div>
     <div id="sp-head" style="display:grid;gap:6px"></div>
+    <div id="sp-zone"></div>
     <div id="sp-share"></div>
     <div id="sp-catches"></div>
     <details class="sp-more"><summary>About this fish</summary><div id="sp-facts" style="display:grid;gap:14px"></div></details>
@@ -1605,18 +1656,20 @@ function updateSpeciesSheet() {
   if (!own) showPhoto(x);
   const flag = isForm(x) ? `<span class="tm-flag form">Form</span>` : isOptional(x) ? `<span class="tm-flag optional">Optional</span>` : "";
   setHTML(head, `<h2 class="tv-title">${esc(x.name)} ${flag}</h2><p class="tv-when">${esc(x.sci)} · ${esc(x.range)}</p>`);
+  const far = CARRIED[id];
+  setHTML($("#sp-zone"), far ? `<div class="sp-zone"><p>It counts once on your list, wherever you catch it. ${esc(`It's native to ${far.native}, and people have introduced it to ${far.introduced}.`)}</p><button class="btn ghost small" type="button" data-act="tm-show" data-sp="${x.id}">See both on the map</button></div>` : "");
   // A species just added to the list: the moment to show the card off. It stays until the sheet closes.
   const all = SP.filter(counts);
   setHTML($("#sp-share"), got && TM.fresh === id ? `<div class="sp-share"><b>That's ${all.filter((s) => catchIdx().has(s.id)).length} of ${all.length} trout species</b><div class="tm-share"><button type="button" data-act="tm-share" data-size="post">Share your card</button><button type="button" data-act="tm-share" data-size="story">Story</button></div></div>` : "");
   const go = $("#lg-go"); if (go && !TM.busy) go.textContent = got ? "Log another" : "I caught one";
   // The open form isn't redrawn while someone types in it: its markup only changes when the saved fish does.
   setHTML($("#sp-catches"), got ? `<ul class="tm-catches">${list.map(catchRow).join("")}</ul>` : "");
-  const counts_ = isForm(x) ? "A form: logged, but not in the total" : isOptional(x) ? "Optional: logged, but not in the total" : "Counts toward your life list";
+  const counts_ = isForm(x) ? "A form: logged, but not in the total" : isOptional(x) ? "Optional: logged, but not in the total" : "Counts once toward your life list, wherever you catch it";
   const onChart = !window.TROUT_LAND ? "" : hasShape(x)
     ? "Shaded along the edges of the watersheds or lake it's native to. The range is approximate. The fish hold in the cold water inside it."
     : x.rad <= 1 ? "A small circle: this species lives in a single lake, stream or small drainage." : "A rough circle. This range isn't drawn as a shape yet.";
   const box = $("#sp-facts");
-  if (!$("#sp-gbif")) box.innerHTML = `<dl class="facts" id="sp-dl"></dl><div class="host-tools"><button class="btn ghost small" type="button" data-act="tm-show" data-sp="${x.id}">Show on the chart</button></div><div id="sp-gbif"></div>`;
+  if (!$("#sp-gbif")) box.innerHTML = `<dl class="facts" id="sp-dl"></dl>${CARRIED[x.id] ? "" : `<div class="host-tools"><button class="btn ghost small" type="button" data-act="tm-show" data-sp="${x.id}">Show on the chart</button></div>`}<div id="sp-gbif"></div>`;
   setHTML($("#sp-dl"), `${onChart ? `<div class="wide"><dt>On the chart</dt><dd>${esc(onChart)}</dd></div>` : ""}
       <div><dt>Tier</dt><dd>${esc(roman(x.tier) + " · " + tierName(x.tier))}</dd></div>
       <div><dt>Regional board</dt><dd>${esc(BOARDS[x.board])}</dd></div>
@@ -1873,6 +1926,13 @@ function drawGbif(x) {
   if (layer && fresh) layer.innerHTML = "";
   TM.gbFor = x.id;
   const box = $("#sp-gbif");
+  if (CARRIED[x.id]) {   // its introduced zone is made from these same records, so it needs no dots
+    loadZones().then(() => {
+      const b = $("#sp-gbif"), z = zoneOf(x.id); if (!b || !z || !S.sheet || S.sheet.sp !== x.id) return;
+      b.innerHTML = `<p class="hint">The striped area on the map is ${z.watersheds.toLocaleString()} watersheds outside its native range where it has been recorded since 1950. The records are from <a href="https://doi.org/10.15468/dl.crmffg" target="_blank" rel="noopener">GBIF</a>. They include stocked fish, so it may not live in all of them today, and waters nobody has reported are missing.</p>`;
+    });
+    return;
+  }
   if (box && !GB.has(x.id)) box.innerHTML = `<p class="muted">Looking up records…</p>`;
   gbifRecords(x).then((r) => {
     if (!S.sheet || S.sheet.sp !== x.id) return;
@@ -3329,6 +3389,7 @@ document.addEventListener("click", async (e) => {
     case "tm-retry": ensureTroutMap(); break;
     case "tm-save": await saveMapImage(); break;
     case "tm-share": await shareCard(a.dataset.size === "story" ? "story" : "post"); break;
+    case "tm-all": TM.sel = null; renderTroutTab(); TM.pz.animateTo(northAmerica()); break;
     case "tm-show": await showOnMap(a.dataset.sp); break;
     case "lb-join": await openName("Sign in to join the leaderboard.", false, true); break;
     case "lb-retry": LB.key = null; LB.err = false; renderLeaders(); break;

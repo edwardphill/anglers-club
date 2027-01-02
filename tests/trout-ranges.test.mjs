@@ -87,3 +87,26 @@ console.log("all " + n + " trout range checks passed");
   assert.ok(Object.values(F).every((v) => v === "" || /^[A-Z][a-z]+ [a-z]+( [a-z]+)?$/.test(v)), "SCI_FULL names are full binomials or trinomials");
   console.log("ok scientific names for photos and GBIF");
 }
+
+// Where people have introduced a fish: the words, the watersheds and the drawn file name the same species, every shape
+// stays on the chart, and Nebraska's records with a lost minus sign haven't put brown trout back in Mongolia.
+{
+  vm.runInNewContext(read("../public/trout-introduced.js"), { window: win });
+  const Z = win.TROUT_INTRODUCED, src = JSON.parse(read("../scripts/trout_introduced.json"));
+  const named = Object.keys(win.TROUT_CARRIED).sort().join();
+  assert.equal(Object.keys(Z).sort().join(), named); assert.equal(Object.keys(src).filter((k) => k[0] !== "_").sort().join(), named);
+  for (const [id, z] of Object.entries(Z)) {
+    assert.equal(z.watersheds, src[id].basins.length, id + " is drawn from the current list");
+    const rs = rings(z.d);
+    assert.ok(rs.length && rs.flat().every(([x, y]) => x >= -0.1 && x <= L.w + 0.1 && y >= -0.1 && y <= L.full + 0.1), id + " stays on the chart");
+    const sp = species.get(id), [x, y] = ne1(sp[7], sp[6]);
+    assert.ok(!inside(rs, x, y), id + " isn't introduced where it's native");
+    assert.ok(!z.countries.includes("MN"), id + " isn't in Mongolia");
+  }
+  const at = (id, lon, lat) => inside(rings(Z[id].d), ...ne1(lon, lat));
+  assert.ok(at("brown-trout", -82.1, 36.45), "brown trout were introduced to the Watauga");
+  assert.ok(at("brown-trout", 168.3, -45.6), "and to Southland, New Zealand");
+  assert.ok(!at("brown-trout", 10, 50.5), "but not to Germany");
+  assert.ok(!at("brook-trout", -83.5, 35.6), "brook trout belong in the Smokies");
+  console.log("ok introduced zones match their list and stay out of the native ranges");
+}

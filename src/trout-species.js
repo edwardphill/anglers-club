@@ -38,6 +38,14 @@ window.TROUT_BOARDS = {
   japan: "Japan & Taiwan",
   amur: "Korea, China & the Amur",
 };
+// The trout people have carried far from home: where each is native, and where it lives now because someone put it there.
+// The chart draws both (public/trout-introduced.js); the sheet and the MCP server say both in words.
+window.TROUT_CARRIED = {
+  "brown-trout": { native: "Europe and western Asia", introduced: "North and South America, Australia, New Zealand, southern Africa and parts of Asia" },
+  "coastal-rainbow": { native: "the Pacific coast of North America", introduced: "the rest of the United States, Europe, South America, Australia, New Zealand, Japan and parts of Africa" },
+  "brook-trout": { native: "eastern North America", introduced: "the western United States and Canada, Europe, New Zealand, Chile and Argentina" },
+  "lake-trout": { native: "Canada, the Great Lakes and New England", introduced: "lakes in the western United States, Scandinavia and the Alps" },
+};
 window.TROUT_SPECIES = [
   ["coastal-cutthroat", "Coastal cutthroat", "O. c. clarkii", "Pacific coast, Alaska to N. California", 1, "cutthroat", 49.7, -125.3, "", "pnw", 5],
   ["westslope-cutthroat", "Westslope cutthroat", "O. c. lewisi", "Montana, Idaho, BC, Alberta, Washington", 1, "cutthroat", 47.6, -114.6, "", "rockies", 3.5],
