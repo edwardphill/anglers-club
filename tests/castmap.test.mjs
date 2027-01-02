@@ -91,7 +91,8 @@ assert.equal((await save({ river: "mt.madison-river" }, ann.token)).status, 200)
 let u = await us(); assert.deepEqual(u.trips.map((t) => t.river), ["tellico", "mt.madison-river"]); assert.deepEqual(u.rivers.map((r) => [r[0], r[6]]), [["tellico", "TN"], ["mt.madison-river", "MT"], ["caney-fork", "TN"]]); assert.deepEqual((await list()).trips.map((t) => t.river), ["tellico"]);
 const card = (await call(forum, { query: { on: "cast", us: "1", op: "home" } })).body; assert.deepEqual(card.lit.map((x) => x[0]), ["TN", "MT"]); assert.ok(!JSON.stringify(card).includes("Ann"));
 const far = (await us(ann.token)).trips.find((t) => t.you).id; r = await link(far); assert.ok(r.body.includes("Ann is fishing the Madison River") && r.body.includes("Montana") && r.body.includes('content="noindex') && r.body.includes('href="/us-cast-map"'));
-for (const kind of ["castmap", "uscast"]) assert.ok((await call(page, { query: { kind } })).body.includes('<a href="/us-cast-map" aria-current="page">Cast Map</a>'), kind);
+for (const kind of ["castmap", "uscast"]) assert.ok((await call(page, { query: { kind } })).body.includes('<a href="/cast-map" aria-current="page">Cast Map</a>'), kind);
+const tab = (await call(page, { query: { kind: "castmap" } })).body; assert.ok(tab.indexOf('id="cm-map"') > 0 && tab.indexOf('id="us-figs"') > tab.indexOf('id="cm-map"'), "the home area's map, then the country's");
 r = await call(page, { query: { kind: "uscast" } }); assert.equal(r.status, 200); assert.ok(!/\bAnn\b/.test(r.body) && r.body.includes("<h1 class=\"cm-h\">US Cast Map"));
 assert.equal((await call(forum, { query: { on: "cast", op: "rivers", st: "MT" } })).status, 200); assert.equal((await call(forum, { query: { on: "cast", op: "rivers", st: "zz" } })).status, 400);
 ok("a trip anywhere in the country shows on the US map, one at home shows on both, and the link and the card keep the same rules");
