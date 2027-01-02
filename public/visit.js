@@ -2,7 +2,7 @@
 // today's date is kept, on the device. The app's screens share one address, so they report themselves: flyTrack("view", { path }).
 (function () {
   "use strict";
-  if (navigator.webdriver || /^page not found/i.test(document.title)) return;
+  if (navigator.webdriver || /^(page not found|something went wrong)/i.test(document.title)) return;
   var KEY = "tv-visit", last = "";
   // A device the admin page has been opened on is the admin's, signed in or not (public/admin.js).
   try { if (localStorage.getItem("tv-mine")) return; } catch (e) {}
