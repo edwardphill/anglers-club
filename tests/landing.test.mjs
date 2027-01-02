@@ -136,7 +136,7 @@ assert.ok(JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "u
 assert.ok(JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8")).redirects.some((r) => r.source === "/ai-fly-guide" && r.destination === "/trip-planner" && r.permanent), "the old trip planner address redirects for good");
 ok("the home page splits the tools into fishing and hunting (dove and grouse under hunting), puts everything else in one row under More tools, and fills a selected card with its own color");
 
-const { HIGHLIGHTS, HERO } = await import("../lib/brand.js");
+const { HIGHLIGHTS } = await import("../lib/brand.js");
 assert.deepEqual(HIGHLIGHTS.map((x) => x.name), ["Forum", "Fly Board", "Trout Stocking", "Fly Picker", "Shops & Guides", "Trout Map", "Festivals", "News", "Master Angler", "Chat"]);
 assert.ok(HIGHLIGHTS.every((x) => home.includes(`href="${x.path}"><span class="top-t">${x.name.replace("&", "&amp;")}<`)) && home.includes("const TOP = [{"), "the static copy and the app both lead with the most useful tools: run npm run build");
 ok("the home page leads with the six most useful tools");
@@ -163,7 +163,9 @@ ok("the other pages carry the skyline under their header too");
 
 {
   const rise = readFileSync(new URL("../public/rise.js", import.meta.url), "utf8");
-  assert.ok(HERO.includes('<canvas class="hero-fish" aria-hidden="true">') && /src="\/rise\.js[^"]*" defer/.test(home), "the trout by the title is in the page and screen readers skip it");
+  assert.ok(/src="\/rise\.js[^"]*" defer/.test(home), "the home page has the trout by its title");
+  assert.match(readFileSync(new URL("../public/privacy.html", import.meta.url), "utf8"), /src="\/rise\.js/, "and so do the other pages");
+  assert.ok(rise.includes('setAttribute("aria-hidden", "true")') && rise.includes('ORDER = ["brook",') && /turn = atHome\(\) \? 0/.test(rise), "screen readers skip it, and the native brook trout is first on the home page");
   assert.ok(rise.indexOf("prefers-reduced-motion:reduce") < rise.indexOf("requestAnimationFrame"), "nothing moves for people who ask for less motion");
   ok("a trout rises beside the home page title");
 }

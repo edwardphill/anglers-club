@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
-<link rel="preload" href="/app.js?v=aca2797573" as="script">
+<link rel="preload" href="/app.js?v=36e3663553" as="script">
 <script>window.flyq=window.flyq||[];function flyTrack(n,p){if(n==="view")window.flyPage?flyPage(p.path):window.flyAt=p.path;else(window.flyC=window.flyC||[]).push(n);window.flyq.push([n,p||{},1])}</script><script src="/errors.js" defer></script><script src="/analytics.js" defer></script><script src="/visit.js" defer></script><script src="/chat.js" defer></script><script src="/live.js" defer></script><script src="/tap.js" defer></script>
 <title>Trout fishing in Tennessee, North Carolina and Georgia | TVAngler</title>
 <meta name="description" content="Trout and fly fishing in Tennessee, western North Carolina and North Georgia: stocking maps and dates, flies for your river, fly shops, guides and a forum.">
@@ -689,9 +689,8 @@ header.club.home .ridge{height:clamp(96px,11vw,150px);object-fit:cover;object-po
 @media(max-width:640px){header.club.tools .club-in{padding-top:12px}header.club.home{gap:0;margin-bottom:0}header.club.home .club-in{gap:10px;padding-bottom:4px}header.club.home .ridge{margin-top:0}}
 /* A page's title stands on a dark green band that grows out of the ridge (the same as .band in lib/pages.js): the sentence at the top of home, and the name of an open tool. */
 .home .hero,body.in-tools .view-h{background:#0F3D2E;border-image:conic-gradient(#0F3D2E 0 0) fill 0//0 100vw;color:#fff}.home .hero{padding:16px 0 26px;margin-top:-1px}.home .hero h2{color:#fff}.home .hero p{color:#DCE7E1}.home .hero-us{color:#EBC07A}body.in-tools .view-h{padding:22px 0 24px}main.wrap:has(.home:not([hidden]) .hero,#seo-static .hero){padding-top:0}header.club.home,header.club.tools{margin-bottom:0!important}body.in-tools main.wrap:has(.view-h:not([hidden])){padding-top:0}body.in-tools .view-h{margin-top:-1px}
-/* The trout that rises beside the title (public/rise.js) is behind the words and as wide as the screen's right side. On a phone the sentence under the title comes off, so the green is short and the map shows sooner; the title keeps to three lines so bigger phones have room for the trout too. */
-#v-home .hero{position:relative;isolation:isolate}.hero-fish{position:absolute;z-index:-1;left:0;top:0;width:calc(100% + 18px);height:100%;pointer-events:none}
-@media (max-width:640px){#v-home .hero p,#seo-static .hero:has(.hero-fish) p{display:none}.hero:has(.hero-fish) h2{max-width:9.6em}}
+/* On a phone the sentence under the home page's title comes off, so the green is short and the map shows sooner; the title keeps to three lines so there is room for the trout beside it (public/rise.js). */
+@media (max-width:640px){.hero-home p{display:none}.hero-home h2{max-width:9.6em}}
 /* A tool's own sentence stands on the band too; the grid's 18px gap is taken back so the green has no break. The planner has no sentence. */
 body.in-tools:has(#v-planner[hidden]) .view-h{padding-bottom:6px}body.in-tools .tm-lede{background:#0F3D2E;border-image:conic-gradient(#0F3D2E 0 0) fill 0//0 100vw;color:#DCE7E1;font-size:1.1rem;line-height:1.5;max-width:none;margin-top:-19px;padding:4px 0 24px}body.in-tools .tm-lede a{color:#EBC07A}body.in-tools .tm-lede+.tm-score{border-top:0;margin-top:-14px}
 /* Home: the menu runs across the top. When someone comes on, an angler fades in at its start, casts over it, and the line leaves the number of people online behind it (public/cast.js, public/live.js). It takes no room, so the links don't move. */
@@ -768,7 +767,7 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
   <div id="banner" class="banner" hidden></div>
   <p class="loading" id="v-loading">Loading clubs…</p>
   <section id="seo-static" class="home">
-    <section class="hero"><h2>Hub for all things you need as a Southern Appalachian angler</h2><a class="hero-us" href="#away">Plus a few things for fly anglers all over the US</a><p>Ask a question, answer one, or pin a photo of your fish. A hub for water, stocking, guides, shops, flies and news, with links to the major thinkers and doers in Southern fly fishing.</p><canvas class="hero-fish" aria-hidden="true"></canvas></section>
+    <section class="hero hero-home"><h2>Hub for all things you need as a Southern Appalachian angler</h2><a class="hero-us" href="#away">Plus a few things for fly anglers all over the US</a><p>Ask a question, answer one, or pin a photo of your fish. A hub for water, stocking, guides, shops, flies and news, with links to the major thinkers and doers in Southern fly fishing.</p></section>
     <a class="castc" data-area="home_cast" href="/cast-map"><span class="castc-m"><picture><source media="(max-width:640px)" srcset="/coverage-phone.svg" width="357" height="181"><img src="/coverage-wide.svg" width="973" height="368" alt="Map of the area we cover: Nashville and Middle Tennessee, Chattanooga, Knoxville, western North Carolina and North Georgia."></picture><span id="cast-figs"></span></span><span class="castc-t"><span><b>Cast Map</b><span>Who's fishing where</span></span><i>I'm fishing</i></span></a>
     <section class="talk" data-area="home_talk" aria-label="From the forum and the Fly Board"><div class="talk-f"><div class="talk-h"><h2 class="home-h">On the forum</h2><a href="/forum">All threads</a></div><div class="talk-list" id="talk-list"></div><a class="btn primary" href="/forum?new=1">Ask a question</a></div><div class="talk-b"><div class="talk-h"><h2 class="home-h">On the Fly Board</h2><a href="/fly-board">See the board</a></div><div class="talk-pins" id="talk-pins"></div><a class="btn ghost" href="/fly-board">Pin a photo</a></div></section>
     <a class="ts-strip" data-area="challenge_strip" href="/three-state-trout"><img src="/challenge/badge-2027.svg" width="64" height="64" alt=""><span><b>Three-State Trout Challenge 2027</b><span>Catch a trout in TN, NC and GA, pin all three on the Fly Board and get the badge.</span></span></a>
@@ -1011,6 +1010,6 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
 <dialog class="sheet name-sheet" id="name-dlg" aria-label="Your name"><div class="sh" id="name-body"></div></dialog>
 <div id="toast" role="status" aria-live="polite" popover="manual"></div>
 
-<script src="/app.js?v=aca2797573"></script>
+<script src="/app.js?v=36e3663553"></script>
 </body>
 </html>
