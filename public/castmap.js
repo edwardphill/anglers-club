@@ -105,9 +105,8 @@
   }
   var casting = function (k, name) { return "Anglers casting in " + (k === 1 && name ? name : k + " states"); };
 
-  /* ---------- the home page map ---------- */
-  // Its pictures are scripts/home-map.mjs's, one for a phone and one wider; the box is the part of the drawn map each one shows.
-  // The US Cast Map's card further down is the same with its own picture (public/us-map-base.svg).
+  /* ---------- the US Cast Map's card, on the home page and under the local map ---------- */
+  // Its picture is public/us-map-base.svg. The map at the top of the home page has nobody on it (Edward, 2027-01-02).
   function usCard(box) {
     if (!box || box.firstChild) return;
     (usKept || (usKept = fetch("/api/cast?op=home&us=1").then(function (r) { if (!r.ok) throw 0; return r.json(); }))).then(function (d) {
@@ -119,25 +118,8 @@
     }).catch(function () { usKept = null; });
   }
   var usKept = null, usTurns = null;
-  var kept = null, turns = 0, phone = window.matchMedia("(max-width:640px)");
-  function card(box) {
-    usCard(document.getElementById("us-figs"));
-    if (!box || box.firstChild) return;
-    (kept || (kept = fetch("/api/cast?op=home").then(function (r) { if (!r.ok) throw 0; return r.json(); }))).then(function (d) {
-      if (!box.isConnected || box.firstChild) return;
-      var B = phone.matches ? [36, 62, 536, 272] : [-60, 62, 720, 272], size = SMALL * B[2] / (box.parentNode.clientWidth || (phone.matches ? 354 : 964));
-      var at = {}, list = d.trips.map(function (t) { return { at: t.at, c: t.color }; }).concat(d.clubs.map(function (t) { return { at: t.at, c: CLUB }; }));
-      box.innerHTML = '<svg viewBox="' + B.join(" ") + '" aria-hidden="true">' + list.map(function (t) {
-        var x = (t.at[0] + 88) * 81.3101, y = (37.6 - t.at[1]) * 100, n = at[t.at] = (at[t.at] || 0) + 1;
-        if (n > 3 || x < B[0] || x > B[0] + B[2] || y < B[1] + 20 || y > B[1] + B[3]) return "";
-        return '<g transform="translate(' + f2(x + [0, 4, -4][n - 1] * size / SMALL) + " " + f2(y) + ") scale(" + size.toFixed(4) + ') translate(0 -61)"><g data-c="' + t.c + '">' + figure(t.c, faces(t.at[0]), true) + "</g></g>";
-      }).join("") + "</svg>";
-      clearInterval(turns); turns = takeTurns(box);
-    }).catch(function () { kept = null; });   // the map still opens the Cast Map without them
-  }
-  if (phone.addEventListener) phone.addEventListener("change", function () { var b = document.getElementById("cast-figs"); if (b) { b.textContent = ""; card(b); } });
-  window.FlyCastMap = { card: card };
-  card(document.getElementById("cast-figs"));
+  window.FlyCastMap = { card: function () { usCard(document.getElementById("us-figs")); } };
+  window.FlyCastMap.card();
 
   var src = document.getElementById("cm-data"), mapBox = document.getElementById("cm-map");
   if (!src || !mapBox || !window.DrawnMap) return;
