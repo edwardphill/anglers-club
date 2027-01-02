@@ -2,7 +2,7 @@
 // the green is plain again. One comes up every ten seconds while the green can be seen, and straight away when the green is tapped.
 // A brook trout, the native one, is always first on the home page; after that brook, brown, rainbow and cutthroat take turns. The fly is
 // a mayfly or a caddis, and now and then the trout misses it. When a big known hatch is on (HATCHES), every other fly is that insect, and
-// once the trout has gone down the insect and its river show where it was, as a link to the river's page.
+// once the trout has gone down the insect and its river show where it was, as a link to the Fly Picker set to that river.
 // It is only decoration: nothing is drawn for people who ask for less motion, or where the words leave no room for it. It finds the
 // green by its color, so a page needs nothing but this script (lib/pages.js and src/club.html load it).
 (function () {
@@ -13,7 +13,7 @@
 
   // ---- The brown trout, 200 long, nose at 0, back up, facing left: smooth curves through points, bent along a spine.
   const spline=(P,closed,n=6)=>{const o=[],L=P.length,g=i=>closed?P[(i+L)%L]:P[Math.max(0,Math.min(L-1,i))];for(let i=0;i<(closed?L:L-1);i++){const a=g(i-1),b=g(i),c=g(i+1),d=g(i+2);for(let k=0;k<n;k++){const u=k/n,u2=u*u,u3=u2*u;o.push([0,1].map(j=>.5*(2*b[j]+(c[j]-a[j])*u+(2*a[j]-5*b[j]+4*c[j]-d[j])*u2+(3*b[j]-a[j]-3*c[j]+d[j])*u3)))}}if(!closed)o.push(P[L-1]);return o};
-  const TOP=[[0,1],[4,-5],[13,-11],[27,-17.5],[45,-23],[66,-26.5],[86,-27],[108,-24],[130,-18.5],[150,-13],[166,-10],[180,-11]],BOT=[[180,11],[166,10],[150,12],[132,16],[112,20.5],[90,23.5],[68,23.5],[48,20.5],[32,16],[18,10.5],[7,6.5],[1,4]];
+  const TOP=[[0,.5],[4,-4],[13,-9.5],[27,-16.5],[45,-23],[66,-26.5],[86,-27],[108,-24],[130,-18.5],[150,-13],[166,-10],[180,-11]],BOT=[[180,11],[166,10],[150,12],[132,16],[112,20.5],[90,23.5],[68,23.5],[48,20.5],[36,17.5],[29,12],[22,7.2],[10,4.2],[1,2.4]];
   const body=spline([...TOP,...BOT],true),line=(f,a=0,b=180,s=6)=>{const o=[];for(let x=a;x<=b;x+=s)o.push([x,f(x)]);return o};
   const at=(P,x)=>{for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if((x-a[0])*(x-b[0])<=0)return mix(a[1],b[1],(x-a[0])/((b[0]-a[0])||1))}return P[P.length-1][1]};
   const up=x=>at(TOP,x),dn=x=>at([...BOT].reverse(),x);
@@ -45,10 +45,12 @@
       if(K.spots.every(p=>Math.hypot(p[0]-x,(p[1]-y)*1.15)>far))K.spots.push([x,y,(K.small?.9:1.5)+rnd(i+90)*(K.small?.8:1.25),!!K.red&&v>.4&&rnd(i+7)>.45]);
     }
   }
+  // The lower jaw, as long as the snout and hinged behind the eye, so the mouth runs back from the tip of the nose and can open for the fly.
+  const JAW=spline([[1.2,2.6],[.4,4.6],[4,8.4],[14,13],[26,17],[37,19],[33,12],[24,7.4],[11,4.2]],true),HINGE=[28,9.5];
   const head=[[13,-5,1],[21,-10,1.2],[27,-5,1.1],[30,-12,1.3],[33,-1,1.3],[34,-15,1.1]];
   const SLIM=.78;   // how deep the body is, next to the drawing above
   // curve bends it along its length, wag swings the tail, and lo draws fewer, bigger spots for a small fish.
-  function trout(c,K,x,y,s,ang,curve,wag,lo){
+  function trout(c,K,x,y,s,ang,curve,wag,lo,gape=0){
   // The spine: how far each part has turned, added up from the middle.
   const A=[],step=5,N=44,mid=18,th=i=>{const u=(i*step-90)/100;return curve*u+wag*Math.max(0,(i*step-60)/140)**1.6};let px=0,py=0;A[mid]=[0,0];
   for(let i=mid;i<N;i++){const a=th(i+.5);px+=Math.cos(a)*step;py+=S(a)*step;A[i+1]=[px,py]}px=py=0;for(let i=mid;i>0;i--){const a=th(i-.5);px-=Math.cos(a)*step;py-=S(a)*step;A[i-1]=[px,py]}
@@ -61,14 +63,16 @@
   fill(F.adip,K.adip);
   // The lower fins: a pale front edge, and on a brook trout a black line behind it.
   [[F.pelv,[[97,22],[103,30],[113,37]]],[F.anal,[[129,17],[135,25],[144,32]]]].forEach(([f,e])=>{fill(f,K.low);if(K.line)open(e.map(p=>[p[0]+2.2,p[1]-.6]),K.line,1.4);open(e,K.edge,K.line?2.3:1.8)});
+  const drop=P=>P.map(([X,Y])=>{const a=-gape*Math.max(0,Math.min(1,(HINGE[0]+4-X)/10)),u=X-HINGE[0],v=Y-HINGE[1];return [HINGE[0]+u*Math.cos(a)-v*S(a),HINGE[1]+u*S(a)+v*Math.cos(a)]});
+  if(gape>.02){const far=drop([[9,5]])[0];fill([...spline([[7,2],[14,(far[1]+4)/2],far],false),...drop([[22,8.5]]),[28,11],[26,5]],'#8E4A40')};
+  fill(drop(JAW),K.jaw);if(K.slash)open(drop(spline([[9,9.5],[18,12.5],[28,15.5],[35,17]])),K.slash,lo?4.6:3.2);
   path(body);c.save();c.clip();K.bands.forEach((b,i)=>{const from=i?K.bands[i-1][1]:-.1;fill(zone(from,b[1]+(i==4?.1:0)),b[0])});
   if(K.worms)for(let i=0;i<(lo?9:16);i++){const X=36+i*(lo?15:8.6),Y=mix(up(X),dn(X),.1+rnd(i+20)*.13);open(spline([[X-3.4,Y+1],[X-1,Y-1.6],[X+1.4,Y+1.2],[X+4,Y-.8]],false,3),K.worms,lo?2:1.3)}
   K.spots.forEach((p,i)=>{if(lo&&i%2)return;const [ink,ring]=p[3]?K.red:K.spot,more=lo?.7:0;if(ring)dot(p[0],p[1],p[2]+(p[3]?1.7:1.2)+more*.6,ring);dot(p[0],p[1],p[2]+more,ink)});
   // Head: cheek, gill cover, jaw.
-  fill(spline([[0,-1],[12,-5],[26,-8],[38,-7],[44,2],[41,14],[30,19],[10,14],[0,7]],true),K.cheek);fill(spline([[0,4],[14,6],[28,10],[36,18],[20,20],[2,12]],true),K.jaw);
-  if(K.slash)open(spline([[11,7.5],[20,10],[30,13.5],[36,15]]),K.slash,lo?5:3.6);
+  fill(spline([[0,-1],[12,-5],[26,-8],[38,-7],[44,2],[41,14],[30,19],[10,14],[0,7]],true),K.cheek);
   c.restore();open(spline([[39,-14],[45,-5],[46,5],[42,15],[36,19]]),K.gill,2);open(spline([[31,-8],[34,0],[32,9]]),K.gill,1);
-  open(spline([[1,3.5],[9,4.5],[18,7],[24,11]]),'#3A270D',1.7);head.forEach(p=>dot(p[0],p[1],p[2],K.worms||'#1B140A'));
+  open(spline([[.6,2.5],[10,4],[20,6.6],[26.5,10.2]]),'#3A270D',1.5);head.forEach(p=>dot(p[0],p[1],p[2],K.worms||'#1B140A'));
   dot(16,-4.5,3.9,K.eye);dot(16,-4.5,2.3,'#0C0A06');dot(15.2,-5.3,.8,'#fff');
   fill(F.pect,K.low);open([[48,20],[58,28],[66,34]],K.line?K.edge:K.rays,K.line?1.8:1);
   c.restore();c.globalAlpha=1}
@@ -103,7 +107,11 @@
   }
 
   // ---- The rise, in seconds: the fly is down, the trout takes it, and the next one starts.
-  const LAND = 2.7, SIP = 4.5, END = 10, CURVE = .9;
+  const LAND = 2.7, SIP = 3.9, END = 10, CURVE = .9;
+  // How far round the roll the trout is, u seconds from the take. It never stops: it comes up, takes the fly on the way past and goes over, its speed
+  // changing smoothly. Each leg is [from, to, how long, speed going in, speed coming out].
+  const UP = [-1.95, -1.08, .95, .72, 1.12], OVER = [-1.08, 1.92, 2.1, 1.12, 1.15];
+  const leg = ([a, b, long, v, w], p) => { const q = p * p, r = q * p; return a * (2 * r - 3 * q + 1) + v * long * (r - 2 * q + p) + b * (3 * q - 2 * r) + w * long * (r - q); };
   // The trout rolls around a circle that just clears the water, bent to fit it. R and c (how far down the middle is) are for a trout drawn at size 1.
   const R = 100 / CURVE, DEEP = R - 13, MOUTH = R * S(.27);   // MOUTH: from the top of the roll to where it takes the fly
   const rings = [   // when, how far left of the fly, how bright, how fast, how long it lasts, how broad
@@ -131,11 +139,10 @@
     half(false);
     const u = t - SIP;
     if (u > -.95 && u < 2.1) {
-      // Up to the fly, slowing as it gets there; then over and down.
-      const turn = u < 0 ? -1.95 + .87 * (1 - Math.pow(1 - (1 + u / .95), 1.6)) : -1.08 + 3 * smooth(u / 2.1);
+      const turn = u < 0 ? leg(UP, 1 + u / .95) : leg(OVER, u / 2.1);
       const g = under.getContext("2d"), w = 300 * s, h = 200 * s;
       under.width = Math.ceil(w * z); under.height = Math.ceil(h * z); g.scale(z, z);
-      trout(g, KIND[rise.fish], w / 2 - R * s * S(turn), h / 2 + (DEEP - R * Math.cos(turn)) * s, s, -turn, CURVE, S(t * 7) * .1, s < .34);
+      trout(g, KIND[rise.fish], w / 2 - R * s * S(turn), h / 2 + (DEEP - R * Math.cos(turn)) * s, s, -turn, CURVE, S(t * 7) * .1, s < .34, .62 * smooth((u + .42) / .3) * (1 - smooth((u - .02) / .2)));
       // Plain to see above the water; below it, the trout fades into the green.
       const m = g.createLinearGradient(0, 0, 0, h);
       for (const [at, a] of [[0, 1], [.509, 1], [.521, .34], [.715, .07], [.835, 0]]) m.addColorStop(at, `rgba(0,0,0,${a})`);
@@ -234,17 +241,17 @@
   }
   // The insect and its river, where the trout went down. It says when, not "now": it comes from hatch charts, not from someone on the water today.
   const note = document.createElement("a");
-  note.id = "fly-hatch"; note.tabIndex = -1; note.setAttribute("aria-hidden", "true");   // comes and goes, and the river's page says it in full
-  note.style.cssText = "position:absolute;z-index:1;display:none;padding:6px 4px;border-radius:8px;font:400 .95rem/1.25 var(--sans,inherit);color:#DCE7E1;text-align:center;text-decoration:none;white-space:nowrap;transition:opacity .7s";
+  note.id = "fly-hatch"; note.tabIndex = -1; note.setAttribute("aria-hidden", "true");   // comes and goes, and the Fly Picker says it in full
+  note.style.cssText = "position:absolute;z-index:1;display:none;padding:6px 4px;border-radius:8px;font:400 .84rem/1.25 var(--sans,inherit);color:#DCE7E1;text-align:center;text-decoration:none;white-space:nowrap;transition:opacity .7s";
   note.addEventListener("click", () => { if (window.flyTrack) flyTrack("hatch_note", { hatch: rise.hatch[5] }); });
   function say() {
     note.style.opacity = 0; note.style.display = "none";
     if (!rise.hatch || !spot) return;
     const [river, name, , , , insect] = rise.hatch, when = "in " + MONTH[new Date().getMonth()];
-    note.href = slug(river); note.style.display = "block"; note.style.pointerEvents = "none";
+    note.href = "/picker?river=" + river; note.style.display = "block"; note.style.pointerEvents = "none";
     if (!note.isConnected) document.body.appendChild(note);
     // Two lines or three, full size or a little smaller: the first that fits, as near the rings as the page's own words allow. Otherwise just the fly.
-    for (const [rows, size] of [[[name + " " + when], .95], [[name + " " + when], .86], [[name, when], .95], [[name, when], .86]]) {
+    for (const [rows, size] of [[[name + " " + when], .84], [[name + " " + when], .78], [[name, when], .84], [[name, when], .78]]) {
       note.style.fontSize = size + "rem"; note.textContent = "";
       const b = document.createElement("b"); b.textContent = insect; b.style.cssText = "font-weight:600;color:#EBC07A"; note.append(b);
       for (const row of rows) note.append(document.createElement("br"), row);
@@ -257,7 +264,7 @@
     }
     note.style.display = "none";
   }
-  function tell() { const on = t > 6.5 && t < 9.2; if (on !== (note.style.opacity === "1")) { note.style.opacity = on ? 1 : 0; note.style.pointerEvents = on ? "auto" : "none"; } }
+  function tell() { const on = t > SIP + 2 && t < 9.2; if (on !== (note.style.opacity === "1")) { note.style.opacity = on ? 1 : 0; note.style.pointerEvents = on ? "auto" : "none"; } }
 
   const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
   canvas.setAttribute("aria-hidden", "true"); canvas.id = "fly-rise";
