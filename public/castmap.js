@@ -328,9 +328,12 @@
     return '<li class="cm-row">' + face(t) + "<span><b>" + who + '</b><span class="muted">' + [noRiver ? "" : esc(r ? r.name : t.water), t.club ? full(t.day) : ""].filter(Boolean).join(", ") + "</span></span>" + act + (t.id && !t.you ? '<button type="button" class="cm-b" data-off="' + esc(t.id) + '">Take off</button>' : "") + "</li>";
   }
   function dots(on) { return '<fieldset class="cm-cols" aria-label="Your color">' + D.colors.map(function (c, i) { return '<label><input type="radio" name="c" value="' + c + '" aria-label="Color ' + (i + 1) + '"' + (c === on ? " checked" : "") + '><i style="background:' + c + '"></i></label>'; }).join("") + "</fieldset>"; }
+  var every = false;
   function below() {
     var rest = going().filter(function (t) { return !t.you; });
-    $("cm-below").innerHTML = rest.length ? '<ul class="cm-list">' + rest.map(function (t) { return row(t); }).join("") + "</ul>" : "";
+    // Three on the home area's page, so the country's map under them isn't far down; the rest are one tap away.
+    var some = US || every || rest.length < 4 ? rest : rest.slice(0, 3);
+    $("cm-below").innerHTML = rest.length ? '<ul class="cm-list">' + some.map(function (t) { return row(t); }).join("") + "</ul>" + (some.length < rest.length ? '<button type="button" class="cm-ln cm-all" data-every="1">Show all ' + rest.length + "</button>" : "") : "";
   }
   // One bar under the map. Before you're on: the button, with your figure on it to drag. After: text a friend, or change it.
   function bar() {
@@ -368,6 +371,7 @@
     var b = e.target.closest("button,a"); if (!b) return; var v = function (k) { return b.getAttribute("data-" + k); };
     if (v("in")) { track("cast_join", { origin: "map" }); b.disabled = true; save({ river: v("in"), color: color(), company: true, named: read(NAMED) !== "no" }).then(function (ok) { b.disabled = false; if (ok) placed(); }).catch(function (x) { b.disabled = false; window.alert(x.message); }); }
     else if (v("member")) { var t = S.d.trips.filter(function (x) { return x.member && x.member.id === v("member"); })[0]; close(); A.profile().then(function (P) { P.card(t.member, { origin: "cast", admin: S.d.me && S.d.me.admin }); }); }
+    else if (v("every")) { every = true; below(); var next = $("cm-below").querySelectorAll(".cm-row")[3]; if (next) { next.tabIndex = -1; next.focus({ preventScroll: true }); } }
     else if (v("send")) send(v("send"));
     else if (v("edit")) { var m = mine().filter(function (x) { return x.id === v("edit"); })[0]; form(m.river, m); }
     else if (v("off")) { b.disabled = true; call({ op: "remove", id: v("off") }).then(function () { track("cast_remove"); close(); return load(); }).catch(function (x) { b.disabled = false; window.alert(x.message); }); }
