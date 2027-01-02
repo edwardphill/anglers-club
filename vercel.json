@@ -102,6 +102,7 @@
     { "source": "/api/weekly", "destination": "/api/forum?on=weekly" },
     { "source": "/api/feedback", "destination": "/api/forum?on=feedback" },
     { "source": "/api/cast", "destination": "/api/forum?on=cast" },
+    { "source": "/api/news", "destination": "/api/forum?on=news" },
     { "source": "/api/profile", "destination": "/api/forum?on=profile" },
     { "source": "/members/photo/:id", "destination": "/api/forum?on=profile&photo=:id" },
     { "source": "/admin", "destination": "/api/page?kind=admin" },

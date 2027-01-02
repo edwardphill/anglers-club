@@ -144,6 +144,8 @@ When someone comes on, an angler appears at the start of the menu at the top of 
 
 `/news` (`lib/news.js`) is one page of headlines and links. Feeds, columns and links are in `data/news.json`; the feeds are read about once an hour and one that is down is skipped. The admin can add a headline on the page, and the newest one becomes the top story.
 
+Each story has an upvote (`lib/news-votes.js`, `public/news.js`, `/api/news`). It takes a Google sign-in, one for each person and story, and a second tap takes it back. The page shows the number and not who; someone with a profile has the stories they upvoted on their card. Upvotes don't change the order of the page. Stories from feeds aren't stored, so each button carries its story with a stamp made on the server, and a vote without a true one is refused.
+
 ## Festivals
 
 `/festivals` (`lib/festivals.js`) lists fly fishing festivals and film nights. They are `festivals` and `films` in `data/news.json`; each event comes off the day after it ends, so add next year's dates as they are posted, each with the day it was added, which dates it in the feed. `lib/events.js` hands them to the page, its schema.org details, the sitemap, `llms.txt`, the `fishing_events` MCP tool, `/data/fishing-events.json`, the feed and the IndexNow notice.

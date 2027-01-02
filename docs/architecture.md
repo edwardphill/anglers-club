@@ -25,7 +25,7 @@ visitor ──► Vercel ──► public/          files: the app, scripts, pic
 | File | What it serves |
 | --- | --- |
 | `page.js` | every server-drawn page, the sitemap, robots, feed, open data and the MCP server, by `kind` |
-| `forum.js` | the forum, and by `on`: the Fly Board, Master Angler, trout list, chat, profiles, visits, live count, the Cast Map and admin |
+| `forum.js` | the forum, and by `on`: the Fly Board, Master Angler, trout list, chat, profiles, visits, live count, the Cast Map, news upvotes and admin |
 | `shops.js` | shops, guides, river reports, claims and messages, by `op` |
 | `auth.js` | who this device is; names, Google sign-in, signing out |
 | `clubs.js`, `join.js`, `state.js`, `action.js` | clubs: list and start, join, read, change |
@@ -85,6 +85,7 @@ visitor ──► Vercel ──► public/          files: the app, scripts, pic
 | --- | --- |
 | `shops.js`, `guides.js` | rules for shops and their reports; for guides |
 | `directory.js`, `listings.js`, `claims.js`, `outfitters.js` | everyone listed; adding and removing; "Is this your shop?"; the map page |
+| `news-votes.js` | upvotes on news stories |
 | `news.js`, `events.js`, `festivals.js` | headlines; the list of festivals and film nights; the page that shows it |
 
 **Being found, and running the site**
