@@ -46,12 +46,13 @@
     }
   }
   const head=[[13,-5,1],[21,-10,1.2],[27,-5,1.1],[30,-12,1.3],[33,-1,1.3],[34,-15,1.1]];
+  const SLIM=.78;   // how deep the body is, next to the drawing above
   // curve bends it along its length, wag swings the tail, and lo draws fewer, bigger spots for a small fish.
   function trout(c,K,x,y,s,ang,curve,wag,lo){
   // The spine: how far each part has turned, added up from the middle.
   const A=[],step=5,N=44,mid=18,th=i=>{const u=(i*step-90)/100;return curve*u+wag*Math.max(0,(i*step-60)/140)**1.6};let px=0,py=0;A[mid]=[0,0];
   for(let i=mid;i<N;i++){const a=th(i+.5);px+=Math.cos(a)*step;py+=S(a)*step;A[i+1]=[px,py]}px=py=0;for(let i=mid;i>0;i--){const a=th(i-.5);px-=Math.cos(a)*step;py-=S(a)*step;A[i-1]=[px,py]}
-  const m=([X,Y])=>{const i=Math.max(0,Math.min(N-1,X/step|0)),u=X/step-i,a=th(X/step);return [mix(A[i][0],A[i+1][0],u)-S(a)*Y,mix(A[i][1],A[i+1][1],u)+Math.cos(a)*Y]};
+  const m=([X,Y])=>{Y*=SLIM;const i=Math.max(0,Math.min(N-1,X/step|0)),u=X/step-i,a=th(X/step);return [mix(A[i][0],A[i+1][0],u)-S(a)*Y,mix(A[i][1],A[i+1][1],u)+Math.cos(a)*Y]};
   const path=P=>{c.beginPath();P.forEach((p,i)=>{const q=m(p);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});c.closePath()},fill=(P,f)=>{path(P);c.fillStyle=f;c.fill()},open=(P,st,w)=>{c.beginPath();P.forEach((p,i)=>{const q=m(p);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});c.strokeStyle=st;c.lineWidth=w;c.stroke()},dot=(X,Y,r,f)=>{const q=m([X,Y]);c.beginPath();c.arc(q[0],q[1],r,0,7);c.fillStyle=f;c.fill()};
   c.save();c.translate(x,y);c.rotate(ang);c.scale(s,s);c.lineCap=c.lineJoin='round';
   fill(F.tail,K.tail);[-16,-8,0,8,16].forEach(v=>open([[180,v*.5],[200,v*1.15]],K.rays,1.1));open([[204,-24],[203,-12],[201.5,0],[203,12],[203.5,24]],K.rim,1.6);
@@ -191,25 +192,31 @@
   }
   // The roomiest open stretch on the right that the words, links and buttons leave, and the biggest trout that fits it. Null where there is none.
   function place(parts) {
-    const top = parts[0].r.top, h = parts[parts.length - 1].r.bottom - top, left = parts[0].r.left, edge = Math.min(document.documentElement.clientWidth, parts[0].r.right + 18), wide = edge - left, most = innerWidth < 640 ? .31 : .5, boxes = [];
+    const top = parts[0].r.top, h = parts[parts.length - 1].r.bottom - top, left = parts[0].r.left, edge = Math.min(document.documentElement.clientWidth, parts[0].r.right + 18), wide = edge - left, most = innerWidth < 640 ? .29 : parts[0].el.classList.contains("hero") ? .5 : .41, boxes = [];
     for (const { el } of parts) {
       const words = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), r = document.createRange();
       while (words.nextNode()) if (words.currentNode.data.trim()) { r.selectNodeContents(words.currentNode); boxes.push(...r.getClientRects()); }
       for (const b of el.querySelectorAll("button,img,svg,input,select")) boxes.push(b.getBoundingClientRect());
     }
+    // The same spot on every page, so it doesn't jump about from tab to tab: a set distance from the right edge on a phone, right of the middle on a
+    // computer, level with the title. Where words are in the way it moves as little as it can, and only then gets smaller.
+    const phone = innerWidth < 640, screen = document.documentElement.clientWidth, home = parts[0].el.classList.contains("hero"), goalX = phone ? screen - 62 : screen / 2 + 260, title = (parts.find((p) => /^H\d$/.test(p.el.tagName)) || parts[0]).el;
+    const line = (title.querySelector("h1,h2") || title).getBoundingClientRect(), text = getComputedStyle(title.querySelector("h1,h2") || title), goalY = home ? h * (phone ? .5 : .66) : line.top - top + parseFloat(text.paddingTop) + parseFloat(text.fontSize) * .62;
     let best = null;
-    for (let y = 20; y < h - 10; y += 3) for (let s = most; s >= .215; s -= .03) {
-      if (y - 66 * s < 2 || y + 48 * s > h) continue;
-      const near = boxes.filter((b) => b.width && b.bottom > top + y - 66 * s && b.top < top + y + 48 * s).sort((a, b) => a.left - b.left);
-      let from = left + wide * .3, gap = null;
-      for (const b of [...near, { left: edge, right: edge }]) { if (b.left - from > 300 * s + 20 && (!gap || b.left - from > gap[1] - gap[0])) gap = [from, b.left]; from = Math.max(from, b.right); }
-      if (!gap) continue;
-      const score = s - Math.abs(y / h - .6) * .12;
-      if (!best || score > best.score) best = { score, s, y: y + top + scrollY, from: gap[0], to: gap[1] };
-      break;
+    for (let y = 18; y < h - 10; y += 2) for (let s = most; s >= .215; s -= .03) {
+      if (y - 58 * s < 2 || y + 44 * s > h) continue;
+      const near = boxes.filter((b) => b.width && b.bottom > top + y - 58 * s && b.top < top + y + 44 * s).sort((a, b) => a.left - b.left), half = 150 * s + 6;
+      let from = left + wide * .3;
+      for (const b of [...near, { left: edge, right: edge }]) {
+        if (b.left - from >= half * 2) {
+          const x = Math.max(from + half, Math.min(b.left - half, goalX)), score = s * 260 - Math.abs(x - goalX) * .5 - Math.abs(y - goalY) * .45;
+          if (!best || score > best.score) best = { score, s, x, y: y + top + scrollY, from, to: b.left };
+        }
+        from = Math.max(from, b.right);
+      }
     }
     if (!best) return null;
-    return { s: best.s, x: best.from + Math.min(best.to - best.from, 620) / 2 + 24 * best.s, y: best.y, top: top + scrollY, h, from: best.from, to: best.to, boxes: boxes.map((b) => [b.left, b.right, b.top + scrollY + 3, b.bottom + scrollY - 3]) };
+    return { s: best.s, x: best.x + 24 * best.s, y: best.y, top: top + scrollY, h, from: best.from, to: best.to, boxes: boxes.map((b) => [b.left, b.right, b.top + scrollY + 3, b.bottom + scrollY - 3]) };
   }
 
   // ---- Who comes up next
