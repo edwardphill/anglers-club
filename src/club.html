@@ -3594,7 +3594,7 @@ const dlg = () => $("#sheet");
 const EV_FORM = { form: "trip", new: "club", log: "life_list" };
 function openSheet(mode, data = {}) {
   if (EV_FORM[mode] && !data.id) flyTrack("form_open", { form: EV_FORM[mode] });
-  if (mode === "species") { const x = SPM.get(data.sp); if (x) flyTrack("species_open", { species: x.name }); }
+  if (mode === "species" && !data.logged) { const x = SPM.get(data.sp); if (x) flyTrack("species_open", { species: x.name }); }
   S.sheet = { mode, ...data };
   const body = $("#sheet-body");
   if (mode === "trip") body.innerHTML = tripSheetSkeleton(data.id);
@@ -3984,6 +3984,7 @@ const EV_ACT = {
   "inv-copy": ["share", { content_type: "club_invite", method: "copy" }], "inv-share": ["share", { content_type: "club_invite", method: "share_sheet" }], "copy-created": ["share", { content_type: "club_invite", method: "copy" }],
   "copy": ["share", { content_type: "trip", method: "copy" }], "copy-announce": ["share", { content_type: "trip", method: "copy" }],
   "flies-for-trip": ["trip_flies", {}],
+  "tm-na": ["trout_filter", { filter: "view", choice: "north_america" }], "tm-world": ["trout_filter", { filter: "view", choice: "world" }],
 };
 document.addEventListener("click", async (e) => {
   const tab = e.target.closest(".tab[data-tab]");
@@ -4018,7 +4019,7 @@ document.addEventListener("click", async (e) => {
   const skf = e.target.closest("[data-skr],[data-skt]");
   if (skf) {
     const set = skf.dataset.skr ? SK.regions : SK.types, v = skf.dataset.skr || skf.dataset.skt;
-    if (set.has(v)) set.delete(v); else { set.add(v); flyTrack("stocking_filter", { filter: skf.dataset.skr ? "region" : "type", choice: v }); }
+    if (set.has(v)) set.delete(v); else { set.add(v); flyTrack("stocking_filter", { filter: skf.dataset.skr ? "region" : "type", choice: skf.dataset.skr ? skf.textContent.trim() : v }); }
     renderStockingTab(); return;
   }
   const sks = e.target.closest("[data-sks]");
@@ -4028,9 +4029,9 @@ document.addEventListener("click", async (e) => {
     SK.sort = sks.dataset.sks; renderStockingTab(); return;
   }
   const tb = e.target.closest("[data-tmb]");
-  if (tb) { focusBoard(tb.dataset.tmb); return; }
+  if (tb) { focusBoard(tb.dataset.tmb); if (TM.focus) flyTrack("trout_filter", { filter: "region", choice: BOARDS[TM.focus] }); return; }
   const tf = e.target.closest("[data-tmf]");
-  if (tf) { TM.filter = tf.dataset.tmf; document.querySelectorAll("[data-tmf]").forEach((b) => b.setAttribute("aria-pressed", String(b === tf))); renderChecklist(); return; }
+  if (tf) { TM.filter = tf.dataset.tmf; flyTrack("trout_filter", { filter: "show", choice: TM.filter }); document.querySelectorAll("[data-tmf]").forEach((b) => b.setAttribute("aria-pressed", String(b === tf))); renderChecklist(); return; }
   const mb = e.target.closest("[data-member]");
   if (mb) { loadProfiles().then((P) => P.card(JSON.parse(mb.dataset.member), { origin: "leaderboard" })).catch((x) => toast(x.message)); return; }
   const cr = e.target.closest(".club-row[data-club]");

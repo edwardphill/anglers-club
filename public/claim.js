@@ -25,7 +25,7 @@
       e.preventDefault(); ok.disabled = true; err.textContent = "";
       try {
         const r = await fetch("/api/shops", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + window.FlyAuth.get().token }, body: JSON.stringify({ op: "claim", kind, listing, page, ...Object.fromEntries(new FormData(f)) }) });
-        const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Something went wrong. Try again.");
+        const j = await r.json().catch(() => ({})); if (!r.ok) { flyTrack("request_failed", { endpoint: "shops", status: String(r.status) }); throw new Error(j.error || "Something went wrong. Try again."); }
         flyTrack("claim_sent", { kind });
         const done = el("p"), my = el("a", "My shop", { href: "/my-shop" }); done.append("We'll check and may call you. Once it's approved, sign in at ", my, " with this same Google account to run your page."); done.setAttribute("role", "status");
         const r2 = el("div", null, { className: "ad-r" }); r2.append(el("button", "Close", { type: "button", className: "cta", onclick: () => d.close() }));

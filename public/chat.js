@@ -18,10 +18,12 @@
   }
   function call(query, body) {
     var h = {}, t = token(); if (t) h.Authorization = "Bearer " + t; if (body) h["Content-Type"] = "application/json";
-    return fetch("/api/chat" + (query || ""), { method: body ? "POST" : "GET", headers: h, body: body ? JSON.stringify(body) : undefined }).catch(function () { throw new Error("The connection dropped. Try again."); }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error(j.error || "Something went wrong. Try again."); e.status = r.status; throw e; } return j; });
+    return fetch("/api/chat" + (query || ""), { method: body ? "POST" : "GET", headers: h, body: body ? JSON.stringify(body) : undefined }).catch(function () { if (body) failed("offline"); throw new Error("The connection dropped. Try again."); }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { if (body && r.status !== 401) failed(String(r.status)); var e = new Error(j.error || "Something went wrong. Try again."); e.status = r.status; throw e; } return j; });
     });
   }
+  // Only what someone tried to do: the room is asked for again every few seconds, and a lost signal would count each time.
+  function failed(status) { track("request_failed", { endpoint: "chat", status: status }); }
   // A name will do; `google` asks someone who has only a name to sign in, so that what they write is kept.
   function sign(google) {
     google = google === true; var why = google ? "Sign in with Google and your messages are saved to your account." : WHY;

@@ -16,10 +16,11 @@
     try { mem ? localStorage.setItem(KEY, JSON.stringify(mem)) : localStorage.removeItem(KEY); } catch (e) {}
     header(); subs.forEach(function (f) { f(mem); });
   }
+  function failed(status) { flyTrack("request_failed", { endpoint: "auth", status: status }); }
   function post(body) {
     var h = { "Content-Type": "application/json" }; if (mem) h.Authorization = "Bearer " + mem.token;
-    return fetch("/api/auth", { method: "POST", headers: h, body: JSON.stringify(body) }).catch(function () { throw new Error("The connection dropped. Try again."); }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || "Something went wrong. Try again."); return j; });
+    return fetch("/api/auth", { method: "POST", headers: h, body: JSON.stringify(body) }).catch(function () { failed("offline"); throw new Error("The connection dropped. Try again."); }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { failed(String(r.status)); throw new Error(j.error || "Something went wrong. Try again."); } return j; });
     });
   }
   function enter(body) { return post(body).then(function (j) { asked = false; var how = body.type === "google" ? "google" : "name"; if (j.created) flyTrack("sign_up", { method: how }); flyTrack("login", { method: how }); set({ token: j.token, user: j.user }); return who().then(function () { return j; }); }); }

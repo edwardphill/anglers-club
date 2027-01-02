@@ -244,7 +244,7 @@
       inp.oninput = function () { searched(inp, box); var q = inp.value.toLowerCase().trim(); box.innerHTML = !q ? opts(four) : opts(all.map(function (r) { return [r, r.name.toLowerCase().indexOf(q)]; }).filter(function (x) { return x[1] >= 0; }).sort(function (a, b) { return !!a[1] - !!b[1] || a[0].name.length - b[0].name.length; }).slice(0, 5).map(function (x) { return x[0]; })) || '<p class="muted">That one isn\'t on the list.</p>'; };
       if (inp.value) inp.oninput();
     }).catch(function (e) { box.innerHTML = '<p class="cm-err">' + esc(e.message) + "</p>"; });
-    d.addEventListener("click", function (e) { var b = e.target.closest("[data-r]"); if (b) { close(); tapRiver(b.getAttribute("data-r")); } else act(e); });
+    d.addEventListener("click", function (e) { var b = e.target.closest("[data-r]"); if (b) { close(); tapRiver(b.getAttribute("data-r"), true); } else act(e); });
     track("form_open", { form: "cast", origin: "state" });
   }
   // From far off the people in one state stand together; closer in, each is on their own river.
@@ -397,11 +397,12 @@
   }
   function placed() { close(); scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" }); }
   // A river: who's going, and one button. There's no day to pick (Edward, 2026-12-30).
-  function tapRiver(id) {
+  function tapRiver(id, inside) {   // inside: picked in the form, which has counted itself as opened
     var here = going().filter(function (t) { return t.river === id; }), me = here.filter(function (t) { return t.you; })[0];
     var d = sheet('<h2 tabindex="-1" autofocus>' + esc(R[id].name) + "</h2>" + (here.length ? '<ul class="cm-list">' + here.map(function (t) { return row(t, true); }).join("") + "</ul>" : "") +
       (me ? "" : '<div class="cm-pick"><button type="button" class="cta" id="cm-put">I\'m fishing here</button><p class="cm-err" role="alert"></p><label class="cm-sw"><input type="checkbox" id="cm-nm"' + (read(NAMED) !== "no" ? " checked" : "") + '> Show my first name</label><p class="muted" id="cm-say"></p></div>'), R[id].name);
-    track("form_open", { form: "cast", origin: "river" }); d.addEventListener("click", act); if (me) return;
+    if (inside !== true) track("form_open", { form: "cast", origin: "river" });
+    d.addEventListener("click", act); if (me) return;
     var el = function (q) { return d.querySelector(q); }, nm = el("#cm-nm"), put = el("#cm-put"), say = function () { promise(el("#cm-say"), nm.checked); };
     say(); nm.onchange = function () { keep(NAMED, nm.checked ? "yes" : "no"); say(); };
     put.onclick = function () {
@@ -433,7 +434,7 @@
     var el = function (q) { return d.querySelector(q); }, err = el(".cm-err");
     function rows() { var l = choices(); el("#cm-opts").innerHTML = l.map(function (x) { return '<button type="button" class="cm-opt" data-r="' + x[0].id + '" aria-pressed="' + (x[0].id === s.river) + '">' + esc(x[0].name) + "<small>" + esc(x[1]) + "</small></button>"; }).join("") || '<p class="muted">That one isn\'t on the map.</p>'; }
     rows();
-    el("#cm-opts").onclick = function (e) { var b = e.target.closest("[data-r]"); if (b && !old) { close(); tapRiver(b.getAttribute("data-r")); } else if (b) { s.river = b.getAttribute("data-r"); s.q = el("#cm-q").value = ""; if (US) spot = null; err.textContent = ""; rows(); } };
+    el("#cm-opts").onclick = function (e) { var b = e.target.closest("[data-r]"); if (b && !old) { close(); tapRiver(b.getAttribute("data-r"), true); } else if (b) { s.river = b.getAttribute("data-r"); s.q = el("#cm-q").value = ""; if (US) spot = null; err.textContent = ""; rows(); } };
     el("#cm-q").oninput = function () {
       s.q = this.value; searched(this, el("#cm-opts")); if (!US || s.q.trim().length < 2) { s.hits = []; if (!US || !s.q.trim()) rows(); return; }
       var q = s.q; clearTimeout(asking); asking = setTimeout(function () { fetch("/api/cast?op=rivers&q=" + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (x) { if (s.q !== q) return; s.hits = x.rivers.map(add).map(function (r) { return [r, r.where]; }); rows(); }).catch(function () { err.textContent = "The search didn't go through. Try again."; }); }, 160);
