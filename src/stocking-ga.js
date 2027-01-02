@@ -105,7 +105,7 @@ function renderGA() {
   }
   gaWantEvents();
   const D = GA.data, t0 = todayStr(), ev = GA.ev;
-  $("#ga-lede").innerHTML = `Dates Georgia has reported for its trout stockings, from ${esc(D.agencyLong)}'s weekly stocking report, and how often it stocks each water on its ${esc(D.season)} schedule. Georgia reports a stocking after it happens, so a date here is one that already went by. Tap a water${S.clubId ? " for its history, or to post a trip there" : " for its history"}. Open to everyone; no club needed.`;
+  $("#ga-lede").innerHTML = `Stocking dates from ${esc(D.agencyLong)}, and how often it stocks each water in ${esc(D.season)}. Georgia reports after it stocks, so these dates have gone by. Tap a water${S.clubId ? " for its history, or to post a trip there" : " for its history"}.`;
   if (!GA.built) gaBuild();
   $("#ga-when").value = GA.when;
   const wk = ev ? ev.filter((e) => gaRecent(e, t0)) : [];
