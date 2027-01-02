@@ -36,7 +36,7 @@
   all.onclick = function () { var to = !anyOpen(); sections().forEach(function (d) { d.open = to; }); foldAll(); };
   // The list of sections: down the side on a computer, a row that stays at the top and swipes on a phone. Pressing one opens it if it's folded.
   var NEW = 5;   // signups shown in the Overview
-  var JUMPS = [["days", "Overview"], ["ai", "AI assistants"], ["actions", "What people did"], ["google", "Google searches"], ["places", "Where visitors are"], ["pages", "Top pages"], ["posts", "What people added"], ["ideas", "What people want built"], ["people", "Everyone"]];
+  var JUMPS = [["days", "Overview"], ["ai", "AI assistants"], ["actions", "What people did"], ["google", "Google searches"], ["errors", "Errors"], ["places", "Where visitors are"], ["pages", "Top pages"], ["posts", "What people added"], ["ideas", "What people want built"], ["people", "Everyone"]];
   var side = el("nav", null, "ad-side"), links = {}, went = "", at = "", due = false;
   side.setAttribute("aria-label", "Sections of this page");
   JUMPS.forEach(function (o) {
@@ -298,6 +298,57 @@
     }
     return add(w, add(el("div", null, "ad-h"), b, note));
   }
+  // What broke for visitors (public/errors.js). While this page is open and in view it asks again every half minute, so a new one shows by itself.
+  var RED = "#C9372C", KINDS = {
+    missing: ["Page not found"], server: ["Our server failed"], script: ["A script broke"], file: ["A photo or file didn't load"]
+  };
+  function clock(ms) { var mins = Math.round((Date.now() - ms) / 60000); return mins < 1 ? "just now" : mins < 60 ? mins + (mins === 1 ? " minute ago" : " minutes ago") : joined(ms); }
+  function times(n) { return num(n) + (n === 1 ? " time" : " times"); }
+  function warn(j) {
+    var n = j.errors.open.length, a = el("a", n === 1 ? "1 error to look at" : num(n) + " errors to look at", "ad-warn");
+    a.id = "ad-warn"; a.hidden = !n; if (!n) a.style.display = "none"; a.href = "#ad-errors";
+    a.onclick = function () { document.getElementById("ad-errors").open = true; };
+    return a;
+  }
+  function errors(j) {
+    var f = j.errors, none = el("p", "", "si-err"), ol = el("ol"), b = el("div", null, "ad-b ad-f ad-e"); none.setAttribute("role", "status");
+    f.open.forEach(function (r) {
+      var row = el("div"), k = KINDS[r.kind] || [r.kind], a = el("a", r.name); a.href = r.path; a.target = "_blank"; a.rel = "noopener";
+      function act(label, action) {
+        var t = el("button", label); t.type = "button";
+        t.onclick = function () {
+          t.disabled = true; none.textContent = "";
+          fetch("/api/admin", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + A.get().token }, body: JSON.stringify({ op: "error", kind: r.kind, path: r.path, what: r.what, action: action }) })
+            .then(function (x) { return x.json().then(function (o) { if (!x.ok) throw new Error(o.error); }); })
+            .then(function () { f.open.splice(f.open.indexOf(r), 1); redraw(j); })
+            .catch(function (e) { t.disabled = false; none.textContent = (e && e.message) || "That didn't save. Try again."; });
+        };
+        row.appendChild(t);
+      }
+      act("Fixed", "fixed"); act("Stop showing", "ignore");
+      add(ol, add(el("li"), add(el("p"), a), el("small", [k[0] + (r.what ? ": " + r.what : ""), times(r.n) + ", last " + clock(r.last), r.came && "Came from " + r.came, r.device].filter(Boolean).join(". ") + "."), row));
+    });
+    add(b, el("h3", "Still open"), f.open.length ? ol : el("p", f.since ? "Nothing is broken that we know of." : "Nothing yet.", "muted"));
+    var w = section("errors", "Errors",
+      el("p", "Checking for new ones every half minute", "muted ad-live"),
+      chart("Times someone hit an error", recent(f.days), [[BLUE, function (d) { return d.missing; }, "Page not found"], [RED, function (d) { return d.server; }, "Our server failed"], [PURPLE, function (d) { return d.broke; }, "A script, photo or file failed"]], function (d) { return num(d.missing) + " not found, " + num(d.server) + " server, " + num(d.broke) + " script or photo"; }),
+      none, b, el("p", "Fixed takes one off the list, and it comes back if anyone hits it again. Stop showing takes it off for good, which suits old links on other sites. Robots are left out, and so are you, so an error you run into yourself won't show here.", "muted"));
+    return w;
+  }
+  function redraw(j) {
+    var was = document.getElementById("ad-errors"), top = document.getElementById("ad-warn");
+    if (was) was.replaceWith(errors(j)); if (top) top.replaceWith(warn(j));
+  }
+  var now = null;   // the numbers on the page
+  setInterval(function () {
+    var me = A.get(), j = now;
+    if (!j || !me || document.hidden) return;
+    fetch("/api/admin?op=errors", { headers: { Authorization: "Bearer " + me.token } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (o) {
+      if (!o || j !== now || !document.getElementById("ad-errors") || document.getElementById("ad-errors").contains(document.activeElement) && document.activeElement.tagName === "BUTTON") return;   // not while a button there is being used
+      j.errors = o.errors; redraw(j);
+    }).catch(function () {});
+  }, 30000);
+
   // What visitors asked for (public/feedback.js), the ones not ticked off first.
   function ideas(j) {
     if (!j.feedback.list.length) return null;
@@ -350,7 +401,7 @@
       var before = len < 30 ? days.slice(-2 * len, -len) : [];
       return tile(title + label, sum(days.slice(-len), f), before.length && before.every(function (d) { return f(d) != null; }) ? num(sum(before, f)) + was : "");
     }
-    return section("days", "Overview",
+    return section("days", "Overview", warn(j),
       add(el("div", null, "ad-n ad-4"), big("Visitors", j.days, v), big("Pages opened", j.pageDays, n), big("Signups", j.days, signups), tile("Signed up in all", j.totals.all, num(j.totals.google) + " with Google")),
       add(el("div", null, "ad-duo"),
         chart("Visitors", recent(j.days), [[BLUE, v]], count(v, "visitor", "visitors")),
@@ -410,20 +461,20 @@
   }
 
   function draw(j) {
-    today = j.today;
-    var top = overview(j), body = ranked(j), pick = el("div", null, "ad-pick");
+    today = j.today; now = j;
+    var fault = errors(j), top = overview(j), body = ranked(j), pick = el("div", null, "ad-pick");
     pick.setAttribute("role", "group"); pick.setAttribute("aria-label", "Days to count");
     [["today", "Today"], ["week", "7 days"], ["month", "30 days"]].forEach(function (o) {
       var b = el("button", o[1]); b.type = "button"; b.setAttribute("aria-pressed", String(o[0] === span));
       b.onclick = function () {
         span = o[0]; [].forEach.call(pick.children, function (c) { c.setAttribute("aria-pressed", String(c === b)); });
-        var a = overview(j), c = ranked(j); top.replaceWith(a); body[0].replaceWith(c[0]); body[1].replaceWith(c[1]); top = a; body = c; foldAll();
+        var a = overview(j), c = ranked(j); top.replaceWith(a); body[0].replaceWith(c[0]); body[1].replaceWith(c[1]); top = a; body = c; redraw(j); foldAll();
       };
       pick.appendChild(b);
     });
     function posted(u) { return [[u.forum, "forum"], [u.board, "Fly Board"], [u.trout, "trout"], [u.clubs, u.clubs === 1 ? "club" : "clubs"], [u.dates, u.dates === 1 ? "date" : "dates"]].filter(function (p) { return p[0]; }); }
     box.textContent = ""; box.className = "ad-grid";
-    add(box, side, add(el("div", null, "ad-main"), add(el("div", null, "ad-top2"), pick), top, body[0], searches(j.search), body[1], ideas(j) || document.createTextNode(""),
+    add(box, side, add(el("div", null, "ad-main"), add(el("div", null, "ad-top2"), pick), top, body[0], searches(j.search), fault, body[1], ideas(j) || document.createTextNode(""),
       section("people", "Everyone who has signed up",
         bars("Newest first", j.users.map(function (u) {
           var p = posted(u);

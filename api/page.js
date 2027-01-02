@@ -19,7 +19,7 @@ import { q, ensureSchema } from "../lib/db.js";
 import { str, siteBase, logError } from "../lib/http.js";
 import { LIVE_DAYS, DAY, ymd, shopOut, reportOut, REPORT_COLS } from "../lib/shops.js";
 import { tripPlannerPage, riverReportToolPage, forShopsPage, clubsPage } from "../lib/landing.js";
-import { riverPage, shopPage, riversIndex, ownShops, guidePage, ownGuides, sitemap, robots, llms, riverKey } from "../lib/pages.js";
+import { errorPage, riverPage, shopPage, riversIndex, ownShops, guidePage, ownGuides, sitemap, robots, llms, riverKey } from "../lib/pages.js";
 import { riverStocking, todayAt } from "../lib/facts.js";
 import { stockingState, stockingPage } from "../lib/stocking-pages.js";
 import { pickOf, hasCalendar, calendarFile, addTo, calendarPage, boxPage, boxView } from "../lib/stocking-dates.js";
@@ -82,9 +82,12 @@ async function guidesWhere(sql = "", params = []) {
   return rows.map((g) => guideOut({ ...g, shops: resolveShops(g.shops, listed) }));
 }
 
-const notFound = (what) => ({ status: 404, type: "text/html; charset=utf-8", cache: "public, s-maxage=60", body: `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Not found | Tennessee Valley Angler</title><body style="font:18px Georgia,serif;max-width:560px;margin:60px auto;padding:0 18px"><h1>${what} isn't here</h1><p><a href="/rivers">Rivers</a> · <a href="/shops">Shops</a> · <a href="/guides">Guides</a> · <a href="/">Tennessee Valley Angler</a></p>` });
+// Where someone who followed a dead link most likely wants to go: the list it was in.
+const LISTS = { river: ["/rivers", "See the rivers"], shop: ["/shops", "See the fly shops"], guide: ["/guides", "See the guides"], town: ["/fishing", "See fishing by area"], area: ["/fishing", "See fishing by area"], stocking: ["/stocking", "See trout stocking"], stockembed: ["/stocking", "See trout stocking"], calendar: ["/stocking/calendar", "See the stocking calendars"], bird: ["/hunting", "See hunting seasons"], dovefield: ["/dove-fields", "See the dove fields"], boardpin: ["/fly-board", "See the Fly Board"], forumcat: ["/forum", "See the forum"], forumthread: ["/forum", "See the forum"], challengebadge: ["/three-state-trout", "See the challenge"] };
+const missing = (req, what) => ({ status: 404, type: "text/html; charset=utf-8", cache: "public, s-maxage=60", body: errorPage({ base: baseUrl(req), what, back: LISTS[str(req.query && req.query.kind, 20)] }) });
 
 async function build(req) {
+  const notFound = (what) => missing(req, what);
   const now = Date.now(), base = baseUrl(req);
   const kind = str(req.query && req.query.kind, 20);
   const html = (body) => ({ status: 200, type: "text/html; charset=utf-8", cache: "public, max-age=60, s-maxage=300, stale-while-revalidate=3600", body });
@@ -273,7 +276,9 @@ export default async function (req, res) {
     else out = await build(req);
   } catch (e) {
     logError(req, e);
-    out = { status: 500, type: "text/plain; charset=utf-8", cache: "no-store", body: "Something went wrong on the server. Try again in a moment." };
+    // A person in a browser gets a page with a way on; a feed reader or a map asking for data gets a line of text. A busy database is a 503, so a search engine comes back later.
+    const status = e && e.status === 503 ? 503 : 500, page = /text\/html/.test(String((req.headers && req.headers.accept) || ""));
+    out = { status, type: `text/${page ? "html" : "plain"}; charset=utf-8`, cache: "no-store", body: page ? errorPage({ base: baseUrl(req), missing: false }) : "Something went wrong on the server. Try again in a moment." };
   }
   res.statusCode = out.status;
   res.setHeader("Content-Type", out.type);

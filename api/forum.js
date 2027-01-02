@@ -9,12 +9,13 @@
 //   POST /api/forum { op: "mod", kind, id, action: hide|unhide|delete|pin|unpin|lock|unlock }   admin only
 //   POST /api/forum { op: "mod", kind: "photo" | "profile", id, action: approve|delete }   admin only
 //   GET  /forum/photo/<id>.jpg                   a photo (?on=forumphoto)
-//   anything with ?on=board is the Fly Board's (lib/board-api.js), which shares this function; ?on=master is the Master Angler tracker's, ?on=visit the daily visitor count's, ?on=live the count of people on the site now, ?on=chat the live chat's, ?on=admin the admin page's, ?on=weekly the week's totals for the log (lib/weekly.js), ?on=profile people's profiles (lib/profiles.js), ?on=feedback visitors' suggestions (lib/feedback.js), ?on=cast the Cast Map (lib/castmap.js)
+//   anything with ?on=board is the Fly Board's (lib/board-api.js), which shares this function; ?on=master is the Master Angler tracker's, ?on=visit the daily visitor count's, ?on=errors what broke for a visitor (lib/errors.js), ?on=live the count of people on the site now, ?on=chat the live chat's, ?on=admin the admin page's, ?on=weekly the week's totals for the log (lib/weekly.js), ?on=profile people's profiles (lib/profiles.js), ?on=feedback visitors' suggestions (lib/feedback.js), ?on=cast the Cast Map (lib/castmap.js)
 // "website" is a field people never see: anything written in it is a bot, and the post is dropped without an error.
 import { boardApi } from "../lib/board-api.js";
 import { masterApi } from "../lib/master-api.js";
 import { troutApi } from "../lib/trout.js";
 import { visitApi } from "../lib/visits.js";
+import { errorsApi } from "../lib/errors.js";
 import { liveApi } from "../lib/live.js";
 import { chatApi } from "../lib/chat.js";
 import { adminApi } from "../lib/admin.js";
@@ -91,7 +92,7 @@ const forumApi = route(["GET", "POST"], async (req, res) => {
 const forumPhoto = photoRoute(async (req, res) => { await ensureSchema(); await photoResponse(req, res); });
 
 // Everything this function serves, by the ?on= that vercel.json's rewrites add. No ?on= is the forum itself.
-const APIS = { board: boardApi, master: masterApi, trout: troutApi, visit: visitApi, live: liveApi, chat: chatApi, admin: adminApi, weekly: weeklyApi, feedback: feedbackApi, profile: profileApi, cast: castApi, forumphoto: forumPhoto };
+const APIS = { board: boardApi, master: masterApi, trout: troutApi, visit: visitApi, errors: errorsApi, live: liveApi, chat: chatApi, admin: adminApi, weekly: weeklyApi, feedback: feedbackApi, profile: profileApi, cast: castApi, forumphoto: forumPhoto };
 
 export default (req, res) => {
   const on = req.query && req.query.on;
