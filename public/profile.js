@@ -96,7 +96,7 @@
     var err = el("p", { "class": "e", role: "alert" }), go = el("button", { type: "submit", "class": "b go", text: "Save profile" }), no = el("button", { type: "button", "class": "t", text: "Close" }), down = el("button", { type: "button", "class": "t", text: "Take my profile down" });
     function sync() { pick.textContent = has ? "Change photo" : "Add a photo"; off.hidden = zoom.hidden = !has; }
     first.value = had ? had.first : j.first; about.value = had ? had.about : ""; down.hidden = !had; sync();
-    d.appendChild(el("p", { "class": "m", text: "This shows at the top of the forum and next to your posts there, with your fish counts, hit list, Fly Board photos and forum threads. Your email never shows." }));
+    d.appendChild(el("p", { "class": "m", text: "This shows at the top of the forum and next to your posts there, with your fish counts, hit list, Fly Board photos, forum threads and the news stories you upvote. Your email never shows." }));
     if (had && had.status === "held") d.appendChild(el("p", { text: "Your profile is waiting for a quick review before it shows." }));
     var f = el("form", { novalidate: "" }, [el("div", { "class": "pf-p" }, [pic.node, el("div", {}, [pick, zoom, off])]), file, el("label", {}, ["First name", first]), el("label", {}, ["About you", about]), err, el("div", { "class": "pf-r" }, [go, no, down])]);
     d.appendChild(f);
@@ -184,6 +184,10 @@
       part("In " + s(j.threadCount, "forum thread", "forum threads"));
       more(sec, el("ul", {}), j.threads.map(function (x) { return el("li", {}, [row(x.path, x.title, x.started ? "Started it" : "Replied")]); }), 3, j.threads.length < j.threadCount ? "Show the newest " + j.threads.length : "Show all " + j.threads.length);
     } else if (j.you) { part("Forum"); sec.appendChild(row("/forum?new=1", "Start a thread")); }
+    if (j.news && j.news.length) {
+      part("Upvoted " + s(j.newsCount, "news story", "news stories"));
+      more(sec, el("ul", {}), j.news.map(function (x) { var a = row(x.url, x.title); a.rel = "noopener"; return el("li", {}, [a]); }), 3, j.news.length < j.newsCount ? "Show the newest " + j.news.length : "Show all " + j.news.length);
+    } else if (j.you) { part("News"); sec.appendChild(row("/news", "Upvote a story on the News page")); }
     if (j.hits.length || j.you) {
       part(j.hits.length ? "Going after " + (j.hits.length === 1 ? "this fish" : "these " + j.hits.length + " fish") : "Hit list");
       if (j.hits.length) more(sec, el("ul", {}), j.hits.map(function (x) { return el("li", {}, [row("/tennessee-master-angler", x.name, x.min + " in. or longer")]); }), 4, "Show all " + j.hits.length);
