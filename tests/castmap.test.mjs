@@ -130,4 +130,11 @@ const { pictureSvg } = await import("../lib/cast-picture.js"), { figure } = awai
 for (const w of WATERS) { const at = /<circle cx="([\d.-]+)" cy="([\d.-]+)" r="13"/.exec(pictureSvg({ river: w, home: true, figure: figure(COLORS[0]) })); assert.ok(at[1] > 40 && at[1] < 1160 && at[2] > 170 && at[2] < 390, w.id); }
 ok("a text shows a picture of its own river, wherever the river is, and an unknown one shows nothing");
 
+psql("delete from cast_trips");
+for (const [kind, first] of [["uscast", ["mt.madison-river", "tellico", "pa.penns-creek"]], ["castmap", ["tellico", "hiwassee", "clinch"]]]) {
+  const sent = JSON.parse((await call(page, { query: { kind } })).body.match(/id="cm-data">(.*?)<\/script>/s)[1]).rivers;
+  for (const id of first) { const r = sent.find((x) => x[0] === id); assert.ok(r && r[1] && r[2] && r[3] && r[4], `${kind} ${id}`); }
+}
+ok("with nobody on the map, both pages still carry the rivers the I'm fishing button offers first");
+
 process.exit(0);
