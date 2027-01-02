@@ -126,7 +126,7 @@ const DrawnMap = (() => {
 .dm .tn text{font-size:13px;stroke-width:3.5px}.dm .tn.t2 text{font-size:12px;fill:#4B5A50}.dm .tn circle{fill:#26332B}
 .dm .rv{font-size:11.5px;font-style:italic;fill:#3C6B7E;stroke-width:3px}.dm .st{font-size:14px;letter-spacing:3px;fill:#8B8E78;stroke:none}
 .dm .pn text{font-size:12px;font-family:Inter,system-ui,sans-serif;font-weight:600;stroke-width:3.5px}
-.dm .mk{cursor:pointer;outline:none}.dm .mk .hit{fill:transparent}.dm .mk .dot{stroke:#fff;stroke-width:2}.dm .mk .ring{fill:none;stroke:#B3382C;stroke-width:2}
+.dm .mk{cursor:pointer;outline:none}.dm .mk .hit{fill:transparent}.dm .mk .dot{stroke:#fff;stroke-width:2}.dm .mk .ring{fill:none;stroke:#A8321F;stroke-width:2}
 .dm .mk .num{font:600 12px Inter,system-ui,sans-serif;fill:#fff;stroke:none}.dm .mk .halo{fill-opacity:.22}
 .dm .mk:hover .dot,.dm .mk.on .dot{stroke:#26332B}.dm .mk:focus-visible .dot{stroke:#26332B;stroke-width:3}`;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);

@@ -12,7 +12,7 @@ import { mountainRise } from "./mountain-rise.mjs";
 import { toolPages } from "./tool-pages.mjs";
 import { ANALYTICS_TAG, FONT_TAGS, stamp } from "../lib/analytics.js";
 import { homeCards, cardSpans, ASK } from "../lib/hunting.js";
-import { BRAND, HOME_TITLE, HOME_DESC, PRODUCTS, OTHER, HIGHLIGHTS, COVERAGE, HERO, TALK, AWAY, STRIP, STRIP_CSS, iconSvg, NAV, INDEPENDENT, orgLd, siteLd, searchTitle } from "../lib/brand.js";
+import { BRAND, HOME_TITLE, HOME_DESC, PRODUCTS, OTHER, HIGHLIGHTS, COVERAGE, HERO, TALK, AWAY, STRIP, STRIP_CSS, iconSvg, NAV, INDEPENDENT, footLinks, orgLd, siteLd, searchTitle } from "../lib/brand.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(root, p), "utf8");
@@ -155,6 +155,9 @@ for (const t of toolPages({ E, SITE, species: trout.TROUT_SPECIES })) {
   }
   // The Fly Picker's own page has it ready before the app draws, so nothing jumps.
   if (t.path === "/picker") h = h.replace('<link rel="preload"', () => `<link rel="preload" href="${fpSrc}" as="script">\n<link rel="preload"`).replace(`<script src="${appSrc}">`, () => `<script src="${fpSrc}"></script>\n<script src="${appSrc}">`);
+  const nav = /(<nav class="pubnav"[^>]*>)[\s\S]*?(?=<p>)/;
+  if (!nav.test(h)) throw new Error("No footer links in src/club.html");
+  h = h.replace(nav, (_, tag) => tag + footLinks());   // the footer every other page has; the home page keeps its short one
   writeFileSync(join(root, `public${t.path}.html`), stamp(h));
 }
 // Google Analytics: only a production build carries the measurement ID, so previews and local runs don't count as visits.

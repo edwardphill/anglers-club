@@ -55,7 +55,7 @@
       dlg = el("dialog", null, "si"); dlg.setAttribute("aria-labelledby", "si-t"); document.body.appendChild(dlg);
       dlg.addEventListener("close", function () { finish(false); });
     }
-    var isG = mem && mem.user && mem.user.google, box = el("div", null, "si-in"), t = el("h2", isG ? "Your account" : mem ? "Keep your account" : "Sign in"); t.id = "si-t"; t.tabIndex = -1; t.autofocus = true;   // so a phone doesn't open its keyboard over the Google button
+    var isG = mem && mem.user && mem.user.google, box = el("div", null, "si-in"), t = el("h2", isG ? "Your account" : mem ? "Keep your account" : "Join or sign in"); t.id = "si-t"; t.tabIndex = -1; t.autofocus = true;   // so a phone doesn't open its keyboard over the Google button
     if (!isG) { asked = true; flyTrack("login_prompt", { reason: why || (mem ? "Keep your account" : "Sign in button") }); }
     dlg.textContent = ""; dlg.appendChild(box); box.appendChild(t);
     box.appendChild(el("p", why || (isG ? "Signed in with Google. What you save follows you to any device." : mem ? "You're " + (known() || "using this device without a name") + ", on this device only. Sign in with Google and everything you've saved comes with you." : "One sign-in for the whole site. What you save follows you to any device."), "muted"));

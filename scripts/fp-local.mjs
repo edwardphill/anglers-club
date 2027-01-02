@@ -162,6 +162,11 @@ const CSS = `.fp-h{font-size:1.9rem}
 .verdict.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 9%,var(--panel))}
 .verdict.hatch-only{border-color:var(--fair);background:var(--fair-soft)}
 .verdict.yes{border-color:var(--strong);background:var(--strong-soft)}
+/* The site's own colors, buttons and text sizes, so this page matches the rest. */
+:host{--ink:#0C1A14;--muted:#55655C;--line:#DCE4DF;--accent:#0F6B4F;--accent-soft:#E8F3EE;--bad:#A8321F;--strong:#0F6B4F;--strong-soft:#E8F3EE}
+.fp-h{font-size:1.9rem}.top p{font-size:1.1rem}.card h2{font-size:1.3rem;letter-spacing:-.02em}
+.go,.seg input:checked+label{background:#0F3D2E;border-color:#0F3D2E}.go:hover{background:#0A2A20}.go,.ghost{font-size:1rem}
+select,input,textarea,.ghost,.seg label{border-color:#B9C7BF!important}.seg input:checked+label{border-color:#0F3D2E!important}
 .picks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .pick .src,.pick-facts{font-size:.8rem;color:var(--muted);margin:0}
 .pick-facts{display:grid;gap:4px;padding:0 0 0 14px}

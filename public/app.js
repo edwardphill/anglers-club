@@ -188,7 +188,7 @@ const ST = {
   WV:["West Virginia",38.35,-81.63,"E","east"], WI:["Wisconsin",43.04,-87.91,"C","east"], WY:["Wyoming",42.87,-106.31,"M","west"],
 };
 // The Fly Picker itself (its data, engine and page) is public/fp.js, loaded the first time it is opened. These are the rivers it knows.
-const FP_RIVERS = {"caney_fork":{"name":"Caney Fork","region":"south"},"elk":{"name":"Elk River","region":"south"},"magalloway":{"name":"Magalloway River","region":"northeast"},"androscoggin":{"name":"Androscoggin River","region":"northeast"},"toccoa":{"name":"Toccoa River","region":"south"},"clinch":{"name":"Clinch River","region":"south"},"holston":{"name":"Holston River","region":"south"},"little_river":{"name":"Little River","region":"south"},"doe":{"name":"Doe River","region":"south"},"tellico":{"name":"Tellico River","region":"south"},"hiwassee":{"name":"Hiwassee River","region":"south"},"south_holston":{"name":"South Holston River","region":"south"},"watauga":{"name":"Watauga River","region":"south"}}, FP_SRC = "/fp.js?v=b508077bbb";
+const FP_RIVERS = {"caney_fork":{"name":"Caney Fork","region":"south"},"elk":{"name":"Elk River","region":"south"},"magalloway":{"name":"Magalloway River","region":"northeast"},"androscoggin":{"name":"Androscoggin River","region":"northeast"},"toccoa":{"name":"Toccoa River","region":"south"},"clinch":{"name":"Clinch River","region":"south"},"holston":{"name":"Holston River","region":"south"},"little_river":{"name":"Little River","region":"south"},"doe":{"name":"Doe River","region":"south"},"tellico":{"name":"Tellico River","region":"south"},"hiwassee":{"name":"Hiwassee River","region":"south"},"south_holston":{"name":"South Holston River","region":"south"},"watauga":{"name":"Watauga River","region":"south"}}, FP_SRC = "/fp.js?v=37fe04717e";
 const FP_REGION = { west: "US West", northeast: "US Northeast", east: "US East & Midwest", south: "US Southeast & Gulf" };
 const KINDS_LABEL = { fish: "Fishing", hunt: "Hunting", both: "Fishing & hunting" };
 const KIND = { fish: "Fishing", hunt: "Hunting" };
@@ -1274,10 +1274,10 @@ function buildMap() {
         <path d="${L.states}" fill="none" stroke="#C3CAC4" stroke-width="0.6" vector-effect="non-scaling-stroke"/>
         <path d="${L.borders}" fill="none" stroke="#A7B0A9" stroke-width="0.8" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/>
         <g id="tm-terr">${terr}</g>
-        <g id="tm-gbif" fill="#B3382C" fill-opacity="0.7"></g>
+        <g id="tm-gbif" fill="#A8321F" fill-opacity="0.7"></g>
         <g id="tm-dots">${dots}</g>
         <g id="tm-labels" font-family="Inter, system-ui, sans-serif" fill="#0C1A14" stroke="#F4F5F1" paint-order="stroke" stroke-linejoin="round">${labels}</g>
-        <circle id="tm-ring" r="8" fill="none" stroke="#B3382C" stroke-width="2" vector-effect="non-scaling-stroke" visibility="hidden"/>
+        <circle id="tm-ring" r="8" fill="none" stroke="#A8321F" stroke-width="2" vector-effect="non-scaling-stroke" visibility="hidden"/>
       </g>
       <path d="${out}" fill="none" stroke="#8DA096" stroke-width="1" vector-effect="non-scaling-stroke"/>
     </g></g>
@@ -2514,7 +2514,7 @@ async function ensureStocking() {
   $("#sk-regions").innerHTML = Object.entries(D.regions).map(([k, v]) => `<button class="chip" type="button" data-skr="${k}" aria-pressed="false">${esc(v)}</button>`).join("");
   $("#sk-types").innerHTML = D.types.map(([k, lab, col]) => `<button class="chip" type="button" data-skt="${esc(k)}" aria-pressed="false"><span class="sk-dot" style="background:${col}"></span>${esc(lab)}</button>`).join("");
   $("#sk-legend").innerHTML = D.types.map(([, lab, col]) => `<span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="${col}" stroke="#FFFFFF" stroke-width="1.5"/></svg>${esc(lab)}</span>`).join("")
-    + `<span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="#B3382C" stroke-width="1.6"/></svg>Stocked within 7 days</span><span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" fill="#33463B"/><text x="8" y="11.4" text-anchor="middle" font-size="9.5" font-weight="600" fill="#fff">3</text></svg>Several waters: tap to zoom in</span>`;
+    + `<span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="#A8321F" stroke-width="1.6"/></svg>Stocked within 7 days</span><span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" fill="#33463B"/><text x="8" y="11.4" text-anchor="middle" font-size="9.5" font-weight="600" fill="#fff">3</text></svg>Several waters: tap to zoom in</span>`;
   $("#sk-note").innerHTML = `Pins are approximate. "Week of" dates are Sundays; the truck comes within five days. Weather and water levels move stockings, so <a href="${esc(D.source)}" target="_blank" rel="noopener">check ${esc(D.agency)}</a> before you drive.`;
   if (D.hatchery) $("#sk-note").innerHTML = `Pins are approximate, and a few mark only the county. These are ${esc(D.agency)}'s scheduled dates; weather can move a truck. Hatchery Supported waters aren't on this map: the state publishes them only as a <a href="${esc(D.hatchery)}" target="_blank" rel="noopener">PDF lookup by county</a>. Its <a href="${esc(D.daily)}" target="_blank" rel="noopener">daily update</a> shows what was stocked this week. <a href="${esc(D.source)}" target="_blank" rel="noopener">Check ${esc(D.agency)}</a> before you drive.`;
   $("#sk-note").insertAdjacentHTML("beforeend", ` <a href="/stocking/${D.state === "NC" ? "north-carolina" : "tennessee"}">See every date as a list</a>, or <a href="/stocking/calendar">get them in your phone's calendar</a>.`);
@@ -3757,7 +3757,7 @@ async function ensureGA() {
     + `<button class="chip" type="button" data-gal="1" aria-pressed="false">Stocked after July 4</button>`;
   $("#ga-kinds").innerHTML = `<button class="chip" type="button" data-gak="dh" aria-pressed="false">Delayed Harvest</button><button class="chip" type="button" data-gak="reg" aria-pressed="false">Regular schedule</button>`;
   $("#ga-legend").innerHTML = `<span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#2E6B45" stroke="#FFFFFF" stroke-width="1.5"/></svg>A county; the number is its reported stockings</span>`
-    + `<span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="#B3382C" stroke-width="1.6"/></svg>Stocked within 7 days</span>`
+    + `<span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="#A8321F" stroke-width="1.6"/></svg>Stocked within 7 days</span>`
     + `<span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.5" fill="#2E6B45" opacity=".3"/></svg>None reported in this window</span>`;
   return true;
 }
@@ -3900,7 +3900,7 @@ function gaBuild() {
   GA.proj = f.proj;
   const marks = Object.entries(GA.cc).map(([c, [lat, lon]]) => {
     const [x, y] = GA.proj(lon, lat), at = `cx="${x.toFixed(1)}" cy="${y.toFixed(1)}"`, xy = `x="${x.toFixed(1)}" y="${y.toFixed(1)}"`;
-    return `<g class="ga-mk" data-c="${esc(c)}" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}"><circle class="ga-c" ${at} r="12" fill="#2E6B45" stroke="#FFFFFF" stroke-width="2" vector-effect="non-scaling-stroke"/><circle class="ga-ring" ${at} r="14" fill="none" stroke="#B3382C" stroke-width="2" vector-effect="non-scaling-stroke" display="none" pointer-events="none"/><text ${xy} dy=".35em" style="fill:#fff;stroke:none;font-family:Inter,system-ui,sans-serif;font-weight:600"></text><text class="ga-nm" ${xy}>${esc(c)}</text></g>`;
+    return `<g class="ga-mk" data-c="${esc(c)}" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}"><circle class="ga-c" ${at} r="12" fill="#2E6B45" stroke="#FFFFFF" stroke-width="2" vector-effect="non-scaling-stroke"/><circle class="ga-ring" ${at} r="14" fill="none" stroke="#A8321F" stroke-width="2" vector-effect="non-scaling-stroke" display="none" pointer-events="none"/><text ${xy} dy=".35em" style="fill:#fff;stroke:none;font-family:Inter,system-ui,sans-serif;font-weight:600"></text><text class="ga-nm" ${xy}>${esc(c)}</text></g>`;
   }).join("");
   const old = $("#ga-svg"); if (old) old.remove();
   host.insertAdjacentHTML("afterbegin", DrawnMap.markup("ga-svg", f, ["GA"], "Drawn map of north Georgia with a circle for each county that has stocked trout waters, ringed in red where a stocking was reported in the last 7 days. The lists below have every water.", `<g id="ga-marks">${marks}</g>`));
