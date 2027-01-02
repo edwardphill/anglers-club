@@ -9,17 +9,17 @@ const DrawnMap = (() => {
   const CSS = `
 @font-face{font-family:"Libre Caslon Text";src:url(/fonts/libre-caslon-text.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Libre Caslon Text";font-style:italic;src:url(/fonts/libre-caslon-text-italic.woff2) format("woff2");font-display:swap}
-.dm{display:block;width:100%;height:auto;touch-action:pan-y;user-select:none;-webkit-user-select:none;background:#E9E4D2}.dm .ga-nm{fill:#26332B;stroke-width:3px}.dm.zoomed{touch-action:none;cursor:grab}.dm.dragging{cursor:grabbing}
+.dm{display:block;width:100%;height:auto;touch-action:pan-y;user-select:none;-webkit-user-select:none;background:#F1F4F4}.dm .ga-nm{fill:#26332B;stroke-width:3px}.dm.zoomed{touch-action:none;cursor:grab}.dm.dragging{cursor:grabbing}
 .dm path{vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round;fill:none}
-.dm .oth{fill:#EDE8D8;stroke:#D2CBB4;stroke-width:1}.dm .away{fill:#F4F0E3;stroke:#B9B8A2;stroke-width:1}.dm .hm{fill:#FCFAF2;stroke:#3F5247;stroke-width:1.4}.dm .wash{stroke:#A9B48F;stroke-opacity:.3;stroke-width:13}
-.dm .lk{fill:#C5DBE1;stroke:#79A2B1;stroke-width:.8}.dm .r1{stroke:#6F9DAF;stroke-width:1.9}.dm .r2{stroke:#8FB5C3;stroke-width:1.1}
-.dm .pk{fill:#F6F2E4;stroke:#6E7C66;stroke-width:1.1}.dm .sh{stroke:#93A088;stroke-width:.9}
-.dm text{font-family:"Libre Caslon Text",Georgia,serif;fill:#26332B;text-anchor:middle;paint-order:stroke;stroke:#FCFAF2;stroke-linejoin:round;pointer-events:none}
+.dm .oth{fill:#FAFBFB;stroke:#DCE3E3;stroke-width:1}.dm .away{fill:#FAFBFB;stroke:#C3CCCA;stroke-width:1}.dm .hm{fill:#FFFFFF;stroke:#8FA09A;stroke-width:1.4}.dm .wash{stroke:#A9B48F;stroke-opacity:.3;stroke-width:13}
+.dm .lk{fill:#BFE0EE;stroke:#4A9CC0;stroke-width:.8}.dm .r1{stroke:#3A8FB5;stroke-width:1.9}.dm .r2{stroke:#5AA9CB;stroke-width:1.1}
+.dm .pk{fill:#FFFFFF;stroke:#A3B1AB;stroke-width:1.1}.dm .sh{stroke:#C3CDC9;stroke-width:.9}
+.dm text{font-family:"Libre Caslon Text",Georgia,serif;fill:#26332B;text-anchor:middle;paint-order:stroke;stroke:#FFFFFF;stroke-linejoin:round;pointer-events:none}
 .dm .tn text{font-size:13px;stroke-width:3.5px}.dm .tn.t2 text{font-size:12px;fill:#4B5A50}.dm .tn circle{fill:#26332B}
 .dm .rv{font-size:11.5px;font-style:italic;fill:#3C6B7E;stroke-width:3px}.dm .st{font-size:14px;letter-spacing:3px;fill:#8B8E78;stroke:none}
-.dm .pn text{font-size:12px;font-family:Inter,system-ui,sans-serif;font-weight:600;stroke-width:3.5px}
+.dm .pn text{font-size:12px;font-family:Source Sans,system-ui,sans-serif;font-weight:600;stroke-width:3.5px}
 .dm .mk{cursor:pointer;outline:none}.dm .mk .hit{fill:transparent}.dm .mk .dot{stroke:#fff;stroke-width:2}.dm .mk .ring{fill:none;stroke:#B3382C;stroke-width:2}
-.dm .mk .num{font:600 12px Inter,system-ui,sans-serif;fill:#fff;stroke:none}.dm .mk .halo{fill-opacity:.22}
+.dm .mk .num{font:600 12px Source Sans,system-ui,sans-serif;fill:#fff;stroke:none}.dm .mk .halo{fill-opacity:.22}
 .dm .mk:hover .dot,.dm .mk.on .dot{stroke:#26332B}.dm .mk:focus-visible .dot{stroke:#26332B;stroke-width:3}`;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   let styled = false;

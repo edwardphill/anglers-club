@@ -59,7 +59,7 @@
       var st = "vector-effect:none;stroke:" + color + ";stroke-width:";
       return '<g data-b transform="' + REST[0] + '">' + BODY.map(function (d) { return '<path style="fill:' + color + ";" + st + w + '" d="' + d + '"/>'; }).join("") + "</g>" + [2.6, 2.3, 2].map(function (n, i) { return '<path data-p="' + (i + 1) + '" style="fill:none;' + st + (n + w) + '" d="' + REST[i + 1] + '"/>'; }).join("");
     };
-    return '<g transform="scale(' + (dir || 1) + ' 1) translate(-15 0)" stroke-linecap="round" stroke-linejoin="round">' + (halo ? one("#FCFAF2", 4) : "") + one(c, 0) + "</g>";
+    return '<g transform="scale(' + (dir || 1) + ' 1) translate(-15 0)" stroke-linecap="round" stroke-linejoin="round">' + (halo ? one("#FFFFFF", 4) : "") + one(c, 0) + "</g>";
   }
   var small = function (c) { return '<svg viewBox="-10 8 250 56" aria-hidden="true">' + figure(c, 1) + "</svg>"; };
   // One cast, then still again. `busy` keeps it to one at a time. Only the moving parts are touched, so it stays smooth on a phone.
