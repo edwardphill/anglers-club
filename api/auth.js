@@ -10,6 +10,7 @@ import { route, readBody, clientIp, str, HttpError } from "../lib/http.js";
 import { q, ensureSchema } from "../lib/db.js";
 import { currentUser, newId, newToken, sha, limit, userOut, cleanName, linkLegacy, newAsks, isAdmin, ownName, reservedName, firstName, waitingClaims, waitingFeedback, mergeGuest, myCard } from "../lib/auth.js";
 import { verifyGoogleIdToken } from "../lib/google.js";
+import { tellOwner } from "../lib/mail.js";
 
 const bearer = (req) => String(req.headers?.authorization || "").replace(/^Bearer\s+/i, "").trim();
 
@@ -70,6 +71,7 @@ export default route(["GET", "POST"], async (req) => {
     );
     const token = await startSession(user.id, now);
     const linked = await linkLegacy(user.id, links);
+    await tellOwner({ name: user.name, how: "name" }, { req });
     return { token, user: userOut(user), linked, created: true };
   }
 
@@ -85,7 +87,7 @@ export default route(["GET", "POST"], async (req) => {
   const current = await currentUser(req);
   const guest = current && !current.g ? current : null;
   const [known] = await q("select id from users where google_sub = $1", [sub]);
-  let userId, created = false;
+  let userId, created = false, added = false;
   if (known) {
     userId = known.id;
     await q("update users set email = $2, picture = $3, seen = $4, name = coalesce(nullif(name, ''), $5) where id = $1", [userId, email, picture, now, gname]);
@@ -93,7 +95,7 @@ export default route(["GET", "POST"], async (req) => {
     if (guest) await mergeGuest(guest.id, userId);
   } else if (guest) {
     // First Google sign-in from a named device: the same person, now with an account behind the name.
-    userId = guest.id;
+    userId = guest.id; added = true;
     await q("update users set google_sub = $2, email = $3, picture = $4, seen = $5 where id = $1", [userId, sub, email, picture, now]);
   } else {
     const [u] = await q(
@@ -105,5 +107,6 @@ export default route(["GET", "POST"], async (req) => {
   const token = await startSession(userId, now);
   const linked = await linkLegacy(userId, b.link);
   const [user] = await q("select id, email, name, picture, true as g from users where id = $1", [userId]);
+  if (created || added) await tellOwner({ name: user.name, email: user.email, how: created ? "google" : "added-google" }, { req });
   return { token, user: userOut(user), linked, created };   // created: a new person, which the page reports to Analytics as sign_up
 });

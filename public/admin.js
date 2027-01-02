@@ -9,6 +9,7 @@
   function num(n) { return n.toLocaleString("en-US"); }
   function day(s) { return new Date(s + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" }); }
   function when(ms) { return new Date(ms).toLocaleDateString("en-US", { timeZone: "America/Chicago", month: "short", day: "numeric", year: "numeric" }); }
+  function joined(ms) { return new Date(ms).toLocaleString("en-US", { timeZone: "America/Chicago", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); }
   function signups(d) { return d.google + d.name; }
   function sum(days, f) { return days.reduce(function (t, d) { return t + (f(d) || 0); }, 0); }
 
@@ -34,6 +35,7 @@
   function foldAll() { all.textContent = anyOpen() ? "Fold all" : "Open all"; }
   all.onclick = function () { var to = !anyOpen(); sections().forEach(function (d) { d.open = to; }); foldAll(); };
   // The list of sections: down the side on a computer, a row that stays at the top and swipes on a phone. Pressing one opens it if it's folded.
+  var NEW = 5;   // signups shown in the Overview
   var JUMPS = [["days", "Overview"], ["ai", "AI assistants"], ["actions", "What people did"], ["google", "Google searches"], ["places", "Where visitors are"], ["pages", "Top pages"], ["posts", "What people added"], ["ideas", "What people want built"], ["people", "Everyone"]];
   var side = el("nav", null, "ad-side"), links = {}, went = "", at = "", due = false;
   side.setAttribute("aria-label", "Sections of this page");
@@ -353,8 +355,21 @@
       add(el("div", null, "ad-duo"),
         chart("Visitors", recent(j.days), [[BLUE, v]], count(v, "visitor", "visitors")),
         chart("Signups", recent(j.days), [[GREEN, signups]], count(signups, "signup", "signups"))),
+      newest(j),
       el("p", j.since ? "Visitors are counted since " + day(j.since) + ", each device once a day, so someone who comes back tomorrow counts again. This device is never counted." : "Counting starts with the next visitor. This device is never counted.", "muted"),
       home(j));
+  }
+  // Who signed up last, with the email Google gave, where the eye lands first. The whole list is the last section.
+  function newest(j) {
+    var w = el("div", null, "ad-b ad-new"), ol = el("ol"), more = el("a", j.totals.all > NEW ? "See all " + num(j.totals.all) : "See what each has added");
+    add(w, el("h3", "Newest signups"));
+    if (!j.users.length) return add(w, el("p", "No one yet.", "muted"));
+    j.users.slice(0, NEW).forEach(function (u) {
+      add(ol, add(el("li"), add(el("div", null, "ad-r"), add(el("div"), el("span", u.name || "No name"), el("small", u.email || "Name only, no email", "ad-long")), el("b", joined(u.at)))));
+    });
+    more.href = "#ad-people";
+    more.addEventListener("click", function () { var d = document.getElementById("ad-people"); if (d) d.open = true; });
+    return add(w, ol, add(el("p", null, "ad-note ad-more"), more));
   }
   // The parts that follow the Today / 7 days / 30 days buttons, in two halves: Google searches, which doesn't follow them, sits between.
   function ranked(j) {
