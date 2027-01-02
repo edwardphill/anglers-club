@@ -56,6 +56,9 @@ ok("the news page shows titles and links only, drops old and unsafe items, survi
   const none = at("2027-06-15T12:00:00Z"); assert.ok(none.includes("No festivals have dates posted") && !none.includes("Film nights</h2>"), "no empty calendar");
   const ld = JSON.parse(/ld\+json">([\s\S]*?)<\/script>/.exec(p)[1]).mainEntity.itemListElement.map((x) => x.item);
   assert.ok(ld.length === list.length && ld.every((e) => e.name && e.startDate && e.endDate && e.location.address.addressRegion && e.url && /[^.]\.$|[ap]\.m\.$/.test(e.description) && !/\.\.|at downtown/.test(e.description))); assert.ok(/<title>([^<]*)/.exec(p)[1].length <= 65);
+  assert.ok(EVENTS.every((x) => x.at), "every event has a place to measure to");
+  assert.ok(p.includes('data-kind="festival" data-at="33.954,-83.386"') && p.includes('id="ff-zip"') && p.includes("<noscript><style>.ff{display:none}") && !none.includes('id="ff-zip"'));
+  const z = JSON.parse(readFileSync(new URL("../public/zips/3.json", import.meta.url), "utf8")); assert.deepEqual(z["37402"].map(Math.round), [35, -85]); assert.ok(Object.keys(z).every((k) => /^3\d{4}$/.test(k)));
   ok("the festival calendar is in date order, and each event comes off the day after it ends");
 }
 
