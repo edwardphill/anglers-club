@@ -1401,6 +1401,7 @@ async function showOnMap(id) {
 
 function renderTroutTab() {
   const idx = catchIdx();
+  const mine = $("#tm-mine"), nf = [...idx.values()].reduce((a, l) => a + l.length, 0); mine.hidden = !nf; mine.textContent = `Your fish (${nf})`;
   const full = SP.filter(counts), got = full.filter((x) => idx.has(x.id)).length;
   const forms = SP.filter(isForm), gotF = forms.filter((x) => idx.has(x.id)).length;
   const pct = full.length ? Math.round((got / full.length) * 100) : 0;
@@ -1534,7 +1535,7 @@ function fishSvg(caught) {
 function setCatches(list) {
   S.catches = Array.isArray(list) ? list : []; S.catchIdx = null;
   const keep = new Set(S.catches.map((c) => c.id));
-  PICS.forEach((p, k) => { if (!keep.has(k)) { PICS.delete(k); p.then((u) => URL.revokeObjectURL(u), () => {}); } });
+  PICS.forEach((p, k) => { if (!keep.has(k.split("&")[0])) { PICS.delete(k); p.then((u) => URL.revokeObjectURL(u), () => {}); } });
 }
 async function loadTrout() {
   if (!authToken()) { setCatches([]); LB.on = true; return; }
@@ -1546,7 +1547,7 @@ async function trout(body, retried) {
   if (!(await ensureTrout())) return null;
   try {
     const out = await api("trout", { method: "POST", body });
-    setCatches(out.catches); LB.on = out.board !== false; renderTroutTab(); updateSpeciesSheet();
+    setCatches(out.catches); LB.on = out.board !== false; renderTroutTab(); updateSpeciesSheet(); renderMine();
     return out;
   } catch (e) {
     if (e.status === 401 && !retried) { sessionEnded(); return trout(body, true); }
@@ -1558,13 +1559,15 @@ const ensureTrout = () => (authToken() ? Promise.resolve(true) : openName("Sign 
 
 // Your photos need your session, so they're fetched and shown from memory.
 const PICS = new Map();
-function ownPhoto(id) {
-  if (PICS.has(id)) return PICS.get(id);
-  const job = fetch("/api/trout?photo=" + encodeURIComponent(id), { headers: { Authorization: "Bearer " + authToken() } })
+function ownPhoto(id, small) {
+  const key = small ? id + "&w=400" : id;
+  if (PICS.has(key)) return PICS.get(key);
+  const job = fetch("/api/trout?photo=" + key, { headers: { Authorization: "Bearer " + authToken() } })
     .then((r) => { if (!r.ok) throw new Error("photo"); return r.blob(); }).then((b) => URL.createObjectURL(b));
-  PICS.set(id, job); job.catch(() => PICS.delete(id));
+  PICS.set(key, job); job.catch(() => { if (PICS.get(key) === job) PICS.delete(key); });
   return job;
 }
+function dropPhoto(id) { [id, id + "&w=400"].forEach((k) => { const p = PICS.get(k); PICS.delete(k); if (p) p.then((u) => URL.revokeObjectURL(u), () => {}); }); }
 function fillPhotos(box) { box.querySelectorAll("img[data-ph]:not([src])").forEach((im) => ownPhoto(im.dataset.ph).then((u) => { im.src = u; }, () => {})); }
 const heroOf = (id) => (catchIdx().get(id) || []).filter((c) => c.photo && c.hero > 0).sort((a, b) => b.hero - a.hero)[0] || null;
 
@@ -1619,11 +1622,36 @@ function renderLogList() {
   $("#lg-list").innerHTML = hit.map((x) => `<li><button class="tm-row ${idx.has(x.id) ? "caught" : ""}" type="button" data-sp="${x.id}"><span class="tm-box" aria-hidden="true"></span><span class="tmain"><span class="tm-nm">${esc(x.name)}</span><span class="tm-meta">${esc(x.range)}</span></span><span class="tm-when">${idx.has(x.id) ? "Caught" : ""}</span></button></li>`).join("") || `<li class="tm-empty">No fish by that name. Try a shorter word.</li>`;
 }
 
+/* Your fish: everything on the list, newest first. Open one, edit it, or give it a photo right here. */
+function mineSheetMarkup() {
+  return sheetTop("Trout Map") + `<div class="sh-scroll" style="gap:10px"><h2 class="tv-title">Your fish</h2><p class="err" id="lg-err" role="alert"></p><ul class="mf" id="mf"></ul></div>`;
+}
+let mfSeen = null;
+function renderMine() {
+  const el = $("#mf"); if (!el) return;
+  const list = (S.catches || []).filter((c) => SPM.has(c.speciesId)).sort((a, b) => (b.at || 0) - (a.at || 0));
+  setHTML(el, list.map((c) => {
+    const k = esc(c.id), name = esc(SPM.get(c.speciesId).name), sub = [c.caughtOn ? fmtD(c.caughtOn, { month: "short", day: "numeric", year: "numeric" }) : "", c.water].filter(Boolean).join(" · ");
+    return `<li>${c.photo ? `<button class="mf-pic" type="button" data-act="mf-open" data-k="${k}" aria-label="Open your ${name}"><img data-pic="${k}" data-v="${c.hero}" alt=""></button>` : `<button class="mf-pic add" type="button" data-act="tm-photo" data-k="${k}" aria-label="Add a photo of your ${name}">Add photo</button>`}
+      <button class="mf-go" type="button" data-act="mf-open" data-k="${k}"><span class="tm-nm">${name}</span>${sub ? `<span class="tm-meta">${esc(sub)}</span>` : ""}</button>
+      <button class="btn ghost small" type="button" data-act="mf-edit" data-k="${k}" aria-label="Edit your ${name}">Edit</button></li>`;
+  }).join("") || `<li class="tm-empty" style="display:block">Nothing logged yet.</li>`);
+  // A long list only fetches the photos someone scrolls to.
+  if (mfSeen) mfSeen.disconnect();
+  mfSeen = new IntersectionObserver((hits) => hits.forEach((h) => { if (!h.isIntersecting) return; const im = h.target; mfSeen.unobserve(im); ownPhoto(im.dataset.pic, true).then((u) => { im.src = u; }, () => {}); }), { rootMargin: "300px" });
+  el.querySelectorAll("img[data-pic]:not([src])").forEach((im) => mfSeen.observe(im));
+}
+function openMine(k, edit) {
+  const c = (S.catches || []).find((x) => x.id === k); if (!c) return;
+  openSheet("species", { sp: c.speciesId, from: "mine", edit: edit ? k : "" });
+  const f = $("#catch-form"); if (f) f.scrollIntoView({ block: "center" });
+}
+
 /* One fish: its photo, your catches, and two buttons that stay under your thumb. */
 function speciesSheetMarkup(id) {
   const x = SPM.get(id);
   if (!x) return sheetTop("Species") + `<div class="sh-scroll"><p class="muted">That species isn't on the checklist.</p></div>`;
-  return sheetTop("Checklist no. " + x.n) + `<div class="sh-scroll">
+  return sheetTop("Checklist no. " + x.n, S.sheet.from === "mine") + `<div class="sh-scroll">
     <div id="sp-hero"></div>
     <div id="sp-head" style="display:grid;gap:6px"></div>
     <div id="sp-share"></div>
@@ -1637,8 +1665,8 @@ function updateSpeciesSheet() {
   if (!x || !head) return;
   const list = catchIdx().get(id) || [], got = list.length > 0;
   const own = heroOf(id), pics = list.filter((c) => c.photo), hero = $("#sp-hero");
-  setHTML(hero, (own ? `<img class="sp-own" data-ph="${esc(own.id)}" alt="${esc("Your " + x.name)}">` : fishArt(x, got))
-    + (pics.length ? `<div class="sp-pics" role="group" aria-label="Photo to show">${pics.map((c) => `<button type="button" data-act="tm-hero" data-k="${esc(c.id)}" aria-pressed="${!!own && own.id === c.id}" aria-label="Show this photo"><img data-ph="${esc(c.id)}" alt=""></button>`).join("")}<button type="button" data-act="tm-hero" data-k="" aria-pressed="${!own}">Example photo</button></div>` : ""));
+  setHTML(hero, (own ? `<img class="sp-own" data-ph="${esc(own.id)}" data-v="${own.hero}" alt="${esc("Your " + x.name)}">` : fishArt(x, got))
+    + (pics.length ? `<div class="sp-pics" role="group" aria-label="Photo to show">${pics.map((c) => `<button type="button" data-act="tm-hero" data-k="${esc(c.id)}" aria-pressed="${!!own && own.id === c.id}" aria-label="Show this photo"><img data-ph="${esc(c.id)}" data-v="${c.hero}" alt=""></button>`).join("")}<button type="button" data-act="tm-hero" data-k="" aria-pressed="${!own}">Example photo</button></div>` : ""));
   fillPhotos(hero);
   if (!own) showPhoto(x);
   const flag = isForm(x) ? `<span class="tm-flag form">Form</span>` : isOptional(x) ? `<span class="tm-flag optional">Optional</span>` : "";
@@ -1649,9 +1677,12 @@ function updateSpeciesSheet() {
   // Right after a fish is logged from the list, the next thing is another fish or being done.
   const go = $("#lg-go"), side = $("#lg-side"), just = S.sheet.logged && list.find((c) => c.id === S.sheet.logged);
   if (go && !TM.busy) { go.textContent = just ? "Log another fish" : got ? "Log another" : "I caught one"; go.dataset.act = just ? "tm-log" : "tm-got"; }
-  if (side) { side.textContent = just && just.photo ? "Done" : "Add photo"; side.dataset.act = just && just.photo ? "close" : "tm-photo"; }
+  const done = got && (S.sheet.from === "mine" || (just ? just.photo : !list.some((c) => !c.photo)));   // with no fish left to give a photo to, "Add photo" would log another
+  if (side) { side.textContent = done ? "Done" : "Add photo"; side.dataset.act = done ? "close" : "tm-photo"; }
   // The open form isn't redrawn while someone types in it: its markup only changes when the saved fish does.
+  const f = $("#catch-form"), typed = f && ["#k-date", "#k-water", "#k-note"].map((i) => $(i).value);   // kept when a photo is added halfway through
   setHTML($("#sp-catches"), got ? `<ul class="tm-catches">${list.map(catchRow).join("")}</ul>` : "");
+  const f2 = $("#catch-form"); if (f && f2 && f2 !== f && f2.dataset.k === f.dataset.k) ["#k-date", "#k-water", "#k-note"].forEach((i, n) => { $(i).value = typed[n]; });
   const counts_ = isForm(x) ? "A form: logged, but not in the total" : isOptional(x) ? "Optional: logged, but not in the total" : "Counts toward your life list";
   const onChart = !window.TROUT_LAND ? "" : hasShape(x)
     ? "Shaded along the edges of the watersheds or lake it's native to. The range is approximate. The fish hold in the cold water inside it."
@@ -1669,6 +1700,7 @@ function catchRow(c) {
   const k = esc(c.id), day = c.caughtOn ? esc(fmtD(c.caughtOn, { month: "long", day: "numeric", year: "numeric" })) : "Caught";
   if (TM.edit === c.id) return `<li><form class="f" id="catch-form" data-k="${k}" autocomplete="off" novalidate>
       <p class="hint">Fill in whatever you want. It's all optional.</p>
+      <button class="btn ghost" type="button" data-act="tm-photo" data-k="${k}">${c.photo ? "Change photo" : "Add a photo"}</button>
       <div class="lab">Date<div class="k-day"><input id="k-date" type="date" value="${esc(c.caughtOn || "")}" max="${todayStr()}" aria-label="Date"><button class="btn ghost" type="button" data-act="tm-today">Today</button></div></div>
       <label>Water<input id="k-water" maxlength="80" value="${esc(c.water || "")}" autocapitalize="words" enterkeyhint="next"></label>
       <label>Note<input id="k-note" maxlength="500" value="${esc(c.note || "")}" placeholder="Fly, size, who was along" enterkeyhint="done"></label>
@@ -1691,7 +1723,7 @@ async function logFish(extra) {
 async function submitCatch(f) {
   const caughtOn = $("#k-date").value;
   if (caughtOn && caughtOn > todayStr()) { $("#lg-err").textContent = "That date hasn't happened yet."; return; }
-  if (await trout({ op: "edit", id: f.dataset.k, date: caughtOn, water: $("#k-water").value.trim(), note: $("#k-note").value.trim() })) { TM.edit = ""; updateSpeciesSheet(); toast("Saved"); }
+  if (await trout({ op: "edit", id: f.dataset.k, date: caughtOn, water: $("#k-water").value.trim(), note: $("#k-note").value.trim() })) { TM.edit = ""; updateSpeciesSheet(); toast("Saved"); flyTrack("catch_edit", { kind: "details" }); }
 }
 
 /* Your photo of the fish. Choosing one logs the fish if it isn't on the list yet, and puts the photo at the top of its card. */
@@ -1702,16 +1734,21 @@ async function pickPhoto(k) {
     picker = document.createElement("input"); picker.type = "file"; picker.accept = "image/*"; picker.id = "tm-file"; picker.hidden = true; document.body.appendChild(picker);
     picker.addEventListener("change", () => { const file = picker.files[0]; if (!file) return; if (picker.dataset.sp) savePhoto(file, picker.dataset.k, picker.dataset.sp); else if (S.sheet && S.sheet.mode === "log" && !LG.busy) setLogPhoto(file); });
   }
-  picker.dataset.k = k; picker.dataset.sp = S.sheet.sp || ""; picker.value = ""; picker.click();   // right away: a phone only opens its photos straight from a tap
+  picker.dataset.k = k; const c = k && (S.catches || []).find((x) => x.id === k); picker.dataset.sp = S.sheet.sp || (c ? c.speciesId : ""); picker.value = ""; picker.click();   // right away: a phone only opens its photos straight from a tap
 }
 async function savePhoto(file, k, sp) {
-  if (!S.sheet || S.sheet.sp !== sp) return;
+  const mine = S.sheet && S.sheet.mode === "mine";
+  if (!mine && (!S.sheet || S.sheet.sp !== sp)) return;
   let b64, date;
   try { [b64, date] = await Promise.all([toJpeg(file), takenOn(file)]); } catch (e) { $("#lg-err").textContent = e.message; return; }
   // The bar's button fills in the newest fish that has no photo; when they all have one, it's another fish.
   const c = (catchIdx().get(sp) || []).filter((c) => !c.photo).sort((a, b) => b.at - a.at)[0], to = k || (c && c.id);
   if (!to) { await logFish({ photo: b64, date }); return; }
-  if (await busy("Saving…", () => trout({ op: "photo", id: to, photo: b64 }))) toast("Photo added");
+  const had = (S.catches || []).some((x) => x.id === to && x.photo), add = mine && $(`#mf .add[data-k="${CSS.escape(to)}"]`);
+  if (add) add.textContent = "Saving…";
+  dropPhoto(to);   // the new one is fetched when the list comes back
+  if (await busy("Saving…", () => trout({ op: "photo", id: to, photo: b64 }))) { toast(had ? "Photo changed" : "Photo added"); flyTrack("catch_edit", { kind: "photo" }); }
+  else if (add) add.textContent = "Add photo";
 }
 // Redrawn on a canvas, which turns it upright, shrinks it and leaves the location and camera details behind.
 function toJpeg(file) {
@@ -2897,8 +2934,9 @@ function openSheet(mode, data = {}) {
   else if (mode === "club") body.innerHTML = clubSheetMarkup();
   else if (mode === "new") body.innerHTML = newClubMarkup();
   else if (mode === "created") body.innerHTML = createdMarkup(data);
-  else if (mode === "species") { TM.edit = TM.fresh = ""; body.innerHTML = speciesSheetMarkup(data.sp); }
+  else if (mode === "species") { TM.fresh = ""; TM.edit = data.edit || ""; body.innerHTML = speciesSheetMarkup(data.sp); }
   else if (mode === "log") { dropLogPhoto(); body.innerHTML = logSheetMarkup(); renderLogList(); }
+  else if (mode === "mine") { body.innerHTML = mineSheetMarkup(); renderMine(); }
   else if (mode === "invite") body.innerHTML = inviteSheetMarkup();
   if (!dlg().open) { try { dlg().showModal(); } catch (e) { dlg().setAttribute("open", ""); } }
   const sc = $(".sh-scroll", body); if (sc) sc.scrollTop = 0;
@@ -2912,8 +2950,8 @@ function closeSheet() {
   S.sheet = null; const bar = $(".lg-bar"); if (bar) bar.remove();
   if (dlg().open) dlg().close();
 }
-function sheetTop(label) {
-  return `<div class="sh-top"><span class="lab">${esc(label)}</span><button class="icon-btn" type="button" data-act="close" aria-label="Close">×</button></div>`;
+function sheetTop(label, back) {
+  return `<div class="sh-top">${back ? `<button class="sh-back" type="button" data-act="tm-mine">‹ Your fish</button>` : `<span class="lab">${esc(label)}</span>`}<button class="icon-btn" type="button" data-act="close" aria-label="Close">×</button></div>`;
 }
 
 /* Trip sheet */
@@ -3403,6 +3441,9 @@ document.addEventListener("click", async (e) => {
     case "lb-join": await openName("Sign in to join the leaderboard.", false, true); break;
     case "lb-retry": LB.key = null; LB.err = false; renderLeaders(); break;
     case "tm-log": openSheet("log"); break;
+    case "tm-mine": openSheet("mine"); break;
+    case "mf-open": openMine(a.dataset.k); break;
+    case "mf-edit": openMine(a.dataset.k, true); break;
     case "tm-got": await logFish(); break;
     case "tm-photo": pickPhoto(a.dataset.k || ""); break;
     case "tm-hero": await trout({ op: "hero", species: S.sheet.sp, id: a.dataset.k || "" }); break;
