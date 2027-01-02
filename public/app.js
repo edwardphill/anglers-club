@@ -2072,12 +2072,41 @@ async function cardStart(W, H, quiet) {
   g.fillStyle = CARD.ground; g.fillRect(0, 0, W, H);
   return { cv, g, ridge, idx, got, of: full.length };
 }
+/* A photo of your own fish on the card. It's drawn here in the browser and never sent anywhere. With none, the card keeps
+   its standard look: the last three fish on the list. at: which part shows when the photo is cut to fit, 0 to 1. */
+const CP = { im: null, at: 0.5, n: 0, input: null };
+function cardPhotoUI() {
+  const tall = CP.im && CP.im.height * 1.15 > CP.im.width;   // one that loses enough, top or bottom, to be worth moving
+  $("#card-add").textContent = CP.im ? "Change photo" : "Add a fish photo";
+  $("#card-off").hidden = !CP.im; $("#card-slide").hidden = !tall; $("#card-at").value = Math.round(CP.at * 100);
+}
+function pickCardPhoto() {
+  if (!CP.input) {
+    CP.input = document.createElement("input"); CP.input.type = "file"; CP.input.accept = "image/*"; CP.input.id = "card-file"; CP.input.hidden = true; document.body.appendChild(CP.input);
+    CP.input.addEventListener("change", async () => {
+      const file = CP.input.files[0]; if (!file) return;
+      $("#card-err").textContent = "";
+      let im = null;
+      try { im = await loadImg("data:image/jpeg;base64," + await toJpeg(file)); } catch (e) { $("#card-err").textContent = e.message; return; }
+      if (!im) { $("#card-err").textContent = "That photo didn't open. Try another one."; return; }
+      setCardPhoto(im); flyTrack("card_photo", {});
+    });
+  }
+  CP.input.value = ""; CP.input.click();   // right away: a phone only opens its photos straight from a tap
+}
+function setCardPhoto(im) { CP.im = im; CP.at = 0.5; CP.n++; cardPhotoUI(); previewCard(60); }
+// Fills a box with the photo, cutting what doesn't fit: the sides evenly, the top and bottom by the slider.
+function drawOwn(g, x, y, w, h) {
+  const im = CP.im, k = Math.max(w / im.width, h / im.height), iw = im.width * k, ih = im.height * k;
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  g.drawImage(im, x + (w - iw) / 2, y + (h - ih) * CP.at, iw, ih); g.restore();
+}
 // The small picture in the panel above the map: the visitor's own post card, redrawn when the list changes.
 let cardKey = "", cardTimer = 0;
-function previewCard() {
+function previewCard(wait) {
   clearTimeout(cardTimer);
   cardTimer = setTimeout(async () => {
-    const img = $("#tm-save-img"), key = myName() + "|" + (S.catches || []).map((c) => [c.id, c.speciesId, c.caughtOn, c.hero].join()).join(";");
+    const img = $("#tm-save-img"), key = myName() + "|" + (S.catches || []).map((c) => [c.id, c.speciesId, c.caughtOn, c.hero].join()).join(";") + "|" + CP.n + "|" + CP.at;
     if (!img || key === cardKey) return;
     cardKey = key;
     try {
@@ -2086,7 +2115,7 @@ function previewCard() {
       s.getContext("2d").drawImage(cv, 0, 0, 396, 495);
       img.src = s.toDataURL("image/jpeg", 0.88); img.hidden = false;
     } catch (e) { /* the buttons work without it */ }
-  }, 600);
+  }, wait || 600);
 }
 // A name tag for each fish caught, pinned to its marker. Tags take the nearest free spot and get a pointer line when
 // that isn't beside the marker; where a list is too long for the map, some go without.
@@ -2145,7 +2174,9 @@ async function shareCard(kind, preview) {
   // most recent catches, with photos
   const recent = [...idx.entries()].map(([id, list]) => ({ x: SPM.get(id), when: firstCaught(list) || "" })).filter((r) => r.x)
     .sort((a, b) => (b.x.id === TM.fresh) - (a.x.id === TM.fresh) || (b.when > a.when ? 1 : b.when < a.when ? -1 : 0)).slice(0, 3);   // the fish just logged leads, dated or not
-  const gap = 20, pw = (W - M * 2 - gap * 2) / 3, ph = story ? 210 : 156, rowH = recent.length ? ph + (story ? 180 : 140) : 0;
+  const gap = 20, pw = (W - M * 2 - gap * 2) / 3, ph = story ? 210 : 156, own = !!CP.im;
+  // your own photo takes the place of the three, edge to edge, with the ridge across its foot
+  const rowH = own ? (story ? 560 : 400) : recent.length ? ph + (story ? 180 : 140) : 0;
   // the chart, edge to edge, zoomed to where the catches are
   const mapH = H - strip - ridgeH - rowH - y;
   g.fillStyle = CARD.sea; g.fillRect(0, y, W, mapH);
@@ -2157,7 +2188,8 @@ async function shareCard(kind, preview) {
   g.fillStyle = CARD.line; g.fillRect(0, y - 1, W, 2); g.fillRect(0, y + mapH - 1, W, 2);
   y += mapH;
   const credits = [];
-  if (recent.length) {
+  if (own) drawOwn(g, 0, y + 1, W, H - strip - y);
+  else if (recent.length) {
     y += story ? 56 : 44;
     const first = listTitle().split(" ")[0];
     g.font = `600 ${story ? 26 : 23}px Inter, system-ui, sans-serif`; g.textAlign = "left"; g.fillStyle = CARD.soft;
@@ -2189,7 +2221,8 @@ async function saveMapImage() {
   const L = window.TROUT_LAND, W = 1920, H = 1216, c = await cardStart(W, H);
   if (!c) return;
   const { cv, g, ridge, idx, got, of } = c, M = 64, top = 362, scale = W / L.w, bottom = H - 118 - 70;
-  drawHead(g, W, M, 34, got, of, 1100);
+  drawHead(g, W, M, 34, got, of, CP.im ? 1000 : 1100);
+  if (CP.im) drawOwn(g, 1130, 0, 460, top);
   g.fillStyle = CARD.sea; g.fillRect(0, top, W, H - top);
   drawChart(g, 0, top, scale, idx);
   const key = drawKey(g, M, bottom - 70);
@@ -3328,6 +3361,8 @@ document.addEventListener("click", async (e) => {
     case "tm-unfocus": focusBoard(TM.focus); break;
     case "tm-retry": ensureTroutMap(); break;
     case "tm-save": await saveMapImage(); break;
+    case "card-photo": pickCardPhoto(); break;
+    case "card-photo-off": setCardPhoto(null); $("#card-add").focus(); break;
     case "tm-share": await shareCard(a.dataset.size === "story" ? "story" : "post"); break;
     case "tm-show": await showOnMap(a.dataset.sp); break;
     case "lb-join": await openName("Sign in to join the leaderboard.", false, true); break;
@@ -3365,6 +3400,7 @@ document.addEventListener("keydown", (e) => {
 document.addEventListener("input", (e) => {
   if (e.target.id === "tp-q") tpGrow();
   else if (e.target.id === "lg-q") { renderLogList(); trackSearch("log_fish", e.target, "#lg-list .tm-row", ".tm-nm"); }
+  else if (e.target.id === "card-at") { CP.at = e.target.value / 100; previewCard(60); }
   else if (e.target.id === "tm-q") { TM.q = e.target.value; renderChecklist(); trackSearch("trout_map", e.target, "#tm-list .tm-row", ".tm-nm"); }
   else if (e.target.id === "sk-q") { SK.q = e.target.value; renderStockingTab(); trackSearch("stocking_" + skState(), e.target, "#sk-list .sk-row", ".sk-nm"); }
   else if (e.target.id === "ga-q") { GA.q = e.target.value; renderGA(); trackSearch("stocking_GA", e.target, "#ga-list .sk-row", ".sk-nm"); }
