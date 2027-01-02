@@ -147,7 +147,7 @@ When someone comes on, an angler appears at the start of the menu at the top of 
 
 `/festivals` (`lib/festivals.js`) lists fly fishing festivals and film nights. They are `festivals` and `films` in `data/news.json`; each event comes off the day after it ends, so add next year's dates as they are posted, each with the day it was added, which dates it in the feed. `lib/events.js` hands them to the page, its schema.org details, the sitemap, `llms.txt`, the `fishing_events` MCP tool, `/data/fishing-events.json`, the feed and the IndexNow notice.
 
-Visitors narrow the list by size and by distance (`public/festivals.js`). A festival's last value in `data/news.json` is `show` for a two-day show in an expo hall or convention center, or `town` for a town's own outdoor festival; the events don't post attendance. Distance is a straight line from the visitor's ZIP code or location, worked out on their device and sent nowhere. `public/zips/` holds where each ZIP code is, one file for each first digit, from `scripts/make-zips.mjs`.
+A ZIP code or "Near me" puts the closest first, and a menu limits the list by distance (`public/festivals.js`). Distance is a straight line from the visitor's ZIP code or location, worked out on their device and sent nowhere. `public/zips/` holds where each ZIP code is, one file for each first digit, from `scripts/make-zips.mjs`.
 
 ## River Watch
 
