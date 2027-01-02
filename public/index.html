@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
-<link rel="preload" href="/app.js?v=1a5ea4b3a3" as="script">
+<link rel="preload" href="/app.js?v=3cc30c1afe" as="script">
 <script>window.flyq=window.flyq||[];function flyTrack(n,p){if(n==="view")window.flyPage?flyPage(p.path):window.flyAt=p.path;else(window.flyC=window.flyC||[]).push(n);window.flyq.push([n,p||{},1])}</script><script src="/analytics.js" defer></script><script src="/visit.js" defer></script><script src="/chat.js" defer></script><script src="/live.js" defer></script><script src="/tap.js" defer></script>
 <title>Trout fishing in Tennessee, North Carolina and Georgia | TVAngler</title>
 <meta name="description" content="Trout and fly fishing in Tennessee, western North Carolina and North Georgia: stocking maps and dates, flies for your river, fly shops, guides and a forum.">
@@ -399,8 +399,8 @@ details.adv[open]>div{display:grid;gap:12px;margin-top:12px}
 .tm-catches li{border:1px solid var(--hair);background:var(--ground);padding:10px 14px;display:grid;gap:3px}
 .tm-catches .cm-h b{font-size:1.05rem}
 .tm-catches .cm-h button{margin-left:0;padding:8px 0;min-height:36px}.tm-catches .cm-h b{margin-right:auto}
-.tm-dock{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:4;justify-self:center}
-@media (max-width:640px){.tm-dock{bottom:0;justify-self:stretch;margin-inline:-16px;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 10px);background:var(--ground);border-top:1px solid var(--hair)}.tm-dock .tm-add{width:100%;box-shadow:none}}
+.tm-dock{display:flex;gap:10px;position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:4;justify-self:center}
+@media (max-width:640px){.tm-dock{bottom:0;justify-self:stretch;margin-inline:-16px;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 10px);background:var(--ground);border-top:1px solid var(--hair)}.tm-dock .tm-add{flex:1 1 0;padding:0 12px!important;box-shadow:none}}
 @media (max-width:640px){body:has(#v-trout:not([hidden])) .tvc-tab{bottom:calc(env(safe-area-inset-bottom,0px) + 82px)}}/* the chat button sits above Log a fish, not on it */
 .tm-add{min-height:50px;padding:0 26px!important;font-size:1.02rem!important;border-radius:99px!important;box-shadow:0 6px 20px rgba(12,26,20,.28)}
 #sp-hero{display:grid;gap:10px}.sp-own{display:block;width:100%;height:auto;min-height:180px;max-height:52vh;object-fit:cover;background:var(--ground);border-radius:10px}
@@ -409,6 +409,13 @@ details.adv[open]>div{display:grid;gap:12px;margin-top:12px}
 .lg-bar{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 22px calc(env(safe-area-inset-bottom,0px) + 12px);border-top:1px solid var(--hair);background:var(--paper)}.lg-bar .btn{min-height:50px;font-size:1rem}.lg-bar .err{grid-column:1/-1;margin:0}
 .sp-more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--green);font-weight:500}.sp-more[open]{display:grid;gap:14px}
 #lg-q{width:100%;max-width:none;box-sizing:border-box;font-size:1.05rem;padding:13px 14px}.lg-list{list-style:none;margin:0;padding:0}.lg-list .tm-row{min-height:56px;align-items:center;border-bottom:1px solid var(--hair)}.lg-list .tm-box{margin:0}
+.tm-all>summary{cursor:pointer;list-style:none;align-items:center;min-height:56px;padding:6px 2px;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}.tm-all>summary::-webkit-details-marker{display:none}.tm-all>summary h2{margin-right:auto}
+.tm-all>summary::after{content:"Show";color:var(--green);font:600 1rem/1 var(--sans)}.tm-all[open]>summary::after{content:"Hide"}.tm-all[open]>summary{margin-bottom:12px}.tm-all>summary:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.tm-dock .ghost{background:var(--paper)}
+.mf{list-style:none;margin:0;padding:0}.mf li{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--hair)}
+.mf-pic{width:72px;height:72px;padding:0;border:0;border-radius:8px;overflow:hidden;background:var(--green-wash);color:var(--green);font:600 .86rem/1.2 var(--sans);cursor:pointer}.mf-pic.add{padding:0 12px;border:1.5px dashed #A9CDBD}.mf-pic img{display:block;width:100%;height:100%;object-fit:cover}
+.mf-go{display:grid;gap:2px;align-content:center;min-height:72px;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.mf .btn{min-height:44px}.mf button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.sh-back{min-height:44px;padding:0;border:0;background:none;color:var(--green);font:600 1rem/1 var(--sans);cursor:pointer}
 .lg-photo{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:8px;border:1.5px dashed #A9CDBD;border-radius:10px;background:var(--green-wash);color:var(--green);font:600 1.05rem/1.2 var(--sans);cursor:pointer}.lg-photo span{flex:1}.lg-photo.has span{flex:none}.lg-photo.has{border-style:solid;min-height:103px}.lg-photo img{width:112px;height:84px;object-fit:cover;border-radius:6px}.lg-photo:focus-visible{outline:3px solid var(--green);outline-offset:2px}#lg-err:empty{display:none}
 #catch-form input,#catch-form textarea{font-size:16px}#catch-form .k-day{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .tm-empty{color:var(--muted);padding:14px 4px}
@@ -945,8 +952,8 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
             <div class="tm-sec-h"><h2>Regional boards</h2><span class="hint">Boards count every entry you can still catch, forms included. Tap one to zoom there.</span></div>
             <div class="tm-boards" id="tm-boards"></div>
           </section>
-          <section>
-            <div class="tm-sec-h"><h2>The checklist</h2><span class="hint" id="tm-count"></span></div>
+          <details class="tm-all">
+            <summary class="tm-sec-h"><h2>The checklist</h2><span class="hint" id="tm-count"></span></summary>
             <div class="tm-tools">
               <div class="chips" role="group" aria-label="Show">
                 <button class="chip" type="button" data-tmf="all" aria-pressed="true">All</button>
@@ -956,8 +963,8 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
               <input class="tm-search" id="tm-q" type="search" placeholder="Find a species, river or region" aria-label="Find a species" autocomplete="off">
             </div>
             <div id="tm-list"></div>
-          </section>
-          <div class="tm-dock"><button class="btn primary tm-add" type="button" data-act="tm-log">+ Log a fish</button></div>
+          </details>
+          <div class="tm-dock"><button class="btn ghost tm-add" type="button" data-act="tm-mine" id="tm-mine" hidden></button><button class="btn primary tm-add" type="button" data-act="tm-log">+ Log a fish</button></div>
         </div>
       </div>
     </div>
@@ -971,6 +978,6 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
 <dialog class="sheet name-sheet" id="name-dlg" aria-label="Your name"><div class="sh" id="name-body"></div></dialog>
 <div id="toast" role="status" aria-live="polite" popover="manual"></div>
 
-<script src="/app.js?v=1a5ea4b3a3"></script>
+<script src="/app.js?v=3cc30c1afe"></script>
 </body>
 </html>
