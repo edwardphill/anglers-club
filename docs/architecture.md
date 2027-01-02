@@ -95,6 +95,7 @@ visitor ──► Vercel ──► public/          files: the app, scripts, pic
 | `mcp.js`, `opendata.js`, `indexnow.js` | the MCP server; data files and feed; telling Bing |
 | `visitor-map.js` | where a visitor's town goes on the admin page's map |
 | `admin.js`, `visits.js`, `search-console.js`, `mcp-count.js`, `weekly.js` | the admin page; visitor counts; what people searched on Google; how much the MCP server is used; the week's totals, written to the log for the weekly note |
+| `mail.js` | the note emailed to the owner when someone signs up |
 
 ## The rest
 
