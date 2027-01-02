@@ -20,7 +20,7 @@ export function toolPages({ E, SITE, species }) {
       body: `<p>Pick your river and date. The Fly Picker ranks flies using hatch charts and local reports, and links where each one came from.</p><p>Flies and hatches by month for each river:</p>${list(rivers.map(([k, r]) => `<a href="/rivers/${k.replace(/_/g, "-")}">${E(r.name)}</a>`))}` },
     { path: "/trout", name: "Trout map", title: `Trout species map and life list | ${BRAND}`,
       desc: `A map of ${counted.length} native trout, char, taimen and lenok around the world. Track every species of trout you've caught.`,
-      body: `<p>Track every species of trout you've caught. The map shows where ${counted.length} kinds of trout, char, taimen and lenok are native.</p>${list(species.map((r) => `${E(r[1])} (<i>${E(r[2])}</i>): ${E(r[3])}`))}` },
+      body: `<p>Track every species of trout you've caught. Type the fish and the places, such as cutthroat on the Lamar River, and it works out which trout they most likely were. The map shows where ${counted.length} kinds of trout, char, taimen and lenok are native.</p>${list(species.map((r) => `${E(r[1])} (<i>${E(r[2])}</i>): ${E(r[3])}`))}` },
   ];
   return pages.map((p) => ({ path: p.path, title: p.title, desc: p.desc, html: wrap(p.name, p.body),
     ld: { "@context": "https://schema.org", "@graph": [orgLd(SITE), siteLd(SITE),

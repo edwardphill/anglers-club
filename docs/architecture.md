@@ -62,6 +62,7 @@ visitor ──► Vercel ──► public/          files: the app, scripts, pic
 | `clubs.js` | club input checks |
 | `challenge.js`, `challenge-badge.js`, `challenge-art.js` | the Three-State Trout Challenge and its badge |
 | `master.js`, `master-api.js` | the Master Angler tracker |
+| `trout-chat.js` | the Trout Map's chat: what someone caught and where, turned into the likely fish by Claude |
 | `trout.js`, `trout-ids.js` | the Trout Map's life list; its species, generated |
 
 **Fishing and hunting facts**
