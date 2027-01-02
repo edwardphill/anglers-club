@@ -369,12 +369,15 @@ details.adv[open]>div{display:grid;gap:12px;margin-top:12px}
 .tm-save{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:var(--green-wash);color:var(--deep);border:1px solid #CFE3D9;border-radius:12px;padding:14px}
 .tm-save-pic{width:112px;aspect-ratio:4/5;padding:0;border:1px solid #CFE3D9;border-radius:6px;background:var(--paper);overflow:hidden;cursor:pointer}
 .tm-save-pic img{display:block;width:100%;height:100%;object-fit:cover}.tm-save-pic img[hidden]{display:none}
-.tm-save-r{display:grid;gap:8px;min-width:0}
+.tm-save-r{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
 .tm-save h2{margin:0;font:400 1.55rem/1.08 "Anton TV",Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:var(--deep)}
 .tm-save p{margin:0;font-size:.92rem;line-height:1.35;color:var(--muted)}
 .sp-share{display:grid;gap:10px;background:var(--green-wash);border:1px solid #CFE3D9;border-radius:12px;padding:14px}.sp-share b{font:400 1.45rem/1.1 "Anton TV",Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:var(--deep)}.sp-share .tm-share button:first-child{flex-grow:2;max-width:none}
 #sp-share:empty{display:none}
 .sp-share button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.tm-own{display:flex;flex-wrap:wrap;gap:8px}.tm-own button{min-height:44px;padding:0 12px;white-space:nowrap;border:0;border-radius:8px;background:var(--green);color:var(--green-ink);font:600 1rem/1 inherit;font-family:inherit;cursor:pointer}
+.tm-own button{font-size:.94rem}.tm-own #card-off{padding:0;background:none;color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.tm-slide{display:grid;font-size:.86rem;color:var(--muted)}.tm-slide[hidden]{display:none}.tm-slide input{width:100%;height:44px;margin:0;accent-color:var(--green)}.tm-save .err:empty{display:none}
 .tm-share{display:flex;gap:8px}
 .tm-share button{flex:1 1 0;max-width:140px;min-height:44px;padding:0 6px;border:1px solid #A9CDBD;border-radius:8px;background:var(--paper);color:var(--green);font:600 1rem/1 inherit;font-family:inherit;cursor:pointer}
 .tm-share button:hover{background:var(--green);border-color:var(--green);color:var(--green-ink)}
@@ -888,7 +891,10 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
             <button class="tm-save-pic" type="button" data-act="tm-share" data-size="post" aria-label="Save or share your card"><img id="tm-save-img" alt="" hidden></button>
             <div class="tm-save-r">
               <h2 id="tm-save-h">Share your Trout Tracker</h2>
-              <p>Save a picture of your map to post or text.</p>
+              <p>Save a picture of your map to post or text. If you add a photo of your fish, it stays on your device.</p>
+              <div class="tm-own"><button type="button" data-act="card-photo" id="card-add">Add a fish photo</button><button type="button" data-act="card-photo-off" id="card-off" hidden>Remove</button></div>
+              <label class="tm-slide" id="card-slide" hidden>Slide to move the photo<input type="range" id="card-at" min="0" max="100" value="50"></label>
+              <p class="err" id="card-err" role="alert"></p>
               <div class="tm-share">
                 <button type="button" data-act="tm-share" data-size="post">Post</button>
                 <button type="button" data-act="tm-share" data-size="story">Story</button>
@@ -2796,12 +2802,41 @@ async function cardStart(W, H, quiet) {
   g.fillStyle = CARD.ground; g.fillRect(0, 0, W, H);
   return { cv, g, ridge, idx, got, of: full.length };
 }
+/* A photo of your own fish on the card. It's drawn here in the browser and never sent anywhere. With none, the card keeps
+   its standard look: the last three fish on the list. at: which part shows when the photo is cut to fit, 0 to 1. */
+const CP = { im: null, at: 0.5, n: 0, input: null };
+function cardPhotoUI() {
+  const tall = CP.im && CP.im.height * 1.15 > CP.im.width;   // one that loses enough, top or bottom, to be worth moving
+  $("#card-add").textContent = CP.im ? "Change photo" : "Add a fish photo";
+  $("#card-off").hidden = !CP.im; $("#card-slide").hidden = !tall; $("#card-at").value = Math.round(CP.at * 100);
+}
+function pickCardPhoto() {
+  if (!CP.input) {
+    CP.input = document.createElement("input"); CP.input.type = "file"; CP.input.accept = "image/*"; CP.input.id = "card-file"; CP.input.hidden = true; document.body.appendChild(CP.input);
+    CP.input.addEventListener("change", async () => {
+      const file = CP.input.files[0]; if (!file) return;
+      $("#card-err").textContent = "";
+      let im = null;
+      try { im = await loadImg("data:image/jpeg;base64," + await toJpeg(file)); } catch (e) { $("#card-err").textContent = e.message; return; }
+      if (!im) { $("#card-err").textContent = "That photo didn't open. Try another one."; return; }
+      setCardPhoto(im); flyTrack("card_photo", {});
+    });
+  }
+  CP.input.value = ""; CP.input.click();   // right away: a phone only opens its photos straight from a tap
+}
+function setCardPhoto(im) { CP.im = im; CP.at = 0.5; CP.n++; cardPhotoUI(); previewCard(60); }
+// Fills a box with the photo, cutting what doesn't fit: the sides evenly, the top and bottom by the slider.
+function drawOwn(g, x, y, w, h) {
+  const im = CP.im, k = Math.max(w / im.width, h / im.height), iw = im.width * k, ih = im.height * k;
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  g.drawImage(im, x + (w - iw) / 2, y + (h - ih) * CP.at, iw, ih); g.restore();
+}
 // The small picture in the panel above the map: the visitor's own post card, redrawn when the list changes.
 let cardKey = "", cardTimer = 0;
-function previewCard() {
+function previewCard(wait) {
   clearTimeout(cardTimer);
   cardTimer = setTimeout(async () => {
-    const img = $("#tm-save-img"), key = myName() + "|" + (S.catches || []).map((c) => [c.id, c.speciesId, c.caughtOn, c.hero].join()).join(";");
+    const img = $("#tm-save-img"), key = myName() + "|" + (S.catches || []).map((c) => [c.id, c.speciesId, c.caughtOn, c.hero].join()).join(";") + "|" + CP.n + "|" + CP.at;
     if (!img || key === cardKey) return;
     cardKey = key;
     try {
@@ -2810,7 +2845,7 @@ function previewCard() {
       s.getContext("2d").drawImage(cv, 0, 0, 396, 495);
       img.src = s.toDataURL("image/jpeg", 0.88); img.hidden = false;
     } catch (e) { /* the buttons work without it */ }
-  }, 600);
+  }, wait || 600);
 }
 // A name tag for each fish caught, pinned to its marker. Tags take the nearest free spot and get a pointer line when
 // that isn't beside the marker; where a list is too long for the map, some go without.
@@ -2869,7 +2904,9 @@ async function shareCard(kind, preview) {
   // most recent catches, with photos
   const recent = [...idx.entries()].map(([id, list]) => ({ x: SPM.get(id), when: firstCaught(list) || "" })).filter((r) => r.x)
     .sort((a, b) => (b.x.id === TM.fresh) - (a.x.id === TM.fresh) || (b.when > a.when ? 1 : b.when < a.when ? -1 : 0)).slice(0, 3);   // the fish just logged leads, dated or not
-  const gap = 20, pw = (W - M * 2 - gap * 2) / 3, ph = story ? 210 : 156, rowH = recent.length ? ph + (story ? 180 : 140) : 0;
+  const gap = 20, pw = (W - M * 2 - gap * 2) / 3, ph = story ? 210 : 156, own = !!CP.im;
+  // your own photo takes the place of the three, edge to edge, with the ridge across its foot
+  const rowH = own ? (story ? 560 : 400) : recent.length ? ph + (story ? 180 : 140) : 0;
   // the chart, edge to edge, zoomed to where the catches are
   const mapH = H - strip - ridgeH - rowH - y;
   g.fillStyle = CARD.sea; g.fillRect(0, y, W, mapH);
@@ -2881,7 +2918,8 @@ async function shareCard(kind, preview) {
   g.fillStyle = CARD.line; g.fillRect(0, y - 1, W, 2); g.fillRect(0, y + mapH - 1, W, 2);
   y += mapH;
   const credits = [];
-  if (recent.length) {
+  if (own) drawOwn(g, 0, y + 1, W, H - strip - y);
+  else if (recent.length) {
     y += story ? 56 : 44;
     const first = listTitle().split(" ")[0];
     g.font = `600 ${story ? 26 : 23}px Inter, system-ui, sans-serif`; g.textAlign = "left"; g.fillStyle = CARD.soft;
@@ -2913,7 +2951,8 @@ async function saveMapImage() {
   const L = window.TROUT_LAND, W = 1920, H = 1216, c = await cardStart(W, H);
   if (!c) return;
   const { cv, g, ridge, idx, got, of } = c, M = 64, top = 362, scale = W / L.w, bottom = H - 118 - 70;
-  drawHead(g, W, M, 34, got, of, 1100);
+  drawHead(g, W, M, 34, got, of, CP.im ? 1000 : 1100);
+  if (CP.im) drawOwn(g, 1130, 0, 460, top);
   g.fillStyle = CARD.sea; g.fillRect(0, top, W, H - top);
   drawChart(g, 0, top, scale, idx);
   const key = drawKey(g, M, bottom - 70);
@@ -4052,6 +4091,8 @@ document.addEventListener("click", async (e) => {
     case "tm-unfocus": focusBoard(TM.focus); break;
     case "tm-retry": ensureTroutMap(); break;
     case "tm-save": await saveMapImage(); break;
+    case "card-photo": pickCardPhoto(); break;
+    case "card-photo-off": setCardPhoto(null); $("#card-add").focus(); break;
     case "tm-share": await shareCard(a.dataset.size === "story" ? "story" : "post"); break;
     case "tm-show": await showOnMap(a.dataset.sp); break;
     case "lb-join": await openName("Sign in to join the leaderboard.", false, true); break;
@@ -4089,6 +4130,7 @@ document.addEventListener("keydown", (e) => {
 document.addEventListener("input", (e) => {
   if (e.target.id === "tp-q") tpGrow();
   else if (e.target.id === "lg-q") { renderLogList(); trackSearch("log_fish", e.target, "#lg-list .tm-row", ".tm-nm"); }
+  else if (e.target.id === "card-at") { CP.at = e.target.value / 100; previewCard(60); }
   else if (e.target.id === "tm-q") { TM.q = e.target.value; renderChecklist(); trackSearch("trout_map", e.target, "#tm-list .tm-row", ".tm-nm"); }
   else if (e.target.id === "sk-q") { SK.q = e.target.value; renderStockingTab(); trackSearch("stocking_" + skState(), e.target, "#sk-list .sk-row", ".sk-nm"); }
   else if (e.target.id === "ga-q") { GA.q = e.target.value; renderGA(); trackSearch("stocking_GA", e.target, "#ga-list .sk-row", ".sk-nm"); }
