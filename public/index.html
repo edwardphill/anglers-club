@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
-<link rel="preload" href="/app.js?v=0f074bcfd7" as="script">
+<link rel="preload" href="/app.js?v=f756fd9406" as="script">
 <script>window.flyq=window.flyq||[];function flyTrack(n,p){if(n==="view")window.flyPage?flyPage(p.path):window.flyAt=p.path;else(window.flyC=window.flyC||[]).push(n);window.flyq.push([n,p||{},1])}</script><script src="/analytics.js" defer></script><script src="/visit.js" defer></script><script src="/chat.js" defer></script><script src="/live.js" defer></script><script src="/tap.js" defer></script>
 <title>Trout fishing in Tennessee, North Carolina and Georgia | TVAngler</title>
 <meta name="description" content="Trout and fly fishing in Tennessee, western North Carolina and North Georgia: stocking maps and dates, flies for your river, fly shops, guides and a forum.">
@@ -353,14 +353,21 @@ details.adv[open]>div{display:grid;gap:12px;margin-top:12px}
 .tm-board.done .tm-board-h span{color:var(--green)}
 .tm-sec-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;padding:0 2px 10px}
 .tm-sec-h h2{font-weight:500;font-size:1.75rem}
-.tc{display:grid;gap:10px}.tc h2{margin:0;font-weight:500;font-size:1.75rem}.tc>p{margin:0;color:var(--muted);max-width:62ch}
-#tc-form{display:grid;gap:10px}#tc-q{width:100%;background:var(--paper);border:1px solid var(--hair);border-bottom-color:var(--muted);padding:12px;font:400 1.05rem/1.4 var(--body);resize:vertical}#tc-q:focus{border-color:var(--ink)}
-#tc-form .btn,.tc-add,#tc-out>.btn{min-height:48px;justify-self:start}#tc-err{margin:0}#tc-err:empty,#tc-out:empty{display:none}
-#tc-out{display:grid;gap:12px}#tc-out p{margin:0}.tc-you{justify-self:end;max-width:85%;background:var(--green-wash);padding:10px 14px;border-radius:12px 12px 2px 12px;overflow-wrap:anywhere}.tc-it{max-width:62ch}.tc-wait{color:var(--muted)}
-.tc-fish{list-style:none;margin:0;padding:0;border-top:1px solid var(--hair)}.tc-fish li{border-bottom:1px solid var(--hair);padding:6px 0 12px}.tc-fish li p{padding-left:36px;color:var(--muted);font-size:.95rem;line-height:1.4}
-.tc-pick{display:flex;gap:14px;align-items:flex-start;padding:8px 0 4px;min-height:44px;cursor:pointer}.tc-pick input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--green)}.tc-pick b{font:600 1.05rem/1.3 var(--serif)}.tc-pick small{display:block;font-size:.95rem}.tc-pick em{font-style:normal;font-size:.85rem;color:var(--green);margin-left:10px}.tc-pick em.q{color:#A8321F}
-.tc-or{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0 0 36px}.tc-or button{min-height:44px;padding:0 14px;border:1px solid var(--hair);border-radius:99px;background:var(--paper);font-size:.95rem;cursor:pointer}.tc-or button[aria-pressed="true"]{border-color:var(--green);background:var(--green-wash);color:var(--deep);font-weight:600}
-@media (max-width:640px){#tc-form .btn,.tc-add,#tc-out>.btn{width:100%;justify-self:stretch}}
+.tc{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;background:var(--paper);border:1px solid var(--hair);border-radius:16px;padding:20px 16px 16px;box-shadow:0 1px 2px rgba(12,26,20,.04),0 10px 28px -18px rgba(12,26,20,.28)}
+.tc h2{margin:0;font-weight:600;font-size:1.3rem;line-height:1.2;letter-spacing:-.015em;scroll-margin-top:16px}.tc .tc-lead{margin:-10px 0 0;color:var(--muted);font-size:.95rem;line-height:1.45;max-width:62ch}
+#tc-form{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:0}#tc-err{margin:0}#tc-err:empty,#tc-out:empty,.tc-eg[hidden],.tc-lead[hidden]{display:none}
+.tc-eg{display:flex;flex-wrap:wrap;gap:8px}.tc-eg button,.tc-or button{min-height:44px;padding:8px 14px;border:1px solid var(--hair);border-radius:22px;background:var(--paper);color:var(--ink);font:500 .9rem/1.25 var(--sans);text-align:left;cursor:pointer}.tc-eg button:hover,.tc-or button:hover{border-color:var(--green)}
+.tc-bar{display:flex;align-items:flex-end;gap:6px;background:var(--ground);border:1px solid #CAD6CF;border-radius:27px;padding:4px;transition:border-color .15s,box-shadow .15s}.tc-bar:focus-within{border-color:var(--green);box-shadow:0 0 0 3px rgba(15,107,79,.14)}
+.tc-bar #tc-q{flex:1;min-width:0;height:44px;min-height:44px;max-height:140px;margin:0;padding:10px 4px 10px 14px;border:0;outline:0;box-shadow:none;background:none;resize:none;font:400 1rem/1.5 var(--sans);color:var(--ink)}#tc-q::placeholder{color:var(--muted);opacity:1}
+.tc-send{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;cursor:pointer}.tc-send:hover{background:var(--deep2)}.tc-send:disabled{opacity:.45;cursor:default}.tc-send svg{width:20px;height:20px}
+#tc-out{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}#tc-out p{margin:0}.tc-you{justify-self:end;max-width:85%;background:var(--deep);color:#fff;padding:10px 15px;border-radius:18px 18px 5px 18px;line-height:1.4;overflow-wrap:anywhere}.tc-it{max-width:62ch;line-height:1.5}
+.tc-wait{display:flex;align-items:center;gap:10px;color:var(--muted)}.tc-wait i{width:8px;height:8px;border-radius:50%;background:var(--green);animation:tc-wait 1.2s ease-in-out infinite}@keyframes tc-wait{50%{opacity:.25;transform:scale(.7)}}@media (prefers-reduced-motion:reduce){.tc-wait i{animation:none}}
+.tc-fish{list-style:none;margin:0;padding:0;border:1px solid var(--hair);border-radius:12px;overflow:hidden}.tc-fish li{padding:4px 14px 12px}.tc-fish li+li{border-top:1px solid var(--hair)}.tc-fish li.on{background:var(--green-wash)}.tc-fish li p{padding-left:36px;color:var(--muted);font-size:.9rem;line-height:1.4}
+.tc-pick{display:flex;gap:12px;align-items:flex-start;padding:8px 0 4px;min-height:44px;cursor:pointer}.tc-pick input{appearance:none;-webkit-appearance:none;width:24px;height:24px;margin:0;flex:none;border:1.5px solid #8DA096;border-radius:50%;background:var(--paper) center/14px no-repeat;cursor:pointer}.tc-pick input:checked{border-color:var(--green);background-color:var(--green);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}.tc-pick input:focus-visible{outline:3px solid rgba(15,107,79,.35);outline-offset:2px}
+.tc-pick>span{flex:1;min-width:0}.tc-pick>span>span{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:10px}.tc-pick b{font:600 1rem/1.5 var(--sans)}.tc-pick small{display:block;font-size:.9rem;line-height:1.4}.tc-pick em{font-style:normal;font-weight:500;font-size:.82rem;color:var(--green)}.tc-pick em.q{color:#A8321F}
+.tc-or{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0 2px 36px}.tc-or button[aria-pressed="true"]{border-color:var(--green);background:var(--green);color:#fff}
+.tc-add,#tc-out>.btn{min-height:50px;width:100%;border-radius:25px;font-size:1rem}
+@media (min-width:641px){.tc{padding:24px}.tc h2{font-size:1.5rem}.tc-add,#tc-out>.btn{width:auto;min-width:220px;justify-self:start}}
 .tm-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;margin-bottom:6px}
 .tm-search{flex:1 1 220px;max-width:340px;background:var(--paper);border:1px solid var(--hair);border-bottom-color:var(--muted);padding:9px 12px;font:400 1rem var(--body)}
 .tm-search:focus{border-color:var(--ink);outline:none}
@@ -908,16 +915,6 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
         <div class="tm">
           <p class="tm-lede">This map has every native trout, char, taimen and lenok. When you log one, the map colors in where it lives. Nobody else can see which fish are on your list.</p>
           <div class="tm-score" id="tm-score"></div>
-          <section class="tc" aria-labelledby="tc-h">
-            <h2 id="tc-h">Tell us what you've caught</h2>
-            <p>Type the fish and where you caught them. Claude works out which trout they most likely were, and you pick what goes on your list.</p>
-            <div id="tc-out" aria-live="polite"></div>
-            <form id="tc-form" autocomplete="off" novalidate>
-              <textarea id="tc-q" rows="3" maxlength="800" enterkeyhint="send" aria-label="What you caught and where" placeholder="Rainbows and browns on the South Holston, cutthroat on the Lamar in Yellowstone"></textarea>
-              <button class="btn primary" id="tc-go" type="submit">Find my fish</button>
-              <p class="err" id="tc-err" role="alert"></p>
-            </form>
-          </section>
           <section class="tm-save" aria-labelledby="tm-save-h">
             <button class="tm-save-pic" type="button" data-act="tm-share" data-size="post" aria-label="Save or share your card"><img id="tm-save-img" alt="" hidden></button>
             <div class="tm-save-r">
@@ -953,6 +950,22 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
             <p class="tm-note">Pinch, scroll with Ctrl, or use + to zoom. Tap a range to open it. Shaded ranges follow real watersheds and show the river basins a species is native to. Small circles mark fish found in a single lake or stream. Watersheds: HydroBASINS, HydroSHEDS.</p>
           </div>
           <div id="tm-focus" class="tm-focus" hidden></div>
+          <section class="tc" aria-labelledby="tc-h">
+            <h2 id="tc-h">Tell us what you've caught</h2>
+            <p class="tc-lead" id="tc-lead">Name the fish and the water. Claude works out which trout they likely were, and you choose what goes on your list.</p>
+            <div id="tc-out" aria-live="polite"></div>
+            <form id="tc-form" autocomplete="off" novalidate>
+              <div class="tc-eg" id="tc-eg" role="group" aria-label="Examples to start from">
+                <button type="button">Browns on the South Holston</button>
+                <button type="button">Cutthroat in Yellowstone</button>
+              </div>
+              <div class="tc-bar">
+                <textarea id="tc-q" rows="1" maxlength="800" enterkeyhint="send" aria-label="What you caught and where" placeholder="Name the fish and river"></textarea>
+                <button class="tc-send" id="tc-go" type="submit" aria-label="Find my fish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+              </div>
+              <p class="err" id="tc-err" role="alert"></p>
+            </form>
+          </section>
           <section class="lb" id="lb">
             <div class="tm-sec-h"><h2>Leaderboard</h2></div>
             <p class="lb-say">Everyone who logs a fish is listed by first name. You can take yourself off once you sign in.</p>
@@ -989,6 +1002,6 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
 <dialog class="sheet name-sheet" id="name-dlg" aria-label="Your name"><div class="sh" id="name-body"></div></dialog>
 <div id="toast" role="status" aria-live="polite" popover="manual"></div>
 
-<script src="/app.js?v=0f074bcfd7"></script>
+<script src="/app.js?v=f756fd9406"></script>
 </body>
 </html>

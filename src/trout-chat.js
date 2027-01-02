@@ -22,8 +22,8 @@ function tcRows(fish) {
 }
 function tcRow(f, i) {
   const x = SPM.get(f.pick), first = f.pick === f.species;
-  const tag = f.have && first ? "On your list" : !first ? "" : f.off ? "Not sure" : f.sure ? (f.native ? "Native here" : "Stocked or introduced") : "Not sure";
-  return `<li><label class="tc-pick"><input type="checkbox" data-tc="${i}"${f.on ? " checked" : ""}><span><b>${esc(x.name)}</b>${tag ? `<em${tag === "Not sure" ? ' class="q"' : ""}>${tag}</em>` : ""}<small>${esc(f.water)}</small></span></label>
+  const tag = f.have && first ? "On your list" : !first ? "" : f.off ? "Not sure" : f.sure ? (f.native ? "Native here" : "Not native here") : "Not sure";
+  return `<li${f.on ? ' class="on"' : ""}><label class="tc-pick"><input type="checkbox" data-tc="${i}"${f.on ? " checked" : ""}><span><span><b>${esc(x.name)}</b>${tag ? `<em${tag === "Not sure" ? ' class="q"' : ""}>${tag}</em>` : ""}</span><small>${esc(f.water)}</small></span></label>
     ${first && f.why ? `<p>${esc(f.why)}</p>` : ""}${first && f.off ? `<p>The map doesn't show this fish as native there, so check it before you add it.</p>` : ""}
     ${f.all.length > 1 ? `<div class="tc-or" role="group" aria-label="Which one was it?">${f.all.map((id) => `<button type="button" data-tcor="${i}" data-sp="${esc(id)}" aria-pressed="${id === f.pick}">${esc(SPM.get(id).name)}</button>`).join("")}</div>` : ""}</li>`;
 }
@@ -31,13 +31,17 @@ function tcDraw() {
   const box = $("#tc-out"); if (!box) return;
   const n = TC.fish.filter((f) => f.on).length, last = TC.log[TC.log.length - 1];
   box.innerHTML = TC.log.slice(-3).map((m) => `<p class="tc-you">${esc(m.q)}</p>${m.reply ? `<p class="tc-it">${esc(m.reply)}</p>` : ""}`).join("") +
-    (TC.busy ? `<p class="tc-it tc-wait">Working out which trout those were…</p>` : "") +
-    (!TC.busy && TC.fish.length ? `<ul class="tc-fish">${TC.fish.map(tcRow).join("")}</ul><button class="btn primary tc-add" type="button" data-tcadd${n ? "" : " disabled"}>${n ? `Add ${n} to my list` : "Tick the ones you caught"}</button>` : "") +
-    (TC.done ? `<p class="tc-it"><b>${TC.done === 1 ? "That fish is" : `Those ${TC.done} fish are`} on your list.</b> You can add a photo or a date to any of them from the checklist.</p><button class="btn ghost" type="button" data-tcmap>See your map</button>` : "");
-  $("#tc-go").textContent = last && !TC.done ? "Send" : "Find my fish";
-  $("#tc-go").disabled = TC.busy; $("#tc-go").className = "btn " + (TC.fish.length ? "ghost" : "primary");   // once there's a list, Add is the main button
-  $("#tc-q").placeholder = last && !TC.done ? "Answer, or fix anything that's wrong" : "Rainbows and browns on the South Holston, cutthroat on the Lamar in Yellowstone";
+    (TC.busy ? `<p class="tc-it tc-wait"><i></i>Working out which trout those were…</p>` : "") +
+    (!TC.busy && TC.fish.length ? `<ul class="tc-fish">${TC.fish.map(tcRow).join("")}</ul><button class="btn primary tc-add" type="button" data-tcadd${n ? "" : " disabled"}>${n ? `Add ${n} to my list` : "Tap the ones you caught"}</button>` : "") +
+    (TC.done ? `<p class="tc-it"><b>${TC.done === 1 ? "That fish is" : `Those ${TC.done} fish are`} on your list.</b> You can add a photo or a date from the checklist.</p><button class="btn ghost" type="button" data-tcmap>See your map</button>` : "");
+  const more = last && !TC.done;
+  $("#tc-eg").hidden = $("#tc-lead").hidden = !!last;
+  $("#tc-go").disabled = TC.busy; $("#tc-go").setAttribute("aria-label", more ? "Send" : "Find my fish");
+  $("#tc-q").placeholder = more ? "Answer, or fix a fish" : "Name the fish and river";
+  tcGrow();
 }
+// The box starts one line tall and grows with what is typed.
+function tcGrow() { const q = $("#tc-q"); q.style.height = ""; if (q.value) q.style.height = Math.min(q.scrollHeight, 140) + "px"; }
 async function tcAsk() {
   const box = $("#tc-q"), q = box.value.trim(), err = $("#tc-err");
   if (TC.busy) return;
@@ -66,7 +70,10 @@ async function tcAdd() {
 }
 $("#tc-form").addEventListener("submit", (e) => { e.preventDefault(); tcAsk(); });
 $("#tc-q").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); tcAsk(); } });
-$("#tc-out").addEventListener("change", (e) => { const f = TC.fish[e.target.dataset.tc]; if (f) { f.on = e.target.checked; tcDraw(); } });
+$("#tc-out").addEventListener("change", (e) => { const f = TC.fish[e.target.dataset.tc]; if (f) { const i = e.target.dataset.tc; f.on = e.target.checked; tcDraw(); $(`#tc-out [data-tc="${i}"]`).focus({ preventScroll: true }); } });
+$("#tc-q").addEventListener("input", tcGrow);
+// An example goes in the box to be changed, not straight to the answer: it isn't their fish yet.
+$("#tc-eg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { $("#tc-q").value = b.textContent; tcGrow(); $("#tc-q").focus(); } });
 $("#tc-out").addEventListener("click", (e) => {
   const or = e.target.closest("[data-tcor]");
   if (or) { const f = TC.fish[or.dataset.tcor]; f.pick = or.dataset.sp; f.on = true; tcDraw(); }   // saying which one it was is also saying you caught it
