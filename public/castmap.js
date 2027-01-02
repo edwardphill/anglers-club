@@ -50,6 +50,9 @@
       "M" + f2(o.hx - Math.sin(o.a) * 2) + " " + f2(o.hy + Math.cos(o.a) * 2) + "Q" + f2(o.hx + Math.sin(o.a) * ROD * .55) + " " + f2(o.hy - Math.cos(o.a) * ROD * .55) + " " + f2(o.x) + " " + f2(o.y), d + "L" + f2(p[k][0]) + " " + f2(p[k][1])];
   }
   var REST = parts(TOTAL), BODY = ["M12.6 33.6Q15 32.4 17.4 33.8Q19 36 18.4 40L17.8 45.5L20.6 60.5H17.6L15.2 49.5L12.9 60.5H9.8L12 46Q10.8 38 12.6 33.6Z", "M18.7 29.8A2.7 2.7 0 1 1 13.3 29.8A2.7 2.7 0 1 1 18.7 29.8Z", "M12.9 28.9Q13.2 25.6 16 25.6Q18.6 25.6 19 28.3L22 29.1Q17.5 29.9 11.4 29.5Z"];
+  // Everyone faces the same way on every map (Edward, 2027-01-01): right, with the line out to the east. Only past this longitude, where
+  // that line would run off the country's edge, do they face left, and then on every map too.
+  var faces = function (lon) { return lon > -79.5 ? -1 : 1; };
   // Standing still with the line out, feet at 0, 60.5. dir -1 faces left. halo: a light edge, to read over the map.
   function figure(c, dir, halo) {
     var one = function (color, w) {
@@ -110,7 +113,7 @@
     (usKept || (usKept = fetch("/api/cast?op=home&us=1").then(function (r) { if (!r.ok) throw 0; return r.json(); }))).then(function (d) {
       if (!box.isConnected || box.firstChild) return;
       var size = SMALL * 1018 / (box.parentNode.clientWidth || 354);
-      box.innerHTML = '<svg viewBox="0 -7 1018 660" aria-hidden="true"><g fill="#EBB95E" stroke="#5E6F64" stroke-width="1.4" style="mix-blend-mode:multiply">' + d.lit.map(function (x) { return '<path d="' + x[1] + '"/>'; }).join("") + "</g>" + d.trips.map(function (t) { return '<g transform="translate(' + t.at[0] + " " + t.at[1] + ") scale(" + size.toFixed(4) + ') translate(0 -61)"><g data-across="' + f2(t.at[0] / 1018) + '" data-c="' + t.color + '">' + figure(t.color, t.at[0] > 620 ? -1 : 1, true) + "</g></g>"; }).join("") + "</svg>";
+      box.innerHTML = '<svg viewBox="0 -7 1018 660" aria-hidden="true"><g fill="#EBB95E" stroke="#5E6F64" stroke-width="1.4" style="mix-blend-mode:multiply">' + d.lit.map(function (x) { return '<path d="' + x[1] + '"/>'; }).join("") + "</g>" + d.trips.map(function (t) { return '<g transform="translate(' + t.at[0] + " " + t.at[1] + ") scale(" + size.toFixed(4) + ') translate(0 -61)"><g data-across="' + f2(t.at[0] / 1018) + '" data-c="' + t.color + '">' + figure(t.color, faces(t.lon), true) + "</g></g>"; }).join("") + "</svg>";
       var n = document.getElementById("us-n"); if (n && d.lit.length > 4) n.textContent = casting(d.lit.length);   // said once it's true
       if (usTurns) usTurns(); usTurns = wave(box);
     }).catch(function () { usKept = null; });
@@ -127,8 +130,7 @@
       box.innerHTML = '<svg viewBox="' + B.join(" ") + '" aria-hidden="true">' + list.map(function (t) {
         var x = (t.at[0] + 88) * 81.3101, y = (37.6 - t.at[1]) * 100, n = at[t.at] = (at[t.at] || 0) + 1;
         if (n > 3 || x < B[0] || x > B[0] + B[2] || y < B[1] + 20 || y > B[1] + B[3]) return "";
-        var dir = x > 420 ? -1 : 1; if (n === 2) dir = -dir;
-        return '<g transform="translate(' + f2(x + [0, 4, -4][n - 1] * size / SMALL) + " " + f2(y) + ") scale(" + size.toFixed(4) + ') translate(0 -61)"><g data-c="' + t.c + '">' + figure(t.c, dir, true) + "</g></g>";
+        return '<g transform="translate(' + f2(x + [0, 4, -4][n - 1] * size / SMALL) + " " + f2(y) + ") scale(" + size.toFixed(4) + ') translate(0 -61)"><g data-c="' + t.c + '">' + figure(t.c, faces(t.at[0]), true) + "</g></g>";
       }).join("") + "</svg>";
       clearInterval(turns); turns = takeTurns(box);
     }).catch(function () { kept = null; });   // the map still opens the Cast Map without them
@@ -299,13 +301,12 @@
     figs.textContent = "";
     stands.sort(function (a, b) { return a.at[1] - b.at[1]; }).forEach(function (s) {
       var you = s.who.filter(function (t) { return t.you; }), shown = you.concat(s.who.filter(function (t) { return !t.you; })).slice(0, 3), n = s.who.length, g = document.createElementNS("http://www.w3.org/2000/svg", "g");
-      // Face inward, away from the edge; two people cast away from each other.
-      s.dir = s.at[0] > map.pz.W * .62 ? -1 : 1;
+      s.dir = faces(s.r.lon);
       var label = n > 1 ? (you.length ? "You + " + (n - 1) : n + " fishing") : s.who[0].you ? "You" : s.who[0].club ? "Club trip" : s.who[0].name || ""; if (label.length > 13) label = label.slice(0, 12) + "…";
       var on = split && n === 1 && s.who[0].club ? " " + short(s.who[0].day) : "";
       s.side = s.dir; s.wide = label.length * 7.6 + on.length * 6.6 + 6;
       g.setAttribute("class", "fg"); g.setAttribute("data-river", s.id);
-      g.innerHTML = (split ? '<rect x="-20" y="-30" width="40" height="44" fill="transparent"/>' : '<rect x="-11" y="-24" width="22" height="26" fill="transparent"/>') + shown.map(function (t, i) { var dir = i === 1 ? -s.dir : s.dir, c = t.club ? CLUB : t.color; return '<g transform="translate(' + (n > 1 ? [4, -4, 0][i] * s.dir : 0) + ' -4) scale(' + SMALL + ') translate(0 -61)"><g data-across="' + f2(s.at[0] / map.pz.W) + '" data-c="' + c + '"' + (t.you ? " data-you" : "") + ">" + figure(c, dir, true) + "</g></g>"; }).reverse().join("") +
+      g.innerHTML = (split ? '<rect x="-20" y="-30" width="40" height="44" fill="transparent"/>' : '<rect x="-11" y="-24" width="22" height="26" fill="transparent"/>') + shown.map(function (t, i) { var c = t.club ? CLUB : t.color; return '<g transform="translate(' + (n > 1 ? [4, -4, 0][i] * s.dir : 0) + ' -4) scale(' + SMALL + ') translate(0 -61)"><g data-across="' + f2(s.at[0] / map.pz.W) + '" data-c="' + c + '"' + (t.you ? " data-you" : "") + ">" + figure(c, s.dir, true) + "</g></g>"; }).reverse().join("") +
         (label ? '<text class="nm" x="' + s.dir * 9 + '" y="-5" style="fill:' + (you.length ? you[0].color : n > 1 ? "#0F3D2E" : s.who[0].club ? CLUB : s.who[0].color) + ";text-anchor:" + (s.dir > 0 ? "start" : "end") + '">' + esc(label) + (on ? "<tspan>" + on + "</tspan>" : "") + "</text>" : "") + '<text class="rn" y="17">' + (split ? esc(brief(s.r)) : "") + "</text>";
       figs.appendChild(g); s.el = g;
       // Your own figure can be picked up and put on another river.
@@ -424,7 +425,7 @@
       if (spot) { rivers.map(function (r) { return [r, Math.hypot((r.lon - spot[0]) * .813, r.lat - spot[1]) * 69]; }).sort(function (a, b) { return a[1] - b[1]; }).slice(0, 5).forEach(function (x) { add(x[0].id, Math.round(x[1]) + " miles"); }); return out.slice(0, 5); }
       if (last) add(last, "Last time");
       S.d && S.d.trips.forEach(function (t) { if (out.length < 3 && !t.you) add(t.river, "Someone's fishing it"); });
-      (US ? ["mt.madison-river", "tellico", "pa.penns-creek"] : ["tellico", "hiwassee", "clinch"]).forEach(function (id) { if (out.length < 3) add(id, R[id].where); });
+      (US ? rivers.slice(0, 3).map(function (r) { return r.id; }) : ["tellico", "hiwassee", "clinch"]).forEach(function (id) { if (out.length < 3 && R[id]) add(id, R[id].where); });
       return out.slice(0, 3);
     }
     var d = sheet('<form novalidate><h2 tabindex="-1" autofocus>Where to?</h2><div class="cm-opts" id="cm-opts"></div><div class="cm-find"><input id="cm-q" type="search" placeholder="Another river" aria-label="Another river" autocomplete="off" enterkeyhint="search"><button type="button" class="cm-b" id="cm-near">Near me</button></div><p class="cm-err" role="alert"></p>' + (!old ? "" : '' + dots(s.color) +
