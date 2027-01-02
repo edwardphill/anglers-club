@@ -2687,6 +2687,20 @@ function drawHead(g, W, M, y, got, of, w) {
   for (let i = 0; i < of; i++) { g.fillStyle = i < got ? CARD.got : CARD.cell; g.fillRect(M + i * step, bar, step - 4, 18); }
   return Math.round(bar + 18 - y);
 }
+// Trout native to North America: its boards, plus the Arctic char, which sits on the North Atlantic board but is
+// native to Alaska and Arctic Canada too. A brown trout caught in Tennessee counts worldwide, not here.
+const NA_BOARDS = new Set(["pnw", "rockies", "greatbasin", "california", "southwest", "mexico", "east"]);
+const inNA = (x) => NA_BOARDS.has(x.board) || x.id === "arctic-char";
+// The list as two percents, side by side: of North America's trout, and of the world's. Returns the height used.
+function drawShares(g, W, M, y, idx) {
+  const full = SP.filter(counts), share = (l) => Math.round(l.filter((x) => idx.has(x.id)).length / l.length * 100) + "%";
+  [[share(full.filter(inNA)), "of North American trout"], [share(full), "of trout worldwide"]].forEach(([n, label], i) => {
+    const x = i ? W / 2 + 20 : M;
+    g.font = tvFont(70); g.fillStyle = CARD.got; const nw = spaced(g, n, x, y + 61, 1.5, 0);
+    g.font = "600 26px Inter, system-ui, sans-serif"; g.textAlign = "left"; g.fillStyle = CARD.text; g.fillText(label, x + nw + 16, y + 61);
+  });
+  return 61;
+}
 // The key sits on the map, in a corner. Returns its box, so the name tags keep clear of it.
 function drawKey(g, x, bottom) {
   g.font = "600 20px Inter, system-ui, sans-serif"; g.textAlign = "left";
@@ -2796,7 +2810,8 @@ async function shareCard(kind, preview) {
   const { cv, g, ridge, idx, got, of } = c, M = 48;
   const strip = story ? 200 : 118, ridgeH = story ? 170 : 84;
   let y = story ? 170 : 44;   // a story keeps its top clear for the app's own buttons
-  y += drawHead(g, W, M, y, got, of, W - M * 2) + (story ? 40 : 28);
+  y += drawHead(g, W, M, y, got, of, W - M * 2) + (story ? 34 : 28);
+  if (story) y += drawShares(g, W, M, y, idx) + 34;
   // most recent catches, with photos
   const recent = [...idx.entries()].map(([id, list]) => ({ x: SPM.get(id), when: firstCaught(list) || "" })).filter((r) => r.x)
     .sort((a, b) => (b.x.id === TM.fresh) - (a.x.id === TM.fresh) || (b.when > a.when ? 1 : b.when < a.when ? -1 : 0)).slice(0, 3);   // the fish just logged leads, dated or not
