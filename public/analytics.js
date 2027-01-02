@@ -6,7 +6,9 @@
   "use strict";
   var ID = "";
   var queued = window.flyq || [];
-  if (!/^G-[A-Z0-9]+$/.test(ID)) { window.flyq = { push: function () {} }; return; }
+  // Silent without an ID, and on a device the admin page has been opened on, which public/visit.js leaves out too.
+  var mine = false; try { mine = !!localStorage.getItem("tv-mine"); } catch (e) {}
+  if (mine || !/^G-[A-Z0-9]+$/.test(ID)) { window.flyq = { push: function () {} }; return; }
 
   var clean = function (path) {
     path = path.replace(/^\/cast-map\/.+/, "/cast-map/trip");   // the address of one person's trip stays here
@@ -52,13 +54,16 @@
   for (var i = 0; i < queued.length; i++) send(queued[i]);
   window.flyq = { push: send };
 
+  // A tool opened by a button goes by its page's address, as one opened by a link does, so each tool is one line in a report.
+  var TOOLS = { flies: "/picker", planner: "/plan", stocking: "/stocking", trout: "/trout", shops: "/shops", guides: "/guides" };
+
   // Clicks that mean the same thing on every page. Only addresses, tool names, public business names and public headlines
   // are read: a button's own words can hold a person's or a club's name.
   document.addEventListener("click", function (ev) {
     var t = (ev.composedPath && ev.composedPath()[0]) || ev.target;   // the Fly Picker lives in a shadow root
     if (!t.closest) return;
     var tool = t.closest("[data-tool],.tab[data-tab],a.top,a.tool"), a = t.closest("a[href]"), zone = t.closest("[data-area]"), named = zone && zone.dataset.area;   // data-area names a part of a page
-    if (tool && !tool.dataset.ev) return send(["tool_open", { tool: tool.dataset.tool || tool.dataset.tab || tool.pathname, area: named || (tool.matches(".top") ? "home_top" : tool.matches(".tool") ? "home_tools" : "tabs") }]);
+    if (tool && !tool.dataset.ev) return send(["tool_open", { tool: TOOLS[tool.dataset.tool || tool.dataset.tab] || tool.dataset.tool || tool.dataset.tab || tool.pathname, area: named || (tool.matches(".top") ? "home_top" : tool.matches(".tool") ? "home_tools" : "tabs") }]);
     if (!a || a.dataset.cal) return;   // a calendar button says so itself, without the town in its address
     if (a.dataset.ev) return send([a.dataset.ev, { link: a.dataset.evLabel || a.textContent.trim() }]);
     if (a.dataset.fest) return send(["festival_click", { headline: a.dataset.fest, kind: a.dataset.kind, origin: a.hostname.replace(/^www\./, "") }]);
@@ -68,11 +73,15 @@
     if (a.dataset.listing || /^\/(shops|guides)(\/|$)/.test(location.pathname)) {
       var how = a.protocol === "tel:" ? "phone" : /(^|\.)google\.com$/.test(a.hostname) ? "directions" : /(^|\.)instagram\.com$/.test(a.hostname) ? "instagram" : a.origin !== location.origin ? "website" : "";
       var at = a.closest("[data-listing],[data-place]");
-      if (how) return send(["contact_click", { method: how, listing: at ? at.dataset.listing || at.dataset.place : location.pathname.split("/")[2], kind: a.dataset.kind || location.pathname.split("/")[1] }]);
+      if (a.protocol === "mailto:") how = at ? "email" : "";
+      // On the lists, a link that belongs to no one listed is the site's own, such as its email address.
+      if (how && (at || location.pathname.split("/")[2])) return send(["contact_click", { method: how, listing: at ? at.dataset.listing || at.dataset.place : location.pathname.split("/")[2], kind: a.dataset.kind || location.pathname.split("/")[1] }]);
     }
+    // Every other way off the site: which site, or that it was a phone number or an email address, never which one.
+    if (a.protocol === "tel:" || a.protocol === "mailto:") return send(["link_out", { method: a.protocol === "tel:" ? "phone" : "email" }]);
     if (/^https?:$/.test(a.protocol) && a.origin !== location.origin) {
-      if (location.pathname === "/news") send(["news_click", { headline: a.textContent.trim(), origin: a.hostname.replace(/^www\./, "") }]);
-      return;   // Analytics counts other outbound links itself
+      var to = a.hostname.replace(/^www\./, "");
+      return send(location.pathname === "/news" ? ["news_click", { headline: a.textContent.trim(), origin: to }] : ["link_out", { method: "website", origin: to }]);
     }
     if (a.origin === location.origin) send(["nav_click", { link: a.pathname, area: named || (a.closest("header,#site-nav") ? "header" : a.closest("footer,.pubnav") ? "footer" : "page") }]);
   });

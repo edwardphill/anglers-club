@@ -6,7 +6,8 @@
   "use strict";
   if (/^\/(river-watch|admin|privacy)(\/|$)/.test(location.pathname)) return;   // a partner's page and the admin page go without
   var KEY = "tv-feedback", SPENT = "tv-feedback-secs", WAIT = 60, STEP = 3, REST = 90 * 864e5, moved = Date.now(), began = moved, chatted = false, card, timer;
-  function track(name) { if (window.flyTrack) window.flyTrack(name); }
+  function track(name, p) { if (window.flyTrack) window.flyTrack(name, p); }
+  function failed(status) { track("request_failed", { endpoint: "feedback", status: status }); }
   function user() { try { return JSON.parse(localStorage.getItem("nac-auth") || "null") || {}; } catch (e) { return {}; } }
   function el(tag, text, cls) { var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
   // Without storage it would ask on every page, so then it never asks.
@@ -66,8 +67,8 @@
       var head = { "Content-Type": "application/json" }; if (me.token) head.Authorization = "Bearer " + me.token;
       go.disabled = true;
       fetch("/api/feedback", { method: "POST", headers: head, body: JSON.stringify({ body: body, page: location.pathname, website: w.value }) })
-        .catch(function () { throw new Error("The connection dropped. Try again."); })
-        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || "That didn't send. Try again."); }); })
+        .catch(function () { failed("offline"); throw new Error("The connection dropped. Try again."); })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { failed(String(r.status)); throw new Error(j.error || "That didn't send. Try again."); } }); })
         .then(function () { sent = true; track("feedback_sent"); f.remove(); p.textContent = ""; p.appendChild(el("b", "Got it. Thanks.")); x.focus(); setTimeout(close, 5000); })
         .catch(function (e) { go.disabled = false; err.textContent = e.message; });
     };

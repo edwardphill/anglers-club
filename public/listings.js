@@ -9,7 +9,7 @@
   async function call(body) {
     const a = window.FlyAuth.get(), h = { "Content-Type": "application/json" }; if (a) h.Authorization = "Bearer " + a.token;
     const r = await fetch("/api/shops" + (body ? "" : "?op=listings"), body ? { method: "POST", headers: h, body: JSON.stringify(body) } : { headers: h });
-    const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || "Something went wrong. Try again."), { status: r.status }); return j;
+    const j = await r.json().catch(() => ({})); if (!r.ok) { if (body) flyTrack("request_failed", { endpoint: "shops", status: String(r.status) }); throw Object.assign(new Error(j.error || "Something went wrong. Try again."), { status: r.status }); } return j;
   }
   const reload = () => { const u = new URL(location.href); u.hash = ""; u.searchParams.set("v", Date.now()); location.replace(u); };
   async function act(body, btn) { btn.disabled = true; try { await call(body); reload(); } catch (e) { btn.disabled = false; alert(e.message); } }
