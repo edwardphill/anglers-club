@@ -87,7 +87,7 @@ assert.ok(/The fly picker is a rules engine/.test(lt) && /Nothing on this site i
 assert.ok(lt.includes("## Fishing tools") && lt.includes("## Hunting") && /transcribes it into a written report for each river/.test(lt));
 ok("llms.txt leads with the one-line description, lists the products with links under fishing and hunting, and says what is and isn't a language model");
 
-assert.deepEqual(NAV.slice(0, 4).map((x) => x[0]), ["/forum", "/fly-board", "/cast-map", "/stocking"]);   // the header opens the tools themselves
+assert.deepEqual(NAV.slice(0, 4).map((x) => x[0]), ["/forum", "/fly-board", "/us-cast-map", "/stocking"]);   // the header opens the tools themselves
 ok("the site header leads with the places people meet, then stocking");
 
 // ---- the About page ----
