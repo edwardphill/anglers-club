@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
-<link rel="preload" href="/app.js?v=1d3cd00e2b" as="script">
+<link rel="preload" href="/app.js?v=c69a987282" as="script">
 <script>window.flyq=window.flyq||[];function flyTrack(n,p){if(n==="view")window.flyPage?flyPage(p.path):window.flyAt=p.path;else(window.flyC=window.flyC||[]).push(n);window.flyq.push([n,p||{},1])}</script><script src="/errors.js" defer></script><script src="/analytics.js" defer></script><script src="/visit.js" defer></script><script src="/chat.js" defer></script><script src="/live.js" defer></script><script src="/tap.js" defer></script>
 <title>Trout fishing in Tennessee, North Carolina and Georgia | TVAngler</title>
 <meta name="description" content="Trout and fly fishing in Tennessee, western North Carolina and North Georgia: stocking maps and dates, flies for your river, fly shops, guides and a forum.">
@@ -398,9 +398,9 @@ details.adv[open]>div{display:grid;gap:12px;margin-top:12px}
 .tm-save-pic{width:112px;aspect-ratio:4/5;padding:0;border:1px solid #CFE3D9;border-radius:6px;background:var(--paper);overflow:hidden;cursor:pointer}
 .tm-save-pic img{display:block;width:100%;height:100%;object-fit:cover}.tm-save-pic img[hidden]{display:none}
 .tm-save-r{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
-.tm-save h2{margin:0;font:400 1.55rem/1.08 "Anton TV",Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:var(--deep)}
+.tm-save h2{margin:0;font-size:1.5rem;line-height:1.14;color:var(--deep)}
 .tm-save p{margin:0;font-size:.92rem;line-height:1.35;color:var(--muted)}
-.sp-share{display:grid;gap:10px;background:var(--green-wash);border:1px solid #CFE3D9;border-radius:12px;padding:14px}.sp-share b{font:400 1.45rem/1.1 "Anton TV",Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:var(--deep)}.sp-share .tm-share button:first-child{flex-grow:2;max-width:none}
+.sp-share{display:grid;gap:10px;background:var(--green-wash);border:1px solid #CFE3D9;border-radius:12px;padding:14px}.sp-share b{font:600 1.35rem/1.14 var(--head);letter-spacing:-.015em;color:var(--deep)}.sp-share .tm-share button:first-child{flex-grow:2;max-width:none}
 #sp-share:empty{display:none}
 .sp-share button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
 .tm-own{display:flex;flex-wrap:wrap;gap:8px}.tm-own button{min-height:44px;padding:0 12px;white-space:nowrap;border:0;border-radius:8px;background:var(--green);color:var(--green-ink);font:600 1rem/1 inherit;font-family:inherit;cursor:pointer}
@@ -410,7 +410,7 @@ details.adv[open]>div{display:grid;gap:12px;margin-top:12px}
 .tm-share button{flex:1 1 0;max-width:140px;min-height:44px;padding:0 6px;border:1px solid #A9CDBD;border-radius:8px;background:var(--paper);color:var(--green);font:600 1rem/1 inherit;font-family:inherit;cursor:pointer}
 .tm-share button:hover{background:var(--green);border-color:var(--green);color:var(--green-ink)}
 .tm-save button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
-@media (min-width:701px){.tm-save{gap:22px;padding:18px 22px}.tm-save-pic{width:132px}.tm-save h2{font-size:2rem}}
+@media (min-width:701px){.tm-save{gap:22px;padding:18px 22px}.tm-save-pic{width:132px}.tm-save h2{font-size:1.75rem}}
 .tm-catches{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .tm-catches li{border:1px solid var(--hair);background:var(--ground);padding:10px 14px;display:grid;gap:3px}
 .tm-catches .cm-h b{font-size:1.05rem}
@@ -689,6 +689,8 @@ header.club.home .ridge{height:clamp(96px,11vw,150px);object-fit:cover;object-po
 @media(max-width:640px){header.club.tools .club-in{padding-top:12px}header.club.home{gap:0;margin-bottom:0}header.club.home .club-in{gap:10px;padding-bottom:4px}header.club.home .ridge{margin-top:0}}
 /* A page's title stands on a dark green band that grows out of the ridge (the same as .band in lib/pages.js): the sentence at the top of home, and the name of an open tool. */
 .home .hero,body.in-tools .view-h{background:#0F3D2E;border-image:conic-gradient(#0F3D2E 0 0) fill 0//0 100vw;color:#fff}.home .hero{padding:16px 0 26px;margin-top:-1px}.home .hero h2{color:#fff}.home .hero p{color:#DCE7E1}.home .hero-us{color:#EBC07A}body.in-tools .view-h{padding:22px 0 24px}main.wrap:has(.home:not([hidden]) .hero,#seo-static .hero){padding-top:0}header.club.home,header.club.tools{margin-bottom:0!important}body.in-tools main.wrap:has(.view-h:not([hidden])){padding-top:0}body.in-tools .view-h{margin-top:-1px}
+/* A tool's own sentence stands on the band too; the grid's 18px gap is taken back so the green has no break. The planner has no sentence. */
+body.in-tools:has(#v-planner[hidden]) .view-h{padding-bottom:6px}body.in-tools .tm-lede{background:#0F3D2E;border-image:conic-gradient(#0F3D2E 0 0) fill 0//0 100vw;color:#DCE7E1;font-size:1.1rem;line-height:1.5;max-width:none;margin-top:-19px;padding:4px 0 24px}body.in-tools .tm-lede a{color:#EBC07A}body.in-tools .tm-lede+.tm-score{border-top:0;margin-top:-14px}
 /* Home: the menu runs across the top. When someone comes on, an angler fades in at its start, casts over it, and the line leaves the number of people online behind it (public/cast.js, public/live.js). It takes no room, so the links don't move. */
 .live{display:none}header.club.home .kicker{display:none}
 header.club.home .club-in{padding-top:34px}header.club.home .menu{order:-1;margin-bottom:8px}
@@ -806,6 +808,7 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
       </div>
       <div id="v-flies" role="tabpanel" aria-labelledby="t-flies" hidden>
         <div style="display:grid;gap:14px">
+          <p class="tm-lede">Tell it where and when you're fishing. It shows what's hatching and ranks the flies most likely to get eaten.</p>
           <div class="fp-note" id="fp-note" hidden></div>
           <div id="fp-host"></div>
         </div>
@@ -826,12 +829,13 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
       </div>
       <div id="v-stocking" role="tabpanel" aria-labelledby="t-stocking" hidden>
         <div class="tm">
+          <p class="tm-lede" data-st="TN NC" id="sk-lede">The state's trout stocking schedule on a map. Tap a water to see its dates or post a trip there.</p>
+          <p class="tm-lede" data-st="GA" id="ga-lede" hidden></p>
           <div class="chips sk-states" role="group" aria-label="State">
             <button class="chip" type="button" data-sksa="TN" aria-pressed="true">Tennessee</button>
             <button class="chip" type="button" data-sksa="NC" aria-pressed="false">North Carolina</button>
             <button class="chip" type="button" data-sksa="GA" aria-pressed="false">Georgia</button>
           </div>
-          <p class="tm-lede" data-st="TN NC" id="sk-lede">The state's trout stocking schedule on a map. Tap a water to see its dates or post a trip there.</p>
           <div class="tm-score" data-st="TN NC" id="sk-score"></div>
           <div data-st="TN NC">
             <div class="tm-map" id="sk-map">
@@ -869,7 +873,6 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
             </div>
             <ul class="rows" id="sk-list"></ul>
           </section>
-          <p class="tm-lede" data-st="GA" id="ga-lede" hidden></p>
           <div class="tm-score" data-st="GA" id="ga-score" hidden></div>
           <div data-st="GA" hidden>
             <div class="tm-map" id="ga-map">
@@ -1005,6 +1008,6 @@ if (/^\/(picker|plan|stocking|trout|my-shop)\/?$/.test(location.pathname) && !/^
 <dialog class="sheet name-sheet" id="name-dlg" aria-label="Your name"><div class="sh" id="name-body"></div></dialog>
 <div id="toast" role="status" aria-live="polite" popover="manual"></div>
 
-<script src="/app.js?v=1d3cd00e2b"></script>
+<script src="/app.js?v=c69a987282"></script>
 </body>
 </html>

@@ -188,7 +188,7 @@ const ST = {
   WV:["West Virginia",38.35,-81.63,"E","east"], WI:["Wisconsin",43.04,-87.91,"C","east"], WY:["Wyoming",42.87,-106.31,"M","west"],
 };
 // The Fly Picker itself (its data, engine and page) is public/fp.js, loaded the first time it is opened. These are the rivers it knows.
-const FP_RIVERS = {"caney_fork":{"name":"Caney Fork","region":"south"},"elk":{"name":"Elk River","region":"south"},"magalloway":{"name":"Magalloway River","region":"northeast"},"androscoggin":{"name":"Androscoggin River","region":"northeast"},"toccoa":{"name":"Toccoa River","region":"south"},"clinch":{"name":"Clinch River","region":"south"},"holston":{"name":"Holston River","region":"south"},"little_river":{"name":"Little River","region":"south"},"doe":{"name":"Doe River","region":"south"},"tellico":{"name":"Tellico River","region":"south"},"hiwassee":{"name":"Hiwassee River","region":"south"},"south_holston":{"name":"South Holston River","region":"south"},"watauga":{"name":"Watauga River","region":"south"}}, FP_SRC = "/fp.js?v=a06f884bff";
+const FP_RIVERS = {"caney_fork":{"name":"Caney Fork","region":"south"},"elk":{"name":"Elk River","region":"south"},"magalloway":{"name":"Magalloway River","region":"northeast"},"androscoggin":{"name":"Androscoggin River","region":"northeast"},"toccoa":{"name":"Toccoa River","region":"south"},"clinch":{"name":"Clinch River","region":"south"},"holston":{"name":"Holston River","region":"south"},"little_river":{"name":"Little River","region":"south"},"doe":{"name":"Doe River","region":"south"},"tellico":{"name":"Tellico River","region":"south"},"hiwassee":{"name":"Hiwassee River","region":"south"},"south_holston":{"name":"South Holston River","region":"south"},"watauga":{"name":"Watauga River","region":"south"}}, FP_SRC = "/fp.js?v=2f494193fa";
 const FP_REGION = { west: "US West", northeast: "US Northeast", east: "US East & Midwest", south: "US Southeast & Gulf" };
 const KINDS_LABEL = { fish: "Fishing", hunt: "Hunting", both: "Fishing & hunting" };
 const KIND = { fish: "Fishing", hunt: "Hunting" };
@@ -1139,7 +1139,7 @@ const spState = (x, idx) => (idx.has(x.id) ? "caught" : isOptional(x) ? "optiona
 // One palette for the chart and the saved image.
 const TM_STYLE = {
   caught: { tf: "#0F6B4F", tfo: 0.42, ts: "#0B5640", tso: 0.95, dash: "", df: "#0F6B4F", ds: "#FFFFFF", dsw: 1.3 },
-  todo: { tf: "#8A7B52", tfo: 0.13, ts: "#7C7048", tso: 0.6, dash: "", df: "#FFFFFF", ds: "#8DA096", dsw: 1.5 },
+  todo: { tf: "#4F7F8C", tfo: 0.15, ts: "#55757C", tso: 0.6, dash: "", df: "#FFFFFF", ds: "#8DA096", dsw: 1.5 },
   optional: { tf: "#8DA096", tfo: 0.05, ts: "#8DA096", tso: 0.45, dash: "3 2", df: "#FFFFFF", ds: "#8DA096", dsw: 1.2 },
 };
 
@@ -1268,7 +1268,7 @@ function buildMap() {
       <g clip-path="url(#tm-clip)">
         <path d="${out}" fill="#E6EDF0"/>
         <path d="${gratD()}" fill="none" stroke="#D3DCE0" stroke-width="0.6" vector-effect="non-scaling-stroke"/>
-        <path d="${L.land}" fill="#F4F5F1" stroke="#9AA39D" stroke-width="0.7" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+        <path d="${L.land}" fill="#FFFFFF" stroke="#8FA09A" stroke-width="0.7" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
         <path d="${L.rivers}" fill="none" stroke="#A9C3D1" stroke-width="0.7" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
         <path d="${L.lakes}" fill="#D3E1E8" stroke="#A9C3D1" stroke-width="0.5" vector-effect="non-scaling-stroke"/>
         <path d="${L.states}" fill="none" stroke="#C3CAC4" stroke-width="0.6" vector-effect="non-scaling-stroke"/>
@@ -1276,7 +1276,7 @@ function buildMap() {
         <g id="tm-terr">${terr}</g>
         <g id="tm-gbif" fill="#B3382C" fill-opacity="0.7"></g>
         <g id="tm-dots">${dots}</g>
-        <g id="tm-labels" font-family="Source Sans, system-ui, sans-serif" fill="#0C1A14" stroke="#F4F5F1" paint-order="stroke" stroke-linejoin="round">${labels}</g>
+        <g id="tm-labels" font-family="Source Sans, system-ui, sans-serif" fill="#0C1A14" stroke="#FFFFFF" paint-order="stroke" stroke-linejoin="round">${labels}</g>
         <circle id="tm-ring" r="8" fill="none" stroke="#B3382C" stroke-width="2" vector-effect="non-scaling-stroke" visibility="hidden"/>
       </g>
       <path d="${out}" fill="none" stroke="#8DA096" stroke-width="1" vector-effect="non-scaling-stroke"/>
@@ -2596,7 +2596,7 @@ function renderStockingTab() {
     return;
   }
   const t0 = todayStr(), D = SK.data;
-  $("#sk-lede").innerHTML = `${esc(D.agency)}'s trout stocking schedule for the ${esc(D.season)} season, every stocked water on one map. Tap a water for its dates${S.clubId ? ", or post a trip there" : ""}.`;
+  $("#sk-lede").innerHTML = `${esc(D.agency)}'s trout stocking schedule for the ${esc(D.season).replace("–", "\u2060–\u2060")} season, every stocked water on one map. Tap a water for its dates${S.clubId ? ", or post a trip there" : ""}.`;
   if (D.hatchery) $("#sk-lede").innerHTML = `${esc(D.agencyLong)}'s Delayed Harvest trout waters and their ${esc(D.season)} stocking dates. Tap a water for its date${S.clubId ? ", or to post a trip there" : ""}.`;
   $("#sk-h").textContent = SK.over ? "Scheduled this season" : "Coming up";
   if (!SK.built) skBuild();
@@ -3820,7 +3820,7 @@ function renderGA() {
   }
   gaWantEvents();
   const D = GA.data, t0 = todayStr(), ev = GA.ev;
-  $("#ga-lede").innerHTML = `Dates Georgia has reported for its trout stockings, from ${esc(D.agencyLong)}'s weekly stocking report, and how often it stocks each water on its ${esc(D.season)} schedule. Georgia reports a stocking after it happens, so a date here is one that already went by. Tap a water${S.clubId ? " for its history, or to post a trip there" : " for its history"}. Open to everyone; no club needed.`;
+  $("#ga-lede").innerHTML = `Stocking dates from ${esc(D.agencyLong)}, and how often it stocks each water in ${esc(D.season)}. Georgia reports after it stocks, so these dates have gone by. Tap a water${S.clubId ? " for its history, or to post a trip there" : " for its history"}.`;
   if (!GA.built) gaBuild();
   $("#ga-when").value = GA.when;
   const wk = ev ? ev.filter((e) => gaRecent(e, t0)) : [];

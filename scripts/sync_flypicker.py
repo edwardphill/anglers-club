@@ -36,7 +36,7 @@ css += """
   --body:"Source Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 .fp-body{font-size:15px;-webkit-font-smoothing:antialiased}
-.fp-h{display:none}
+.top>div:has(.fp-h){display:none!important}
 main{max-width:none}
 h1,h2{font-weight:600;letter-spacing:-.01em}
 .card h2{font-size:1.15rem}

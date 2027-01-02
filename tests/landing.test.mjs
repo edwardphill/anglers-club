@@ -49,7 +49,7 @@ ok("the trip planner page states its limits (stocking in Tennessee and Georgia, 
 // The way into the tool comes first: a launch card right under each explainer page's title.
 for (const [kind, href] of [["tripplanner", "/plan"], ["rivertool", "/my-shop"], ["clubs", "/#start"], ["forshops", "/my-shop"]]) {
   const hh = (await call({ kind })).body;
-  assert.ok(new RegExp(`</h1>\\s*<div class="launch"><a class="cta" href="${href.replace(/[/#]/g, (c) => "\\" + c)}">Open|</h1>\\s*<div class="launch"><a class="cta" href="${href.replace(/[/#]/g, (c) => "\\" + c)}">Start`).test(hh), kind + " opens with the launch card for " + href);
+  assert.ok(new RegExp(`</h1>\\s*<p class="lede">[^<]*</p>\\s*<div class="launch"><a class="cta" href="${href.replace(/[/#]/g, (c) => "\\" + c)}">Open|</h1>\\s*<p class="lede">[^<]*</p>\\s*<div class="launch"><a class="cta" href="${href.replace(/[/#]/g, (c) => "\\" + c)}">Start`).test(hh), kind + " has the launch card right under the title and its one sentence, for " + href);
 }
 ok("every explainer page opens with a launch card that goes to the tool itself (the picker, the planner, the shop panel, a new club)");
 
