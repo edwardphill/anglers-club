@@ -167,6 +167,8 @@ The page draws numbers as charts, never tables: shaded lines by day, and bars fo
 
 The Overview lists the five newest signups with their emails.
 
+The admin's own visits are left out three ways: signed in, on the saved home connection, or in any browser the admin page has been opened in. That last one is a cookie (`tv_mine`, set by `/api/admin`, lasting 400 days), because Safari wipes what a page's script saved after a week away.
+
 `/api/weekly` (`lib/weekly.js`) writes the last seven whole days' totals, next to the seven before, to the site's log on Vercel, for a weekly note on what to improve. It answers with nothing, and the log lines (each starts with `WEEKLY`) hold totals only: no names, emails or messages.
 
 "AI assistants" counts requests to `/mcp` (`lib/mcp-count.js`): a total for each day, kind of caller and tool in `mcp_calls`. Callers are sorted by the name they give, in the message or the user agent, into a fixed list; a new assistant needs a line in `WHO`, or it shows under "Didn't say". What was asked isn't kept.

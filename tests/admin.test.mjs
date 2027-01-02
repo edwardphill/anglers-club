@@ -78,6 +78,15 @@ sql("delete from event_counts where name like 'from%'");
   assert.equal(one("select count(*) from attempts where key like '%10.9.9%'"), "0");
   sql("delete from page_views where path = '/flood'; update visits set n = n - 61; delete from attempts where key like 'visit%'"); ok("one connection can only add so much, and its address isn't kept"); }
 
+// A browser the admin page was opened in stays out of the counts after signing out, by a cookie only the server can set.
+{ const one = (s) => String(spawnSync("psql", [...conn, "-At", "-c", s]).stdout).trim(), seen = () => one("select coalesce(sum(n), 0) from visits") + "/" + one("select coalesce(sum(n), 0) from page_views") + "/" + one("select coalesce(sum(n), 0) from event_counts");
+  const set = (token) => new Promise((done) => { const h = {}; api({ method: "GET", query: { on: "admin" }, headers: { authorization: `Bearer ${token}`, "user-agent": UA, "x-forwarded-for": "10.1.1.1", host: "test.example" } }, { statusCode: 200, setHeader(k, v) { h[k] = v; }, status(c) { this.statusCode = c; return this; }, json() { done(h["Set-Cookie"] || ""); } }); });
+  const cookie = await set(boss.token); assert.match(cookie, /^tv_mine=1; Max-Age=34560000; Path=\/; HttpOnly; Secure; SameSite=Lax$/); assert.equal(await set(ann.token), "");
+  const before = seen();
+  await visit({ body: { path: "/picker" }, geo: { cookie: "a=b; tv_mine=1" }, ip: "10.7.7.7" }); await visit({ body: { events: { forum_post: 1 } }, geo: { cookie: "tv_mine=1" }, ip: "10.7.7.7" }); assert.equal(seen(), before);
+  await visit({ body: { path: "/picker", again: true }, geo: { cookie: "tv_mine=10; xtv_mine=1" }, ip: "10.7.7.7" }); assert.notEqual(seen(), before);
+  sql("update page_views set n = n - 1 where path = '/picker' and day = (select max(day) from page_views)"); ok("a browser the admin page was opened in is left out after signing out, and only the admin gets that mark"); }
+
 // The admin's home internet: saved from the page, and nobody on it is counted.
 const setHome = (op, o) => call(api, { method: "POST", query: { on: "admin" }, body: { op }, token: boss.token, ...o }), HOME = "73.9.8.7", V6 = "2601:abcd:12:3400:";
 const counted = async (o) => { const n = async () => { const b = (await admin(boss.token)).body; return b.days[29].visitors * 1000 + b.pages.reduce((t, p) => t + p.today, 0); }, was = await n(); await visit({ body: { path: "/", again: false }, ...o }); return (await n()) - was; };
