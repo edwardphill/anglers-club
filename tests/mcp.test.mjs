@@ -59,7 +59,11 @@ assert.equal((await T("search_forum", { query: "midges" })).threads.length, 1, "
 assert.equal((await T("search_forum", { query: "100%" })).threads.length, 1);
 assert.equal((await T("search_forum", { query: "10_%" })).threads.length, 0, "wildcards are plain characters");
 assert.ok(!JSON.stringify(got.read_forum_thread).includes("Secret"), "no names of people");
-assert.deepEqual(got.fishing_events.events.map((e) => [e.starts, e.town, e.state]), [["2027-01-15", "Lebanon", "TN"]]); assert.equal((await T("fishing_events", { from: "2027-03-14", to: "2027-03-17" })).matches, 2);
+assert.deepEqual(got.fishing_events.events.map((e) => [e.starts, e.town, e.state]), [["2027-01-15", "Lebanon", "TN"]]); assert.equal((await T("fishing_events", { from: "2027-03-14", to: "2027-03-17" })).matches, 2); {
+  const near = await T("fishing_events", { near: "Chattanooga, TN", kind: "festivals", from: "2027-01-01" }), mi = near.events.map((e) => e.miles);
+  assert.ok(near.events[0].town === "Blue Ridge" && near.events[0].size === "town festival" && mi.every((m, i) => !i || mi[i - 1] <= m)); assert.ok((await T("fishing_events", { near: "Chattanooga, TN", within_miles: 60 })).events.every((e) => e.miles <= 60));
+  assert.ok((await T("fishing_events", { kind: "big_shows" })).events.every((e) => e.size === "big show"));
+}
 assert.equal(got.master_angler.species[0].your_fish_counts, false);
 assert.match(got.hunting_seasons.status, /^Open today, through January 31, 2027/); assert.match(got.hunting_seasons.applications, /closed September 30, 2026/);
 assert.equal((await T("hunting_seasons")).birds.length, 4); assert.equal((await T("hunting_seasons", { bird: "teal" })).bird, "Duck"); assert.match((await T("hunting_seasons", { bird: "mourning doves", date: "2026-11-15" })).status, /Opens December 8, 2026/);

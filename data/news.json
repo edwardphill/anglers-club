@@ -52,11 +52,11 @@
  ],
  "events_checked": "2026-12-30",
  "festivals": [
-  ["The Fly Fishing Show", "https://flyfishingshow.com/georgia/", "2027-01-09", "2027-01-10", "Athens, GA", "The Classic Center", "Sat. 9 to 5:30, Sun. 9 to 4:30", "2026-12-30"],
-  ["Tennessee Fly Fishing & Whiskey Festival", "https://tnflyfishingfestival.com/", "2027-01-15", "2027-01-16", "Lebanon, TN", "Farm Bureau Expo Center", "Fri. 9 to 6, Sat. 9 to 5", "2026-12-30"],
-  ["FLOW Fest Expo", "https://flowfestexpo.com/", "2027-03-13", "2027-03-14", "Asheville, NC", "Crowne Plaza Resort", "Sat. 9 to 6, Sun. 9 to 4", "2026-12-30"],
-  ["Blue Ridge Trout & Outdoor Adventures Festival", "https://blueridgetroutfest.com/", "2027-04-24", "2027-04-24", "Blue Ridge, GA", "downtown", "Sat. 10 to 6", "2026-12-30"],
-  ["Maggie Valley Fly Fishing & Outdoor Festival", "https://maggievalleyflyfishingfestival.com/", "2027-05-28", "2027-05-29", "Maggie Valley, NC", "Festival Grounds", "Fri. noon to 6, Sat. 9 to 5", "2026-12-30"]
+  ["The Fly Fishing Show", "https://flyfishingshow.com/georgia/", "2027-01-09", "2027-01-10", "Athens, GA", "The Classic Center", "Sat. 9 to 5:30, Sun. 9 to 4:30", "2026-12-30", "show"],
+  ["Tennessee Fly Fishing & Whiskey Festival", "https://tnflyfishingfestival.com/", "2027-01-15", "2027-01-16", "Lebanon, TN", "Farm Bureau Expo Center", "Fri. 9 to 6, Sat. 9 to 5", "2026-12-30", "show"],
+  ["FLOW Fest Expo", "https://flowfestexpo.com/", "2027-03-13", "2027-03-14", "Asheville, NC", "Crowne Plaza Resort", "Sat. 9 to 6, Sun. 9 to 4", "2026-12-30", "show"],
+  ["Blue Ridge Trout & Outdoor Adventures Festival", "https://blueridgetroutfest.com/", "2027-04-24", "2027-04-24", "Blue Ridge, GA", "downtown", "Sat. 10 to 6", "2026-12-30", "town"],
+  ["Maggie Valley Fly Fishing & Outdoor Festival", "https://maggievalleyflyfishingfestival.com/", "2027-05-28", "2027-05-29", "Maggie Valley, NC", "Festival Grounds", "Fri. noon to 6, Sat. 9 to 5", "2026-12-30", "town"]
  ],
  "films": [
   ["Fly Fishing Film Tour", "https://flyfilmtour.com/schedule/2027-usa-schedule/", "2027-02-11", "2027-02-11", "Wilmington, NC", "Bowstring Burgers & Brewyard", "5:30", "2026-12-30"],

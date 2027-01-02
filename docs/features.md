@@ -147,6 +147,8 @@ When someone comes on, an angler appears at the start of the menu at the top of 
 
 `/festivals` (`lib/festivals.js`) lists fly fishing festivals and film nights. They are `festivals` and `films` in `data/news.json`; each event comes off the day after it ends, so add next year's dates as they are posted, each with the day it was added, which dates it in the feed. `lib/events.js` hands them to the page, its schema.org details, the sitemap, `llms.txt`, the `fishing_events` MCP tool, `/data/fishing-events.json`, the feed and the IndexNow notice.
 
+Visitors narrow the list by size and by distance (`public/festivals.js`). A festival's last value in `data/news.json` is `show` for a two-day show in an expo hall or convention center, or `town` for a town's own outdoor festival; the events don't post attendance. Distance is a straight line from the visitor's ZIP code or location, worked out on their device and sent nowhere. `public/zips/` holds where each ZIP code is, one file for each first digit, from `scripts/make-zips.mjs`.
+
 ## River Watch
 
 `/river-watch/<edition>` is a partner-ready local page from the same stocking and dam data as the rest of the site. An edition is an entry in `data/river-watch.json`: counties, days ahead, partner links and which modules are on. `draft: true` marks the page as a draft and keeps it out of search engines; it isn't in the menus or the sitemap. Column needs a link to show; photos and catches are reserved names, not built yet.
