@@ -188,7 +188,7 @@ const ST = {
   WV:["West Virginia",38.35,-81.63,"E","east"], WI:["Wisconsin",43.04,-87.91,"C","east"], WY:["Wyoming",42.87,-106.31,"M","west"],
 };
 // The Fly Picker itself (its data, engine and page) is public/fp.js, loaded the first time it is opened. These are the rivers it knows.
-const FP_RIVERS = {"caney_fork":{"name":"Caney Fork","region":"south"},"elk":{"name":"Elk River","region":"south"},"magalloway":{"name":"Magalloway River","region":"northeast"},"androscoggin":{"name":"Androscoggin River","region":"northeast"},"toccoa":{"name":"Toccoa River","region":"south"},"clinch":{"name":"Clinch River","region":"south"},"holston":{"name":"Holston River","region":"south"},"little_river":{"name":"Little River","region":"south"},"doe":{"name":"Doe River","region":"south"},"tellico":{"name":"Tellico River","region":"south"},"hiwassee":{"name":"Hiwassee River","region":"south"},"south_holston":{"name":"South Holston River","region":"south"},"watauga":{"name":"Watauga River","region":"south"}}, FP_SRC = "/fp.js?v=b508077bbb";
+const FP_RIVERS = {"caney_fork":{"name":"Caney Fork","region":"south"},"elk":{"name":"Elk River","region":"south"},"magalloway":{"name":"Magalloway River","region":"northeast"},"androscoggin":{"name":"Androscoggin River","region":"northeast"},"toccoa":{"name":"Toccoa River","region":"south"},"clinch":{"name":"Clinch River","region":"south"},"holston":{"name":"Holston River","region":"south"},"little_river":{"name":"Little River","region":"south"},"doe":{"name":"Doe River","region":"south"},"tellico":{"name":"Tellico River","region":"south"},"hiwassee":{"name":"Hiwassee River","region":"south"},"south_holston":{"name":"South Holston River","region":"south"},"watauga":{"name":"Watauga River","region":"south"}}, FP_SRC = "/fp.js?v=a06f884bff";
 const FP_REGION = { west: "US West", northeast: "US Northeast", east: "US East & Midwest", south: "US Southeast & Gulf" };
 const KINDS_LABEL = { fish: "Fishing", hunt: "Hunting", both: "Fishing & hunting" };
 const KIND = { fish: "Fishing", hunt: "Hunting" };
@@ -1276,7 +1276,7 @@ function buildMap() {
         <g id="tm-terr">${terr}</g>
         <g id="tm-gbif" fill="#B3382C" fill-opacity="0.7"></g>
         <g id="tm-dots">${dots}</g>
-        <g id="tm-labels" font-family="Inter, system-ui, sans-serif" fill="#0C1A14" stroke="#F4F5F1" paint-order="stroke" stroke-linejoin="round">${labels}</g>
+        <g id="tm-labels" font-family="Source Sans, system-ui, sans-serif" fill="#0C1A14" stroke="#F4F5F1" paint-order="stroke" stroke-linejoin="round">${labels}</g>
         <circle id="tm-ring" r="8" fill="none" stroke="#B3382C" stroke-width="2" vector-effect="non-scaling-stroke" visibility="hidden"/>
       </g>
       <path d="${out}" fill="none" stroke="#8DA096" stroke-width="1" vector-effect="non-scaling-stroke"/>
@@ -2018,7 +2018,7 @@ function drawWordmark(g, x, top, s, align) {
 }
 // The site's five-color ridgeline along the bottom, running into a slim strip with the address and the credits.
 function drawFoot(g, W, H, M, ridge, ridgeH, strip, credits) {
-  const y = H - strip, small = "Inter, system-ui, sans-serif";
+  const y = H - strip, small = "Source Sans, system-ui, sans-serif";
   g.fillStyle = CARD.foot; g.fillRect(0, y, W, strip);
   if (ridge) g.drawImage(ridge, 0, y - ridgeH, W, ridgeH + 1);
   g.textAlign = "left"; g.fillStyle = CARD.footAsk; g.font = `600 26px ${small}`;
@@ -2043,7 +2043,7 @@ function drawHead(g, W, M, y, got, of, w) {
   const s = 26, logoH = s * 3.245;
   drawWordmark(g, W - M, y, s, 1);
   g.font = tvFont(50); g.fillStyle = CARD.text; spaced(g, "TROUT TRACKER", M, y + 45, 3, 0);
-  g.font = "600 28px Inter, system-ui, sans-serif"; g.textAlign = "left"; g.fillStyle = CARD.soft;
+  g.font = "600 28px Source Sans, system-ui, sans-serif"; g.textAlign = "left"; g.fillStyle = CARD.soft;
   g.fillText(fitText(g, listTitle(), w - 230), M, y + logoH + 28);
   const base = y + logoH + 178, n = String(got);
   g.font = tvFont(142); g.fillStyle = CARD.got; const nw = spaced(g, n, M, base, 2, 0);
@@ -2062,13 +2062,13 @@ function drawShares(g, W, M, y, idx) {
   [[share(full.filter(inNA)), "of North American trout"], [share(full), "of trout worldwide"]].forEach(([n, label], i) => {
     const x = i ? W / 2 + 20 : M;
     g.font = tvFont(70); g.fillStyle = CARD.got; const nw = spaced(g, n, x, y + 61, 1.5, 0);
-    g.font = "600 26px Inter, system-ui, sans-serif"; g.textAlign = "left"; g.fillStyle = CARD.text; g.fillText(label, x + nw + 16, y + 61);
+    g.font = "600 26px Source Sans, system-ui, sans-serif"; g.textAlign = "left"; g.fillStyle = CARD.text; g.fillText(label, x + nw + 16, y + 61);
   });
   return 61;
 }
 // The key sits on the map, in a corner. Returns its box, so the name tags keep clear of it.
 function drawKey(g, x, bottom) {
-  g.font = "600 20px Inter, system-ui, sans-serif"; g.textAlign = "left";
+  g.font = "600 20px Source Sans, system-ui, sans-serif"; g.textAlign = "left";
   const items = [[CARD.gotKey, "Home range of a species caught"], [CARD.todoKey, "Still to catch"]];
   const w = 62 + Math.max(...items.map(([, t]) => g.measureText(t).width)), h = 78, b = { x, y: bottom - h, w, h };
   g.fillStyle = CARD.tag; g.fillRect(b.x, b.y, w, h); g.strokeStyle = CARD.line; g.lineWidth = 1.5; g.strokeRect(b.x, b.y, w, h);
@@ -2227,7 +2227,7 @@ async function shareCard(kind, preview) {
   else if (recent.length) {
     y += story ? 56 : 44;
     const first = listTitle().split(" ")[0];
-    g.font = `600 ${story ? 26 : 23}px Inter, system-ui, sans-serif`; g.textAlign = "left"; g.fillStyle = CARD.soft;
+    g.font = `600 ${story ? 26 : 23}px Source Sans, system-ui, sans-serif`; g.textAlign = "left"; g.fillStyle = CARD.soft;
     g.fillText(first === "I've" ? "Latest on my list" : `Latest on ${first}${/s$/i.test(first) ? "'" : "'s"} list`, M, y);
     y += story ? 20 : 16;
     const photos = await Promise.all(recent.map(async (r) => { const own = heroOf(r.x.id), src = own && (await ownPhoto(own.id).catch(() => "")); if (src) return { p: null, im: await loadImg(src) }; const p = ART[r.x.id] ? null : await wpPhoto(r.x); return { p, im: await loadImg(ART[r.x.id] || (p && p.src)) }; }));
@@ -2241,7 +2241,7 @@ async function shareCard(kind, preview) {
       g.restore();
       g.textAlign = "left"; g.fillStyle = CARD.text; g.font = tvFont(30);
       g.fillText(fitText(g, plain(r.x.name).toUpperCase(), pw), cx, y + ph + 42);
-      g.fillStyle = CARD.soft; g.font = "500 21px Inter, system-ui, sans-serif";
+      g.fillStyle = CARD.soft; g.font = "500 21px Source Sans, system-ui, sans-serif";
       if (r.when) g.fillText(fmtD(r.when, { month: "short", day: "numeric", year: "numeric" }), cx, y + ph + 70);
     });
   }
@@ -2831,7 +2831,7 @@ function renderTabs() {
   }
   TABS.forEach((t) => { $("#v-" + t).hidden = t !== S.tab; });
   $("#filters").hidden = S.tab !== "calendar";
-  const vh = $("#view-h"), vt = { planner: "Trip Planner", stocking: "The Stocking Ledger", trout: "Trout of the World" }[S.tab];
+  const vh = $("#view-h"), vt = { planner: "Trip Planner", stocking: "The Stocking Ledger", trout: "Trout of the World", flies: "Fly Picker" }[S.tab];
   vh.hidden = !vt; if (vt) vh.textContent = vt;
   $("#kind-chips").hidden = kinds() !== "both";
   document.querySelectorAll("[data-filter]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === S.filter)));
@@ -3901,7 +3901,7 @@ function gaBuild() {
   GA.proj = f.proj;
   const marks = Object.entries(GA.cc).map(([c, [lat, lon]]) => {
     const [x, y] = GA.proj(lon, lat), at = `cx="${x.toFixed(1)}" cy="${y.toFixed(1)}"`, xy = `x="${x.toFixed(1)}" y="${y.toFixed(1)}"`;
-    return `<g class="ga-mk" data-c="${esc(c)}" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}"><circle class="ga-c" ${at} r="12" fill="#2E6B45" stroke="#FFFFFF" stroke-width="2" vector-effect="non-scaling-stroke"/><circle class="ga-ring" ${at} r="14" fill="none" stroke="#B3382C" stroke-width="2" vector-effect="non-scaling-stroke" display="none" pointer-events="none"/><text ${xy} dy=".35em" style="fill:#fff;stroke:none;font-family:Inter,system-ui,sans-serif;font-weight:600"></text><text class="ga-nm" ${xy}>${esc(c)}</text></g>`;
+    return `<g class="ga-mk" data-c="${esc(c)}" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}"><circle class="ga-c" ${at} r="12" fill="#2E6B45" stroke="#FFFFFF" stroke-width="2" vector-effect="non-scaling-stroke"/><circle class="ga-ring" ${at} r="14" fill="none" stroke="#B3382C" stroke-width="2" vector-effect="non-scaling-stroke" display="none" pointer-events="none"/><text ${xy} dy=".35em" style="fill:#fff;stroke:none;font-family:Source Sans,system-ui,sans-serif;font-weight:600"></text><text class="ga-nm" ${xy}>${esc(c)}</text></g>`;
   }).join("");
   const old = $("#ga-svg"); if (old) old.remove();
   host.insertAdjacentHTML("afterbegin", DrawnMap.markup("ga-svg", f, ["GA"], "Drawn map of north Georgia with a circle for each county that has stocked trout waters, ringed in red where a stocking was reported in the last 7 days. The lists below have every water.", `<g id="ga-marks">${marks}</g>`));

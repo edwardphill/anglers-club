@@ -18,16 +18,16 @@ function draw(M, font, box, px, names, regions) {
   const homes = Object.values(M.home).map(P);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.join(" ")}" width="${Math.round(w / px)}" height="${Math.round(h / px)}"><style>
 @font-face{font-family:C;src:url(data:font/woff2;base64,${font}) format("woff2")}
-path{fill:none;stroke-linejoin:round;stroke-linecap:round}text{font-family:C,Georgia,serif;fill:#26332B;paint-order:stroke;stroke:#FCFAF2;stroke-width:${n(3.5)};stroke-linejoin:round}</style>
+path{fill:none;stroke-linejoin:round;stroke-linecap:round}text{font-family:C,Georgia,serif;fill:#26332B;paint-order:stroke;stroke:#FFFFFF;stroke-width:${n(3.5)};stroke-linejoin:round}</style>
 <defs><mask id="m"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff"/><path d="${area}" style="fill:#000"/></mask></defs>
-<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#E9E4D2"/>
-<path d="${P(M.others)}" style="fill:#EDE8D8;stroke:#D2CBB4;stroke-width:${n(1)}"/>
-${homes.map((d) => `<path d="${d}" style="fill:#FCFAF2;stroke:#3F5247;stroke-width:${n(1.3)}"/>`).join("")}
+<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#F1F4F4"/>
+<path d="${P(M.others)}" style="fill:#FAFBFB;stroke:#DCE3E3;stroke-width:${n(1)}"/>
+${homes.map((d) => `<path d="${d}" style="fill:#FFFFFF;stroke:#8FA09A;stroke-width:${n(1.3)}"/>`).join("")}
 <path d="${area}" style="fill:#1F5B45;fill-opacity:.07"/>
-<path d="${P(M.small)}" style="stroke:#8FB5C3;stroke-width:${n(1)}"/><path d="${P(M.big)}" style="stroke:#6F9DAF;stroke-width:${n(1.8)}"/><path d="${P(M.lakes)}" style="fill:#C5DBE1;stroke:#79A2B1;stroke-width:${n(.8)}"/>
-${homes.map((d) => `<path d="${d}" style="stroke:#3F5247;stroke-width:${n(1.3)}"/>`).join("")}
-${M.peaks.map(([a, b]) => `<path d="${a}" style="fill:#F6F2E4;stroke:#6E7C66;stroke-width:${n(1)}"/><path d="${b}" style="stroke:#93A088;stroke-width:${n(.8)}"/>`).join("")}
-<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#EBE6D6" fill-opacity=".72" mask="url(#m)"/>
+<path d="${P(M.small)}" style="stroke:#5AA9CB;stroke-width:${n(1)}"/><path d="${P(M.big)}" style="stroke:#3A8FB5;stroke-width:${n(1.8)}"/><path d="${P(M.lakes)}" style="fill:#BFE0EE;stroke:#4A9CC0;stroke-width:${n(.8)}"/>
+${homes.map((d) => `<path d="${d}" style="stroke:#8FA09A;stroke-width:${n(1.3)}"/>`).join("")}
+${M.peaks.map(([a, b]) => `<path d="${a}" style="fill:#FFFFFF;stroke:#A3B1AB;stroke-width:${n(1)}"/><path d="${b}" style="stroke:#C3CDC9;stroke-width:${n(.8)}"/>`).join("")}
+<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#F1F4F4" fill-opacity=".72" mask="url(#m)"/>
 <path d="${area}" style="stroke:#1F5B45;stroke-width:${n(1.2)}"/>
 ${regions.map(([t, a, b, s]) => `<text x="${a}" y="${b}" text-anchor="middle" style="font-size:${n(s)}px;font-style:italic;fill:#1F5B45">${t}</text>`).join("")}
 ${names.map(([t, dx, dy, anchor, s]) => { const [a, b] = town[t]; return `<circle cx="${a}" cy="${b}" r="${n(3)}" fill="#26332B"/><text x="${a + n(dx)}" y="${b + n(dy)}" text-anchor="${anchor}" style="font-size:${n(s)}px">${t}</text>`; }).join("")}
@@ -42,7 +42,7 @@ export function homeMaps(M, font) {
 }
 // The country, small and with no names, for the US Cast Map's card. The box is US in public/castmap.js.
 export function usMap(M) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -7 1018 660" width="509" height="330"><style>path{fill:none;stroke-linejoin:round}</style><rect y="-7" width="1018" height="660" fill="#E9E4D2"/>
-${Object.values(M.states).map((d) => `<path d="${d}" style="fill:#FCFAF2;stroke:#7C8A7E;stroke-width:1.4"/>`).join("")}<path d="${M.big}" style="stroke:#8FB5C3;stroke-width:1.8"/><path d="${M.lakes}" style="fill:#C5DBE1"/>
-${M.peaks.map(([a]) => `<path d="${a}" style="fill:#F6F2E4;stroke:#93A088;stroke-width:1.2"/>`).join("")}</svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -7 1018 660" width="509" height="330"><style>path{fill:none;stroke-linejoin:round}</style><rect y="-7" width="1018" height="660" fill="#F1F4F4"/>
+${Object.values(M.states).map((d) => `<path d="${d}" style="fill:#FFFFFF;stroke:#B4C0BC;stroke-width:1.4"/>`).join("")}<path d="${M.big}" style="stroke:#5AA9CB;stroke-width:1.8"/><path d="${M.lakes}" style="fill:#BFE0EE"/>
+${M.peaks.map(([a]) => `<path d="${a}" style="fill:#FFFFFF;stroke:#C3CDC9;stroke-width:1.2"/>`).join("")}</svg>\n`;
 }

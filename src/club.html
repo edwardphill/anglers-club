@@ -3,7 +3,7 @@
 <!--FONT_TAGS-->
 <style>
 /* Brand: clean and technical, in the spirit of RentalTide. Off-white ground, white panels, thin lines everywhere.
-   Dark green is the accent (buttons, links, kickers), mint a small highlight, and each tool has its own color. Inter for everything. */
+   Dark green is the accent (buttons, links, kickers), mint a small highlight, and each tool has its own color. Source Sans for text, Fraunces for headings. */
 :root{
   color-scheme:light;
   --ground:#F6F8F6; --paper:#FFFFFF; --ink:#0C1A14; --muted:#55655C; --hair:#DCE4DF;
@@ -14,7 +14,8 @@
   --warn:#7A5200; --warn-wash:#FFF4DB;
   --shade:rgba(12,26,20,.34);
   --radius:10px;
-  --sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --sans:"Source Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --head:Fraunces,Georgia,serif;
   --label:var(--sans);
   --caps:var(--sans);
   --serif:var(--sans);
@@ -25,7 +26,7 @@ body{background:var(--ground);color:var(--ink);font:15px/1.55 var(--body);-webki
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--ground)}
 #topo{display:none}
 header.club,main.wrap{position:relative;z-index:1}
-h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.15;text-wrap:balance}
+h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.15;text-wrap:balance}h1,h2{font-family:var(--head);color:var(--deep)}
 p{margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--green)}
@@ -292,7 +293,7 @@ details.adv[open]>div{display:grid;gap:12px;margin-top:12px}
 .tm-lede{color:var(--muted);max-width:62ch;margin-top:-6px}
 .tm-score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 26px;align-items:end;border-top:2px solid var(--ink);border-bottom:1px solid var(--brass);padding:16px 4px 18px}
 .tm-big{font:600 clamp(3rem,9vw,4.4rem)/.9 var(--serif);font-variant-numeric:lining-nums;color:var(--green)}
-.tm-big small{font:500 .34em var(--serif);color:var(--muted);margin-left:.25em}
+.tm-big small{font:500 .34em var(--serif);letter-spacing:0;color:var(--muted);margin-left:.25em}
 .tm-score-r{display:grid;gap:8px;min-width:0}
 .tm-cap{font:500 .64rem/1.3 var(--caps);letter-spacing:.01em;color:var(--brass-ink)}
 .tm-bar{height:8px;border:1px solid var(--brass);background:var(--paper);overflow:hidden}
@@ -505,10 +506,10 @@ body:has(.lg-bar) #toast{bottom:calc(env(safe-area-inset-bottom,0px) + 90px)}
 /* Brand layer: surfaces, labels and shapes */
 h1,h2,h3{letter-spacing:-.015em}
 .brand h1{font-size:clamp(1.8rem,5vw,2.5rem);line-height:1.1;letter-spacing:-.025em;font-weight:700}
-.view-h{font-size:1.9rem;font-weight:700;letter-spacing:-.02em}
+.view-h{font-size:clamp(2.1rem,1.6rem + 2.4vw,2.9rem);font-weight:600;letter-spacing:-.015em}
 .tv-title{font-size:clamp(1.6rem,4.5vw,2.1rem);letter-spacing:-.02em}
 .tm-big{font-size:clamp(2.6rem,8vw,3.6rem);line-height:1;font-weight:700;letter-spacing:-.03em}
-.home-h,.tm-sec-h h2,.cal-head h2{font-size:1.35rem;font-weight:600}
+.home-h,.tm-sec-h h2,.cal-head h2{font-size:1.6rem;font-weight:600}
 .group-h h2{font-size:1.15rem;font-weight:600;color:var(--ink)}
 .start h2,.empty h2{font-size:1.3rem}
 .gate-h h2{font-size:1.4rem}
@@ -608,7 +609,7 @@ body.in-tools .wrap:not(.club-in),body.in-tools .pubnav{max-width:760px;padding-
 header.club.home .club-in{width:100%;box-sizing:border-box}@media(min-width:641px){header.club.home .club-acts{position:absolute;top:76px;right:max(18px,env(safe-area-inset-right,0px))}header.club.home .club-acts .btn{min-height:40px;border-color:#B9C7BF;background:var(--paper)}}
 /* Home: what people are asking and catching, right under the map. The lists hold their height while they load. */
 .talk{display:grid;grid-template-columns:3fr 2fr;gap:18px 32px;padding:8px 0 14px}.talk>div{display:flex;flex-direction:column;gap:10px;min-width:0}.talk .btn{align-self:flex-start;text-decoration:none;display:inline-flex;align-items:center;margin-top:auto}
-.talk-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.talk-h a{font-size:.9rem;color:var(--green);padding:10px 0;margin:-10px 0}.home .talk .home-h{font-size:1.35rem}
+.talk-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.talk-h a{font-size:.9rem;color:var(--green);padding:10px 0;margin:-10px 0}.home .talk .home-h{font-size:1.75rem}
 .talk-list{min-height:200px}.talk-t{display:grid;gap:2px;padding:11px 0;border-top:1px solid var(--hair);color:var(--ink);text-decoration:none}.talk-t b{font-weight:600}.talk-t:hover b{text-decoration:underline;text-underline-offset:3px}
 .talk-q{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.95rem;line-height:1.45}.talk-m{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:.86rem;color:var(--muted)}.talk-m em{font-style:normal;font-weight:500;color:var(--green)}
 /* The two cards hang from a pin, a little crooked, like the prints on the Fly Board itself (.tack in lib/board.js). */
@@ -620,7 +621,7 @@ header.club.home .club-in{width:100%;box-sizing:border-box}@media(min-width:641p
 .top-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:12px}   /* ten cards: two rows of five. On a computer no card ever stretches to fill a row (Edward asked twice) */
 .top-grid>li{display:flex}
 /* The map at the top of home is the Cast Map: the people going out on it, and one line under it. */
-.castc{display:block;color:var(--ink);text-decoration:none;border-radius:12px}.castc:focus-visible{outline:3px solid #1F5F8B;outline-offset:2px}.castc-m{position:relative;display:block;background:#E9E4D2;border:1px solid #D2CBB4;border-radius:12px;overflow:hidden}.castc-m img{display:block;width:100%;height:auto}.castc-m svg{position:absolute;inset:0;width:100%;height:100%}
+.castc{display:block;color:var(--ink);text-decoration:none;border-radius:12px}.castc:focus-visible{outline:3px solid #1F5F8B;outline-offset:2px}.castc-m{position:relative;display:block;background:#F1F4F4;border:1px solid #DCE3E3;border-radius:12px;overflow:hidden}.castc-m img{display:block;width:100%;height:auto}.castc-m svg{position:absolute;inset:0;width:100%;height:100%}
 .castc-t{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:44px;font-size:.95rem;line-height:1.35}.castc-t b{font-weight:600;margin-right:8px}.castc-t span span{color:var(--muted)}.castc-t i{flex:none;font-style:normal;font-weight:600;color:var(--green)}@media(hover:hover){.castc:hover i{text-decoration:underline;text-underline-offset:3px}}
 .us-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}@media(max-width:760px){.us-two{grid-template-columns:minmax(0,1fr)}}
 .castc-us{display:flex;flex-direction:column;border:1px solid var(--hair);background:#fff;overflow:hidden}.castc-us .castc-m{border:0;border-radius:0}.castc-us .castc-t{padding:12px 14px;margin-top:auto}.castc-us b{display:block;font-size:1.1rem}
@@ -661,11 +662,13 @@ header.club:not(.home){border-bottom:0}header.club.tools{gap:0}header.club.tools
 header.club.home{border-bottom:0;margin-bottom:12px}header.club.home .club-in{position:relative;z-index:1}
 header.club.home .ridge{height:clamp(96px,11vw,150px);object-fit:cover;object-position:0 100%;margin-top:-30px}
 @media(min-width:1360px){header.club.home .ridge{height:min(11vw,190px);object-fit:fill}}   /* wide screens stretch the skyline, so the peak is never cut off */
-.home .hero{gap:12px;max-width:none}.home .hero h2{font-size:clamp(1.9rem,5.4vw,2.9rem);line-height:1.02;letter-spacing:-.045em}.home .hero p{max-width:60ch}
-.home .home-h{font-size:1.6rem;font-weight:700;letter-spacing:-.04em}
+.home .hero{gap:12px;max-width:none}.home .hero h2{font-size:clamp(1.9rem,5.4vw,2.9rem);line-height:1.06;letter-spacing:-.02em}.home .hero p{max-width:60ch}
+.home .home-h{font-size:1.95rem;font-weight:600;letter-spacing:-.015em}
 .home .top{position:relative;min-height:142px;padding-right:18px}.home .top-t{font-weight:700;font-size:1.22rem;letter-spacing:-.03em}.home .top-d{max-width:22ch;padding-bottom:26px}
 .top-i{position:absolute;right:14px;bottom:14px;width:26px;height:26px;fill:currentColor;opacity:.9}
 @media(max-width:640px){header.club.tools .club-in{padding-top:12px}header.club.home{gap:0;margin-bottom:0}header.club.home .club-in{gap:10px;padding-bottom:4px}header.club.home .ridge{margin-top:0}}
+/* A page's title stands on a dark green band that grows out of the ridge (the same as .band in lib/pages.js): the sentence at the top of home, and the name of an open tool. */
+.home .hero,body.in-tools .view-h{background:#0F3D2E;border-image:conic-gradient(#0F3D2E 0 0) fill 0//0 100vw;color:#fff}.home .hero{padding:16px 0 26px;margin-top:-1px}.home .hero h2{color:#fff}.home .hero p{color:#DCE7E1}.home .hero-us{color:#EBC07A}body.in-tools .view-h{padding:22px 0 24px}main.wrap:has(.home:not([hidden]) .hero,#seo-static .hero){padding-top:0}header.club.home,header.club.tools{margin-bottom:0!important}body.in-tools main.wrap:has(.view-h:not([hidden])){padding-top:0}body.in-tools .view-h{margin-top:-1px}
 /* Home: the menu runs across the top. When someone comes on, an angler fades in at its start, casts over it, and the line leaves the number of people online behind it (public/cast.js, public/live.js). It takes no room, so the links don't move. */
 .live{display:none}header.club.home .kicker{display:none}
 header.club.home .club-in{padding-top:34px}header.club.home .menu{order:-1;margin-bottom:8px}
@@ -1984,7 +1987,7 @@ function buildMap() {
         <g id="tm-terr">${terr}</g>
         <g id="tm-gbif" fill="#B3382C" fill-opacity="0.7"></g>
         <g id="tm-dots">${dots}</g>
-        <g id="tm-labels" font-family="Inter, system-ui, sans-serif" fill="#0C1A14" stroke="#F4F5F1" paint-order="stroke" stroke-linejoin="round">${labels}</g>
+        <g id="tm-labels" font-family="Source Sans, system-ui, sans-serif" fill="#0C1A14" stroke="#F4F5F1" paint-order="stroke" stroke-linejoin="round">${labels}</g>
         <circle id="tm-ring" r="8" fill="none" stroke="#B3382C" stroke-width="2" vector-effect="non-scaling-stroke" visibility="hidden"/>
       </g>
       <path d="${out}" fill="none" stroke="#8DA096" stroke-width="1" vector-effect="non-scaling-stroke"/>
@@ -2726,7 +2729,7 @@ function drawWordmark(g, x, top, s, align) {
 }
 // The site's five-color ridgeline along the bottom, running into a slim strip with the address and the credits.
 function drawFoot(g, W, H, M, ridge, ridgeH, strip, credits) {
-  const y = H - strip, small = "Inter, system-ui, sans-serif";
+  const y = H - strip, small = "Source Sans, system-ui, sans-serif";
   g.fillStyle = CARD.foot; g.fillRect(0, y, W, strip);
   if (ridge) g.drawImage(ridge, 0, y - ridgeH, W, ridgeH + 1);
   g.textAlign = "left"; g.fillStyle = CARD.footAsk; g.font = `600 26px ${small}`;
@@ -2751,7 +2754,7 @@ function drawHead(g, W, M, y, got, of, w) {
   const s = 26, logoH = s * 3.245;
   drawWordmark(g, W - M, y, s, 1);
   g.font = tvFont(50); g.fillStyle = CARD.text; spaced(g, "TROUT TRACKER", M, y + 45, 3, 0);
-  g.font = "600 28px Inter, system-ui, sans-serif"; g.textAlign = "left"; g.fillStyle = CARD.soft;
+  g.font = "600 28px Source Sans, system-ui, sans-serif"; g.textAlign = "left"; g.fillStyle = CARD.soft;
   g.fillText(fitText(g, listTitle(), w - 230), M, y + logoH + 28);
   const base = y + logoH + 178, n = String(got);
   g.font = tvFont(142); g.fillStyle = CARD.got; const nw = spaced(g, n, M, base, 2, 0);
@@ -2770,13 +2773,13 @@ function drawShares(g, W, M, y, idx) {
   [[share(full.filter(inNA)), "of North American trout"], [share(full), "of trout worldwide"]].forEach(([n, label], i) => {
     const x = i ? W / 2 + 20 : M;
     g.font = tvFont(70); g.fillStyle = CARD.got; const nw = spaced(g, n, x, y + 61, 1.5, 0);
-    g.font = "600 26px Inter, system-ui, sans-serif"; g.textAlign = "left"; g.fillStyle = CARD.text; g.fillText(label, x + nw + 16, y + 61);
+    g.font = "600 26px Source Sans, system-ui, sans-serif"; g.textAlign = "left"; g.fillStyle = CARD.text; g.fillText(label, x + nw + 16, y + 61);
   });
   return 61;
 }
 // The key sits on the map, in a corner. Returns its box, so the name tags keep clear of it.
 function drawKey(g, x, bottom) {
-  g.font = "600 20px Inter, system-ui, sans-serif"; g.textAlign = "left";
+  g.font = "600 20px Source Sans, system-ui, sans-serif"; g.textAlign = "left";
   const items = [[CARD.gotKey, "Home range of a species caught"], [CARD.todoKey, "Still to catch"]];
   const w = 62 + Math.max(...items.map(([, t]) => g.measureText(t).width)), h = 78, b = { x, y: bottom - h, w, h };
   g.fillStyle = CARD.tag; g.fillRect(b.x, b.y, w, h); g.strokeStyle = CARD.line; g.lineWidth = 1.5; g.strokeRect(b.x, b.y, w, h);
@@ -2935,7 +2938,7 @@ async function shareCard(kind, preview) {
   else if (recent.length) {
     y += story ? 56 : 44;
     const first = listTitle().split(" ")[0];
-    g.font = `600 ${story ? 26 : 23}px Inter, system-ui, sans-serif`; g.textAlign = "left"; g.fillStyle = CARD.soft;
+    g.font = `600 ${story ? 26 : 23}px Source Sans, system-ui, sans-serif`; g.textAlign = "left"; g.fillStyle = CARD.soft;
     g.fillText(first === "I've" ? "Latest on my list" : `Latest on ${first}${/s$/i.test(first) ? "'" : "'s"} list`, M, y);
     y += story ? 20 : 16;
     const photos = await Promise.all(recent.map(async (r) => { const own = heroOf(r.x.id), src = own && (await ownPhoto(own.id).catch(() => "")); if (src) return { p: null, im: await loadImg(src) }; const p = ART[r.x.id] ? null : await wpPhoto(r.x); return { p, im: await loadImg(ART[r.x.id] || (p && p.src)) }; }));
@@ -2949,7 +2952,7 @@ async function shareCard(kind, preview) {
       g.restore();
       g.textAlign = "left"; g.fillStyle = CARD.text; g.font = tvFont(30);
       g.fillText(fitText(g, plain(r.x.name).toUpperCase(), pw), cx, y + ph + 42);
-      g.fillStyle = CARD.soft; g.font = "500 21px Inter, system-ui, sans-serif";
+      g.fillStyle = CARD.soft; g.font = "500 21px Source Sans, system-ui, sans-serif";
       if (r.when) g.fillText(fmtD(r.when, { month: "short", day: "numeric", year: "numeric" }), cx, y + ph + 70);
     });
   }
@@ -3539,7 +3542,7 @@ function renderTabs() {
   }
   TABS.forEach((t) => { $("#v-" + t).hidden = t !== S.tab; });
   $("#filters").hidden = S.tab !== "calendar";
-  const vh = $("#view-h"), vt = { planner: "Trip Planner", stocking: "The Stocking Ledger", trout: "Trout of the World" }[S.tab];
+  const vh = $("#view-h"), vt = { planner: "Trip Planner", stocking: "The Stocking Ledger", trout: "Trout of the World", flies: "Fly Picker" }[S.tab];
   vh.hidden = !vt; if (vt) vh.textContent = vt;
   $("#kind-chips").hidden = kinds() !== "both";
   document.querySelectorAll("[data-filter]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === S.filter)));

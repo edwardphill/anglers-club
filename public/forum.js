@@ -221,7 +221,7 @@
     if (!document.querySelector("[data-fx]") && !document.querySelector("[data-report]")) return;
     var band = document.querySelector(".mb"), top = band ? band.nextSibling : main.firstChild;
     who = el("div", { "class": "fx-who" });
-    main.insertBefore(who, document.querySelector("main > .lede + *") || top);   // under the page's own words, not above its heading
+    main.insertBefore(who, document.querySelector("main > .lede + *, main > .fx-meta + *") || top);   // under the page's own words, not above its heading
     var held = /[?&]held=(\d)/.exec(location.search);
     if (held) main.insertBefore(el("p", { "class": "fx-note", role: "status", text: (held[1] === "1" ? "Your photo is" : held[1] + " of your photos are") + " waiting for a quick review before showing here." }), who);
     renderWho();

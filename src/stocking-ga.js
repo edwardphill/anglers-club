@@ -186,7 +186,7 @@ function gaBuild() {
   GA.proj = f.proj;
   const marks = Object.entries(GA.cc).map(([c, [lat, lon]]) => {
     const [x, y] = GA.proj(lon, lat), at = `cx="${x.toFixed(1)}" cy="${y.toFixed(1)}"`, xy = `x="${x.toFixed(1)}" y="${y.toFixed(1)}"`;
-    return `<g class="ga-mk" data-c="${esc(c)}" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}"><circle class="ga-c" ${at} r="12" fill="#2E6B45" stroke="#FFFFFF" stroke-width="2" vector-effect="non-scaling-stroke"/><circle class="ga-ring" ${at} r="14" fill="none" stroke="#B3382C" stroke-width="2" vector-effect="non-scaling-stroke" display="none" pointer-events="none"/><text ${xy} dy=".35em" style="fill:#fff;stroke:none;font-family:Inter,system-ui,sans-serif;font-weight:600"></text><text class="ga-nm" ${xy}>${esc(c)}</text></g>`;
+    return `<g class="ga-mk" data-c="${esc(c)}" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}"><circle class="ga-c" ${at} r="12" fill="#2E6B45" stroke="#FFFFFF" stroke-width="2" vector-effect="non-scaling-stroke"/><circle class="ga-ring" ${at} r="14" fill="none" stroke="#B3382C" stroke-width="2" vector-effect="non-scaling-stroke" display="none" pointer-events="none"/><text ${xy} dy=".35em" style="fill:#fff;stroke:none;font-family:Source Sans,system-ui,sans-serif;font-weight:600"></text><text class="ga-nm" ${xy}>${esc(c)}</text></g>`;
   }).join("");
   const old = $("#ga-svg"); if (old) old.remove();
   host.insertAdjacentHTML("afterbegin", DrawnMap.markup("ga-svg", f, ["GA"], "Drawn map of north Georgia with a circle for each county that has stocked trout waters, ringed in red where a stocking was reported in the last 7 days. The lists below have every water.", `<g id="ga-marks">${marks}</g>`));

@@ -72,7 +72,7 @@
       var a = el("a"), u = URL.createObjectURL(blob); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
     });
   }
-  var TV = '"Anton TV", Impact, sans-serif', SANS = "Inter, system-ui, sans-serif";
+  var TV = '"Anton TV", Impact, sans-serif', SANS = "Source Sans, system-ui, sans-serif";
   function spaced(g, t, x, y, sp, align) {
     var w = 0, i; for (i = 0; i < t.length; i++) w += g.measureText(t[i]).width + sp; w -= sp;
     x -= align === 1 ? w : align ? w / 2 : 0; g.textAlign = "left";
@@ -84,7 +84,7 @@
     var W = 1080, H = story ? 1920 : 1350, M = 48, cv = el("canvas"), g = cv.getContext("2d"); cv.width = W; cv.height = H;
     var svg = URL.createObjectURL(new Blob([j.badge], { type: "image/svg+xml" }));
     var plain = (j.name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();   // the font has no accents
-    return Promise.all([pic(svg), pic("/ridge.svg")].concat(KEYS.map(function (k) { return pic(photo(j.have[k].id)); }), [document.fonts.load('40px "Anton TV"'), document.fonts.load("600 24px Inter")])).then(function (r) {
+    return Promise.all([pic(svg), pic("/ridge.svg")].concat(KEYS.map(function (k) { return pic(photo(j.have[k].id)); }), [document.fonts.load('40px "Anton TV"'), document.fonts.load("600 24px Source Sans")])).then(function (r) {
       var y = story ? 170 : 44, strip = story ? 200 : 118, rh = story ? 170 : 84;   // a story keeps its top clear for the app's own buttons
       g.fillStyle = "#FAF8F1"; g.fillRect(0, 0, W, H);
       g.fillStyle = "#A8321F"; g.font = "400 26px " + TV; spaced(g, "TENNESSEE VALLEY", W / 2, y + 22, 1.04, 0.5); g.font = "400 65px " + TV; spaced(g, "ANGLER", W / 2, y + 84, 2.6, 0.5);
