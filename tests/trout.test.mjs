@@ -8,6 +8,7 @@ import { fakeGoogle } from "./google-test.mjs";
 let n = 0; const ok = (s) => console.log("ok", ++n, s);
 const src = readFileSync(new URL("../src/club.html", import.meta.url), "utf8");
 assert.ok(!/act\("catch\./.test(src) && src.includes('data-act="tm-log"')); assert.match(src, /id="toast"[^>]*popover="manual"/); ok("logging doesn't go through a club, and messages show above an open sheet");
+assert.match(src, /id="lg-photo"[^>]*data-act="tm-photo"/); assert.match(src, /closest\("#lg-list"\)\) await quickLog/); assert.equal(src.split("TM.edit = out.id").length, 1); ok("the photo and the species are on one screen, the species saves it, and the details form stays closed");
 const conn = (process.env.PGTEST || "").split(" ").filter(Boolean);
 if (!conn.length) { console.log("Set PGTEST to psql connection flags to run the rest."); process.exit(0); }
 usePsql(conn);
