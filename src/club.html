@@ -669,6 +669,9 @@ header.club.home .ridge{height:clamp(96px,11vw,150px);object-fit:cover;object-po
 @media(max-width:640px){header.club.tools .club-in{padding-top:12px}header.club.home{gap:0;margin-bottom:0}header.club.home .club-in{gap:10px;padding-bottom:4px}header.club.home .ridge{margin-top:0}}
 /* A page's title stands on a dark green band that grows out of the ridge (the same as .band in lib/pages.js): the sentence at the top of home, and the name of an open tool. */
 .home .hero,body.in-tools .view-h{background:#0F3D2E;border-image:conic-gradient(#0F3D2E 0 0) fill 0//0 100vw;color:#fff}.home .hero{padding:16px 0 26px;margin-top:-1px}.home .hero h2{color:#fff}.home .hero p{color:#DCE7E1}.home .hero-us{color:#EBC07A}body.in-tools .view-h{padding:22px 0 24px}main.wrap:has(.home:not([hidden]) .hero,#seo-static .hero){padding-top:0}header.club.home,header.club.tools{margin-bottom:0!important}body.in-tools main.wrap:has(.view-h:not([hidden])){padding-top:0}body.in-tools .view-h{margin-top:-1px}
+/* The trout that rises beside the title (public/rise.js) is behind the words and as wide as the screen's right side. On a phone the sentence under the title comes off, so the green is short and the map shows sooner; the title keeps to three lines so bigger phones have room for the trout too. */
+#v-home .hero{position:relative;isolation:isolate}.hero-fish{position:absolute;z-index:-1;left:0;top:0;width:calc(100% + 18px);height:100%;pointer-events:none}
+@media (max-width:640px){#v-home .hero p,#seo-static .hero:has(.hero-fish) p{display:none}.hero:has(.hero-fish) h2{max-width:9.6em}}
 /* A tool's own sentence stands on the band too; the grid's 18px gap is taken back so the green has no break. The planner has no sentence. */
 body.in-tools:has(#v-planner[hidden]) .view-h{padding-bottom:6px}body.in-tools .tm-lede{background:#0F3D2E;border-image:conic-gradient(#0F3D2E 0 0) fill 0//0 100vw;color:#DCE7E1;font-size:1.1rem;line-height:1.5;max-width:none;margin-top:-19px;padding:4px 0 24px}body.in-tools .tm-lede a{color:#EBC07A}body.in-tools .tm-lede+.tm-score{border-top:0;margin-top:-14px}
 /* Home: the menu runs across the top. When someone comes on, an angler fades in at its start, casts over it, and the line leaves the number of people online behind it (public/cast.js, public/live.js). It takes no room, so the links don't move. */
@@ -697,7 +700,7 @@ body:has(header.club.home) .pubnav{max-width:none;margin:0;padding:26px max(18px
 .peak{--d:calc(var(--h)*.592);animation:rise-up var(--ease) both,rise-in linear both,rise-ft var(--ease) both;animation-timeline:--rise;animation-range:var(--from) var(--to),entry 75% entry calc(100% + 40px),var(--from) var(--to)}
 }}
 </style>
-<script src="/cast.js" defer></script><script src="/castmap.js" defer></script>
+<script src="/cast.js" defer></script><script src="/castmap.js" defer></script><script src="/rise.js" defer></script>
 <canvas id="topo" aria-hidden="true"></canvas>
 
 <header class="club home">
